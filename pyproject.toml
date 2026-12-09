@@ -32,7 +32,9 @@ dependencies = [
 # qregime.safe_qasm2_dumps exports Qiskit circuits; the examples use it too
 qiskit = ["qiskit>=1.0,<3", "qiskit-aer>=0.14"]
 qec = ["stim>=1.12", "pymatching>=2.0"]
-deltakit = ["deltakit>=0.10"]  # examples/deltakit_crosscheck.py
+deltakit = ["deltakit>=0.10"]
+# --synthesis-method gridsynth: synthesize every rotation instead of the fitted cost
+synthesis = ["pygridsynth>=2.0"]  # examples/deltakit_crosscheck.py
 # export a Qiskit/IBM backend's calibration (research/calibrations/export_qiskit_backend.py)
 ibm = ["qiskit>=1.0,<3", "qiskit-ibm-runtime>=0.30"]
 # export Google calibrations (research/calibrations/export_cirq_google.py)

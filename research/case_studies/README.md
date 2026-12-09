@@ -16,9 +16,16 @@ the numbers the papers state; each input below says where it comes from.
 | [`ibm_nighthawk_2026_projection.py`](ibm_nighthawk_2026_projection.py) | `ibm_nighthawk_2026_projection.json` (qregime, seconds) |
 | [`google_cultivation_2026.py`](google_cultivation_2026.py) | `google_cultivation_2026_results.json` (qregime + Deltakit, under 1 min) |
 | [`calibrated_qec.py`](calibrated_qec.py) | `calibrated_qec_results.json` (Deltakit + Stim + PyMatching on qregime calibrations, about 14 min) |
+| [`synthesis_tcount_2026.py`](synthesis_tcount_2026.py) | `synthesis_tcount_2026_results.json` (pyzx vs synthesis-aware T-count on the example circuits, about 3 min) |
+| [`vendor_synthesis_2026.py`](vendor_synthesis_2026.py) | `vendor_synthesis_2026_results.json` (Haiqu `clifford_t_synthesis`; needs `HAIQU_API_KEY`, not yet run) |
 
 The circuit used for the projections is qregime's flagship circuit:
-16 logical qubits, T-count 3,930, 1% error budget.
+16 logical qubits, T-count 3,930, 1% error budget. That is pyzx's count, one
+T per rotation; the fitted mean cost for synthesizing its 1,008 rotations
+(total error 1e-3) is an estimated 66,313 T. Exact per-angle counts require
+`--synthesis-method gridsynth`; the projections below use the fitted estimate
+and have not been redone with exact counts. See
+[`../comparison/VENDOR_TOOLS_2026.md`](../comparison/VENDOR_TOOLS_2026.md).
 
 ## 1. IBM Nighthawk r2: the model does not reproduce the hardware
 

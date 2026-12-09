@@ -53,6 +53,15 @@ def test_strip_final_measurements():
     assert C.strip_final_measurements(C.parse(HEADER + "qreg q[1];\nh q[0];\n")) is None
 
 
+def test_strip_measurements_preserves_tiny_rotation_angles():
+    text = HEADER + "qreg q[1];\ncreg c[1];\nrz(1e-20) q[0];\nmeasure q -> c;\n"
+    stripped = C.strip_final_measurements(C.parse(text))
+
+    assert "0.00000000000000000001" in stripped
+    round_trip = C.parse(stripped)
+    assert round_trip.instructions[0].params[0] == pytest.approx(1e-20)
+
+
 @pytest.mark.parametrize("body", [
     "measure q[0] -> c[0];\nh q[0];\n",
     "reset q[0];\nh q[0];\n",

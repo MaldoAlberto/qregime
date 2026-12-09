@@ -2,7 +2,8 @@
 error correction helps the flagship circuit?
 
 Sweeps p_2q under the superconducting-inspired SI1000 noise fit (p_th ~0.40%)
-for the paper's flagship circuit (16 logical qubits, T-count 3,930) and plots
+for the paper's flagship circuit (16 logical qubits, T-count 66,313 after
+synthesizing its rotations; 3,930 in pyzx's count) and plots
 the physical qubits needed for full fault tolerance and for partial QEC at a
 50% reliability target. At today's p_2q = 0.32% neither exists for any code
 distance up to 51.
@@ -21,7 +22,9 @@ import qregime
 from qregime.partial_qec import sweep_partial_qec
 from qregime.resources import _load_fit
 
-N_LOGICAL, TCOUNT, NOISE, TODAY = 16, 3930, "si1000", 0.0032
+# T-count after Clifford+T synthesis of the flagship's 1,008 rotations at total
+# error 1e-3 (qregime.synthesis); pyzx counts them as one T each (3,930 total)
+N_LOGICAL, TCOUNT, NOISE, TODAY = 16, 66313, "si1000", 0.0032
 SURFACE, INK, INK_2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 FTQC_COLOR, PQEC_COLOR = "#2a78d6", "#eb6834"  # categorical slots 1-2, validated
 
