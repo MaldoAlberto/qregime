@@ -17,6 +17,7 @@ Typical use::
 from __future__ import annotations
 
 import contextlib
+import math
 import os
 import tempfile
 from typing import Optional
@@ -28,9 +29,11 @@ from .partial_qec import best_feasible_within_hard_budget
 from .regime import (
     DEFAULT_PHYSICAL_QUBIT_BUDGET,
     DEFAULT_RELIABILITY_TARGET,
+    DEFAULT_FTQC_ERROR_BUDGET,
     decide_regime_formal,
 )
 from .resources import DEFAULT_NOISE_MODEL, NOISE_MODELS, estimate_open_ftqc_with_factories
+from .synthesis import DEFAULT_SYNTHESIS_ERROR, synthesized_tcount
 from .tool import HARDWARE_PROFILES, HardwareProfile, analyze_circuit, simulate_expectation
 
 # Largest circuit for which the empirical (noisy-simulation) QEM estimate is
@@ -104,6 +107,16 @@ def _english_ftqc_reason(reason):
     return reason
 
 
+def _probability_parameter(name: str, value: float) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a finite probability in [0, 1]") from None
+    if not math.isfinite(number) or not 0.0 <= number <= 1.0:
+        raise ValueError(f"{name} must be a finite probability in [0, 1]")
+    return number
+
+
 def profile(qasm_path: str) -> dict:
     """Structural profile of an OpenQASM 2 circuit.
 
@@ -166,7 +179,7 @@ NEAR_THRESHOLD_FRACTION = 0.5
 
 
 def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
-                       error_budget: float = 1e-2) -> dict:
+                       error_budget: float = DEFAULT_FTQC_ERROR_BUDGET) -> dict:
     """:func:`estimate_ftqc` under every fitted noise model, as a range.
 
     The threshold differs by ~2x between noise models (0.40-0.85%), which
@@ -202,26 +215,50 @@ def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
     }
 
 
+def _infeasible_ftqc_band(p_phys: float, reason: str) -> dict:
+    """Band shape when a fixed error source leaves no budget for logical QEC."""
+    from .resources import _load_fit
+
+    per_model = {
+        model: {"feasible": False, "code_distance": None, "physical_qubits": None,
+                "p_over_p_th": p_phys / _load_fit(model)["p_th"], "reason": reason}
+        for model in NOISE_MODELS
+    }
+    return {"per_model": per_model, "min_qubits": None, "max_qubits": None,
+            "feasible_models": [],
+            "near_threshold": any(v["p_over_p_th"] > NEAR_THRESHOLD_FRACTION
+                                  for v in per_model.values())}
+
+
 def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
                        physical_qubit_budget: int,
-                       noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                       noise_model: str = DEFAULT_NOISE_MODEL,
+                       synthesis_failure_bound: float = 0.0) -> dict:
     """Best reliability reachable under a hard physical-qubit budget.
 
     Instead of a pass/fail answer, returns the largest affordable code
-    distance and the confidence quartile its reliability falls into.
+    distance and the confidence quartile its reliability falls into. If the
+    circuit was synthesized approximately, ``synthesis_failure_bound`` is
+    subtracted from the logical reliability to report an end-to-end lower
+    bound.
     Proposition 3 of the paper proves that this answer can only improve as
     the budget grows.
 
     Limitation: small code distances are an extrapolation of a threshold model
     calibrated for full fault tolerance, not a validated partial-QEC scheme.
     """
+    synthesis_failure_bound = _probability_parameter(
+        "synthesis_failure_bound", synthesis_failure_bound)
+    if synthesis_failure_bound == 1.0:
+        raise ValueError("synthesis_failure_bound must be in [0, 1)")
     raw = best_feasible_within_hard_budget(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
         physical_qubit_budget=physical_qubit_budget, verbose=False,
         noise_model=noise_model)
     if not raw.get("realizable"):
         return {"realizable": False, "reason": raw.get("reason")}
-    rel = raw["reliability"]
+    logical_reliability = raw["reliability"]
+    rel = max(0.0, logical_reliability - synthesis_failure_bound)
     quartile = 1 if rel < 0.25 else 2 if rel < 0.5 else 3 if rel < 0.75 else 4
     label = {1: "low", 2: "low-moderate", 3: "moderate", 4: "high"}[quartile]
     return {
@@ -229,6 +266,8 @@ def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
         "code_distance": raw["chosen_d"],
         "cost_physical_qubits": raw["cost_qubits"],
         "reliability": rel,
+        "logical_reliability": logical_reliability,
+        "synthesis_failure_bound": synthesis_failure_bound,
         "confidence_quartile": quartile,
         "confidence_label": label,
         "note": "Not fault tolerance: the best point this budget allows, "
@@ -241,7 +280,9 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   reliability_target: float = DEFAULT_RELIABILITY_TARGET,
                   qem_success_fraction: Optional[float] = None,
                   shots: int = 150, simulate_mitigation: bool = False,
-                  use_calibration: bool = True, calibration=None) -> dict:
+                  use_calibration: bool = True, calibration=None,
+                  synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
+                  synthesis_method: str = "formula") -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -277,7 +318,22 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     qubits with a concentrated output), qregime also runs ZNE on the device
     calibration and reports its bias and whether it reaches the precision,
     under ``qem["mitigation"]["simulated"]``.
+
+    The FTQC and partial-QEC estimates use the T-count after Clifford+T
+    synthesis of the circuit's arbitrary-angle rotations, with total
+    spectral-norm error ``synthesis_error`` split evenly across them
+    (``synthesis_method`` "formula", the fitted gridsynth cost, or
+    "gridsynth", which runs pygridsynth on every distinct angle); see
+    ``qregime.synthesis``. The decision reserves up to ``2*synthesis_error``
+    from the total FTQC failure budget and includes that bound when checking
+    partial-QEC reliability. ``report["synthesis"]`` exposes the bound and
+    remaining logical FTQC budget.
+    ``synthesis_error=None`` uses pyzx's count instead, one T gate per
+    rotation, which undercounts any circuit with rotations.
     """
+    reliability_target = _probability_parameter("reliability_target", reliability_target)
+    if qem_success_fraction is not None:
+        qem_success_fraction = _probability_parameter("qem_success_fraction", qem_success_fraction)
     if hardware not in HARDWARE_PROFILES:
         raise ValueError(f"unknown hardware profile {hardware!r}; "
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
@@ -290,7 +346,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                           else {"available": False,
                                 "reason": f"no calibration for profile {hardware!r}"})
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
-                                qem_success_fraction, shots, calibrated)
+                                qem_success_fraction, shots, calibrated,
+                                synthesis_error, synthesis_method)
         if simulate_mitigation:
             report["qem"]["mitigation"]["simulated"] = (
                 simulate_zne(path, calibration) if calibration
@@ -300,8 +357,30 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
 
 
 def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
-                   qem_success_fraction, shots, calibrated=None):
+                   qem_success_fraction, shots, calibrated=None,
+                   synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula"):
     prof, circuit = profile_circuit_and_parse(qasm_path)
+    if synthesis_error is None:
+        synthesis = {"tcount": prof["tcount"], "method": "none (pyzx count, one T per rotation)",
+                     "exact_t": prof["exact_tcount"], "rotations": prof["rotation_count"],
+                     "pyzx_tcount": prof["tcount"], "count_kind": "proxy"}
+    else:
+        synthesis = synthesized_tcount(
+            circuit, synthesis_error, synthesis_method,
+            classified=None if synthesis_method == "gridsynth" else
+            {"exact_t": prof["exact_tcount"], "rotations": prof["rotation_count"],
+             "rotation_phases": []})
+    ftqc_tcount = synthesis["tcount"]
+    # A spectral-norm unitary error epsilon changes any output probability by
+    # at most 2*epsilon. Reserve that part of the total failure budget for
+    # synthesis before estimating logical-code resources.
+    synthesis_failure_bound = (
+        2.0 * float(synthesis.get("synthesis_error", 0.0))
+        if synthesis.get("rotations", 0) else 0.0
+    )
+    logical_error_budget = DEFAULT_FTQC_ERROR_BUDGET - synthesis_failure_bound
+    synthesis["outcome_error_bound"] = synthesis_failure_bound
+    synthesis["ftqc_logical_error_budget"] = max(0.0, logical_error_budget)
 
     proxy = (1 - hw.p_2q) ** prof["two_qubit_count"]
     if qem_success_fraction is not None:
@@ -343,11 +422,12 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         qem_source = "analytic_proxy (1-p_2q)^two_qubit_count"
 
     raw = decide_regime_formal(
-        qasm_path, tcount=prof["tcount"], num_qubits=prof["num_qubits"],
+        qasm_path, tcount=ftqc_tcount, num_qubits=prof["num_qubits"],
         p_phys=hw.p_2q, qem_success_fraction=qem_success_fraction,
         reliability_target=reliability_target,
         physical_qubit_budget=physical_qubit_budget,
-        verbose=False, profile=prof, noise_model=hw.noise_model, circuit=circuit)
+        verbose=False, profile=prof, noise_model=hw.noise_model, circuit=circuit,
+        synthesis_failure_bound=synthesis_failure_bound)
 
     regime = raw["chosen_regime"]
     if regime.startswith("QEC_PARCIAL"):
@@ -384,7 +464,13 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "reliability_target": reliability_target,
         "gap": gap,
         "classical_shortcut_advisory": raw["classical_shortcut_advisory"],
-        "ftqc_noise_band": estimate_ftqc_band(prof["num_qubits"], prof["tcount"], hw.p_2q),
+        "ftqc_noise_band": (
+            estimate_ftqc_band(prof["num_qubits"], ftqc_tcount, hw.p_2q,
+                               error_budget=logical_error_budget)
+            if logical_error_budget > 0
+            else _infeasible_ftqc_band(hw.p_2q, "synthesis error bound exhausts the FTQC error budget")
+        ),
+        "synthesis": synthesis,
         "profile": prof,
     }
 

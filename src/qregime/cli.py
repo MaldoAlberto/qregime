@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 
@@ -11,6 +12,16 @@ from . import api, calibration
 
 def _fmt_int(x):
     return f"{x:,}" if isinstance(x, int) else str(x)
+
+
+def _synthesis_error_arg(value):
+    try:
+        result = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a finite number >= 0") from None
+    if not math.isfinite(result) or result < 0:
+        raise argparse.ArgumentTypeError("must be a finite number >= 0")
+    return result
 
 
 def _cmd_hardware(_args):
@@ -38,7 +49,9 @@ def _cmd_decide(args):
                           reliability_target=args.target,
                           simulate_mitigation=args.zne,
                           use_calibration=not args.no_calibration,
-                          calibration=args.calibration)
+                          calibration=args.calibration,
+                          synthesis_error=None if args.synthesis_error == 0 else args.synthesis_error,
+                          synthesis_method=args.synthesis_method)
     recs = api.recommend(args.qasm, circuit_profile=r["profile"])
     elapsed = time.time() - t0
     if args.json:
@@ -47,7 +60,20 @@ def _cmd_decide(args):
 
     p = r["profile"]
     print(f"\nCircuit   {args.qasm}")
-    print(f"          {p['num_qubits']} qubits, {p['num_gates']} gates, T-count {p['tcount']}")
+    count_label = "T-count proxy" if p.get("rotation_count", 0) else "T-count"
+    print(f"          {p['num_qubits']} qubits, {p['num_gates']} gates, "
+          f"{count_label} {p['tcount']}")
+    syn = r["synthesis"]
+    if syn["rotations"]:
+        eps = syn.get("epsilon_per_rotation")
+        count_label = {
+            "estimated": "estimated T-count",
+            "exact": "exact T-count",
+            "proxy": "pyzx T-count proxy",
+        }.get(syn.get("count_kind"), "T-count")
+        print(f"          {syn['rotations']} rotations + {syn['exact_t']} exact T gates -> "
+              f"{_fmt_int(syn['tcount'])} {count_label}"
+              + (f" ({eps:.1e} per rotation)" if eps else ""))
     print(f"Hardware  {r['hardware']}  (p_2q = {r['p_2q']}, noise model {r['noise_model']})")
     print(f"Budget    {_fmt_int(r['physical_qubit_budget'])} physical qubits, "
           f"reliability target {r['reliability_target']:.0%}\n")
@@ -91,9 +117,10 @@ def _cmd_decide(args):
         ftqc_msg = (f"FTQC overruns the budget by {_fmt_int(g['ftqc_qubit_overrun'])} qubits."
                     if g["ftqc_qubit_overrun"] is not None else "FTQC is not feasible.")
         print(f"   QEM falls short by {g['qem_reliability_shortfall']:.1%} reliability; {ftqc_msg}")
-        best = api.best_within_budget(p["num_qubits"], max(p["tcount"], 1), r["p_2q"],
+        best = api.best_within_budget(p["num_qubits"], max(r["synthesis"]["tcount"], 1), r["p_2q"],
                                       r["physical_qubit_budget"],
-                                      noise_model=r["noise_model"])
+                                      noise_model=r["noise_model"],
+                                      synthesis_failure_bound=r["synthesis"]["outcome_error_bound"])
         if best.get("realizable"):
             print(f"   Best reachable within budget: d={best['code_distance']}, "
                   f"reliability {best['reliability']:.1%} "
@@ -146,6 +173,12 @@ def main(argv=None) -> int:
                        help="also simulate ZNE on the device calibration (<= 10 qubits)")
     p_dec.add_argument("--target", type=float, default=0.5,
                        help="reliability target in [0,1] (default: 0.5)")
+    p_dec.add_argument("--synthesis-error", type=_synthesis_error_arg, default=1e-3,
+                       help="total spectral-norm error for synthesizing the rotations into "
+                            "Clifford+T, split evenly (default: 1e-3); 0 counts one T per "
+                            "rotation, as pyzx does")
+    p_dec.add_argument("--synthesis-method", choices=["formula", "gridsynth"], default="formula",
+                       help="fitted gridsynth cost (default) or run pygridsynth per angle")
     p_dec.add_argument("--json", action="store_true")
     p_dec.set_defaults(func=_cmd_decide)
 

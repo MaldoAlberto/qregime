@@ -57,6 +57,7 @@ import inspect
 from dataclasses import dataclass, field
 from typing import Optional
 
+from .synthesis import synthesized_tcount
 from .advisor import profile_circuit, recommend_techniques
 from .resources import estimate_open_ftqc_with_factories
 
@@ -364,10 +365,15 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
     recs = recommend_techniques(qasm_path, profile=profile)[1]
     feas = structural_feasibility_generic(qasm_path, hw, verbose=verbose)
 
+    # T gates after synthesizing the rotations (qregime.synthesis), not
+    # pyzx's one-per-rotation count
+    synthesis = synthesized_tcount(None, classified={
+        "exact_t": profile["exact_tcount"], "rotations": profile["rotation_count"],
+        "rotation_phases": []})
     est_no_reuse = estimate_open_ftqc_with_factories(
-        profile["num_qubits"], profile["tcount"], hw.p_2q, noise_model=hw.noise_model)
+        profile["num_qubits"], synthesis["tcount"], hw.p_2q, noise_model=hw.noise_model)
     est_with_reuse = estimate_open_ftqc_with_factories(
-        profile["max_concurrent_qubits"], profile["tcount"], hw.p_2q,
+        profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_2q,
         noise_model=hw.noise_model)
 
     report = {
@@ -379,6 +385,7 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
         "structural_feasibility": feas,
         "resource_estimate_declared_qubits": est_no_reuse,
         "resource_estimate_with_reuse": est_with_reuse,
+        "synthesis": synthesis,
     }
     if verbose and est_no_reuse.get("feasible"):
         print(f"    d={est_no_reuse['codeDistance']}  "

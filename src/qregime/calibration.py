@@ -11,7 +11,8 @@ that any vendor's published numbers can fill in:
       "connectivity": "all_to_all"            # or [[0, 1], [1, 2], ...]
       "single_qubit": {"error": 8e-5,          # per pulse; number or per-qubit list
                        "duration": 0.0,        # seconds (or layers, see "idle")
-                       "decomposition": "arbitrary"},   # or "zsx" (IBM: 0-2 sx pulses)
+                       "decomposition": "arbitrary",   # or "zsx" (IBM: 0-2 sx pulses)
+                       "pi_rotation_pulses": 2},         # optional; defaults to 2 for zsx, 1 otherwise
       "two_qubit": {"native": "rzz",           # "cz", "cx" or "rzz"
                     "error": 1.4e-3, "duration": 1.0,
                     "pairs": {"0,1": {"error": ..., "duration": ...,   # optional overrides
@@ -135,6 +136,10 @@ class Calibration:
         self.decomposition = sq.get("decomposition", "arbitrary")
         if self.decomposition not in ("arbitrary", "zsx"):
             raise ValueError("single_qubit.decomposition must be 'arbitrary' or 'zsx'")
+        default_pi_pulses = 2 if self.decomposition == "zsx" else 1
+        self.pi_rotation_pulses = int(sq.get("pi_rotation_pulses", default_pi_pulses))
+        if self.pi_rotation_pulses not in (1, 2):
+            raise ValueError("single_qubit.pi_rotation_pulses must be 1 or 2")
 
         tq = data.get("two_qubit", {})
         self.native = tq.get("native", "cx")
@@ -399,8 +404,10 @@ def _pulses(cal: Calibration, m: np.ndarray) -> int:
         return 0                          # diagonal: virtual Z
     if cal.decomposition == "arbitrary":
         return 1
-    if abs(theta - math.pi / 2) < 1e-9 or abs(theta - math.pi) < 1e-9:
-        return 1                          # sx, or x
+    if abs(theta - math.pi / 2) < 1e-9:
+        return 1                          # one sx (or equivalent pi/2 pulse)
+    if abs(theta - math.pi) < 1e-9:
+        return cal.pi_rotation_pulses    # two sx pulses on IBM; one native pi pulse if calibrated
     return 2
 
 
@@ -696,7 +703,10 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
         probs, engine = _simulate(_mirror(compiled), cal, n, zero)
         f_mirror = float(probs[0])
         fidelity = math.sqrt(max(0.0, f_mirror))
-        readout = float(np.prod([1 - (a + b) / 2 for a, b in zip(p01, p10)]))
+        # The mirror circuit ideally measures all zeroes, so only P(1|0)
+        # contributes to a readout failure. Averaging P(1|0) and P(0|1)
+        # would incorrectly charge errors for outcomes that are never present.
+        readout = float(np.prod([1 - probability for probability in p01]))
         if "standard_error" in engine:          # propagate to sqrt
             engine["standard_error"] = engine["standard_error"] / (2 * max(fidelity, 1e-12))
         result.update(metric="mirror", **engine, mirror_success=f_mirror,

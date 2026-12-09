@@ -24,6 +24,7 @@ import math
 import os
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from typing import Optional
 
@@ -535,13 +536,14 @@ def strip_final_measurements(circ: Circuit) -> Optional[str]:
 
 
 def _number(x: float) -> str:
-    """Plain decimal (no scientific notation), exact enough to round-trip."""
-    text = repr(float(x))
-    if "e" in text or "E" in text:
-        text = f"{x:.17f}".rstrip("0")
-        if text.endswith("."):
-            text += "0"
-    return text
+    """Plain decimal preserving the round-trippable float value."""
+    value = float(x)
+    if not math.isfinite(value):
+        raise ValueError(f"QASM gate parameters must be finite, got {x!r}")
+    try:
+        return format(Decimal(repr(value)), "f")
+    except InvalidOperation:
+        raise ValueError(f"invalid QASM gate parameter {x!r}") from None
 
 
 def to_qasm(circ: Circuit, gates_only: bool = False) -> str:
