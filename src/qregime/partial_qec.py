@@ -55,16 +55,41 @@ distancias pequeñas (d=3,5) fuera de ese rango de calibracion -- se
 reporta el resultado igual, pero con esta advertencia explicita, en vez
 de aparentar mas certeza de la que hay.
 """
+from numbers import Integral
+
 from .resources import (
     physical_qubits_per_logical, predicted_logical_error_rate,
     litinski_15to1_factory_qubits, _load_fit, DEFAULT_NOISE_MODEL,
+    _finite_real, _validate_resource_counts,
 )
+
+
+def _validate_partial_qec_inputs(num_logical_qubits, tcount, p_phys, d_max,
+                                 physical_qubit_budget, reliability_target=None):
+    num_logical_qubits, tcount, p_phys = _validate_resource_counts(
+        num_logical_qubits, tcount, p_phys)
+    if isinstance(d_max, bool) or not isinstance(d_max, Integral) or d_max < 3:
+        raise ValueError("d_max must be an integer >= 3")
+    if (isinstance(physical_qubit_budget, bool)
+            or not isinstance(physical_qubit_budget, Integral)
+            or physical_qubit_budget < 0):
+        raise ValueError("physical_qubit_budget must be a non-negative integer")
+    if reliability_target is not None:
+        reliability_target = _finite_real("reliability_target", reliability_target)
+        if not 0.0 <= reliability_target <= 1.0:
+            raise ValueError("reliability_target must be in [0, 1]")
+    return (num_logical_qubits, tcount, p_phys, int(d_max),
+            int(physical_qubit_budget), reliability_target)
 
 
 def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
                        reliability_target: float, physical_qubit_budget: int,
                        d_max: int = 51, verbose: bool = True,
                        noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+    (num_logical_qubits, tcount, p_phys, d_max,
+     physical_qubit_budget, reliability_target) = _validate_partial_qec_inputs(
+        num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget,
+        reliability_target)
     fit = _load_fit(noise_model)
     if p_phys >= fit["p_th"]:
         return {"feasible": False, "reason": f"p_fisico ({p_phys}) >= umbral ajustado "
@@ -138,6 +163,9 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
     respuesta cuantificada y honesta ("no es tolerante a fallas, pero
     esta en el cuartil X de confianza") en vez de un solo bit de
     pasa/no-pasa."""
+    (num_logical_qubits, tcount, p_phys, d_max,
+     physical_qubit_budget, _) = _validate_partial_qec_inputs(
+        num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget)
     fit = _load_fit(noise_model)
     if p_phys >= fit["p_th"]:
         return {"realizable": False, "reason": f"p_fisico >= umbral ajustado ({fit['p_th']:.4f})"}

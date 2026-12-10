@@ -52,9 +52,12 @@ umbral de confiabilidad objetivo epsilon_target in (0,1]:
   pero se muestra siempre primero.
 """
 import json
-import math
+from numbers import Integral
 
-from .resources import DEFAULT_NOISE_MODEL, estimate_open_ftqc_with_factories
+from .resources import (
+    DEFAULT_NOISE_MODEL, _finite_real, _validate_resource_counts,
+    estimate_open_ftqc_with_factories,
+)
 from .treewidth import treewidth_simulability_certificate
 from .advisor import profile_circuit
 from .partial_qec import sweep_partial_qec
@@ -87,14 +90,24 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
                           noise_model: str = DEFAULT_NOISE_MODEL,
                           circuit=None,
                           synthesis_failure_bound: float = 0.0) -> dict:
-    for name, value in (("qem_success_fraction", qem_success_fraction),
-                        ("reliability_target", reliability_target)):
-        if not math.isfinite(value) or not 0.0 <= value <= 1.0:
-            raise ValueError(f"{name} must be a finite probability in [0, 1]")
-    if not math.isfinite(error_budget) or not 0.0 < error_budget < 1.0:
+    num_qubits, tcount, p_phys = _validate_resource_counts(num_qubits, tcount, p_phys)
+    qem_success_fraction = _finite_real("qem_success_fraction", qem_success_fraction)
+    reliability_target = _finite_real("reliability_target", reliability_target)
+    if not 0.0 <= qem_success_fraction <= 1.0:
+        raise ValueError("qem_success_fraction must be in [0, 1]")
+    if not 0.0 <= reliability_target <= 1.0:
+        raise ValueError("reliability_target must be in [0, 1]")
+    error_budget = _finite_real("error_budget", error_budget)
+    if not 0.0 < error_budget < 1.0:
         raise ValueError("error_budget must be a finite probability in (0, 1)")
-    if not (0.0 <= synthesis_failure_bound < 1.0):
+    synthesis_failure_bound = _finite_real("synthesis_failure_bound", synthesis_failure_bound)
+    if not 0.0 <= synthesis_failure_bound < 1.0:
         raise ValueError("synthesis_failure_bound must be in [0, 1)")
+    if (isinstance(physical_qubit_budget, bool)
+            or not isinstance(physical_qubit_budget, Integral)
+            or physical_qubit_budget < 0):
+        raise ValueError("physical_qubit_budget must be a non-negative integer")
+    physical_qubit_budget = int(physical_qubit_budget)
     # ``circuit``: the pyzx circuit (basic gates) already parsed from
     # ``qasm_path``, passed on to the treewidth certificate so it does not
     # parse the file again.
@@ -155,12 +168,22 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         # fallas completa) -- ver partial_qec_sweep.py para el metodo y su
         # limitacion declarada (extrapolacion de un modelo calibrado para
         # d grande, no un esquema de QEC parcial real y publicado)
-        partial_qec = sweep_partial_qec(
-            num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
-            reliability_target=reliability_target + synthesis_failure_bound,
-            physical_qubit_budget=physical_qubit_budget,
-            verbose=False, noise_model=noise_model,
-        )
+        partial_target = reliability_target + synthesis_failure_bound
+        if partial_target > 1.0:
+            # The best possible logical reliability is 1.0, so after the
+            # synthesis bound no code can meet this end-to-end target.
+            partial_qec = {
+                "feasible": False,
+                "reason": "synthesis failure bound makes the reliability target unattainable",
+                "best_attempt": None,
+            }
+        else:
+            partial_qec = sweep_partial_qec(
+                num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
+                reliability_target=partial_target,
+                physical_qubit_budget=physical_qubit_budget,
+                verbose=False, noise_model=noise_model,
+            )
         # The sweep reports code-only reliability. Convert it to a conservative
         # end-to-end lower bound that also includes synthesis error.
         if partial_qec.get("feasible"):

@@ -20,6 +20,7 @@ import contextlib
 import math
 import os
 import tempfile
+from numbers import Integral
 from typing import Optional
 
 from .advisor import profile_circuit, profile_circuit_and_parse, recommend_techniques
@@ -331,6 +332,14 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     ``synthesis_error=None`` uses pyzx's count instead, one T gate per
     rotation, which undercounts any circuit with rotations.
     """
+    if (isinstance(physical_qubit_budget, bool)
+            or not isinstance(physical_qubit_budget, Integral)
+            or physical_qubit_budget < 0):
+        raise ValueError("physical_qubit_budget must be a non-negative integer")
+    if isinstance(shots, bool) or not isinstance(shots, Integral) or shots <= 0:
+        raise ValueError("shots must be a positive integer")
+    physical_qubit_budget = int(physical_qubit_budget)
+    shots = int(shots)
     reliability_target = _probability_parameter("reliability_target", reliability_target)
     if qem_success_fraction is not None:
         qem_success_fraction = _probability_parameter("qem_success_fraction", qem_success_fraction)

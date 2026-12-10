@@ -42,37 +42,44 @@ NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
 
 
-def _estimator_inputs(num_logical_qubits, tcount, p_phys, error_budget,
-                      two_qubit_gate_time_s, rounds_per_tgate=None):
-    """Validate and normalize the shared inputs to the resource estimators."""
+def _finite_real(name, value):
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValueError(f"{name} must be a finite number")
+    try:
+        value = float(value)
+    except (OverflowError, ValueError):
+        raise ValueError(f"{name} must be a finite number") from None
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number")
+    return value
+
+
+def _validate_resource_counts(num_logical_qubits, tcount, p_phys):
+    """Validate shared logical-circuit inputs and return normalized values."""
     if isinstance(num_logical_qubits, bool) or not isinstance(num_logical_qubits, Integral) \
             or num_logical_qubits <= 0:
         raise ValueError("num_logical_qubits must be a positive integer")
     if isinstance(tcount, bool) or not isinstance(tcount, Integral) or tcount < 0:
         raise ValueError("tcount must be a non-negative integer")
+    p_phys = _finite_real("p_phys", p_phys)
+    if not 0.0 <= p_phys <= 1.0:
+        raise ValueError("p_phys must be in [0, 1]")
+    return int(num_logical_qubits), int(tcount), p_phys
+
+
+def _estimator_inputs(num_logical_qubits, tcount, p_phys, error_budget,
+                      two_qubit_gate_time_s, rounds_per_tgate=None):
+    """Validate and normalize the shared inputs to the resource estimators."""
+    num_logical_qubits, tcount, p_phys = _validate_resource_counts(
+        num_logical_qubits, tcount, p_phys)
     if rounds_per_tgate is not None and (
             isinstance(rounds_per_tgate, bool) or not isinstance(rounds_per_tgate, Integral)
             or rounds_per_tgate <= 0):
         raise ValueError("rounds_per_tgate must be a positive integer")
-
-    def finite_real(name, value):
-        if isinstance(value, bool) or not isinstance(value, Real):
-            raise ValueError(f"{name} must be a finite number")
-        try:
-            value = float(value)
-        except (OverflowError, ValueError):
-            raise ValueError(f"{name} must be a finite number") from None
-        if not math.isfinite(value):
-            raise ValueError(f"{name} must be a finite number")
-        return value
-
-    p_phys = finite_real("p_phys", p_phys)
-    if not 0.0 <= p_phys <= 1.0:
-        raise ValueError("p_phys must be in [0, 1]")
-    error_budget = finite_real("error_budget", error_budget)
+    error_budget = _finite_real("error_budget", error_budget)
     if not 0.0 < error_budget < 1.0:
         raise ValueError("error_budget must be in (0, 1)")
-    two_qubit_gate_time_s = finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
+    two_qubit_gate_time_s = _finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
     if two_qubit_gate_time_s <= 0.0:
         raise ValueError("two_qubit_gate_time_s must be positive")
     return (int(num_logical_qubits), int(tcount), p_phys, error_budget,
