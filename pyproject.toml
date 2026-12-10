@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qregime"
-version = "0.1.0"
+version = "0.2.0"
 description = "QEM, QEC or FTQC? A validated decision layer that tells you which error-handling regime a quantum circuit needs."
 readme = "README.md"
 requires-python = ">=3.10"
