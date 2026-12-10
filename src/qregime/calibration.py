@@ -41,6 +41,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from numbers import Real
 from functools import lru_cache
 from typing import Optional, Union
 
@@ -445,6 +446,30 @@ def _fold(ops, scale: float):
     return out, (1 + 2 * n_fold / m) if m else 1.0
 
 
+def _validate_zne_scale_factors(scale_factors) -> tuple[float, ...]:
+    """Return usable ZNE scales, rejecting invalid or duplicate points."""
+    try:
+        factors = tuple(scale_factors)
+    except TypeError:
+        raise ValueError("scale_factors must be an iterable of finite numbers") from None
+    if len(factors) < 2:
+        raise ValueError("scale_factors must contain at least two distinct values >= 1")
+    normalized = []
+    for value in factors:
+        if isinstance(value, bool) or not isinstance(value, Real):
+            raise ValueError("scale_factors must contain finite numbers >= 1")
+        try:
+            value = float(value)
+        except (OverflowError, ValueError):
+            raise ValueError("scale_factors must contain finite numbers >= 1") from None
+        if not math.isfinite(value) or value < 1.0:
+            raise ValueError("scale_factors must contain finite numbers >= 1")
+        normalized.append(value)
+    if len(set(normalized)) != len(normalized):
+        raise ValueError("scale_factors must be distinct")
+    return tuple(normalized)
+
+
 def simulate_compiled(compiled: dict, cal: Calibration, n: int) -> np.ndarray:
     """Probabilities over logical bitstrings (no readout error) for compiled
     ops, exact (density matrix)."""
@@ -721,6 +746,7 @@ def zne_values(qasm_path_or_circuit, calibration, scale_factors=(1, 2, 3),
     """Success fractions at each noise scale (local folding of the native
     ops). Returns (prepared info dict, scales reached, raw values, values
     with ideal readout mitigation) or (None, reason)."""
+    scale_factors = _validate_zne_scale_factors(scale_factors)
     prepared, reason = _prepare(qasm_path_or_circuit, calibration, exact_only=True)
     if prepared is None:
         return None, reason
@@ -732,11 +758,16 @@ def zne_values(qasm_path_or_circuit, calibration, scale_factors=(1, 2, 3),
     if not any(op[0] == "2q" for op in compiled["ops"]):
         return None, "no two-qubit gates to fold"
     p01, p10 = _readout(compiled, cal)
-    scales, raw, rem = [], [], []
+    folded = []
     for scale in scale_factors:
         ops, reached = _fold(compiled["ops"], float(scale)) if scale != 1 else (compiled["ops"], 1.0)
+        folded.append((ops, reached))
+    scales = [reached for _, reached in folded]
+    if len(set(scales)) != len(scales):
+        raise ValueError("scale_factors are too close to produce distinct folded noise scales")
+    raw, rem = [], []
+    for ops, reached in folded:
         probs = simulate_compiled({**compiled, "ops": ops}, cal, circ.num_qubits)
-        scales.append(reached)
         rem.append(float(probs[support].sum()))
         raw.append(float(apply_readout_error(probs, p01, p10)[support].sum()))
     info = {"device_model": f"{cal.name} calibration", "physical_qubits": compiled["physical"],

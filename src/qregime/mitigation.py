@@ -22,11 +22,24 @@ exponentially adds bias, which more shots do not remove.
 from __future__ import annotations
 
 import math
+from numbers import Integral, Real
 
 import numpy as np
 
 DEFAULT_SCALE_FACTORS = (1.0, 2.0, 3.0)
 DEFAULT_PRECISION = 0.01
+
+
+def _validate_precision(precision) -> float:
+    if isinstance(precision, bool) or not isinstance(precision, Real):
+        raise ValueError("precision must be a finite number in (0, 1)")
+    try:
+        precision = float(precision)
+    except (OverflowError, ValueError):
+        raise ValueError("precision must be a finite number in (0, 1)") from None
+    if not math.isfinite(precision) or not 0.0 < precision < 1.0:
+        raise ValueError("precision must be a finite number in (0, 1)")
+    return precision
 
 
 def _intercept_weights(scale_factors) -> list[float]:
@@ -44,11 +57,9 @@ def zne_sampling_cost(reliability: float, precision: float = DEFAULT_PRECISION,
     ``reliability`` is the unmitigated success fraction F, in (0, 1].
     Returns the shots per scale factor and the total over all scale factors.
     """
-    if not 0 < precision < 1:
-        raise ValueError("precision must be in (0, 1)")
-    factors = tuple(float(x) for x in scale_factors)
-    if len(factors) < 2 or len(set(factors)) < 2 or min(factors) < 1:
-        raise ValueError("need at least two distinct scale factors >= 1")
+    precision = _validate_precision(precision)
+    from .calibration import _validate_zne_scale_factors
+    factors = _validate_zne_scale_factors(scale_factors)
     base = {"method": "zne_exponential", "precision": precision,
             "scale_factors": list(factors),
             "assumption": "unbiased exponential extrapolation (pure depolarizing noise)"}
@@ -101,6 +112,10 @@ def simulate_zne(qasm_path: str, calibration="ibm_torino",
     """
     from . import calibration as _calibration
 
+    precision = _validate_precision(precision)
+    if isinstance(max_shots, bool) or not isinstance(max_shots, Integral) or max_shots <= 0:
+        raise ValueError("max_shots must be a positive integer")
+    max_shots = int(max_shots)
     result, reason = _calibration.zne_values(qasm_path, calibration, scale_factors, layout)
     if result is None:
         return {"available": False, "reason": reason}
