@@ -3,7 +3,7 @@ import pytest
 
 import qregime
 from qregime.regime import decide_regime_formal
-from qregime.resources import estimate_open_ftqc_with_factories, uncertainty_band
+from qregime.resources import estimate_open_ftqc, estimate_open_ftqc_with_factories, uncertainty_band
 from qregime.tool import HardwareProfile
 
 GHZ = """OPENQASM 2.0;
@@ -45,6 +45,42 @@ def test_clifford_only_circuit_does_not_crash(ghz):
     assert r["regime"] in {"QEM", "FTQC"} or r["regime"].startswith("PARTIAL_QEC")
     est = estimate_open_ftqc_with_factories(3, tcount=0, p_phys=0.001)
     assert est["feasible"] and est["physicalQubitsForFactories"] == 0
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"num_logical_qubits": 0},
+    {"num_logical_qubits": -2},
+    {"num_logical_qubits": 1.5},
+    {"num_logical_qubits": True},
+    {"tcount": -1},
+    {"tcount": 1.5},
+    {"p_phys": -0.1},
+    {"p_phys": 1.1},
+    {"p_phys": float("nan")},
+    {"error_budget": 0},
+    {"error_budget": 1},
+    {"error_budget": float("inf")},
+    {"two_qubit_gate_time_s": 0},
+    {"two_qubit_gate_time_s": -1},
+    {"rounds_per_tgate": 1.5},
+    {"rounds_per_tgate": 0},
+])
+def test_ftqc_estimator_rejects_invalid_inputs(kwargs):
+    inputs = {"num_logical_qubits": 4, "tcount": 20, "p_phys": 0.001}
+    inputs.update(kwargs)
+    with pytest.raises(ValueError):
+        estimate_open_ftqc(**inputs)
+
+
+@pytest.mark.parametrize("num_factories", [-1, 1.5, True, 0])
+def test_ftqc_factory_estimator_rejects_invalid_factory_counts(num_factories):
+    with pytest.raises(ValueError, match="num_factories"):
+        estimate_open_ftqc_with_factories(4, 20, 0.001, num_factories=num_factories)
+
+
+def test_ftqc_factory_estimator_allows_zero_factories_without_t_gates():
+    result = estimate_open_ftqc_with_factories(4, 0, 0.001, num_factories=1)
+    assert result["feasible"] and result["physicalQubitsForFactories"] == 0
 
 
 def test_above_threshold_hardware_reports_gap_not_keyerror(circuit, monkeypatch):

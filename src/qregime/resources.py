@@ -28,6 +28,7 @@ vendor.
 import functools
 import json
 import math
+from numbers import Integral, Real
 import os
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -39,6 +40,44 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 #   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, medicion p): iones atrapados
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
+
+
+def _estimator_inputs(num_logical_qubits, tcount, p_phys, error_budget,
+                      two_qubit_gate_time_s, rounds_per_tgate=None):
+    """Validate and normalize the shared inputs to the resource estimators."""
+    if isinstance(num_logical_qubits, bool) or not isinstance(num_logical_qubits, Integral) \
+            or num_logical_qubits <= 0:
+        raise ValueError("num_logical_qubits must be a positive integer")
+    if isinstance(tcount, bool) or not isinstance(tcount, Integral) or tcount < 0:
+        raise ValueError("tcount must be a non-negative integer")
+    if rounds_per_tgate is not None and (
+            isinstance(rounds_per_tgate, bool) or not isinstance(rounds_per_tgate, Integral)
+            or rounds_per_tgate <= 0):
+        raise ValueError("rounds_per_tgate must be a positive integer")
+
+    def finite_real(name, value):
+        if isinstance(value, bool) or not isinstance(value, Real):
+            raise ValueError(f"{name} must be a finite number")
+        try:
+            value = float(value)
+        except (OverflowError, ValueError):
+            raise ValueError(f"{name} must be a finite number") from None
+        if not math.isfinite(value):
+            raise ValueError(f"{name} must be a finite number")
+        return value
+
+    p_phys = finite_real("p_phys", p_phys)
+    if not 0.0 <= p_phys <= 1.0:
+        raise ValueError("p_phys must be in [0, 1]")
+    error_budget = finite_real("error_budget", error_budget)
+    if not 0.0 < error_budget < 1.0:
+        raise ValueError("error_budget must be in (0, 1)")
+    two_qubit_gate_time_s = finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
+    if two_qubit_gate_time_s <= 0.0:
+        raise ValueError("two_qubit_gate_time_s must be positive")
+    return (int(num_logical_qubits), int(tcount), p_phys, error_budget,
+            two_qubit_gate_time_s,
+            None if rounds_per_tgate is None else int(rounds_per_tgate))
 
 
 @functools.cache
@@ -120,10 +159,11 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     ahorro de reuso -- limitada, eso si, a la parte que este estimador
     modela (qubits de datos), no a la parte que le falta (fabricas).
     """
+    (num_logical_qubits, tcount, p_phys, error_budget,
+     two_qubit_gate_time_s, rounds_per_tgate) = _estimator_inputs(
+         num_logical_qubits, tcount, p_phys, error_budget,
+         two_qubit_gate_time_s, rounds_per_tgate)
     fit = _load_fit(noise_model)
-
-    if tcount < 0:
-        raise ValueError("tcount debe ser >= 0")
     # tcount == 0 (circuito Clifford): no hay compuertas T que repartan el
     # presupuesto ni que marquen el tiempo. Se modela como UNA operacion
     # logica (cota minima, declarada en `assumptions`) en vez de fallar.
@@ -259,6 +299,12 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     ahorro medido solo sobre qubits de datos -- se cuantifica exactamente
     mas abajo con shor_like_sequential.qasm.
     """
+    if isinstance(num_factories, bool) or not isinstance(num_factories, Integral) \
+            or num_factories < 0:
+        raise ValueError("num_factories must be a non-negative integer")
+    num_factories = int(num_factories)
+    if tcount > 0 and num_factories == 0:
+        raise ValueError("num_factories must be positive when tcount is non-zero")
     base = estimate_open_ftqc(num_logical_qubits, tcount, p_phys, error_budget,
                                two_qubit_gate_time_s, rounds_per_tgate, verbose=False,
                                noise_model=noise_model)
@@ -305,6 +351,16 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
     que permite despues distinguir una ventaja de hardware real de una
     diferencia que podria explicarse por la incertidumbre del propio ajuste.
     """
+    (num_logical_qubits, tcount, p_phys, error_budget, _, _) = _estimator_inputs(
+        num_logical_qubits, tcount, p_phys, error_budget, 50e-9)
+    if isinstance(n_sigma, bool) or not isinstance(n_sigma, Real):
+        raise ValueError("n_sigma must be a finite non-negative number")
+    try:
+        n_sigma = float(n_sigma)
+    except (OverflowError, ValueError):
+        raise ValueError("n_sigma must be a finite non-negative number") from None
+    if not math.isfinite(n_sigma) or n_sigma < 0:
+        raise ValueError("n_sigma must be a finite non-negative number")
     fit = _load_fit(noise_model)
     band = {}
     # p_th mas alto = umbral mas holgado = menor d = optimista (antes las
