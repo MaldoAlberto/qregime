@@ -377,3 +377,27 @@ def test_broad_output_uses_mirror_metric():
     assert r["success_fraction_readout_mitigated"] == pytest.approx(math.sqrt(r["mirror_success"]))
     ideal = K.success_fraction(C.parse(text), _noiseless())
     assert ideal["success_fraction"] == pytest.approx(1.0)
+
+
+def test_mirror_readout_uses_zero_to_one_error_only():
+    circ = C.parse(HEADER + "qreg q[2];\nh q[0];\nh q[1];\n")
+    cal = _noiseless(num_qubits=2, connectivity="all_to_all",
+                     readout={"p01": [0.1, 0.2], "p10": [0.3, 0.4]})
+
+    result = K.success_fraction(circ, cal)
+
+    assert result["metric"] == "mirror"
+    assert result["success_fraction_readout_mitigated"] == pytest.approx(1.0)
+    assert result["success_fraction"] == pytest.approx((1 - 0.1) * (1 - 0.2))
+
+
+def test_zsx_pi_rotation_counts_its_native_pulse_cost():
+    x = np.array([[0, 1], [1, 0]], dtype=complex)
+    zsx = _noiseless()
+    one_pi_pulse = K.load({
+        "schema": K.SCHEMA, "name": "native-x", "num_qubits": 1,
+        "single_qubit": {"decomposition": "zsx", "pi_rotation_pulses": 1},
+    })
+
+    assert K._pulses(zsx, x) == 2
+    assert K._pulses(one_pi_pulse, x) == 1

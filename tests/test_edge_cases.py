@@ -86,3 +86,31 @@ def test_ftqc_noise_band_near_threshold_is_open_ended():
     assert band["near_threshold"] is True
     assert band["feasible_models"] == ["toy"]
     assert band["max_qubits"] is None  # unbounded: some model finds FTQC infeasible
+
+
+def test_synthesis_error_is_reserved_from_qec_budgets(monkeypatch):
+    calls = {}
+    monkeypatch.setattr("qregime.regime.treewidth_simulability_certificate",
+                        lambda *a, **k: {"best_treewidth_upper_bound": 100})
+
+    def fake_ftqc(**kwargs):
+        calls["ftqc_error_budget"] = kwargs["error_budget"]
+        return {"feasible": False, "reason": "test"}
+
+    def fake_partial(**kwargs):
+        calls["partial_target"] = kwargs["reliability_target"]
+        return {"feasible": False, "best_attempt": {"reliability": 0.4}}
+
+    monkeypatch.setattr("qregime.regime.estimate_open_ftqc_with_factories", fake_ftqc)
+    monkeypatch.setattr("qregime.regime.sweep_partial_qec", fake_partial)
+    result = decide_regime_formal(
+        "unused.qasm", tcount=10, num_qubits=2, p_phys=1e-3,
+        qem_success_fraction=0.0, reliability_target=0.5,
+        physical_qubit_budget=100, profile={"final_state_entanglement_fraction": 1.0},
+        circuit=object(), synthesis_failure_bound=2e-3)
+
+    assert calls["ftqc_error_budget"] == pytest.approx(8e-3)
+    assert calls["partial_target"] == pytest.approx(0.502)
+    attempt = result["gap_report"]["qec_parcial_mejor_intento"]
+    assert attempt["logical_reliability"] == pytest.approx(0.4)
+    assert attempt["reliability"] == pytest.approx(0.398)

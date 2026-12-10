@@ -25,6 +25,7 @@ from ._qasm import load_pyzx
 from .hypergraph import CircuitHypergraph, resource_report
 from .qcp_tracker import run_tracker
 from .sparsifiability import spectral_sparsifiability
+from .synthesis import classify_non_clifford
 
 
 _PARAMETRIZED_TWO_QUBIT_GATES = {"rzz", "crz", "cp", "rxx", "ryy", "cu1", "cry", "crx"}
@@ -295,10 +296,17 @@ def profile_circuit_and_parse(qasm_path: str, n_pcm_probe: int = 4):
     # reemplaza la regla de arbol de decision anterior (43-47% LOFO)
     sparsifiability = spectral_sparsifiability(ig, tol=0.20, max_frac=0.9)
 
+    # "tcount" is pyzx's count: one per non-Clifford phase. A fault-tolerant
+    # estimate needs the T gates after synthesizing the arbitrary rotations
+    # (see qregime.synthesis), so the split is kept here too.
+    non_clifford = classify_non_clifford(circuit)
+
     return {
         "num_qubits": metrics["num_qubits"],
         "num_gates": metrics["num_gates"],
         "tcount": metrics["tcount"],
+        "exact_tcount": non_clifford["exact_t"],
+        "rotation_count": non_clifford["rotations"],
         "two_qubit_count": metrics["two_qubit_count"],
         "avg_degree": avg_degree,
         "max_degree": max_degree,

@@ -1,5 +1,6 @@
 """Public API behaviour, pinned to numbers reported in the paper."""
 import qregime
+import pytest
 
 
 def test_profile_has_core_fields(circuit):
@@ -14,6 +15,19 @@ def test_recommendations_use_english_keys(circuit):
     recs = qregime.recommend(circuit("qft10"))
     assert "zx_calculus_tcount_reduction" in recs
     assert all({"recommended", "reason"} <= set(v) for v in recs.values())
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"reliability_target": -0.1},
+    {"reliability_target": 1.1},
+    {"reliability_target": float("nan")},
+    {"qem_success_fraction": -0.1},
+    {"qem_success_fraction": 1.1},
+    {"qem_success_fraction": float("inf")},
+])
+def test_decide_rejects_invalid_probability_inputs(kwargs):
+    with pytest.raises(ValueError, match=r"probability in \[0, 1\]"):
+        qregime.decide_regime("unused.qasm", **kwargs)
 
 
 def test_ftqc_estimate_matches_paper():
@@ -35,6 +49,30 @@ def test_best_within_budget_matches_paper_table():
     assert r["cost_physical_qubits"] == 2646
     assert abs(r["reliability"] - 0.597) < 0.01
     assert r["confidence_quartile"] == 3
+
+
+def test_best_within_budget_deducts_synthesis_bound(monkeypatch):
+    from qregime import api
+
+    monkeypatch.setattr(api, "best_feasible_within_hard_budget", lambda **kwargs: {
+        "realizable": True, "chosen_d": 5, "cost_qubits": 100,
+        "reliability": 0.8,
+    })
+
+    result = qregime.best_within_budget(
+        2, 10, 0.001, 100, synthesis_failure_bound=0.1)
+
+    assert result["logical_reliability"] == 0.8
+    assert result["reliability"] == pytest.approx(0.7)
+    assert result["synthesis_failure_bound"] == 0.1
+    assert result["confidence_quartile"] == 3
+
+
+@pytest.mark.parametrize("bound", [-0.1, 1.0, float("nan"), float("inf")])
+def test_best_within_budget_rejects_invalid_synthesis_bound(bound):
+    with pytest.raises(ValueError, match="synthesis_failure_bound"):
+        qregime.best_within_budget(2, 10, 0.001, 100,
+                                   synthesis_failure_bound=bound)
 
 
 def test_above_threshold_is_reported_not_forced():
