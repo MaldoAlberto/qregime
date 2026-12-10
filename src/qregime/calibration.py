@@ -467,6 +467,14 @@ def compile_to_device(circ, cal: Calibration, layout: Optional[list] = None) -> 
                 per_qubit[q] += 1
         layout, _ = _choose_layout(cal, n, pairs, ops_per_qubit=per_qubit)
     physical = list(layout)
+    if len(physical) != n:
+        raise ValueError(f"layout must contain exactly {n} physical qubit indices")
+    if any(isinstance(q, bool) or not isinstance(q, Integral) for q in physical):
+        raise ValueError("layout entries must be integer physical qubit indices")
+    if len(set(physical)) != n:
+        raise ValueError("layout physical qubit indices must be distinct")
+    if any(q < 0 or q >= cal.num_qubits for q in physical):
+        raise ValueError(f"layout indices must be in [0, {cal.num_qubits})")
     pos = list(range(n))                  # logical -> slot
     occupant = list(range(n))             # slot -> logical
     if cal.all_to_all:

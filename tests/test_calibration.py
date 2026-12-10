@@ -75,6 +75,20 @@ def test_layout_avoids_bad_qubits():
     assert r["success_fraction"] == pytest.approx(1.0)
 
 
+@pytest.mark.parametrize("layout", [
+    [0, 0],       # two logical qubits cannot share one physical qubit
+    [0],          # one entry per logical qubit is required
+    [0, 999],     # physical index must exist on the device
+    [-1, 1],      # negative indices are not valid physical qubits
+    [0, True],    # bool is an int subclass, but not a qubit index
+    [0, 1.0],     # reject values that would otherwise be silently coerced
+])
+def test_manual_layout_is_validated(layout):
+    circ = C.parse(HEADER + "qreg q[2];\nx q[0];\ncx q[0],q[1];\n")
+    with pytest.raises(ValueError, match="layout"):
+        K.success_fraction(circ, "quantinuum_h2_2", layout=layout)
+
+
 def test_memory_error_per_layer_matches_dephasing():
     m = 0.01
     cal = K.load({"schema": K.SCHEMA, "name": "mem", "num_qubits": 1,
