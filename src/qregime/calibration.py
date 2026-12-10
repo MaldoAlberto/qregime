@@ -42,6 +42,7 @@ import json
 import math
 import os
 from functools import lru_cache
+from numbers import Integral, Real
 from typing import Optional, Union
 
 import numpy as np
@@ -106,72 +107,178 @@ def load(spec: Union[str, dict, "Calibration"]) -> "Calibration":
     return _load_file(os.path.abspath(path))
 
 
-def _per_qubit(value, n, name, default=0.0):
+def _calibration_number(value, name, allow_positive_infinity=False):
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise ValueError(f"calibration {name} must be a number")
+    number = float(value)
+    if math.isnan(number) or (not math.isfinite(number) and
+                              not (allow_positive_infinity and number == math.inf)):
+        raise ValueError(f"calibration {name} must be finite")
+    return number
+
+
+def _probability(value, name):
+    number = _calibration_number(value, name)
+    if not 0.0 <= number <= 1.0:
+        raise ValueError(f"calibration {name} must be in [0, 1]")
+    return number
+
+
+def _duration(value, name):
+    number = _calibration_number(value, name)
+    if number < 0.0:
+        raise ValueError(f"calibration {name} must be non-negative")
+    return number
+
+
+def _time_constant(value, name):
+    number = _calibration_number(value, name, allow_positive_infinity=True)
+    if number <= 0.0:
+        raise ValueError(f"calibration {name} must be positive")
+    return number
+
+
+def _qubit_index(value, n, name):
+    if isinstance(value, bool) or not isinstance(value, Integral):
+        raise ValueError(f"calibration {name} must contain integer qubit indices")
+    index = int(value)
+    if not 0 <= index < n:
+        raise ValueError(f"calibration {name} qubit index {index} is outside [0, {n})")
+    return index
+
+
+def _section(data, name):
+    section = data.get(name, {})
+    if not isinstance(section, dict):
+        raise ValueError(f"calibration {name} must be an object")
+    return section
+
+
+def _per_qubit(value, n, name, default=0.0, validate=_probability):
     if value is None:
         return [default] * n
-    if isinstance(value, (int, float)):
-        return [float(value)] * n
-    if len(value) != n:
-        raise ValueError(f"calibration {name}: expected {n} values, got {len(value)}")
-    return [float(v) if v is not None else default for v in value]
+    if isinstance(value, Real) and not isinstance(value, bool):
+        return [validate(value, name)] * n
+    if isinstance(value, (str, bytes)):
+        raise ValueError(f"calibration {name} must be a number or a sequence of numbers")
+    try:
+        size = len(value)
+    except TypeError:
+        raise ValueError(f"calibration {name} must be a number or a sequence of numbers") from None
+    if size != n:
+        raise ValueError(f"calibration {name}: expected {n} values, got {size}")
+    return [default if item is None else validate(item, name) for item in value]
 
 
 class Calibration:
     """A validated ``qregime-calibration/1`` document."""
 
     def __init__(self, data: dict):
+        if not isinstance(data, dict):
+            raise ValueError("calibration must be a JSON object")
         if data.get("schema") != SCHEMA:
             raise ValueError(f"calibration schema must be {SCHEMA!r}")
         self.data = data
         self.name = data.get("name", "unnamed")
         self.source = data.get("source", "")
-        n = self.num_qubits = int(data["num_qubits"])
+        n_value = data.get("num_qubits")
+        if isinstance(n_value, bool) or not isinstance(n_value, Integral) or n_value <= 0:
+            raise ValueError("calibration num_qubits must be a positive integer")
+        n = self.num_qubits = int(n_value)
         conn = data.get("connectivity", "all_to_all")
-        self.all_to_all = conn == "all_to_all"
-        self.edges = set() if self.all_to_all else {tuple(sorted(map(int, e))) for e in conn}
+        if isinstance(conn, str) and conn == "all_to_all":
+            self.all_to_all, self.edges = True, set()
+        else:
+            if not isinstance(conn, (list, tuple)):
+                raise ValueError("calibration connectivity must be 'all_to_all' or a list of pairs")
+            edges = set()
+            for edge in conn:
+                if not isinstance(edge, (list, tuple)) or len(edge) != 2:
+                    raise ValueError("calibration connectivity entries must be pairs")
+                a = _qubit_index(edge[0], n, "connectivity")
+                b = _qubit_index(edge[1], n, "connectivity")
+                if a == b:
+                    raise ValueError("calibration connectivity cannot contain self-couplings")
+                pair = (min(a, b), max(a, b))
+                if pair in edges:
+                    raise ValueError(f"calibration connectivity contains duplicate pair {pair}")
+                edges.add(pair)
+            self.all_to_all, self.edges = False, edges
 
-        sq = data.get("single_qubit", {})
+        sq = _section(data, "single_qubit")
         self.sq_error = _per_qubit(sq.get("error"), n, "single_qubit.error")
-        self.sq_duration = _per_qubit(sq.get("duration"), n, "single_qubit.duration")
+        self.sq_duration = _per_qubit(sq.get("duration"), n, "single_qubit.duration",
+                                      validate=_duration)
         self.decomposition = sq.get("decomposition", "arbitrary")
         if self.decomposition not in ("arbitrary", "zsx"):
             raise ValueError("single_qubit.decomposition must be 'arbitrary' or 'zsx'")
         default_pi_pulses = 2 if self.decomposition == "zsx" else 1
-        self.pi_rotation_pulses = int(sq.get("pi_rotation_pulses", default_pi_pulses))
+        pulses = sq.get("pi_rotation_pulses", default_pi_pulses)
+        if isinstance(pulses, bool) or not isinstance(pulses, Integral):
+            raise ValueError("single_qubit.pi_rotation_pulses must be an integer")
+        self.pi_rotation_pulses = int(pulses)
         if self.pi_rotation_pulses not in (1, 2):
             raise ValueError("single_qubit.pi_rotation_pulses must be 1 or 2")
 
-        tq = data.get("two_qubit", {})
+        tq = _section(data, "two_qubit")
         self.native = tq.get("native", "cx")
         if self.native not in ("cx", "cz", "rzz"):
             raise ValueError("two_qubit.native must be 'cx', 'cz' or 'rzz'")
-        self.tq_default = (float(tq.get("error", 0.0)), float(tq.get("duration", 0.0)))
+        self.tq_default = (_probability(tq.get("error", 0.0), "two_qubit.error"),
+                           _duration(tq.get("duration", 0.0), "two_qubit.duration"))
         self.tq_pairs = {}
         self.coherent_2q = {}   # (a, b) -> 4x4 coherent error after each native gate
-        for key, v in tq.get("pairs", {}).items():
-            a, b = sorted(int(x) for x in key.split(","))
-            self.tq_pairs[(a, b)] = (float(v.get("error", self.tq_default[0])),
-                                     float(v.get("duration", self.tq_default[1])))
-            theta = float(v.get("swap_angle", 0.0))
-            phi = float(v.get("conditional_phase", 0.0))
+        pairs = tq.get("pairs", {})
+        if not isinstance(pairs, dict):
+            raise ValueError("calibration two_qubit.pairs must be an object")
+        for key, values in pairs.items():
+            if not isinstance(key, str) or len(key.split(",")) != 2:
+                raise ValueError(f"invalid calibration two_qubit pair {key!r}")
+            try:
+                a, b = (_qubit_index(int(part.strip()), n, "two_qubit.pairs")
+                        for part in key.split(","))
+            except ValueError as error:
+                raise ValueError(f"invalid calibration two_qubit pair {key!r}: {error}") from None
+            if a == b:
+                raise ValueError(f"calibration two_qubit pair {key!r} must use distinct qubits")
+            pair = (min(a, b), max(a, b))
+            if not self.all_to_all and pair not in self.edges:
+                raise ValueError(f"calibration two_qubit pair {pair} is not in connectivity")
+            if pair in self.tq_pairs:
+                raise ValueError(f"duplicate calibration two_qubit pair {pair}")
+            if not isinstance(values, dict):
+                raise ValueError(f"calibration two_qubit pair {key!r} must be an object")
+            self.tq_pairs[pair] = (
+                _probability(values.get("error", self.tq_default[0]), "two_qubit.pairs.error"),
+                _duration(values.get("duration", self.tq_default[1]), "two_qubit.pairs.duration"),
+            )
+            theta = _calibration_number(values.get("swap_angle", 0.0),
+                                        "two_qubit.pairs.swap_angle")
+            phi = _calibration_number(values.get("conditional_phase", 0.0),
+                                      "two_qubit.pairs.conditional_phase")
             if theta or phi:
-                self.coherent_2q[(a, b)] = fsim_matrix(theta, phi)
-        self.zz_overrotation = float(tq.get("zz_overrotation", 0.0))
+                self.coherent_2q[pair] = fsim_matrix(theta, phi)
+        self.zz_overrotation = _calibration_number(tq.get("zz_overrotation", 0.0),
+                                                   "two_qubit.zz_overrotation")
 
-        ro = data.get("readout", {})
+        ro = _section(data, "readout")
         self.p01 = _per_qubit(ro.get("p01"), n, "readout.p01")
         self.p10 = _per_qubit(ro.get("p10"), n, "readout.p10")
 
-        idle = data.get("idle", {})
+        idle = _section(data, "idle")
         if "memory_error_per_layer" in idle:
-            m = float(idle["memory_error_per_layer"])
+            m = _probability(idle["memory_error_per_layer"], "idle.memory_error_per_layer")
+            if m >= 0.5:
+                raise ValueError("calibration idle.memory_error_per_layer must be below 0.5")
             # dephasing with probability m per layer: coherence x (1 - 2m) per layer
-            t2 = -1.0 / math.log(1 - 2 * m) if m > 0 else math.inf
+            t2 = -1.0 / math.log1p(-2 * m) if m > 0 else math.inf
             self.t1 = [math.inf] * n
             self.t2 = [t2] * n
         else:
-            self.t1 = _per_qubit(idle.get("t1"), n, "idle.t1", default=math.inf)
-            self.t2 = _per_qubit(idle.get("t2"), n, "idle.t2", default=math.inf)
+            self.t1 = _per_qubit(idle.get("t1"), n, "idle.t1", default=math.inf,
+                                 validate=_time_constant)
+            self.t2 = _per_qubit(idle.get("t2"), n, "idle.t2", default=math.inf,
+                                 validate=_time_constant)
 
     def two_qubit(self, a: int, b: int):
         pair = (min(a, b), max(a, b))

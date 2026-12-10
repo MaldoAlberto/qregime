@@ -81,26 +81,36 @@ _FUNCS = {"sin": math.sin, "cos": math.cos, "tan": math.tan, "exp": math.exp,
 
 def _evaluate(expr, env: dict) -> float:
     kind = expr[0]
-    if kind == "num":
-        return expr[1]
-    if kind == "var":
-        if expr[1] not in env:
-            raise QASMError(f"unknown parameter {expr[1]!r}")
-        return env[expr[1]]
-    if kind == "neg":
-        return -_evaluate(expr[1], env)
-    if kind == "call":
-        return _FUNCS[expr[1]](_evaluate(expr[2], env))
-    a, b = _evaluate(expr[1], env), _evaluate(expr[2], env)
-    if kind == "+":
-        return a + b
-    if kind == "-":
-        return a - b
-    if kind == "*":
-        return a * b
-    if kind == "/":
-        return a / b
-    return a ** b  # "^"
+    try:
+        if kind == "num":
+            value = expr[1]
+        elif kind == "var":
+            if expr[1] not in env:
+                raise QASMError(f"unknown parameter {expr[1]!r}")
+            value = env[expr[1]]
+        elif kind == "neg":
+            value = -_evaluate(expr[1], env)
+        elif kind == "call":
+            value = _FUNCS[expr[1]](_evaluate(expr[2], env))
+        else:
+            a, b = _evaluate(expr[1], env), _evaluate(expr[2], env)
+            if kind == "+":
+                value = a + b
+            elif kind == "-":
+                value = a - b
+            elif kind == "*":
+                value = a * b
+            elif kind == "/":
+                value = a / b
+            else:
+                value = a ** b  # "^"
+    except QASMError:
+        raise
+    except (ArithmeticError, ValueError) as error:
+        raise QASMError(f"invalid parameter expression: {error}") from None
+    if not math.isfinite(value):
+        raise QASMError("parameter expression must be finite")
+    return value
 
 
 # --------------------------------------------------------------------------
@@ -466,7 +476,10 @@ class _Parser:
         if (len(exprs), len(args)) != expected:
             self._error(f"gate {name!r} takes {expected[0]} parameters and {expected[1]} "
                         f"qubits, got {len(exprs)} and {len(args)}", tok)
-        params = tuple(_evaluate(e, {"pi": math.pi}) for e in exprs)
+        try:
+            params = tuple(_evaluate(e, {"pi": math.pi}) for e in exprs)
+        except QASMError as error:
+            self._error(str(error), tok)
         sid = len(self.statements)
         for qubits in self._broadcast(args):
             if len(set(qubits)) != len(qubits):

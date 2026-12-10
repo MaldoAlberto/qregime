@@ -92,6 +92,39 @@ def test_schema_is_checked():
         K.load("no_such_device")
 
 
+@pytest.mark.parametrize("section, field, value, message", [
+    ("readout", "p01", [-0.5], "readout.p01"),
+    ("readout", "p10", [1.01], "readout.p10"),
+    ("single_qubit", "error", math.nan, "single_qubit.error"),
+    ("two_qubit", "error", math.inf, "two_qubit.error"),
+    ("two_qubit", "duration", -1.0, "two_qubit.duration"),
+    ("idle", "t1", [0.0], "idle.t1"),
+    ("idle", "t2", [math.nan], "idle.t2"),
+])
+def test_invalid_calibration_values_are_rejected(section, field, value, message):
+    calibration = {"schema": K.SCHEMA, "num_qubits": 1,
+                   section: {field: value}}
+
+    with pytest.raises(ValueError, match=message):
+        K.load(calibration)
+
+
+def test_invalid_calibration_connectivity_is_rejected():
+    with pytest.raises(ValueError, match="outside"):
+        K.load({"schema": K.SCHEMA, "num_qubits": 1, "connectivity": [[0, 1]]})
+    with pytest.raises(ValueError, match="positive integer"):
+        K.load({"schema": K.SCHEMA, "num_qubits": 0})
+
+
+def test_success_fraction_rejects_invalid_readout_rate():
+    circuit = C.parse(HEADER + "qreg q[1];\n")
+    invalid = {"schema": K.SCHEMA, "num_qubits": 1,
+               "readout": {"p01": [-0.5]}}
+
+    with pytest.raises(ValueError, match="readout.p01"):
+        K.success_fraction(circuit, invalid)
+
+
 def test_bundled_calibrations_load():
     assert {"ibm_torino", "quantinuum_h2_2"} <= set(K.available())
     torino = K.load("ibm_torino")

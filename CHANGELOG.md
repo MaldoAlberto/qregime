@@ -16,6 +16,7 @@ Changes for each qregime version are listed here.
 - CLI budget reliability now includes the synthesis error bound.
 - Mirror readout reliability now handles per-qubit calibration rates correctly.
 - OpenQASM input validation rejects non-finite gate parameters.
+- Calibration loading rejects invalid probabilities, durations, qubit indices, and time constants.
 
 ### Limitations
 

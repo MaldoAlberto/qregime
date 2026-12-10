@@ -45,6 +45,22 @@ def test_errors_are_explicit(bad, message):
         C.parse(HEADER + bad)
 
 
+@pytest.mark.parametrize("parameter", ["1e999", "1e308*1e308", "exp(1000)", "1/0"])
+def test_non_finite_or_invalid_gate_parameters_are_rejected(parameter):
+    text = HEADER + f"qreg q[1];\nu({parameter}, 0, 0) q[0];\n"
+
+    with pytest.raises(C.QASMError):
+        C.parse(text)
+
+
+def test_non_finite_parameter_in_custom_gate_is_rejected_on_expansion():
+    text = HEADER + "gate large(a) q { u(exp(a), 0, 0) q; }\nqreg q[1];\nlarge(1000) q[0];\n"
+    circuit = C.parse(text)
+
+    with pytest.raises(C.QASMError, match="invalid parameter expression"):
+        circuit.basis_ops()
+
+
 def test_strip_final_measurements():
     text = HEADER + "qreg q[2];\ncreg c[2];\nh q[0];\nbarrier q;\ncx q[0],q[1];\nmeasure q -> c;\n"
     stripped = C.strip_final_measurements(C.parse(text))
