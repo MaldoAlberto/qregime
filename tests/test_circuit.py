@@ -45,12 +45,26 @@ def test_errors_are_explicit(bad, message):
         C.parse(HEADER + bad)
 
 
-@pytest.mark.parametrize("parameter", ["1e999", "1e308*1e308", "exp(1000)", "1/0"])
+@pytest.mark.parametrize("parameter", [
+    "1e999", "1e308*1e308", "exp(1000)", "1/0", "(-1)^(1/2)",
+])
 def test_non_finite_or_invalid_gate_parameters_are_rejected(parameter):
     text = HEADER + f"qreg q[1];\nu({parameter}, 0, 0) q[0];\n"
 
     with pytest.raises(C.QASMError):
         C.parse(text)
+
+
+@pytest.mark.parametrize("declarations", [
+    "qreg q[0];",
+    "creg c[0];",
+    "qreg q[1]; qreg q[1];",
+    "creg c[1]; creg c[1];",
+    "qreg r[1]; creg r[1];",
+])
+def test_register_declarations_require_positive_sizes_and_unique_names(declarations):
+    with pytest.raises(C.QASMError):
+        C.parse(HEADER + declarations)
 
 
 def test_non_finite_parameter_in_custom_gate_is_rejected_on_expansion():

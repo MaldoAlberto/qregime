@@ -108,8 +108,8 @@ def _evaluate(expr, env: dict) -> float:
         raise
     except (ArithmeticError, ValueError) as error:
         raise QASMError(f"invalid parameter expression: {error}") from None
-    if not math.isfinite(value):
-        raise QASMError("parameter expression must be finite")
+    if isinstance(value, complex) or not math.isfinite(value):
+        raise QASMError("parameter expression must be a finite real number")
     return value
 
 
@@ -359,9 +359,15 @@ class _Parser:
             return "include"
         if word in ("qreg", "creg"):
             self._next()
+            name_tok = self._peek()
             name = self._ident()
+            if name in self.qregs or name in self.cregs:
+                self._error(f"register {name!r} is already declared", name_tok)
             self._expect("[")
+            size_tok = self._peek()
             size = self._int()
+            if size <= 0:
+                self._error("register size must be a positive integer", size_tok)
             self._expect("]")
             self._expect(";")
             if word == "qreg":
