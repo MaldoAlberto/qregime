@@ -38,6 +38,20 @@ def test_edge_cases():
         zne_sampling_cost(0.5, precision=0)
 
 
+@pytest.mark.parametrize("scale_factors", [
+    (), (1,), (1, 1), (1, 2, 2), (0.5, 2), (1, float("nan")), (1, float("inf")),
+])
+def test_zne_sampling_cost_rejects_invalid_scale_factors(scale_factors):
+    with pytest.raises(ValueError, match="scale_factors"):
+        zne_sampling_cost(0.5, scale_factors=scale_factors)
+
+
+@pytest.mark.parametrize("precision", [float("nan"), float("inf"), True])
+def test_zne_sampling_cost_rejects_nonfinite_or_boolean_precision(precision):
+    with pytest.raises(ValueError, match="precision"):
+        zne_sampling_cost(0.5, precision=precision)
+
+
 def test_matches_mitiq_measured_spread():
     """Predicted std at 10,000 shots vs. ExpFactory spread over 20 repeats
     (docs/qregime_to_mitiq.json). 20 repeats leave ~16% uncertainty on a std."""
@@ -99,6 +113,41 @@ def test_simulate_zne_unavailable_reasons(tmp_path):
     text = HEADER + "qreg q[3];\nh q;\n"
     path.write_text(text)
     assert "concentrated output" in simulate_zne(str(path))["reason"]
+
+
+@pytest.mark.parametrize("scale_factors", [
+    (), (1,), (1, 1), (1, 2, 2), (0.5, 2), (1, float("nan")),
+    (1, float("inf")), (1, True),
+])
+def test_simulate_zne_rejects_invalid_scale_factors(tmp_path, scale_factors):
+    from qregime.mitigation import simulate_zne
+
+    with pytest.raises(ValueError, match="scale_factors"):
+        simulate_zne(_mirror_qasm(tmp_path), "quantinuum_h2_2",
+                     scale_factors=scale_factors)
+
+
+@pytest.mark.parametrize("precision", [0, -0.1, 1, float("nan"), float("inf"), True])
+def test_simulate_zne_rejects_invalid_precision(tmp_path, precision):
+    from qregime.mitigation import simulate_zne
+
+    with pytest.raises(ValueError, match="precision"):
+        simulate_zne(_mirror_qasm(tmp_path), "quantinuum_h2_2", precision=precision)
+
+
+@pytest.mark.parametrize("max_shots", [0, -1, 1.5, True])
+def test_simulate_zne_rejects_invalid_max_shots(tmp_path, max_shots):
+    from qregime.mitigation import simulate_zne
+
+    with pytest.raises(ValueError, match="max_shots"):
+        simulate_zne(_mirror_qasm(tmp_path), "quantinuum_h2_2", max_shots=max_shots)
+
+
+def test_zne_values_rejects_duplicate_scales_before_simulating(tmp_path):
+    from qregime.calibration import zne_values
+
+    with pytest.raises(ValueError, match="scale_factors"):
+        zne_values(_mirror_qasm(tmp_path), "quantinuum_h2_2", scale_factors=(1, 1))
 
 
 @pytest.mark.parametrize("device", ["ibm_torino", "quantinuum_h2_2"])
