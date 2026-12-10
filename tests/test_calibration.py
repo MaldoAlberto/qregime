@@ -97,6 +97,7 @@ def test_schema_is_checked():
     ("readout", "p10", [1.01], "readout.p10"),
     ("single_qubit", "error", math.nan, "single_qubit.error"),
     ("two_qubit", "error", math.inf, "two_qubit.error"),
+    ("two_qubit", "error", 10 ** 400, "two_qubit.error"),
     ("two_qubit", "duration", -1.0, "two_qubit.duration"),
     ("idle", "t1", [0.0], "idle.t1"),
     ("idle", "t2", [math.nan], "idle.t2"),

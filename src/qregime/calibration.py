@@ -110,7 +110,10 @@ def load(spec: Union[str, dict, "Calibration"]) -> "Calibration":
 def _calibration_number(value, name, allow_positive_infinity=False):
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"calibration {name} must be a number")
-    number = float(value)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError):
+        raise ValueError(f"calibration {name} must be finite") from None
     if math.isnan(number) or (not math.isfinite(number) and
                               not (allow_positive_infinity and number == math.inf)):
         raise ValueError(f"calibration {name} must be finite")
