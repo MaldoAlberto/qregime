@@ -95,7 +95,8 @@ interpret it:
 
 - tool name and version;
 - original metric name and value/unit;
-- normalized metric name and value/unit, if normalization is valid;
+- normalized metric name and value/unit, if normalization is valid, plus the
+  conversion method and its assumptions;
 - relevant input parameters and assumptions;
 - source artifact or its digest;
 - timestamp, when supplied by the source.
