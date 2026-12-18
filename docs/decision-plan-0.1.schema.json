@@ -136,10 +136,30 @@
         "metric": { "type": "string", "minLength": 1 },
         "original": { "$ref": "#/$defs/measurement" },
         "normalized": { "$ref": "#/$defs/measurement" },
+        "normalization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "assumptions"],
+          "properties": {
+            "method": { "type": "string", "minLength": 1 },
+            "reference": { "type": ["string", "null"] },
+            "assumptions": { "type": "array", "items": { "type": "string" } }
+          }
+        },
         "source": { "$ref": "#/$defs/source" },
         "assumptions": { "type": "array", "items": { "type": "string" } },
         "uncertainty": { "type": ["string", "null"] }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["normalized"] },
+          "then": { "required": ["normalization"] }
+        },
+        {
+          "if": { "required": ["normalization"] },
+          "then": { "required": ["normalized"] }
+        }
+      ]
     },
     "measurement": {
       "type": "object",
