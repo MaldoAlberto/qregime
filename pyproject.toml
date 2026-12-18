@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qregime"
-version = "0.2.0"
+version = "0.1.0"
 description = "QEM, QEC or FTQC? A validated decision layer that tells you which error-handling regime a quantum circuit needs."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,6 +20,8 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
+    "qiskit>=1.0,<3",
+    "qiskit-aer>=0.14",
     "pyzx>=0.8",
     "networkx>=3.0",
     "numpy>=1.24",
@@ -28,19 +30,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# optional: Qiskit Aer speeds up noisy simulations of 11-20 qubits, and
-# qregime.safe_qasm2_dumps exports Qiskit circuits; the examples use it too
-qiskit = ["qiskit>=1.0,<3", "qiskit-aer>=0.14"]
 qec = ["stim>=1.12", "pymatching>=2.0"]
-deltakit = ["deltakit>=0.10"]
-# --synthesis-method gridsynth: synthesize every rotation instead of the fitted cost
-synthesis = ["pygridsynth>=2.0"]  # examples/deltakit_crosscheck.py
-# export a Qiskit/IBM backend's calibration (research/calibrations/export_qiskit_backend.py)
-ibm = ["qiskit>=1.0,<3", "qiskit-ibm-runtime>=0.30"]
-# export Google calibrations (research/calibrations/export_cirq_google.py)
-google = ["cirq-google>=1.6"]
-# export IQM calibrations (research/calibrations/export_iqm_fake.py)
-iqm = ["iqm-client[qiskit]"]
+deltakit = ["deltakit>=0.10"]  # examples/deltakit_crosscheck.py
 compare = ["qdk", "mitiq"]  # research/comparison/compare_open_tools.py
 notebook = ["jupyter", "matplotlib"]
 dev = ["pytest>=7", "nbclient", "ipykernel", "matplotlib", "jsonschema>=4.18"]
@@ -57,7 +48,7 @@ Issues = "https://github.com/MaldoAlberto/qregime/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-qregime = ["data/*.json", "data/*.inc", "data/calibrations/*.json"]
+qregime = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
