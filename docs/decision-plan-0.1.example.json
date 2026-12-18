@@ -66,7 +66,7 @@
           "evidence": {"class": "model", "reference": null, "details": "Synthetic example; no hardware evidence."},
           "applicability": {"scope": "hardware", "target": "example-device"},
           "conditions": [
-            {"statement": "The hardware profile matches the estimated noise model.", "status": "unknown"}
+            {"statement": "The estimate uses the noise model named by the hardware profile.", "status": "met"}
           ]
         }
       ],
