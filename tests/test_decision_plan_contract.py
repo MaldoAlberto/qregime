@@ -48,3 +48,13 @@ def test_measurement_can_carry_numeric_uncertainty_interval():
     }
 
     _validator().validate(report)
+
+
+def test_non_comparable_routes_cannot_claim_a_break_even_point():
+    report = _example()
+    report["decision"]["comparisons"][0]["break_even"] = {
+        "value": 42,
+        "unit": "microseconds",
+    }
+
+    assert not _validator().is_valid(report)
