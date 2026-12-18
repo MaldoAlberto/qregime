@@ -50,6 +50,21 @@ def test_measurement_can_carry_numeric_uncertainty_interval():
     _validator().validate(report)
 
 
+def test_normalized_estimate_requires_conversion_provenance():
+    report = _example()
+    estimate = report["routes"][0]["estimates"][0]
+    estimate["normalized"] = {"value": 0.995, "unit": "fraction"}
+
+    assert not _validator().is_valid(report)
+
+    estimate["normalization"] = {
+        "method": "identity",
+        "reference": None,
+        "assumptions": [],
+    }
+    _validator().validate(report)
+
+
 def test_non_comparable_routes_cannot_claim_a_break_even_point():
     report = _example()
     report["decision"]["comparisons"][0]["break_even"] = {
