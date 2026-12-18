@@ -1,6 +1,7 @@
 # Decision planner: draft report contract
 
-**Status:** draft for review  
+**Status:** draft for review
+
 **Scope:** pre-execution planning and reporting; no job submission or automatic execution.
 
 ## Purpose
