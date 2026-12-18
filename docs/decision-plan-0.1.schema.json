@@ -32,7 +32,7 @@
     "decision": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["outcome", "rationale"],
+      "required": ["outcome", "chosen_route_id", "rationale"],
       "properties": {
         "outcome": {
           "enum": ["selected", "needs_user_choice", "no_feasible_route", "undetermined"]
@@ -43,7 +43,17 @@
           "type": "array",
           "items": { "$ref": "#/$defs/comparison" }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "outcome": { "const": "selected" } }, "required": ["outcome"] },
+          "then": { "properties": { "chosen_route_id": { "type": "string", "minLength": 1 } } }
+        },
+        {
+          "if": { "properties": { "outcome": { "enum": ["needs_user_choice", "no_feasible_route", "undetermined"] } }, "required": ["outcome"] },
+          "then": { "properties": { "chosen_route_id": { "type": "null" } } }
+        }
+      ]
     }
   },
   "$defs": {
@@ -134,9 +144,24 @@
     "measurement": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["value", "unit"],
+      "required": ["unit"],
+      "anyOf": [
+        { "required": ["value"] },
+        { "required": ["interval"] }
+      ],
       "properties": {
         "value": { "type": ["number", "null"] },
+        "interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lower", "upper"],
+          "properties": {
+            "lower": { "type": "number" },
+            "upper": { "type": "number" },
+            "confidence_level": { "type": "number", "minimum": 0, "maximum": 1 },
+            "method": { "type": "string" }
+          }
+        },
         "unit": { "type": "string", "minLength": 1 }
       }
     },
