@@ -124,8 +124,18 @@ cross-field invariants:
 - every route constraint check refers to a declared constraint;
 - a `selected` decision names a route whose status is `feasible`;
 - `no_feasible_route` has no selected route and no route marked `feasible`;
+- a route is `infeasible` if a required constraint fails, `unknown` if none fail
+  but a required check or input is unknown, and `feasible` only when all
+  required checks pass;
+- a comparable decision refers to existing routes with compatible metric
+  definitions, units, and assumptions;
+- an interval measurement has `lower <= upper`;
 - a break-even value is only emitted for comparable metrics with compatible
   definitions, units, and assumptions.
+
+The JSON Schema enforces the local relationship between decision outcome and
+`chosen_route_id`. Referential checks between arrays and numeric relationships
+remain planner-level validation; JSON Schema alone cannot establish them.
 
 ## Evaluation criteria for the first prototype
 
