@@ -248,7 +248,13 @@
         "status": { "enum": ["comparable", "not_comparable"] },
         "reason": { "type": "string", "minLength": 1 },
         "break_even": { "$ref": "#/$defs/measurement" }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "not_comparable" } }, "required": ["status"] },
+          "then": { "not": { "required": ["break_even"] } }
+        }
+      ]
     }
   }
 }
