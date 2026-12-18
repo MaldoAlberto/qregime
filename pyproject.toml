@@ -34,7 +34,7 @@ qec = ["stim>=1.12", "pymatching>=2.0"]
 deltakit = ["deltakit>=0.10"]  # examples/deltakit_crosscheck.py
 compare = ["qdk", "mitiq"]  # research/comparison/compare_open_tools.py
 notebook = ["jupyter", "matplotlib"]
-dev = ["pytest>=7", "nbclient", "ipykernel", "matplotlib"]
+dev = ["pytest>=7", "nbclient", "ipykernel", "matplotlib", "jsonschema>=4.18"]
 
 [project.scripts]
 qregime = "qregime.cli:main"

@@ -1,0 +1,126 @@
+{
+  "schema_version": "0.1.0-draft",
+  "input": {
+    "circuit": {
+      "format": "openqasm-2",
+      "digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "profile": {
+        "num_qubits": 8,
+        "t_count": 120
+      }
+    },
+    "hardware_profiles": ["example-device"]
+  },
+  "constraints": [
+    {
+      "id": "reliability-target",
+      "metric": "success_probability",
+      "operator": "gte",
+      "limit": 0.99,
+      "unit": "fraction"
+    },
+    {
+      "id": "qubit-limit",
+      "metric": "physical_qubits",
+      "operator": "lte",
+      "limit": 1000,
+      "unit": "qubits"
+    }
+  ],
+  "routes": [
+    {
+      "id": "qem-example",
+      "kind": "QEM",
+      "status": "feasible",
+      "stages": [
+        {"order": 0, "purpose": "parameter optimization", "resource": "cpu"},
+        {"order": 1, "purpose": "quantum circuit execution", "resource": "qpu", "tool": "example-qem-tool"}
+      ],
+      "estimates": [
+        {
+          "metric": "success_probability",
+          "original": {"value": 0.995, "unit": "fraction"},
+          "source": {"kind": "internal", "tool": "qregime", "version": "example"},
+          "assumptions": ["Illustrative value only; not a measured result."],
+          "uncertainty": "not quantified in this example"
+        },
+        {
+          "metric": "physical_qubits",
+          "original": {"value": 100, "unit": "qubits"},
+          "source": {"kind": "external", "tool": "example-qem-tool", "version": "example"},
+          "assumptions": ["Illustrative value only; not a measured result."],
+          "uncertainty": "not quantified in this example"
+        }
+      ],
+      "constraint_checks": [
+        {"constraint_id": "reliability-target", "status": "passed", "actual": {"value": 0.995, "unit": "fraction"}, "reason": "Illustrative value exceeds the target."},
+        {"constraint_id": "qubit-limit", "status": "passed", "actual": {"value": 100, "unit": "qubits"}, "reason": "Illustrative value is under the limit."}
+      ],
+      "recommendations": [
+        {
+          "claim": "QEM is a candidate under this illustrative profile.",
+          "action": "Review the calibration and mitigation assumptions before execution.",
+          "evidence": {"class": "model", "reference": null, "details": "Synthetic example; no hardware evidence."},
+          "applicability": {"scope": "hardware", "target": "example-device"},
+          "conditions": [
+            {"statement": "The estimate uses the noise model named by the hardware profile.", "status": "met"}
+          ]
+        }
+      ],
+      "unknowns": ["Actual calibration and execution cost are not supplied."]
+    },
+    {
+      "id": "partial-qec-example",
+      "kind": "partial-QEC",
+      "status": "infeasible",
+      "stages": [
+        {"order": 0, "purpose": "logical-code resource estimate", "resource": "simulator"},
+        {"order": 1, "purpose": "quantum circuit execution", "resource": "qpu"}
+      ],
+      "estimates": [
+        {
+          "metric": "physical_qubits",
+          "original": {"value": 1200, "unit": "qubits"},
+          "source": {"kind": "internal", "tool": "qregime", "version": "example"},
+          "assumptions": ["Illustrative value only; not a measured result."],
+          "uncertainty": "model dependent"
+        }
+      ],
+      "constraint_checks": [
+        {"constraint_id": "qubit-limit", "status": "failed", "actual": {"value": 1200, "unit": "qubits"}, "reason": "Illustrative estimate exceeds the limit."},
+        {"constraint_id": "reliability-target", "status": "unknown", "reason": "No comparable reliability estimate is provided in this example."}
+      ],
+      "recommendations": [],
+      "unknowns": ["Reliability estimate is unavailable."]
+    },
+    {
+      "id": "ftqc-example",
+      "kind": "FTQC",
+      "status": "unknown",
+      "stages": [],
+      "estimates": [],
+      "constraint_checks": [
+        {"constraint_id": "reliability-target", "status": "unknown", "reason": "No result was imported for this route."},
+        {"constraint_id": "qubit-limit", "status": "unknown", "reason": "No result was imported for this route."}
+      ],
+      "recommendations": [],
+      "unknowns": ["A compatible FTQC estimate has not been supplied."]
+    }
+  ],
+  "decision": {
+    "outcome": "selected",
+    "chosen_route_id": "qem-example",
+    "rationale": "Only one illustrative route meets the supplied constraints; all numeric values are synthetic and do not support an execution decision.",
+    "comparisons": [
+      {
+        "metric": "success_probability",
+        "route_ids": ["qem-example", "partial-qec-example"],
+        "status": "not_comparable",
+        "reason": "The example has no partial-QEC reliability estimate."
+      }
+    ]
+  }
+}
