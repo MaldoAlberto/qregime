@@ -97,6 +97,9 @@ class HardwareProfile:
     # modelo de ruido de circuito con el que se ajusto el umbral del surface
     # code para esta arquitectura (ver resources.NOISE_MODELS)
     noise_model: str = "sd6"
+    # duration of a two-qubit gate in seconds, for runtime estimates; None =
+    # unknown, and the runtime is then not reported
+    two_qubit_gate_time_s: Optional[float] = None
     # vendor-neutral device calibration (qregime.calibration) used for the
     # exact calibrated QEM simulation; None when no calibration is published
     calibration: Optional[str] = None
@@ -116,7 +119,8 @@ HARDWARE_PROFILES = {
         p_2q=0.0032, connectivity="limited", max_hw_degree=3,
         source="real FakeTorino calibration (heavy-hex, max degree 3), "
                "used throughout the accompanying paper",
-        noise_model="si1000", calibration="ibm_torino"),
+        noise_model="si1000", calibration="ibm_torino",
+        two_qubit_gate_time_s=50e-9),
     "trapped_ion_quantinuum_h2": HardwareProfile(
         name="Trapped-ion Quantinuum H2",
         p_2q=0.001, connectivity="all_to_all",
@@ -128,31 +132,36 @@ HARDWARE_PROFILES = {
         p_2q=0.0013, connectivity="limited", max_hw_degree=3,
         source="qiskit-ibm-runtime 0.52.1 FakeBoston snapshot of ibm_boston (2026-04-17): "
                "156 qubits, heavy-hex, median CZ error 1.3e-3",
-        noise_model="si1000", calibration="ibm_boston"),
+        noise_model="si1000", calibration="ibm_boston",
+        two_qubit_gate_time_s=50e-9),
     "superconductor_ibm_nighthawk": HardwareProfile(
         name="Superconducting (IBM Nighthawk, ibm_miami 2026)",
         p_2q=0.0029, connectivity="limited", max_hw_degree=4,
         source="qiskit-ibm-runtime 0.52.1 FakeMiami snapshot of ibm_miami (2026-04-17): "
                "120 qubits, square lattice, median CZ error 2.9e-3",
-        noise_model="si1000", calibration="ibm_miami"),
+        noise_model="si1000", calibration="ibm_miami",
+        two_qubit_gate_time_s=50e-9),
     "superconductor_google_willow": HardwareProfile(
         name="Superconducting (Google Willow, square grid)",
         p_2q=0.0033, connectivity="limited", max_hw_degree=4,
         source="Google Willow spec sheet (Dec 9, 2024), chip 1: mean simultaneous CZ "
                "error 0.33%, 105 qubits, 4-way typical connectivity",
-        noise_model="si1000", calibration="google_willow"),
+        noise_model="si1000", calibration="google_willow",
+        two_qubit_gate_time_s=50e-9),
     "superconductor_iqm_garnet": HardwareProfile(
         name="Superconducting (IQM Garnet, square lattice)",
         p_2q=0.005, connectivity="limited", max_hw_degree=4,
         source="Abdurakhimov et al., arXiv:2408.12433: IQM Garnet, 20 qubits on a "
                "square lattice, median CZ error 5e-3",
-        noise_model="si1000", calibration="iqm_garnet"),
+        noise_model="si1000", calibration="iqm_garnet",
+        two_qubit_gate_time_s=50e-9),
     "superconductor_iqm_emerald": HardwareProfile(
         name="Superconducting (IQM Emerald, square lattice)",
         p_2q=0.0055, connectivity="limited", max_hw_degree=4,
         source="Joch et al., arXiv:2603.28486 (Mar 2026), Table 1: IQM Emerald, 54 qubits, "
                "median CZ fidelity 99.45%",
-        noise_model="si1000", calibration="iqm_emerald"),
+        noise_model="si1000", calibration="iqm_emerald",
+        two_qubit_gate_time_s=50e-9),
     "trapped_ion_quantinuum_helios": HardwareProfile(
         name="Trapped-ion Quantinuum Helios",
         p_2q=0.00079, connectivity="all_to_all",
@@ -164,7 +173,7 @@ HARDWARE_PROFILES = {
         p_2q=0.0046, connectivity="all_to_all",
         source="Chen et al., arXiv:2308.05071: IonQ Forte, 30 all-to-all qubits, "
                "median two-qubit DRB error 46.4e-4",
-        noise_model="toy", calibration="ionq_forte"),
+        noise_model="toy", calibration="ionq_forte", two_qubit_gate_time_s=9e-4),
     "trapped_ion_ionq_oxford": HardwareProfile(
         name="Trapped-ion IonQ/Oxford Ionics",
         p_2q=0.0001, connectivity="all_to_all",
@@ -266,11 +275,16 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
     # engine: exact density matrix (small), Qiskit Aer if installed, else
     # numpy trajectories; None tells the caller to use the analytic proxy
     total = successes = None
-    if circ.num_qubits <= MAX_QUBITS_FOR_DENSITY_MATRIX:
+    exact_work = len(_sim._noisy_ops(circ)) * 4 ** circ.num_qubits
+    if circ.num_qubits <= MAX_QUBITS_FOR_DENSITY_MATRIX and exact_work <= _sim.MAX_DENSITY_WORK:
         success_fraction = _sim.depolarizing_success(circ, support, hw.p_2q)
         engine = "exact density matrix"
     else:
-        aer = _aer_success(qasm_path, hw, shots, seed, ideal_support)
+        # Aer attaches noise by gate name, so it would run any other
+        # multi-qubit gate without noise: use trajectories for those
+        aer = (_aer_success(qasm_path, hw, shots, seed, ideal_support)
+               if all(len(i.qubits) < 2 or i.name in _sim.DEPOLARIZED_GATES
+                      for i in circ.gates()) else None)
         if aer is not None:
             success_fraction, successes, total = aer
             engine = "qiskit-aer"
@@ -371,10 +385,11 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
         "exact_t": profile["exact_tcount"], "rotations": profile["rotation_count"],
         "rotation_phases": []})
     est_no_reuse = estimate_open_ftqc_with_factories(
-        profile["num_qubits"], synthesis["tcount"], hw.p_2q, noise_model=hw.noise_model)
+        profile["num_qubits"], synthesis["tcount"], hw.p_2q, noise_model=hw.noise_model,
+        two_qubit_gate_time_s=hw.two_qubit_gate_time_s)
     est_with_reuse = estimate_open_ftqc_with_factories(
         profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_2q,
-        noise_model=hw.noise_model)
+        noise_model=hw.noise_model, two_qubit_gate_time_s=hw.two_qubit_gate_time_s)
 
     report = {
         "qasm_path": qasm_path,

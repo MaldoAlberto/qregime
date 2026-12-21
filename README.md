@@ -30,8 +30,8 @@ profile, and it tells you:
 $ qregime decide examples/circuits/shor_like_sequential.qasm
 
 Circuit   examples/circuits/shor_like_sequential.qasm
-          16 qubits, 28618 gates, T-count 3930
-          1008 rotations + 2922 exact T gates -> estimated 66,313 T (9.9e-07 per rotation)
+          16 qubits, 28618 gates, T-count proxy 3930
+          1008 rotations + 2922 exact T gates -> 66,313 estimated T-count (9.9e-07 per rotation)
 Hardware  Superconducting (IBM heavy-hex)  (p_2q = 0.0032, noise model si1000)
 Budget    1,121 physical qubits, reliability target 50%
 
@@ -43,13 +43,15 @@ Techniques worth trying:
   [WARN] possible_classical_shortcut
 
 Regime comparison:
-  QEM           16 qubits   reliability 0.0%   (noisy_simulation (150 shots))
+  QEM           16 qubits   reliability 0.1%   (calibrated_simulation (ibm_torino: native gates, idle and readout errors; output support; 16 trajectories, +/-0.000))
+        mitigated with ZNE (+/-0.01): 13,430,868,453,558 shots (4,476,956,151,186 x 3 noise scales; best case, bias not modelled)
   FTQC  not feasible: no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)
+  PQEC  no code distance meets the target within the budget
 
 => Regime: GAP
-   QEM falls short by 50.0% reliability; FTQC is not feasible.
+   QEM falls short by 49.9% reliability; FTQC is not feasible.
    Best reachable within budget: d=3, reliability 0.0% (quartile 1, low).
-   FTQC across noise models: sd6 73,926, si1000 infeasible, toy 33,750.
+   FTQC across noise models: sd6 777,600, si1000 infeasible, toy 369,024.
    Warning: p_2q is above half of at least one fitted threshold; the noise model, not the fit, dominates the uncertainty.
 ```
 
@@ -68,7 +70,7 @@ the qubit budget shows what each extra qubit buys:
 
 ![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
 
-Partial error correction reaches 89% reliability at 6,534 physical qubits (d=11),
+Partial error correction reaches 88% reliability at 6,534 physical qubits (d=11),
 54% of the cost of full fault tolerance (12,150 at d=15).
 
 These estimates use a fitted mean T cost for synthesizing the circuit's 1,008

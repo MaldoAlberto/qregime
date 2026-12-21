@@ -48,7 +48,7 @@ from typing import Optional, Union
 import numpy as np
 
 from . import circuit as _circuit
-from .simulate import DensityMatrix, StateVector, apply_readout_error, statevector, u_matrix
+from .simulate import MAX_DENSITY_WORK, DensityMatrix, StateVector, apply_readout_error, statevector, u_matrix
 
 SCHEMA = "qregime-calibration/1"
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "calibrations")
@@ -680,10 +680,20 @@ def _prepare(qasm_path_or_circuit, calibration, exact_only: bool = False):
     return (circ, cal, support, fraction), None
 
 
+def _no_misread_probability(probs: np.ndarray, p01, p10) -> float:
+    """Probability that no qubit is misread, averaged over the outcomes in
+    ``probs`` (bit i = qubit i): a 0 is misread with p01, a 1 with p10."""
+    t = np.asarray(probs, dtype=float)
+    for a, b in zip(p01, p10):                 # contracts the lowest bit first
+        t = t.reshape(-1, 2) @ np.array([1 - a, 1 - b])
+    return float(t[0])
+
+
 def _simulate(compiled: dict, cal: Calibration, n: int, support: np.ndarray, seed: int = 7):
     """Mean probabilities and engine info: exact up to MAX_QUBITS, else
-    quantum trajectories (see ``_trajectories``)."""
-    if n <= MAX_QUBITS:
+    quantum trajectories (see ``_trajectories``). Deep circuits whose exact
+    simulation would take minutes use trajectories too."""
+    if n <= MAX_QUBITS and len(compiled["ops"]) * 4 ** n <= MAX_DENSITY_WORK:
         return simulate_compiled(compiled, cal, n), {"engine": "exact density matrix"}
     return _trajectories(compiled, cal, n, support, seed)
 
@@ -703,6 +713,7 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
       halves are assumed independent; coherent errors can partly cancel.
 
     Exact (density matrix) up to 10 qubits, quantum trajectories up to 20
+    or for circuits too deep for the exact simulation
     (``standard_error`` then reports the sampling uncertainty).
     """
     prepared, reason = _prepare(qasm_path_or_circuit, calibration)
@@ -728,10 +739,10 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
         probs, engine = _simulate(_mirror(compiled), cal, n, zero)
         f_mirror = float(probs[0])
         fidelity = math.sqrt(max(0.0, f_mirror))
-        # The mirror circuit ideally measures all zeroes, so only P(1|0)
-        # contributes to a readout failure. Averaging P(1|0) and P(0|1)
-        # would incorrectly charge errors for outcomes that are never present.
-        readout = float(np.prod([1 - probability for probability in p01]))
+        # The mirror run only measures the fidelity. The circuit being scored
+        # is the original one, whose broad output holds ones as well as
+        # zeroes, so both P(1|0) and P(0|1) count, weighted by its ideal output.
+        readout = _no_misread_probability(np.abs(statevector(circ)) ** 2, p01, p10)
         if "standard_error" in engine:          # propagate to sqrt
             engine["standard_error"] = engine["standard_error"] / (2 * max(fidelity, 1e-12))
         result.update(metric="mirror", **engine, mirror_success=f_mirror,

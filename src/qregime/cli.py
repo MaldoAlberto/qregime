@@ -107,6 +107,13 @@ def _cmd_decide(args):
         print(f"  FTQC  {_fmt_int(f['cost_qubits']):>10s} qubits   fits budget: {f['fits_budget']}"
               + ("" if f["meets_target"] else "   (design reliability below target)"))
 
+    pq = r["partial_qec"]
+    if pq["feasible"]:
+        print(f"  PQEC  {_fmt_int(pq['cost_qubits']):>10s} qubits   reliability "
+              f"{pq['reliability']:.1%}   (partial QEC, d={pq['code_distance']})")
+    else:
+        print("  PQEC  no code distance meets the target within the budget")
+
     print(f"\n=> Regime: {r['regime']}", end="")
     if r["cost_physical_qubits"] is not None:
         print(f"  ({_fmt_int(r['cost_physical_qubits'])} physical qubits)")
@@ -183,7 +190,11 @@ def main(argv=None) -> int:
     p_dec.set_defaults(func=_cmd_decide)
 
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (ValueError, OSError) as e:
+        print(f"qregime: error: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

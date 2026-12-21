@@ -102,6 +102,8 @@ def _english_ftqc_reason(reason):
     if "d=51" in reason:
         return ("no code distance up to d=51 meets the logical error budget "
                 "(p_2q is too close to the fitted threshold)")
+    if "destilacion" in reason:
+        return "magic-state distillation cannot reach the error allowed per T gate"
     if "umbral" in reason:
         return "p_2q is at or above the fitted surface-code threshold"
     return reason
@@ -163,7 +165,8 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     standard circuit-level depolarizing; "si1000", superconducting-inspired;
     "toy", cheap idles, used for trapped ions; all fitted with Deltakit, see
     research/qec/fit_threshold_deltakit.py), plus Litinski (2019) 15-to-1
-    magic-state factories. ``p_phys`` is the physical two-qubit error rate.
+    magic-state factories with as many levels as the T-count needs.
+    ``runtime_s`` assumes 50 ns two-qubit gates (superconducting). ``p_phys`` is the physical two-qubit error rate.
     """
     r = estimate_open_ftqc_with_factories(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
@@ -460,6 +463,12 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                  "fits_budget": raw["ftqc_feasible_in_budget"],
                  "meets_target": raw["ftqc_meets_target"],
                  "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"])},
+        "partial_qec": (
+            {"feasible": True, "code_distance": raw["partial_qec"]["chosen_d"],
+             "cost_qubits": raw["partial_qec"]["cost_qubits"],
+             "reliability": raw["partial_qec"]["reliability"],
+             "distillation_levels": raw["partial_qec"]["distillation_levels"]}
+            if raw["partial_qec"].get("feasible") else {"feasible": False}),
         "physical_qubit_budget": physical_qubit_budget,
         "reliability_target": reliability_target,
         "gap": gap,

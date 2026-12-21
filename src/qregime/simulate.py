@@ -120,6 +120,10 @@ def bipartite_entropy(psi: np.ndarray, n: int, n_a: int) -> float:
 # mixed states
 # --------------------------------------------------------------------------
 
+#: gate applications x 4**n above which the exact simulation takes minutes
+MAX_DENSITY_WORK = 1e9
+
+
 class DensityMatrix:
     """Exact density matrix on n qubits (practical up to ~10-11 qubits)."""
 
@@ -282,24 +286,36 @@ def apply_readout_error(probs: np.ndarray, p01, p10) -> np.ndarray:
 # qregime's depolarizing model (two-qubit gates only)
 # --------------------------------------------------------------------------
 
-#: top-level gate names that receive the two-qubit depolarizing error
+#: gates that count as one native two-qubit gate: one depolarizing event each.
+#: Any other multi-qubit gate (swap, crz, ccx, user-defined...) gets one event
+#: per CX of its decomposition; until this fix those gates were noiseless.
 DEPOLARIZED_GATES = ("cx", "cz", "ecr", "rzz", "cp")
 
 
+def _noisy_ops(circ: Circuit) -> list:
+    """Fused ops with a ("mark", qubits, None, tags) after every noisy gate."""
+    native = {k for k, inst in enumerate(circ.instructions)
+              if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2}
+    out = []
+    for op in fused_ops(circ.basis_ops(), marks=native):
+        out.append(op)
+        if op[0] == "CX" and op[3][0] not in native:
+            out.append(("mark", op[1], None, op[3]))
+    return out
+
+
 def depolarizing_success(circ: Circuit, support: np.ndarray, p_2q: float) -> float:
-    """Exact probability of landing in ``support`` when every top-level
-    two-qubit gate named in ``DEPOLARIZED_GATES`` is followed by a two-qubit
-    depolarizing channel with parameter ``p_2q``."""
+    """Exact probability of landing in ``support`` when every two-qubit gate
+    (see ``DEPOLARIZED_GATES``) is followed by a two-qubit depolarizing
+    channel with parameter ``p_2q``."""
     dm = DensityMatrix(circ.num_qubits)
-    noisy = {k for k, inst in enumerate(circ.instructions)
-             if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2}
-    for kind, qubits, m, tags in fused_ops(circ.basis_ops(), marks=noisy):
+    for kind, qubits, m, _ in _noisy_ops(circ):
         if kind == "1q":
             dm.apply_1q(m, qubits[0])
         elif kind == "CX":
             dm.apply_cx(*qubits)
         else:
-            dm.depolarize(circ.instructions[tags[0]].qubits, p_2q)
+            dm.depolarize(qubits, p_2q)
     return float(dm.probabilities()[support].sum())
 
 
@@ -320,16 +336,14 @@ def depolarizing_trajectories(circ: Circuit, support: np.ndarray, p_2q: float,
     simulated), or None if the work would exceed ``MAX_TRAJECTORY_WORK``.
     """
     rng = np.random.default_rng(seed)
-    noisy = [k for k, inst in enumerate(circ.instructions)
-             if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2]
-    ops = fused_ops(circ.basis_ops(), marks=noisy)
-    hits = rng.random((shots, len(noisy))) < p_2q
-    paulis = rng.integers(0, 4, size=(shots, len(noisy), 2))
+    ops = _noisy_ops(circ)
+    n_events = sum(1 for op in ops if op[0] == "mark")
+    hits = rng.random((shots, n_events)) < p_2q
+    paulis = rng.integers(0, 4, size=(shots, n_events, 2))
     to_simulate = int(hits.any(axis=1).sum())
     n = circ.num_qubits
     if to_simulate * len(ops) * 2 ** n > MAX_TRAJECTORY_WORK:
         return None
-    slot = {tag: j for j, tag in enumerate(noisy)}
     total = 0.0
     for shot in range(shots):
         if not hits[shot].any():
@@ -337,15 +351,16 @@ def depolarizing_trajectories(circ: Circuit, support: np.ndarray, p_2q: float,
             continue
         psi = np.zeros(2 ** n, dtype=complex)
         psi[0] = 1.0
-        for kind, qubits, m, tags in ops:
+        j = -1
+        for kind, qubits, m, _ in ops:
             if kind == "1q":
                 psi = _apply_1q_sv(psi, m, qubits[0], n)
             elif kind == "CX":
                 psi = _apply_cx_sv(psi, qubits[0], qubits[1], n)
             else:
-                j = slot[tags[0]]
+                j += 1
                 if hits[shot, j]:
-                    for q, k in zip(circ.instructions[tags[0]].qubits, paulis[shot, j]):
+                    for q, k in zip(qubits, paulis[shot, j]):
                         if k:
                             psi = _apply_1q_sv(psi, _PAULIS[k], q, n)
         total += float(np.sum(np.abs(psi[support]) ** 2))

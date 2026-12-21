@@ -55,36 +55,50 @@ distancias pequeñas (d=3,5) fuera de ese rango de calibracion -- se
 reporta el resultado igual, pero con esta advertencia explicita, en vez
 de aparentar mas certeza de la que hay.
 """
+import math
+
+from .factories import MAX_LEVELS, factory
 from .resources import (
     physical_qubits_per_logical, predicted_logical_error_rate,
-    litinski_15to1_factory_qubits, _load_fit, DEFAULT_NOISE_MODEL,
+    _load_fit, _validate_inputs, DEFAULT_NOISE_MODEL,
 )
+
+
+def _configurations(n: int, tcount: int, p_phys: float, fit: dict, d_max: int):
+    """Every (distance, distillation levels) machine, with its cost and the
+    probability that no logical patch and no magic state fails. A Clifford
+    circuit (tcount = 0) needs no factory and counts as one logical step, as
+    in the FTQC estimate."""
+    def pl(d):
+        return min(predicted_logical_error_rate(d, p_phys, fit), 1 - 1e-15)
+
+    steps = max(tcount, 1)
+    for d in range(3, d_max + 1, 2):
+        log_data = n * steps * math.log1p(-pl(d))
+        data_qubits = n * physical_qubits_per_logical(d)
+        for levels in (range(1, MAX_LEVELS + 1) if tcount else (0,)):
+            fac = factory(d, p_phys, levels, pl) if levels else {"qubits": 0, "p_out": 0.0}
+            log_magic = tcount * math.log1p(-min(fac["p_out"], 1 - 1e-15))
+            yield {"d": d, "distillation_levels": levels,
+                   "cost_qubits": data_qubits + fac["qubits"],
+                   "p_logical_per_gate": pl(d),
+                   "reliability": math.exp(log_data + log_magic)}
 
 
 def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
                        reliability_target: float, physical_qubit_budget: int,
                        d_max: int = 51, verbose: bool = True,
                        noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+    _validate_inputs(num_logical_qubits, tcount, p_phys)
     fit = _load_fit(noise_model)
     if p_phys >= fit["p_th"]:
         return {"feasible": False, "reason": f"p_fisico ({p_phys}) >= umbral ajustado "
                 f"({fit['p_th']:.4f}) -- ningun d ayuda, ni QEC parcial ni completo"}
 
-    rows = []
-    chosen = None
-    d = 3
-    while d <= d_max:
-        data_qubits = num_logical_qubits * physical_qubits_per_logical(d)
-        factory_qubits = litinski_15to1_factory_qubits(d)
-        cost = data_qubits + factory_qubits
-        p_logical = predicted_logical_error_rate(d, p_phys, fit)
-        # todos los parches fallan independientemente en cada T (ver resources.py)
-        reliability = (1 - p_logical) ** (num_logical_qubits * tcount)
-        rows.append({"d": d, "cost_qubits": cost, "p_logical_per_gate": p_logical,
-                      "reliability": reliability})
-        if chosen is None and reliability >= reliability_target and cost <= physical_qubit_budget:
-            chosen = rows[-1]
-        d += 2
+    rows = list(_configurations(num_logical_qubits, tcount, p_phys, fit, d_max))
+    meets = [r for r in rows if r["reliability"] >= reliability_target
+             and r["cost_qubits"] <= physical_qubit_budget]
+    chosen = min(meets, key=lambda r: r["cost_qubits"]) if meets else None
 
     if verbose:
         print(f"  Barrido de distancia (n={num_logical_qubits}, tcount={tcount}, p_phys={p_phys}):")
@@ -97,6 +111,7 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
 
     if chosen:
         result = {"feasible": True, "chosen_d": chosen["d"], "cost_qubits": chosen["cost_qubits"],
+                   "distillation_levels": chosen["distillation_levels"],
                    "reliability": chosen["reliability"],
                    "reduction_vs_full_ftqc_note": "ver estimate_open_ftqc_with_factories() para el d de tolerancia a fallas completa con el mismo circuito"}
         if verbose:
@@ -138,23 +153,14 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
     respuesta cuantificada y honesta ("no es tolerante a fallas, pero
     esta en el cuartil X de confianza") en vez de un solo bit de
     pasa/no-pasa."""
+    _validate_inputs(num_logical_qubits, tcount, p_phys)
     fit = _load_fit(noise_model)
     if p_phys >= fit["p_th"]:
         return {"realizable": False, "reason": f"p_fisico >= umbral ajustado ({fit['p_th']:.4f})"}
 
-    best = None
-    d = 3
-    while d <= d_max:
-        data_qubits = num_logical_qubits * physical_qubits_per_logical(d)
-        factory_qubits = litinski_15to1_factory_qubits(d)
-        cost = data_qubits + factory_qubits
-        if cost > physical_qubit_budget:
-            break  # costo monotono creciente en d -- una vez que se pasa, no vuelve a caber
-        p_logical = predicted_logical_error_rate(d, p_phys, fit)
-        # todos los parches fallan independientemente en cada T (ver resources.py)
-        reliability = (1 - p_logical) ** (num_logical_qubits * tcount)
-        best = {"d": d, "cost_qubits": cost, "reliability": reliability}
-        d += 2
+    affordable = [r for r in _configurations(num_logical_qubits, tcount, p_phys, fit, d_max)
+                  if r["cost_qubits"] <= physical_qubit_budget]
+    best = max(affordable, key=lambda r: (r["reliability"], -r["cost_qubits"]), default=None)
 
     if best is None:
         result = {"realizable": False,

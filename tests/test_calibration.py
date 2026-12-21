@@ -379,7 +379,7 @@ def test_broad_output_uses_mirror_metric():
     assert ideal["success_fraction"] == pytest.approx(1.0)
 
 
-def test_mirror_readout_uses_zero_to_one_error_only():
+def test_mirror_readout_weighs_both_errors_by_the_ideal_output():
     circ = C.parse(HEADER + "qreg q[2];\nh q[0];\nh q[1];\n")
     cal = _noiseless(num_qubits=2, connectivity="all_to_all",
                      readout={"p01": [0.1, 0.2], "p10": [0.3, 0.4]})
@@ -388,7 +388,7 @@ def test_mirror_readout_uses_zero_to_one_error_only():
 
     assert result["metric"] == "mirror"
     assert result["success_fraction_readout_mitigated"] == pytest.approx(1.0)
-    assert result["success_fraction"] == pytest.approx((1 - 0.1) * (1 - 0.2))
+    assert result["success_fraction"] == pytest.approx((1 - (0.1 + 0.3) / 2) * (1 - (0.2 + 0.4) / 2))
 
 
 def test_zsx_pi_rotation_counts_its_native_pulse_cost():

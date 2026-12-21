@@ -30,6 +30,8 @@ import json
 import math
 import os
 
+from .factories import distilled_error, factory, levels_needed
+
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
 # Modelos de ruido con ajuste propio (research/qec/fit_threshold_deltakit.py):
@@ -61,7 +63,9 @@ def physical_qubits_per_logical(d: int) -> int:
     (verificado contra Deltakit RotatedPlanarCode y contra los qubits que
     realmente usa stim.Circuit.generated; ver examples/deltakit_crosscheck.py).
     Se cuenta 2d^2 por tile, la convencion de Litinski 2019 que ya usa el
-    costo de fabricas: incluye el espacio de routing para lattice surgery.
+    costo de fabricas. Cubre solo datos y ancillas de sindrome: NO incluye
+    espacio de routing para lattice surgery (un layout compacto suma ~50% de
+    tiles), asi que los qubits totales son una cota optimista.
 
     Nota historica: antes se usaba 2d^2 + 3d - 1 = stim.Circuit.num_qubits,
     que cuenta indices de qubit SIN USAR del generador de stim (sobreconteo
@@ -89,6 +93,18 @@ def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
             return d
         d += 2
     return None  # no se alcanzo el objetivo ni con d_max
+
+
+def _validate_inputs(num_logical_qubits, tcount, p_phys, error_budget=None):
+    if not math.isfinite(num_logical_qubits) or num_logical_qubits < 1:
+        raise ValueError("num_logical_qubits must be >= 1")
+    if not math.isfinite(tcount) or tcount < 0:
+        raise ValueError("tcount must be a finite number >= 0")
+    if not math.isfinite(p_phys) or not 0.0 < p_phys < 1.0:
+        raise ValueError("p_phys must be a probability in (0, 1)")
+    if error_budget is not None and (not math.isfinite(error_budget)
+                                     or not 0.0 < error_budget < 1.0):
+        raise ValueError("error_budget must be a probability in (0, 1)")
 
 
 def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
@@ -122,8 +138,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     """
     fit = _load_fit(noise_model)
 
-    if tcount < 0:
-        raise ValueError("tcount debe ser >= 0")
+    _validate_inputs(num_logical_qubits, tcount, p_phys, error_budget)
     # tcount == 0 (circuito Clifford): no hay compuertas T que repartan el
     # presupuesto ni que marquen el tiempo. Se modela como UNA operacion
     # logica (cota minima, declarada en `assumptions`) en vez de fallar.
@@ -158,9 +173,17 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     physical_qubits_per_lq = physical_qubits_per_logical(d)
     total_physical_qubits = num_logical_qubits * physical_qubits_per_lq
 
-    cycle_time_s = 6 * two_qubit_gate_time_s  # 6 pasos por ronda de estabilizadores (estandar)
+    # 6 pasos por ronda de estabilizadores (estandar). Sin tiempo de compuerta
+    # conocido (None) no se inventa un runtime: se reporta None.
     total_rounds = tcount * rounds_per_tgate
-    runtime_s = total_rounds * cycle_time_s
+    if two_qubit_gate_time_s is None:
+        cycle_time_s = runtime_s = None
+        cycle_note = "tiempo de compuerta de 2 qubits desconocido: runtime no estimado"
+    else:
+        cycle_time_s = 6 * two_qubit_gate_time_s
+        runtime_s = total_rounds * cycle_time_s
+        cycle_note = (f"tiempo de ciclo = 6 x tiempo de compuerta de 2 qubits "
+                      f"({two_qubit_gate_time_s*1e9:.0f} ns)")
 
     achieved_p_logical = predicted_logical_error_rate(d, p_phys, fit)
 
@@ -180,9 +203,8 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
             "compuertas T consumidas secuencialmente (sin paralelizar fabricas de estados magicos, "
             "a diferencia de Litinski 2019 -- esto da una cota SUPERIOR del tiempo real, no una estimacion optimizada)",
             "presupuesto de error repartido por igual entre num_logical_qubits x tcount "
-            "eventos (cada parche logico durante cada compuerta T); errores de las "
-            "fabricas de estados magicos no se incluyen",
-            f"tiempo de ciclo = 6 x tiempo de compuerta de 2 qubits ({two_qubit_gate_time_s*1e9:.0f} ns)",
+            "eventos (cada parche logico durante cada compuerta T)",
+            cycle_note,
         ],
     }
     if clifford_only:
@@ -191,7 +213,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
             "ademas es simulable clasicamente en tiempo polinomial (Gottesman-Knill)")
     if verbose:
         print(f"  [estimador propio] d={d}  qubits_fisicos={total_physical_qubits:,}  "
-              f"runtime={runtime_s:.3e}s  p_logico_por_compuerta={achieved_p_logical:.2e}")
+              f"runtime={runtime_s}s  p_logico_por_compuerta={achieved_p_logical:.2e}")
     return result
 
 
@@ -259,7 +281,18 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     ahorro medido solo sobre qubits de datos -- se cuantifica exactamente
     mas abajo con shor_like_sequential.qasm.
     """
-    base = estimate_open_ftqc(num_logical_qubits, tcount, p_phys, error_budget,
+    _validate_inputs(num_logical_qubits, tcount, p_phys, error_budget)
+    # Los estados magicos destilados gastan parte del presupuesto. Se usa el
+    # menor numero de niveles cuyo error residual total no pasa de la mitad;
+    # el resto del presupuesto queda para los errores logicos.
+    levels, magic_error = 0, 0.0
+    if tcount > 0:
+        levels = levels_needed(p_phys, error_budget / (2 * tcount))
+        if levels is None:
+            return {"feasible": False, "fit_used": _load_fit(noise_model),
+                    "reason": "ni 4 niveles de destilacion alcanzan el error por estado magico"}
+        magic_error = tcount * distilled_error(p_phys, levels)
+    base = estimate_open_ftqc(num_logical_qubits, tcount, p_phys, error_budget - magic_error,
                                two_qubit_gate_time_s, rounds_per_tgate, verbose=False,
                                noise_model=noise_model)
     if not base["feasible"]:
@@ -268,18 +301,26 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     d = base["codeDistance"]
     if tcount == 0:
         num_factories = 0  # sin compuertas T no hacen falta estados magicos
-    qubits_per_factory = litinski_15to1_factory_qubits(d)
+    fit = _load_fit(noise_model)
+    fac = factory(d, p_phys, max(levels, 1),
+                  lambda x: predicted_logical_error_rate(x, p_phys, fit))
+    qubits_per_factory = fac["qubits"]
     factory_qubits_total = num_factories * qubits_per_factory
 
     result = dict(base)
     result["codeDistanceUsedForFactory"] = d
     result["qubitsPerFactory_litinski2019"] = qubits_per_factory
     result["numFactories"] = num_factories
+    result["distillationLevels"] = levels
+    result["factoryDistances"] = fac["distances"] if levels else []
+    result["magicStateErrorTotal"] = magic_error
     result["physicalQubitsForFactories"] = factory_qubits_total
     result["physicalQubitsForData"] = base["physicalQubits"]
     result["physicalQubits"] = base["physicalQubits"] + factory_qubits_total
     result["assumptions"] = base["assumptions"] + [
-        "costo de fabricas = num_factories * 11 * 2 * d^2 qubits, formula "
+        f"{levels} nivel(es) de destilacion 15-a-1 (ver qregime.factories); su error "
+        f"residual ({magic_error:.1e}) se descuenta del presupuesto",
+        "costo por bloque de fabrica = 11 * 2 * d^2 qubits, formula "
         "CITADA de Litinski 2019 (Fig. 17c / Sec. 4.1), no reajustada por "
         "nosotros; num_factories=1 por default, consistente con el supuesto "
         "de no paralelizar fabricas ya declarado en el modelo de tiempo.",
