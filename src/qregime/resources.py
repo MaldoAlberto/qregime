@@ -40,6 +40,7 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 #   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, medicion p): iones atrapados
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
+DEFAULT_TWO_QUBIT_GATE_TIME_S = 50e-9
 
 
 def _finite_real(name, value):
@@ -67,8 +68,14 @@ def _validate_resource_counts(num_logical_qubits, tcount, p_phys):
     return int(num_logical_qubits), int(tcount), p_phys
 
 
+def logical_time_steps(tcount: int) -> int:
+    """Execution intervals for logical-error models, with a one-step floor."""
+    return max(tcount, 1)
+
+
 def _estimator_inputs(num_logical_qubits, tcount, p_phys, error_budget,
-                      two_qubit_gate_time_s, rounds_per_tgate=None):
+                      two_qubit_gate_time_s=DEFAULT_TWO_QUBIT_GATE_TIME_S,
+                      rounds_per_tgate=None):
     """Validate and normalize the shared inputs to the resource estimators."""
     num_logical_qubits, tcount, p_phys = _validate_resource_counts(
         num_logical_qubits, tcount, p_phys)
@@ -139,7 +146,7 @@ def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
 
 def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
                         error_budget: float = 1e-2,
-                        two_qubit_gate_time_s: float = 50e-9,
+                        two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
                         rounds_per_tgate: int = None,
                         verbose: bool = False,
                         noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
@@ -175,7 +182,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     # presupuesto ni que marquen el tiempo. Se modela como UNA operacion
     # logica (cota minima, declarada en `assumptions`) en vez de fallar.
     clifford_only = tcount == 0
-    tcount = max(tcount, 1)
+    tcount = logical_time_steps(tcount)
 
     # presupuesto de error repartido por igual entre las tcount compuertas T
     # (simplificacion declarada: Azure QRE reparte el presupuesto entre
@@ -186,7 +193,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     # rotated_memory_z con rounds=d). Hay num_logical_qubits * tcount
     # oportunidades de fallo, no solo tcount (antes se contaba un solo parche
     # y el error total real podia superar el presupuesto ~n veces).
-    p_logical_target_per_gate = error_budget / (max(num_logical_qubits, 1) * max(tcount, 1))
+    p_logical_target_per_gate = error_budget / (num_logical_qubits * tcount)
 
     d = solve_min_distance(p_phys, p_logical_target_per_gate, fit)
     infeasible_reason = None
@@ -206,6 +213,8 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     total_physical_qubits = num_logical_qubits * physical_qubits_per_lq
 
     cycle_time_s = 6 * two_qubit_gate_time_s  # 6 pasos por ronda de estabilizadores (estandar)
+    # A Clifford-only circuit still performs logical work; use one code
+    # interval for its runtime instead of reporting zero seconds.
     total_rounds = tcount * rounds_per_tgate
     runtime_s = total_rounds * cycle_time_s
 
@@ -224,18 +233,15 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
         "fit_used": {"A": fit["A"], "p_th": fit["p_th"], "p_th_stderr": fit["p_th_stderr"],
                      "noise_model": noise_model},
         "assumptions": [
-            "compuertas T consumidas secuencialmente (sin paralelizar fabricas de estados magicos, "
-            "a diferencia de Litinski 2019 -- esto da una cota SUPERIOR del tiempo real, no una estimacion optimizada)",
-            "presupuesto de error repartido por igual entre num_logical_qubits x tcount "
-            "eventos (cada parche logico durante cada compuerta T); errores de las "
-            "fabricas de estados magicos no se incluyen",
-            f"tiempo de ciclo = 6 x tiempo de compuerta de 2 qubits ({two_qubit_gate_time_s*1e9:.0f} ns)",
+            "logical T-depth is modeled as sequential; physical gate scheduling and idle overlap are not modeled",
+            "the error budget is divided evenly across num_logical_qubits x tcount logical events; magic-state distillation errors are excluded",
+            f"cycle time = 6 x the supplied two-qubit gate time ({two_qubit_gate_time_s*1e9:g} ns); the 50 ns default is a generic scenario, not hardware-calibrated",
         ],
     }
     if clifford_only:
         result["assumptions"].append(
-            "tcount=0 (circuito Clifford): se modela como una sola operacion logica; "
-            "ademas es simulable clasicamente en tiempo polinomial (Gottesman-Knill)")
+            "tcount=0 (Clifford circuit): runtime includes one logical code interval; "
+            "the ideal circuit is also classically simulable in polynomial time (Gottesman-Knill)")
     if verbose:
         print(f"  [estimador propio] d={d}  qubits_fisicos={total_physical_qubits:,}  "
               f"runtime={runtime_s:.3e}s  p_logico_por_compuerta={achieved_p_logical:.2e}")
@@ -273,38 +279,23 @@ def litinski_15to1_factory_qubits(d: int) -> int:
 
 def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
                                        p_phys: float, error_budget: float = 1e-2,
-                                       two_qubit_gate_time_s: float = 50e-9,
+                                       two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
                                        rounds_per_tgate: int = None,
                                        num_factories: int = 1,
                                        verbose: bool = False,
                                        noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
     """
-    Extension de estimate_open_ftqc() que SUMA el costo de fabricas de
-    destilacion 15-a-1 (formula citada de Litinski 2019, ver
-    litinski_15to1_factory_qubits arriba) al costo de qubits de datos ya
-    calculado por estimate_open_ftqc().
+    Estimate data patches plus 15-to-1 magic-state factory qubits.
 
-    Limitacion declarada, a proposito: el modelo de TIEMPO no cambia
-    respecto a estimate_open_ftqc() (sigue asumiendo consumo secuencial
-    de compuertas T, sin paralelizar fabricas -- ver docstring de esa
-    funcion). Por eso aqui se usa num_factories=1 por default: es la
-    UNICA opcion consistente con "sin paralelizar fabricas" que ya estaba
-    declarada. Usar num_factories>1 aqui SIN tambien corregir el modelo de
-    tiempo (que no hacemos) subestimaria el numero de fabricas realmente
-    necesarias para ese num_factories de forma inconsistente -- por eso
-    esa combinacion no se expone como un caso "recomendado", solo como
-    una perilla auditable para quien quiera explorarla sabiendo esta
-    limitacion.
+    Runtime conservatively serializes logical T execution and factory
+    production. Each 15-to-1 factory is modeled as producing one state per
+    11*d QEC rounds (Litinski 2019). The runtime is a conservative no-overlap
+    schedule, not a device prediction. Physical layout, feed-forward, and
+    magic-state distillation errors are not modeled. `two_qubit_gate_time_s`
+    defaults to a generic 50 ns scenario; supply a measured device duration
+    for hardware-specific timing.
 
-    Motivacion (por que esto importa para el reuso de qubits): a
-    diferencia de physical_qubits_per_logical(d)*num_logical_qubits (que
-    SI se reduce si num_logical_qubits se sustituye por
-    max_concurrent_qubits), el costo de fabricas NO depende de
-    num_logical_qubits en absoluto -- es un costo FIJO una vez fijado d.
-    Esto significa que el ahorro porcentual de reusar qubits, medido
-    sobre el total (datos + fabricas), es necesariamente MENOR que el
-    ahorro medido solo sobre qubits de datos -- se cuantifica exactamente
-    mas abajo con shor_like_sequential.qasm.
+    A zero-T circuit does not allocate a magic-state factory.
     """
     if isinstance(num_factories, bool) or not isinstance(num_factories, Integral) \
             or num_factories < 0:
@@ -321,6 +312,12 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     d = base["codeDistance"]
     if tcount == 0:
         num_factories = 0  # sin compuertas T no hacen falta estados magicos
+    if tcount > 0:
+        factory_rounds = math.ceil(tcount / num_factories) * 11 * d
+        logical_rounds = tcount * (rounds_per_tgate or d)
+        total_rounds = logical_rounds + factory_rounds
+        base["total_qec_rounds"] = total_rounds
+        base["runtime_s"] = total_rounds * base["cycle_time_s"]
     qubits_per_factory = litinski_15to1_factory_qubits(d)
     factory_qubits_total = num_factories * qubits_per_factory
 
@@ -332,14 +329,9 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     result["physicalQubitsForData"] = base["physicalQubits"]
     result["physicalQubits"] = base["physicalQubits"] + factory_qubits_total
     result["assumptions"] = base["assumptions"] + [
-        "costo de fabricas = num_factories * 11 * 2 * d^2 qubits, formula "
-        "CITADA de Litinski 2019 (Fig. 17c / Sec. 4.1), no reajustada por "
-        "nosotros; num_factories=1 por default, consistente con el supuesto "
-        "de no paralelizar fabricas ya declarado en el modelo de tiempo.",
-        "el costo de fabricas NO depende de num_logical_qubits -- es "
-        "constante una vez fijado d, a diferencia del costo de qubits de "
-        "datos (que si se beneficia de la sustitucion por "
-        "max_concurrent_qubits para modelar reuso temporal)",
+        "runtime conservatively serializes logical T execution and factory production; each 15-to-1 factory outputs one state per 11*d QEC rounds",
+        "factory qubits = num_factories * 11 * 2 * d^2, using the Litinski 2019 formula (Fig. 17c / Sec. 4.1); increasing num_factories trades more physical qubits for higher factory throughput",
+        "factory cost does not depend on num_logical_qubits for a fixed code distance, unlike data-qubit cost, which can benefit from max_concurrent_qubits when modeling temporal reuse",
     ]
     if verbose:
         print(f"  [con fabricas] d={d}  qubits_datos={base['physicalQubits']:,}  "
@@ -375,14 +367,14 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
     for label, p_th_shift in [("central", 0.0), ("optimista", +n_sigma), ("pesimista", -n_sigma)]:
         shifted_fit = dict(fit)
         shifted_fit["p_th"] = fit["p_th"] + p_th_shift * fit["p_th_stderr"]
-        d = solve_min_distance(p_phys, error_budget / (max(num_logical_qubits, 1) * max(tcount, 1)),
+        time_steps = logical_time_steps(tcount)
+        d = solve_min_distance(p_phys, error_budget / (num_logical_qubits * time_steps),
                                shifted_fit)
-        tcount_eff = max(tcount, 1)
         if d is None:
             band[label] = {"feasible": False}
             continue
         pq = num_logical_qubits * physical_qubits_per_logical(d)
-        rounds = tcount_eff * d
+        rounds = time_steps * d
         runtime = rounds * 6 * 50e-9
         band[label] = {"feasible": True, "codeDistance": d, "physicalQubits": pq, "runtime_s": runtime}
     return band

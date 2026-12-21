@@ -40,7 +40,7 @@ arbitrario del circuito (66.313 T con error total de síntesis 1e-3), no una T p
 rotación como el T-count de pyzx (3.930); ver `qregime.synthesis`. Las figuras del
 artículo son anteriores a esta corrección y usan 3.930. Y en hardware con 99,99% de fidelidad, el mismo circuito no
 necesita corrección de errores en absoluto (ver el
-[tutorial](tutorial/qregime_tutorial.ipynb)).
+[tutorial actualizado](tutorial/qregime_tutorial_v2.ipynb)).
 
 ## Inicio rápido
 
@@ -58,8 +58,8 @@ r = qregime.decide_regime("mi_circuito.qasm", hardware="superconductor_ibm",
 print(r["regime"], r["cost_physical_qubits"])
 ```
 
-El [tutorial](tutorial/qregime_tutorial.ipynb) (en inglés, ~2 minutos de
-ejecución) recorre cada paso con circuitos reales.
+El [tutorial actualizado](tutorial/qregime_tutorial_v2.ipynb) (en inglés)
+recorre cada paso con circuitos reales y usa el T-count posterior a la síntesis.
 
 ## Qué hay detrás de los números
 

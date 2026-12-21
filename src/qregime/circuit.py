@@ -30,6 +30,11 @@ from typing import Optional
 
 _DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 NON_UNITARY = ("measure", "reset", "barrier", "if")
+MAX_REGISTER_BITS = 10_000
+MAX_INCLUDE_DEPTH = 32
+MAX_INCLUDE_BYTES = 1_000_000
+MAX_EXPANDED_GATE_OPS = 100_000
+_QELIB_PATH = os.path.realpath(os.path.join(_DATA, "qelib1.inc"))
 
 
 class QASMError(ValueError):
@@ -159,18 +164,24 @@ class Circuit:
     def expand(self, inst: Instruction) -> list:
         """``inst`` as a list of ("U", (q,), (theta, phi, lam)) and ("CX", (c, t), ())."""
         out: list = []
-        self._expand(inst.name, list(inst.params), list(inst.qubits), out, depth=0)
+        self._expand(inst.name, list(inst.params), list(inst.qubits), out, depth=0, gate_stack=())
         return out
 
-    def _expand(self, name, params, qubits, out, depth):
+    def _expand(self, name, params, qubits, out, depth, gate_stack):
         if depth > 64:
             raise QASMError(f"gate {name!r}: definitions nest too deeply (recursive?)")
         if name == "U":
+            if len(out) >= MAX_EXPANDED_GATE_OPS:
+                raise QASMError(f"gate expansion exceeds {MAX_EXPANDED_GATE_OPS} operations")
             out.append(("U", (qubits[0],), tuple(params)))
             return
         if name == "CX":
+            if len(out) >= MAX_EXPANDED_GATE_OPS:
+                raise QASMError(f"gate expansion exceeds {MAX_EXPANDED_GATE_OPS} operations")
             out.append(("CX", (qubits[0], qubits[1]), ()))
             return
+        if name in gate_stack:
+            raise QASMError(f"recursive gate definition detected for {name!r}")
         gate = self.gate_defs.get(name)
         if gate is None:
             raise QASMError(f"gate {name!r} is not defined")
@@ -183,7 +194,7 @@ class Circuit:
             if sub_name == "barrier":
                 continue
             self._expand(sub_name, [_evaluate(p, env) for p in sub_params],
-                         [binding[a] for a in sub_qargs], out, depth + 1)
+                         [binding[a] for a in sub_qargs], out, depth + 1, gate_stack + (name,))
 
     def basis_ops(self, gates_only: bool = True) -> list:
         """Every gate expanded into U/CX, in order, each tagged with the index
@@ -196,6 +207,8 @@ class Circuit:
                 ops.append((inst.name, inst.qubits, inst.params, k))
                 continue
             for kind, qubits, params in self.expand(inst):
+                if len(ops) >= MAX_EXPANDED_GATE_OPS:
+                    raise QASMError(f"circuit expansion exceeds {MAX_EXPANDED_GATE_OPS} operations")
                 ops.append((kind, qubits, params, k))
         return ops
 
@@ -205,8 +218,12 @@ class Circuit:
 # --------------------------------------------------------------------------
 
 class _Parser:
-    def __init__(self, text: str, source: str, base_dir: Optional[str]):
-        self.text, self.source, self.base_dir = text, source, base_dir
+    def __init__(self, text: str, source: str, base_dir: Optional[str],
+                 include_root: Optional[str] = None, include_stack=()):
+        self.text, self.source = text, source
+        self.base_dir = os.path.realpath(base_dir) if base_dir else None
+        self.include_root = os.path.realpath(include_root or base_dir) if (include_root or base_dir) else None
+        self.include_stack = tuple(os.path.realpath(path) for path in include_stack)
         self.toks = _tokenize(text, source)
         self.i = 0
         self.qregs: dict = {}
@@ -337,11 +354,13 @@ class _Parser:
 
     # statements
     def parse(self, top_level=True):
-        if top_level and self._peek() is not None and self._peek().text == "OPENQASM":
+        if top_level:
+            if self._peek() is None or self._peek().text != "OPENQASM":
+                self._error("expected an OPENQASM 2.0 version declaration")
             self._next()
             version = self._next().text
-            if not version.startswith("2"):
-                self._error(f"only OpenQASM 2 is supported, found version {version}")
+            if version != "2.0":
+                self._error(f"only OpenQASM 2.0 is supported, found version {version}")
             self._expect(";")
         while self._peek() is not None:
             start = self._peek().start
@@ -371,9 +390,13 @@ class _Parser:
             self._expect("]")
             self._expect(";")
             if word == "qreg":
+                if size > MAX_REGISTER_BITS - self.n_qubits:
+                    self._error(f"declared qubits exceed the supported limit of {MAX_REGISTER_BITS}", size_tok)
                 self.qregs[name] = (self.n_qubits, size)
                 self.n_qubits += size
             else:
+                if size > MAX_REGISTER_BITS - self.n_clbits:
+                    self._error(f"declared classical bits exceed the supported limit of {MAX_REGISTER_BITS}", size_tok)
                 self.cregs[name] = (self.n_clbits, size)
                 self.n_clbits += size
             return word
@@ -426,12 +449,26 @@ class _Parser:
 
     def _include(self, fname):
         if fname == "qelib1.inc":
-            path = os.path.join(_DATA, "qelib1.inc")
+            library = _qelib1_library()
         else:
-            path = os.path.join(self.base_dir or ".", fname)
+            if self.include_root is None:
+                self._error("custom include requires a source file directory")
+            root = os.path.realpath(self.include_root)
+            path = os.path.realpath(os.path.join(self.base_dir or root, fname))
+            try:
+                contained = os.path.commonpath((root, path)) == root
+            except ValueError:
+                contained = False
+            if not contained:
+                self._error(f"include file {fname!r} escapes the source directory")
             if not os.path.exists(path):
                 self._error(f"include file {fname!r} not found")
-        for name, gate in _library(path).items():
+            if path in self.include_stack:
+                self._error(f"cyclic include detected for {fname!r}")
+            if len(self.include_stack) >= MAX_INCLUDE_DEPTH:
+                self._error(f"include nesting exceeds the supported limit of {MAX_INCLUDE_DEPTH}")
+            library = _read_library(path, root, self.include_stack + (path,))
+        for name, gate in library.items():
             self.gate_defs.setdefault(name, gate)
 
     def _gate_definition(self, opaque):
@@ -495,13 +532,21 @@ class _Parser:
                                                  qubits, params, sid))
 
 
-@lru_cache(maxsize=None)
-def _library(path: str) -> dict:
-    with open(path) as f:
-        text = f.read()
-    p = _Parser(text, os.path.basename(path), os.path.dirname(path))
+def _read_library(path: str, include_root: str, include_stack=()) -> dict:
+    with open(path, "rb") as f:
+        text = f.read(MAX_INCLUDE_BYTES + 1)
+    if len(text) > MAX_INCLUDE_BYTES:
+        raise QASMError(f"include file {os.path.basename(path)!r} exceeds {MAX_INCLUDE_BYTES} bytes")
+    text = text.decode("utf-8")
+    p = _Parser(text, os.path.basename(path), os.path.dirname(path),
+                include_root=include_root, include_stack=include_stack)
     p.parse(top_level=False)
     return p.gate_defs
+
+
+@lru_cache(maxsize=1)
+def _qelib1_library() -> dict:
+    return _read_library(_QELIB_PATH, _DATA, (_QELIB_PATH,))
 
 
 def parse(text: str, source: str = "<string>", base_dir: Optional[str] = None) -> Circuit:
@@ -511,8 +556,11 @@ def parse(text: str, source: str = "<string>", base_dir: Optional[str] = None) -
     "qelib1.inc"`` (lenient, like Qiskit's legacy reader for its builtins);
     a definition in the file overrides them.
     """
-    p = _Parser(text, source, base_dir)
-    p.gate_defs = dict(_library(os.path.join(_DATA, "qelib1.inc")))
+    root = os.path.realpath(base_dir) if base_dir else None
+    source_path = os.path.realpath(os.path.join(root, source)) if root and not source.startswith("<") else None
+    include_stack = (source_path,) if source_path and os.path.isfile(source_path) else ()
+    p = _Parser(text, source, root, include_root=root, include_stack=include_stack)
+    p.gate_defs = dict(_qelib1_library())
     p.parse()
     return Circuit(num_qubits=p.n_qubits, instructions=p.instructions, gate_defs=p.gate_defs,
                    statements=p.statements, text=text, name=os.path.splitext(source)[0],

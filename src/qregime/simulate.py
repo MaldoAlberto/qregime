@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import cmath
 import math
+from numbers import Integral
 
 import numpy as np
 
@@ -286,10 +287,8 @@ def apply_readout_error(probs: np.ndarray, p01, p10) -> np.ndarray:
 DEPOLARIZED_GATES = ("cx", "cz", "ecr", "rzz", "cp")
 
 
-def depolarizing_success(circ: Circuit, support: np.ndarray, p_2q: float) -> float:
-    """Exact probability of landing in ``support`` when every top-level
-    two-qubit gate named in ``DEPOLARIZED_GATES`` is followed by a two-qubit
-    depolarizing channel with parameter ``p_2q``."""
+def depolarizing_probabilities(circ: Circuit, p_2q: float) -> np.ndarray:
+    """Exact terminal measurement distribution under the two-qubit noise model."""
     dm = DensityMatrix(circ.num_qubits)
     noisy = {k for k, inst in enumerate(circ.instructions)
              if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2}
@@ -300,17 +299,26 @@ def depolarizing_success(circ: Circuit, support: np.ndarray, p_2q: float) -> flo
             dm.apply_cx(*qubits)
         else:
             dm.depolarize(circ.instructions[tags[0]].qubits, p_2q)
-    return float(dm.probabilities()[support].sum())
+    return dm.probabilities()
+
+
+def depolarizing_success(circ: Circuit, support: np.ndarray, p_2q: float) -> float:
+    """Exact probability of landing in ``support`` under two-qubit noise."""
+    return float(depolarizing_probabilities(circ, p_2q)[support].sum())
 
 
 _PAULIS = (np.eye(2, dtype=complex), np.array([[0, 1], [1, 0]], dtype=complex),
            np.array([[0, -1j], [1j, 0]], dtype=complex), np.diag([1, -1]).astype(complex))
 #: cap on trajectory work (amplitude updates) before giving up
 MAX_TRAJECTORY_WORK = 4e10
+# Bound the temporary hit and Pauli arrays before allocating them.
+MAX_TRAJECTORY_MEMORY_BYTES = 512 * 1024 * 1024
 
 
 def depolarizing_trajectories(circ: Circuit, support: np.ndarray, p_2q: float,
-                              shots: int = 150, seed: int = 42):
+                              shots: int = 150, seed: int = 42,
+                              return_distribution: bool = False,
+                              ideal_probs: np.ndarray | None = None):
     """Monte Carlo version of :func:`depolarizing_success` for circuits too
     large for a density matrix. Each trajectory draws the depolarizing
     events (a uniformly random two-qubit Pauli with probability ``p_2q``
@@ -319,21 +327,35 @@ def depolarizing_trajectories(circ: Circuit, support: np.ndarray, p_2q: float,
     probability of landing in the support. Returns (estimate, trajectories
     simulated), or None if the work would exceed ``MAX_TRAJECTORY_WORK``.
     """
-    rng = np.random.default_rng(seed)
+    if isinstance(shots, bool) or not isinstance(shots, Integral) or shots <= 0:
+        raise ValueError("shots must be a positive integer")
+    shots = int(shots)
     noisy = [k for k, inst in enumerate(circ.instructions)
              if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2]
     ops = fused_ops(circ.basis_ops(), marks=noisy)
+    sample_bytes = shots * len(noisy) * (
+        np.dtype(np.bool_).itemsize + 2 * np.dtype(np.int64).itemsize
+    )
+    if sample_bytes > MAX_TRAJECTORY_MEMORY_BYTES:
+        return None
+
+    rng = np.random.default_rng(seed)
     hits = rng.random((shots, len(noisy))) < p_2q
-    paulis = rng.integers(0, 4, size=(shots, len(noisy), 2))
     to_simulate = int(hits.any(axis=1).sum())
     n = circ.num_qubits
     if to_simulate * len(ops) * 2 ** n > MAX_TRAJECTORY_WORK:
         return None
+    paulis = rng.integers(0, 4, size=(shots, len(noisy), 2))
     slot = {tag: j for j, tag in enumerate(noisy)}
     total = 0.0
+    noisy_probs = np.zeros(2 ** n, dtype=float) if return_distribution else None
+    if return_distribution and ideal_probs is None:
+        ideal_probs = np.abs(statevector(circ)) ** 2
     for shot in range(shots):
         if not hits[shot].any():
             total += 1.0
+            if noisy_probs is not None:
+                noisy_probs += ideal_probs
             continue
         psi = np.zeros(2 ** n, dtype=complex)
         psi[0] = 1.0
@@ -348,5 +370,11 @@ def depolarizing_trajectories(circ: Circuit, support: np.ndarray, p_2q: float,
                     for q, k in zip(circ.instructions[tags[0]].qubits, paulis[shot, j]):
                         if k:
                             psi = _apply_1q_sv(psi, _PAULIS[k], q, n)
-        total += float(np.sum(np.abs(psi[support]) ** 2))
-    return total / shots, to_simulate
+        probabilities = np.abs(psi) ** 2
+        total += float(np.sum(probabilities[support]))
+        if noisy_probs is not None:
+            noisy_probs += probabilities
+    result = (total / shots, to_simulate)
+    if noisy_probs is not None:
+        return result + (noisy_probs / shots,)
+    return result

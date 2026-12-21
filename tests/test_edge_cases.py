@@ -150,3 +150,24 @@ def test_synthesis_error_is_reserved_from_qec_budgets(monkeypatch):
     attempt = result["gap_report"]["qec_parcial_mejor_intento"]
     assert attempt["logical_reliability"] == pytest.approx(0.4)
     assert attempt["reliability"] == pytest.approx(0.398)
+
+
+def test_factory_throughput_is_included_in_runtime():
+    one = estimate_open_ftqc_with_factories(
+        2, 12, 0.001, num_factories=1, noise_model="toy")
+    many = estimate_open_ftqc_with_factories(
+        2, 12, 0.001, num_factories=12, noise_model="toy")
+
+    d = one["codeDistance"]
+    assert one["total_qec_rounds"] == 12 * d + 12 * 11 * d
+    assert many["total_qec_rounds"] == 12 * d + 11 * d
+    assert one["runtime_s"] > many["runtime_s"]
+    assert any("factory production" in a for a in one["assumptions"])
+
+
+def test_runtime_uses_explicit_physical_gate_duration():
+    fast = qregime.estimate_ftqc(
+        2, 12, 0.001, noise_model="toy", two_qubit_gate_time_s=50e-9)
+    slow = qregime.estimate_ftqc(
+        2, 12, 0.001, noise_model="toy", two_qubit_gate_time_s=100e-9)
+    assert slow["runtime_s"] == pytest.approx(2 * fast["runtime_s"])

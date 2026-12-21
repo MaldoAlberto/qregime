@@ -589,5 +589,10 @@
    "ideal": 1.0,
    "simulation": "exact density matrix"
   }
- ]
+ ],
+ "_metadata": {
+  "status": "historical_stale",
+  "reason": "Generated with PyZX structural T-counts before synthesis-aware FTQC estimates; rerun with compare_open_tools.py and the [compare] extra.",
+  "old_count_field": "tcount_qregime"
+ }
 }

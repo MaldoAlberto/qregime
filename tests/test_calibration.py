@@ -1,4 +1,5 @@
 """Vendor-neutral calibrations and the calibrated simulator."""
+import json
 import math
 
 import numpy as np
@@ -146,6 +147,21 @@ def test_bundled_calibrations_load():
     assert torino.num_qubits == 133 and torino.native == "cz" and not torino.all_to_all
     h2 = K.load("quantinuum_h2_2")
     assert h2.all_to_all and h2.native == "rzz"
+
+
+def test_custom_calibration_reload_observes_file_changes(tmp_path):
+    path = tmp_path / "calibration.json"
+    data = {"schema": K.SCHEMA, "name": "before", "num_qubits": 1}
+    path.write_text(json.dumps(data))
+
+    first = K.load(str(path))
+    data["name"] = "after"
+    path.write_text(json.dumps(data))
+
+    second = K.load(str(path))
+    assert first.name == "before"
+    assert second.name == "after"
+    assert second is not first
 
 
 @pytest.mark.parametrize("fake, name", [("FakeTorino", "ibm_torino"),

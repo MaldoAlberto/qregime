@@ -33,7 +33,12 @@ from .regime import (
     DEFAULT_FTQC_ERROR_BUDGET,
     decide_regime_formal,
 )
-from .resources import DEFAULT_NOISE_MODEL, NOISE_MODELS, estimate_open_ftqc_with_factories
+from .resources import (
+    DEFAULT_NOISE_MODEL,
+    DEFAULT_TWO_QUBIT_GATE_TIME_S,
+    NOISE_MODELS,
+    estimate_open_ftqc_with_factories,
+)
 from .synthesis import DEFAULT_SYNTHESIS_ERROR, synthesized_tcount
 from .tool import HARDWARE_PROFILES, HardwareProfile, analyze_circuit, simulate_expectation
 
@@ -118,6 +123,18 @@ def _probability_parameter(name: str, value: float) -> float:
     return number
 
 
+def _qem_reliability_metric(source: str) -> str:
+    if source == "user_supplied":
+        return "caller_defined_success_fraction"
+    if "mirror estimate" in source:
+        return "calibrated_mirror_return_fraction"
+    if "output support" in source or source.startswith("noisy_simulation"):
+        return "ideal_output_support_hit_fraction"
+    if source.startswith("analytic_proxy"):
+        return "two_qubit_error_free_proxy"
+    return "source_defined_fraction"
+
+
 def profile(qasm_path: str) -> dict:
     """Structural profile of an OpenQASM 2 circuit.
 
@@ -156,7 +173,10 @@ def recommend(qasm_path: str, circuit_profile: Optional[dict] = None) -> dict:
 
 def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
                   error_budget: float = 1e-2,
-                  noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                  noise_model: str = DEFAULT_NOISE_MODEL,
+                  two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
+                  rounds_per_tgate: Optional[int] = None,
+                  num_factories: int = 1) -> dict:
     """Physical-qubit and runtime estimate for full fault tolerance.
 
     Rotated surface code, with code distance chosen from this project's own
@@ -165,10 +185,15 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     "toy", cheap idles, used for trapped ions; all fitted with Deltakit, see
     research/qec/fit_threshold_deltakit.py), plus Litinski (2019) 15-to-1
     magic-state factories. ``p_phys`` is the physical two-qubit error rate.
+    Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
+    hardware duration explicitly for a device-specific time estimate. Factory
+    throughput and serial logical T-depth are both included.
     """
     r = estimate_open_ftqc_with_factories(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
-        error_budget=error_budget, verbose=False, noise_model=noise_model)
+        error_budget=error_budget, two_qubit_gate_time_s=two_qubit_gate_time_s,
+        rounds_per_tgate=rounds_per_tgate, num_factories=num_factories,
+        verbose=False, noise_model=noise_model)
     if not r["feasible"]:
         r = dict(r, reason=_english_ftqc_reason(r["reason"]))
     return r
@@ -180,7 +205,10 @@ NEAR_THRESHOLD_FRACTION = 0.5
 
 
 def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
-                       error_budget: float = DEFAULT_FTQC_ERROR_BUDGET) -> dict:
+                       error_budget: float = DEFAULT_FTQC_ERROR_BUDGET,
+                       *, two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
+                       rounds_per_tgate: Optional[int] = None,
+                       num_factories: int = 1) -> dict:
     """:func:`estimate_ftqc` under every fitted noise model, as a range.
 
     The threshold differs by ~2x between noise models (0.40-0.85%), which
@@ -197,11 +225,15 @@ def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
 
     per_model = {}
     for model in NOISE_MODELS:
-        r = estimate_ftqc(num_logical_qubits, tcount, p_phys, error_budget, noise_model=model)
+        r = estimate_ftqc(
+            num_logical_qubits, tcount, p_phys, error_budget, noise_model=model,
+            two_qubit_gate_time_s=two_qubit_gate_time_s,
+            rounds_per_tgate=rounds_per_tgate, num_factories=num_factories)
         per_model[model] = {
             "feasible": r["feasible"],
             "code_distance": r.get("codeDistance"),
             "physical_qubits": r.get("physicalQubits"),
+            "runtime_s": r.get("runtime_s"),
             "p_over_p_th": p_phys / _load_fit(model)["p_th"],
         }
     costs = [m["physical_qubits"] for m in per_model.values() if m["feasible"]]
@@ -462,6 +494,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "qem": {"cost_qubits": raw["cost_qem_qubits"],
                 "reliability": qem_success_fraction,
                 "reliability_source": qem_source,
+                "reliability_metric": _qem_reliability_metric(qem_source),
                 "meets_target": raw["qem_meets_target"],
                 "mitigation": zne_sampling_cost(qem_success_fraction),
                 "calibration": calibrated},

@@ -7,6 +7,7 @@ from qregime.partial_qec import (
     sweep_partial_qec,
 )
 from qregime.regime import decide_regime_formal
+from qregime.resources import physical_qubits_per_logical
 
 
 _PARTIAL_ESTIMATORS = (sweep_partial_qec, best_feasible_within_hard_budget)
@@ -102,6 +103,29 @@ def test_partial_qec_accepts_zero_error_and_zero_t_count():
     result = best_feasible_within_hard_budget(2, 0, 0.0, 10_000, verbose=False)
     assert result["realizable"] is True
     assert result["reliability"] == pytest.approx(1.0)
+    assert result["cost_qubits"] == 2 * physical_qubits_per_logical(result["chosen_d"])
+
+
+def test_partial_qec_zero_t_sweep_does_not_add_a_factory():
+    result = sweep_partial_qec(2, 0, 0.001, 0.99, 10_000, verbose=False,
+                               noise_model="toy")
+    assert result["feasible"] is True
+    assert result["cost_qubits"] == 2 * physical_qubits_per_logical(result["chosen_d"])
+
+
+def test_partial_qec_zero_t_count_charges_one_logical_interval(monkeypatch):
+    monkeypatch.setattr("qregime.partial_qec.predicted_logical_error_rate",
+                        lambda *_args: 0.2)
+
+    sweep = sweep_partial_qec(1, 0, 0.001, 0.85, 1_000, d_max=3,
+                              verbose=False, noise_model="toy")
+    best = best_feasible_within_hard_budget(1, 0, 0.001, 1_000,
+                                             d_max=3, verbose=False,
+                                             noise_model="toy")
+
+    assert sweep["feasible"] is False
+    assert sweep["best_attempt"]["reliability"] == pytest.approx(0.8)
+    assert best["reliability"] == pytest.approx(0.8)
 
 
 def test_synthesis_bound_above_remaining_target_returns_gap(monkeypatch):

@@ -79,7 +79,7 @@ directly. See
 `qregime.synthesis` and `research/case_studies/synthesis_tcount_2026.py`. The
 paper's figures predate this correction and use 3,930. On 99.99%-fidelity
 hardware the same circuit needs no error correction at all (see the
-[tutorial](tutorial/qregime_tutorial.ipynb)).
+[tutorial](tutorial/qregime_tutorial_v2.ipynb)).
 
 ## Quickstart
 
@@ -107,17 +107,25 @@ qregime.decide_regime("small.qasm", calibration="my_device.json")
 qregime.decide_regime("small.qasm", simulate_mitigation=True)["qem"]["mitigation"]["simulated"]
 
 qregime.recommend("my_circuit.qasm")                 # which reductions to try
-qregime.estimate_ftqc(16, tcount=3930, p_phys=0.001,  # full fault-tolerance cost
+qregime.estimate_ftqc(16, tcount=66_313, p_phys=0.001,  # synthesized T-count
                       noise_model="toy")
-qregime.estimate_ftqc_band(16, 3930, 0.001)           # same, under every noise model
-qregime.best_within_budget(16, 3930, 0.001, 5_000,   # best point under a hard budget
+qregime.estimate_ftqc_band(16, 66_313, 0.001)        # same, under every noise model
+qregime.best_within_budget(16, 66_313, 0.001, 5_000, # best point under a hard budget
                            noise_model="toy")
 qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigated reliability
 ```
 
-Then work through **[the tutorial](tutorial/qregime_tutorial.ipynb)** (about 2
-minutes to run), or `python examples/demo.py` for a one-screen comparison of six
-circuits.
+`qem.reliability_metric` identifies what the returned QEM fraction measures;
+for example, an ideal-support hit rate is not distribution fidelity or a
+task-specific success probability. FTQC runtime is a conservative serial
+schedule with a generic 50 ns two-qubit duration by default. Pass
+`two_qubit_gate_time_s=` to `estimate_ftqc` for a device-specific timing input;
+the result still excludes layout, feed-forward, and magic-state distillation
+errors.
+
+Then work through **[the updated tutorial](tutorial/qregime_tutorial_v2.ipynb)**
+for the full analysis with current synthesis estimates, or run
+`python examples/demo.py` for a one-screen comparison of six circuits.
 
 ## What is behind the numbers
 

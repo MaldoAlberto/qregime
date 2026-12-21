@@ -41,7 +41,6 @@ from __future__ import annotations
 import json
 import math
 import os
-from functools import lru_cache
 from numbers import Integral, Real
 from typing import Optional, Union
 
@@ -89,7 +88,6 @@ def available() -> list:
     return sorted(f[:-5] for f in os.listdir(_DIR) if f.endswith(".json"))
 
 
-@lru_cache(maxsize=None)
 def _load_file(path: str) -> "Calibration":
     with open(path) as f:
         return Calibration(json.load(f))

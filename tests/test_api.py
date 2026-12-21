@@ -11,10 +11,23 @@ def test_profile_has_core_fields(circuit):
     assert p["num_qubits"] == 8
 
 
+def test_profile_rejects_oversized_register_before_graph_build(tmp_path):
+    source = tmp_path / "large.qasm"
+    source.write_text("OPENQASM 2.0;\nqreg q[10001];\n")
+    with pytest.raises(ValueError, match="declared qubits"):
+        qregime.profile(str(source))
+
+
 def test_recommendations_use_english_keys(circuit):
     recs = qregime.recommend(circuit("qft10"))
     assert "zx_calculus_tcount_reduction" in recs
     assert all({"recommended", "reason"} <= set(v) for v in recs.values())
+
+
+def test_user_qem_value_is_labeled_as_caller_defined(circuit):
+    report = qregime.decide_regime(
+        circuit("vqe_ansatz"), qem_success_fraction=0.75, use_calibration=False)
+    assert report["qem"]["reliability_metric"] == "caller_defined_success_fraction"
 
 
 @pytest.mark.parametrize("kwargs", [

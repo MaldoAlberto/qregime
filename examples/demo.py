@@ -20,9 +20,9 @@ def main(hardware="superconductor_ibm"):
     hw = qregime.HARDWARE_PROFILES[hardware]
     print(f"Hardware: {hw.name} (p_2q = {hw.p_2q}), budget 1,121 physical qubits, "
           f"reliability target 50%\n")
-    print(f"{'circuit':22s} {'qubits':>6s} {'T-count':>8s} {'QEM rel.':>9s} "
+    print(f"{'circuit':22s} {'qubits':>6s} {'PyZX T-count':>12s} {'QEM rel.':>9s} "
           f"{'FTQC qubits':>12s}  regime")
-    print("-" * 78)
+    print("-" * 82)
     for name in CIRCUITS:
         path = os.path.join(HERE, "circuits", f"{name}.qasm")
         t0 = time.time()

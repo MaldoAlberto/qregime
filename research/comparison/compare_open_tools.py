@@ -3,10 +3,9 @@
 Three comparisons, each run on the example circuits in examples/circuits/:
 
   A. FTQC cost vs. Microsoft's Azure Quantum Resource Estimator (qdk.estimator,
-     open source). Azure parses the same QASM files on its own, so its T-count
-     is an independent check of qregime's. Then the cost gap is split into its
-     causes by re-running qregime with Azure's assumptions one at a time:
-     threshold model, layout (logical qubits), and number of T factories.
+     open source). It reports both Azure's QASM-native analysis and a controlled
+     LogicalCounts comparison using qregime's post-synthesis T-count. Then the
+     model gap is split into threshold, layout, error-budget, and factory inputs.
   B. The surface-code formula of QREChem (Argonne, arXiv:2404.16351),
      p_L = 0.1 (100 p)^((d+1)/2), plugged into qregime's estimator.
   C. The QEM side vs. Mitiq (Unitary Foundation): zero-noise extrapolation on
@@ -38,12 +37,21 @@ import numpy as np
 
 import qregime
 from qregime import resources
+from qregime._qasm import load_pyzx
+from qregime.synthesis import DEFAULT_SYNTHESIS_ERROR, synthesized_tcount
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CIRCUITS = os.path.join(HERE, "..", "..", "examples", "circuits")
 NAMES = ("adder8", "qft10", "grover", "vqe_ansatz", "qaoa_farm",
          "kicked_ising_analog_16q", "shor_like_sequential")
 ERROR_BUDGET = 0.01
+
+
+def profile_resource_counts(path):
+    profile = qregime.profile(path)
+    circuit = load_pyzx(path).to_basic_gates()
+    synthesis = synthesized_tcount(circuit, synthesis_error=DEFAULT_SYNTHESIS_ERROR)
+    return profile, synthesis
 AZURE_PROFILES = {1e-3: "qubit_gate_ns_e3", 1e-4: "qubit_gate_ns_e4"}
 
 # Azure's default surface-code model (read back from jobParams.qecScheme):
@@ -89,8 +97,9 @@ def section_azure():
     rows = []
     for name in NAMES:
         path = os.path.join(CIRCUITS, f"{name}.qasm")
-        prof = qregime.profile(path)
-        n, t = prof["num_qubits"], max(prof["tcount"], 0)
+        prof, synthesis = profile_resource_counts(path)
+        n = prof["num_qubits"]
+        t_pyzx, t = prof["tcount"], synthesis["tcount"]
         for p, azure_name in AZURE_PROFILES.items():
             params = {"qubitParams": {"name": azure_name}, "qecScheme": {"name": "surface_code"},
                       "errorBudget": ERROR_BUDGET}
@@ -101,10 +110,12 @@ def section_azure():
             except Exception as exc:  # pragma: no cover
                 az, az_lc = None, {"error": str(exc)[:120]}
             # Azure on qregime's logical counts (same input, model-only comparison)
-            az2 = est.LogicalCounts({"numQubits": n, "tCount": max(t, 1), "rotationCount": 0,
+            az2 = est.LogicalCounts({"numQubits": n, "tCount": t, "rotationCount": 0,
                                      "rotationDepth": 0, "cczCount": 0,
                                      "measurementCount": n}).estimate(params)
-            row = {"circuit": name, "p": p, "n": n, "tcount_qregime": t,
+            row = {"circuit": name, "p": p, "n": n,
+                   "tcount_pyzx": t_pyzx, "tcount_synthesized": t,
+                   "synthesis_error": synthesis["synthesis_error"],
                    "azure_qasm_tcount": az_lc.get("tCount"),
                    "azure_qasm_rotations": az_lc.get("rotationCount"),
                    "azure_qasm_ccz": az_lc.get("cczCount"),
@@ -135,7 +146,7 @@ def section_azure():
             }
             for key, (nq, share) in steps.items():
                 e = resources.estimate_open_ftqc_with_factories(
-                    nq, max(t, 1), p, ERROR_BUDGET * share, noise_model="azure")
+                    nq, t, p, ERROR_BUDGET * share, noise_model="azure")
                 row[f"recon_{key}_d"] = e.get("codeDistance")
                 row[f"recon_{key}_qubits"] = e.get("physicalQubits")
                 data_qubits = e.get("physicalQubitsForData")
@@ -144,7 +155,8 @@ def section_azure():
             row["recon_4_plus_azure_factories_qubits"] = data_qubits + row["azure_factory_qubits"]
             row["recon_ratio_to_azure"] = row["recon_4_plus_azure_factories_qubits"] / row["azure_qubits"]
             rows.append(row)
-            print(f"    {name:24s} p={p:.0e} T={t:5d} [Azure QASM: T={row['azure_qasm_tcount']} "
+            print(f"    {name:24s} p={p:.0e} T(py/compiled)={t_pyzx}/{t} "
+                  f"[Azure QASM: T={row['azure_qasm_tcount']} "
                   f"rot={row['azure_qasm_rotations']} {row['azure_qasm_qubits'] or 0:,}]  "
                   f"Azure d={row['azure_d']:2d} {row['azure_qubits']:>8,} ({nf} fact.)  "
                   f"qregime sd6 d={row['qregime_sd6_d']} {row['qregime_sd6_qubits'] or 0:>7,}  "
@@ -159,7 +171,9 @@ def section_azure():
 # ------------------------------------------------------------- B. QREChem
 def section_qrechem():
     print("\nB. QREChem's formula p_L = 0.1 (100 p)^((d+1)/2) vs. qregime's fits")
-    n, t = 16, 3930
+    flagship = os.path.join(CIRCUITS, "shor_like_sequential.qasm")
+    prof, synthesis = profile_resource_counts(flagship)
+    n, t = prof["num_qubits"], synthesis["tcount"]
     rows = []
     for p in (1e-3, 5e-4, 1e-4):
         row = {"p": p}
@@ -230,7 +244,15 @@ def section_mitiq(max_qubits=12, repeats=3):
 
 
 def main():
-    out = {"azure": section_azure(), "qrechem": section_qrechem(), "mitiq": section_mitiq()}
+    out = {
+        "_metadata": {
+            "status": "current",
+            "qregime_version": qregime.__version__,
+            "tcount_basis": "Clifford+T after rotation synthesis",
+            "synthesis_error": DEFAULT_SYNTHESIS_ERROR,
+        },
+        "azure": section_azure(), "qrechem": section_qrechem(), "mitiq": section_mitiq(),
+    }
     path = os.path.join(HERE, "compare_open_tools_results.json")
     with open(path, "w") as fh:
         json.dump(out, fh, indent=1)

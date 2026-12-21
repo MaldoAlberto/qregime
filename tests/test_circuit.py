@@ -127,3 +127,64 @@ def test_depolarizing_success_closed_form():
     p = 0.1
     expected = (1 - p) ** 2 + ((1 - p) * p + p) / 4
     assert S.depolarizing_success(c, support, p) == pytest.approx(expected)
+
+
+def test_qasm_version_must_be_exactly_2_0():
+    with pytest.raises(C.QASMError, match="2.0"):
+        C.parse("OPENQASM 2.1;\nqreg q[1];\n")
+
+
+def test_qasm_version_declaration_is_required():
+    with pytest.raises(C.QASMError, match="version declaration"):
+        C.parse("qreg q[1];\n")
+
+
+def test_declared_quantum_and_classical_registers_are_bounded():
+    with pytest.raises(C.QASMError, match="declared qubits"):
+        C.parse(HEADER + f"qreg q[{C.MAX_REGISTER_BITS + 1}];\n")
+    with pytest.raises(C.QASMError, match="declared classical bits"):
+        C.parse(HEADER + f"creg c[{C.MAX_REGISTER_BITS + 1}];\n")
+
+
+def test_custom_include_cannot_escape_source_directory(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    outside = tmp_path / "outside.inc"
+    outside.write_text("gate harmless a { x a; }\n")
+    top = root / "top.qasm"
+    top.write_text(HEADER + f'include "{outside}";\nqreg q[1];\n')
+    with pytest.raises(C.QASMError, match="escapes the source directory"):
+        C.load(str(top))
+
+
+def test_include_cycle_is_rejected(tmp_path):
+    top = tmp_path / "top.qasm"
+    loop = tmp_path / "loop.inc"
+    loop.write_text('include "loop.inc";\n')
+    top.write_text(HEADER + 'include "loop.inc";\nqreg q[1];\n')
+    with pytest.raises(C.QASMError, match="cyclic include"):
+        C.load(str(top))
+
+
+def test_valid_relative_custom_include_still_works(tmp_path):
+    library = tmp_path / "custom.inc"
+    library.write_text("gate flip a { x a; }\n")
+    top = tmp_path / "top.qasm"
+    top.write_text(HEADER + 'include "custom.inc";\nqreg q[1];\nflip q[0];\n')
+    assert [op[0] for op in C.load(str(top)).basis_ops()] == ["U"]
+
+
+def test_recursive_gate_definition_is_rejected():
+    c = C.parse(HEADER + "gate loop a { loop a; }\nqreg q[1];\nloop q[0];\n")
+    with pytest.raises(C.QASMError, match="recursive gate definition"):
+        c.basis_ops()
+
+
+def test_gate_expansion_has_a_bounded_operation_count():
+    definitions = ["gate g0 a { x a; }"]
+    for i in range(1, 19):
+        definitions.append(f"gate g{i} a {{ g{i-1} a; g{i-1} a; }}")
+    source = HEADER + "\n".join(definitions) + "\nqreg q[1];\ng18 q[0];\n"
+    c = C.parse(source)
+    with pytest.raises(C.QASMError, match="expansion exceeds"):
+        c.basis_ops()

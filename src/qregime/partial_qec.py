@@ -30,11 +30,10 @@ METODO: para cada d IMPAR de 3 a d_max, calcular:
                      abajo)
   p_logico(d)     = tasa de error logico predicha por NUESTRO ajuste
                      propio (Stim+PyMatching), no un numero de un paper
-  confiabilidad(d) = (1 - p_logico(d))^(n*tcount) -- probabilidad de que
-                     NINGUNO de los n parches logicos falle durante
-                     ninguna de las tcount compuertas T, la misma simplificacion de "presupuesto de
-                     error repartido por igual entre tcount compuertas"
-                     que ya declara `open_resource_estimator.py`
+  confiabilidad(d) = (1 - p_logico(d))^(n*max(tcount, 1)) -- probabilidad de
+                     que ninguno de los n parches falle durante los intervalos
+                     logicos estimados. Circuitos Clifford-only cuentan un
+                     intervalo minimo, igual que en el estimador FTQC.
 
 Se reporta el d de MENOR COSTO (equivalente al d mas pequeño, porque el
 costo es monotono creciente en d) que alcanza confiabilidad >= epsilon.
@@ -60,7 +59,7 @@ from numbers import Integral
 from .resources import (
     physical_qubits_per_logical, predicted_logical_error_rate,
     litinski_15to1_factory_qubits, _load_fit, DEFAULT_NOISE_MODEL,
-    _finite_real, _validate_resource_counts,
+    _finite_real, _validate_resource_counts, logical_time_steps,
 )
 
 
@@ -100,11 +99,13 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
     d = 3
     while d <= d_max:
         data_qubits = num_logical_qubits * physical_qubits_per_logical(d)
-        factory_qubits = litinski_15to1_factory_qubits(d)
+        factory_qubits = litinski_15to1_factory_qubits(d) if tcount else 0
         cost = data_qubits + factory_qubits
         p_logical = predicted_logical_error_rate(d, p_phys, fit)
-        # todos los parches fallan independientemente en cada T (ver resources.py)
-        reliability = (1 - p_logical) ** (num_logical_qubits * tcount)
+        # Todos los parches acumulan error en cada intervalo; el estimador
+        # usa al menos uno para circuitos Clifford-only.
+        reliability = (1 - p_logical) ** (
+            num_logical_qubits * logical_time_steps(tcount))
         rows.append({"d": d, "cost_qubits": cost, "p_logical_per_gate": p_logical,
                       "reliability": reliability})
         if chosen is None and reliability >= reliability_target and cost <= physical_qubit_budget:
@@ -174,13 +175,15 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
     d = 3
     while d <= d_max:
         data_qubits = num_logical_qubits * physical_qubits_per_logical(d)
-        factory_qubits = litinski_15to1_factory_qubits(d)
+        factory_qubits = litinski_15to1_factory_qubits(d) if tcount else 0
         cost = data_qubits + factory_qubits
         if cost > physical_qubit_budget:
             break  # costo monotono creciente en d -- una vez que se pasa, no vuelve a caber
         p_logical = predicted_logical_error_rate(d, p_phys, fit)
-        # todos los parches fallan independientemente en cada T (ver resources.py)
-        reliability = (1 - p_logical) ** (num_logical_qubits * tcount)
+        # Todos los parches acumulan error en cada intervalo; el estimador
+        # usa al menos uno para circuitos Clifford-only.
+        reliability = (1 - p_logical) ** (
+            num_logical_qubits * logical_time_steps(tcount))
         best = {"d": d, "cost_qubits": cost, "reliability": reliability}
         d += 2
 

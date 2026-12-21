@@ -232,8 +232,11 @@ def profile_circuit_and_parse(qasm_path: str, n_pcm_probe: int = 4):
     so callers that need it again (e.g. the treewidth certificate) do not
     parse the file a second time. Each file is parsed once with pyzx and
     once with ``qregime.circuit``."""
-    circuit = load_pyzx(qasm_path).to_basic_gates()
     qc = _circuit.load(qasm_path)
+    # Validate declared sizes and gate expansion before PyZX allocates its
+    # graph. These checks bound work caused by tiny, adversarial QASM files.
+    qc.basis_ops()
+    circuit = load_pyzx(qasm_path).to_basic_gates()
     hg = CircuitHypergraph(circuit)
     metrics = resource_report(circuit, hypergraph=hg)
     ig = hg.interaction_graph()
