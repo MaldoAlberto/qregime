@@ -173,7 +173,7 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
         "partial_qec": {"feasible": False},
         "ftqc": {"cost_qubits": None, "infeasible_reason": "test"},
         "regime": "GAP", "cost_physical_qubits": None,
-        "gap": {"qem_reliability_shortfall": 0.5,
+        "gap": {"qem_qubit_overrun": 0, "qem_reliability_shortfall": 0.5,
                 "ftqc_qubit_overrun": None},
         "ftqc_noise_band": {"per_model": {}, "near_threshold": False},
         "classical_shortcut_advisory": False,

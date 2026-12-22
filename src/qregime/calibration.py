@@ -782,6 +782,15 @@ def _readout(compiled, cal):
             [cal.p10[phys[pos[i]]] for i in range(len(pos))])
 
 
+def _no_misread_probability(probs: np.ndarray, p01, p10) -> float:
+    """Probability that no qubit is misread, averaged over the outcomes in
+    ``probs`` (bit i = qubit i): a 0 is misread with p01, a 1 with p10."""
+    t = np.asarray(probs, dtype=float)
+    for a, b in zip(p01, p10):                 # contracts the lowest bit first
+        t = t.reshape(-1, 2) @ np.array([1 - a, 1 - b])
+    return float(t[0])
+
+
 def _mirror(compiled: dict) -> dict:
     """The compiled circuit followed by its inverse (same native ops,
     reversed and conjugated). Ideally it returns every qubit to |0>, so its
@@ -855,10 +864,10 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
         probs, engine = _simulate(_mirror(compiled), cal, n, zero)
         f_mirror = float(probs[0])
         fidelity = math.sqrt(max(0.0, f_mirror))
-        # The mirror circuit ideally measures all zeroes, so only P(1|0)
-        # contributes to a readout failure. Averaging P(1|0) and P(0|1)
-        # would incorrectly charge errors for outcomes that are never present.
-        readout = float(np.prod([1 - probability for probability in p01]))
+        # The mirror run only gives the fidelity. The circuit being scored is
+        # the original one, whose broad output holds ones as well as zeroes,
+        # so both readout errors count, weighted by its ideal output.
+        readout = _no_misread_probability(np.abs(statevector(circ)) ** 2, p01, p10)
         if "standard_error" in engine:          # propagate to sqrt
             engine["standard_error"] = engine["standard_error"] / (2 * max(fidelity, 1e-12))
         result.update(metric="mirror", **engine, mirror_success=f_mirror,

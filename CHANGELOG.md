@@ -17,6 +17,11 @@ Changes for each qregime version are listed here.
 
 ### Fixed
 
+- QEM is no longer chosen when the circuit has more qubits than the budget. The gap report gives the excess as `qem_qubit_overrun`.
+- The mirror estimate for broad outputs counts both readout errors, weighted by the circuit's ideal output. It used only the error of reading a 0 as 1, the one that matters for the mirror run itself.
+- `analyze` reports the FTQC runtime from the device's gate duration, or `None` when it is unknown, as `decide_regime` does.
+- Circuits with multi-qubit gates that the Qiskit Aer noise model does not cover use trajectories instead of running those gates without noise.
+- The command line reports invalid input in one line and exits with code 2 instead of a traceback.
 - Automatic layouts and routing avoid couplers and qubits that the calibration reports as broken (error 1.0). A circuit needing SWAPs could be routed through one, which made its simulated reliability close to random. Layouts passed by the user are not changed.
 - `decide_regime` always evaluates partial QEC and reports it under `partial_qec`. It was only tried when neither QEM nor FTQC was feasible, so FTQC was chosen even when a smaller code met the target with fewer qubits.
 - The depolarizing model applies noise to every multi-qubit gate. `swap`, `crz`, `cu1`, `cy`, `ccx` and user-defined gates were noiseless; they now get one error event per CX of their decomposition.

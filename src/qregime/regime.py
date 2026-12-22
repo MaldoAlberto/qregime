@@ -181,7 +181,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
 
     # (nombre, costo, desempate): a igual costo gana la garantia mas fuerte
     feasible = []
-    if qem_meets_target:
+    if qem_meets_target and cost_qem <= physical_qubit_budget:
         feasible.append(("QEM", cost_qem, 2))
     if ftqc_feasible_in_budget and ftqc_meets_target:
         feasible.append(("FTQC", cost_ftqc, 0))
@@ -198,6 +198,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     if not any(name in ("QEM", "FTQC") for name, _, _ in feasible):
         gap_report = {
             "gap_de_confiabilidad_QEM": max(0.0, reliability_target - reliability_qem),
+            "gap_de_qubits_QEM": max(0, cost_qem - physical_qubit_budget),
             "gap_de_qubits_FTQC": (max(0, cost_ftqc - physical_qubit_budget)
                                     if cost_ftqc is not None else None),
             "qec_parcial_mejor_intento": partial_qec.get("best_attempt"),

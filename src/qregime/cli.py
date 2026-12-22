@@ -122,7 +122,12 @@ def _cmd_decide(args):
         g = r["gap"]
         ftqc_msg = (f"FTQC overruns the budget by {_fmt_int(g['ftqc_qubit_overrun'])} qubits."
                     if g["ftqc_qubit_overrun"] is not None else "FTQC is not feasible.")
-        print(f"   QEM falls short by {g['qem_reliability_shortfall']:.1%} reliability; {ftqc_msg}")
+        qem_msg = []
+        if g["qem_reliability_shortfall"] > 0:
+            qem_msg.append(f"falls short by {g['qem_reliability_shortfall']:.1%} reliability")
+        if g["qem_qubit_overrun"] > 0:
+            qem_msg.append(f"overruns the budget by {_fmt_int(g['qem_qubit_overrun'])} qubits")
+        print(f"   QEM {' and '.join(qem_msg)}; {ftqc_msg}")
         best = api.best_within_budget(p["num_qubits"], max(r["synthesis"]["tcount"], 1), r["p_2q"],
                                       r["physical_qubit_budget"],
                                       noise_model=r["noise_model"],
@@ -189,7 +194,11 @@ def main(argv=None) -> int:
     p_dec.set_defaults(func=_cmd_decide)
 
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (ValueError, OSError) as error:      # bad input, not a bug: no traceback
+        print(f"qregime: error: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

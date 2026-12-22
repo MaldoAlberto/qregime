@@ -57,6 +57,7 @@ import inspect
 from dataclasses import dataclass, field
 from typing import Optional
 
+from . import calibration as _calibration
 from .synthesis import synthesized_tcount
 from .advisor import profile_circuit, recommend_techniques
 from .resources import estimate_open_ftqc_with_factories
@@ -270,7 +271,11 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
         success_fraction = _sim.depolarizing_success(circ, support, hw.p_2q)
         engine = "exact density matrix"
     else:
-        aer = _aer_success(qasm_path, hw, shots, seed, ideal_support)
+        # Aer attaches noise by gate name and would run any other multi-qubit
+        # gate without noise: those circuits use trajectories
+        aer = (_aer_success(qasm_path, hw, shots, seed, ideal_support)
+               if all(len(inst.qubits) < 2 or inst.name in _sim.DEPOLARIZED_GATES
+                      for inst in circ.gates()) else None)
         if aer is not None:
             success_fraction, successes, total = aer
             engine = "qiskit-aer"
@@ -370,11 +375,18 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
     synthesis = synthesized_tcount(None, classified={
         "exact_t": profile["exact_tcount"], "rotations": profile["rotation_count"],
         "rotation_phases": []})
+    gate_time = (_calibration.load(hw.calibration).two_qubit_gate_time_s
+                 if hw.calibration else None)
+    timing = {} if gate_time is None else {"two_qubit_gate_time_s": gate_time}
     est_no_reuse = estimate_open_ftqc_with_factories(
-        profile["num_qubits"], synthesis["tcount"], hw.p_2q, noise_model=hw.noise_model)
+        profile["num_qubits"], synthesis["tcount"], hw.p_2q, noise_model=hw.noise_model, **timing)
     est_with_reuse = estimate_open_ftqc_with_factories(
         profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_2q,
-        noise_model=hw.noise_model)
+        noise_model=hw.noise_model, **timing)
+    if gate_time is None:       # unknown for this device: do not report the generic one
+        for estimate in (est_no_reuse, est_with_reuse):
+            if estimate["feasible"]:
+                estimate.update(runtime_s=None, cycle_time_s=None)
 
     report = {
         "qasm_path": qasm_path,

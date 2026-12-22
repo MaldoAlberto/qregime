@@ -497,6 +497,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
     if raw["gap_report"] is not None:
         gap = {
             "qem_reliability_shortfall": raw["gap_report"]["gap_de_confiabilidad_QEM"],
+            "qem_qubit_overrun": raw["gap_report"]["gap_de_qubits_QEM"],
             "ftqc_qubit_overrun": raw["gap_report"]["gap_de_qubits_FTQC"],
             "best_partial_qec_attempt": raw["gap_report"]["qec_parcial_mejor_intento"],
         }
@@ -530,6 +531,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                 "reliability": qem_success_fraction,
                 "reliability_source": qem_source,
                 "reliability_metric": _qem_reliability_metric(qem_source),
+                "fits_budget": raw["cost_qem_qubits"] <= physical_qubit_budget,
                 "meets_target": raw["qem_meets_target"],
                 "mitigation": zne_sampling_cost(qem_success_fraction),
                 "calibration": calibrated},
