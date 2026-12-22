@@ -63,8 +63,8 @@ Early, thoughtful replies matter more than reach.
 >   first. On 0.1% trapped-ion hardware, partial error correction reaches 60%
 >   reliability at 2,646 physical qubits, 40% of the cost of full fault tolerance.
 > - On 99.99%-fidelity hardware, the same circuit needs no error correction at all.
-> - ZX-calculus provably cannot reduce T-count on QAOA-style cost layers (a
->   short proof is in the paper).
+> - Phase-gadget fusion, the ZX-calculus step behind pyzx's T-count reduction,
+>   removes nothing from a QAOA-style cost layer with non-Clifford angles.
 > - Honest negative result: no cheap structural predictor of "will ZX-calculus
 >   help?" generalizes to new circuit families. My own first number (82.9%)
 >   didn't survive stricter validation and I retracted it.
@@ -96,8 +96,8 @@ Early, thoughtful replies matter more than reach.
 >   2.646 qubits físicos, el 40% del costo de la tolerancia a fallas completa.
 > - En hardware con 99,99% de fidelidad, el mismo circuito no necesita
 >   corrección de errores.
-> - ZX-calculus está demostrado que no puede reducir el T-count en capas de
->   costo tipo QAOA (la demostración está en el paper).
+> - La fusión de gadgets de fase, el paso de ZX-calculus con que pyzx reduce el
+>   T-count, no quita nada de una capa de costo tipo QAOA con ángulos no Clifford.
 > - Resultado negativo, honesto: ningún predictor estructural barato de "¿ayudará
 >   ZX-calculus?" generaliza a familias de circuitos nuevas. Mi primera cifra
 >   (82,9%) no sobrevivió una validación más estricta y la retracté.
