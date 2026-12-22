@@ -80,7 +80,7 @@ synthesis error 1e-3), not one T per rotation as pyzx's count does (3,930).
 The formula is an estimate; `--synthesis-method gridsynth` counts each angle
 directly. See
 `qregime.synthesis` and `research/case_studies/synthesis_tcount_2026.py`. The
-paper's figures predate this correction and use 3,930; they also count logical
+first paper's figures predate this correction and use 3,930; they also count logical
 errors in one basis only, about half the rate used here (checked with Stim in
 `research/qec/validate_partial_qec.py`). On 99.99%-fidelity
 hardware the same circuit needs no error correction at all (see the
