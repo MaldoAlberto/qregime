@@ -1,7 +1,8 @@
 # Dissemination kit
 
 Drafts and a checklist for launching `qregime`. Edit freely; the numbers are
-the ones in the paper and README, so keep them in sync if they change.
+the ones in the current paper (`paper/v2/`), so keep them in sync if they
+change. Link that paper, not the first one, whose QEC costs are out of date.
 
 ## Before announcing (in this order)
 
@@ -58,11 +59,18 @@ Early, thoughtful replies matter more than reach.
 > would close it.
 >
 > A few things I learned building it:
-> - For one Shor-like circuit at today's superconducting error rates (0.32%),
->   no surface code helps at any distance: the hardware has to reach ~0.25%
->   first. On 0.1% trapped-ion hardware, partial error correction reaches 60%
->   reliability at 2,646 physical qubits, 40% of the cost of full fault tolerance.
-> - On 99.99%-fidelity hardware, the same circuit needs no error correction at all.
+> - One Shor-like circuit, 50% success target. At a 0.32% two-qubit error (an
+>   earlier IBM Heron calibration) no surface code helps at any distance we
+>   searched: the hardware has to reach ~0.25% first. At 0.13% (a 2026
+>   calibration) partial error correction needs an estimated 23,814 physical
+>   qubits. At 0.1% on trapped ions it reaches 78% with 6,534, 54% of the cost
+>   of full fault tolerance.
+> - Models can be too kind to hardware. With the error suppression measured on
+>   an IBM Nighthawk processor, the same circuit succeeds an estimated 29% of
+>   the time at the largest code we searched, and the measurement's own
+>   uncertainty spans 0.2% to 82%.
+> - On 99.99%-fidelity hardware, the same circuit meets that target with no
+>   error correction at all.
 > - Phase-gadget fusion, the ZX-calculus step behind pyzx's T-count reduction,
 >   removes nothing from a QAOA-style cost layer with non-Clifford angles.
 > - Honest negative result: no cheap structural predictor of "will ZX-calculus
@@ -89,12 +97,17 @@ Early, thoughtful replies matter more than reach.
 > cuánto hardware haría falta para cerrarla.
 >
 > Algunas cosas que aprendí en el camino:
-> - Para un circuito tipo Shor con las tasas de error actuales de
->   superconductores (0,32%), ningún código de superficie ayuda a ninguna
->   distancia: el hardware primero tiene que llegar a ~0,25%. En iones atrapados
->   con 0,1%, la corrección de errores parcial llega a 60% de confiabilidad con
->   2.646 qubits físicos, el 40% del costo de la tolerancia a fallas completa.
-> - En hardware con 99,99% de fidelidad, el mismo circuito no necesita
+> - Un circuito tipo Shor, con meta de 50% de éxito. Con 0,32% de error de dos
+>   qubits (una calibración anterior de IBM Heron), ningún código de superficie
+>   ayuda en las distancias que probamos: el hardware primero tiene que llegar a
+>   ~0,25%. Con 0,13% (una calibración de 2026), la corrección parcial necesita
+>   unos 23.814 qubits físicos. Con 0,1% en iones atrapados llega a 78% con
+>   6.534, el 54% del costo de la tolerancia a fallas completa.
+> - Los modelos pueden ser demasiado optimistas. Con la supresión de errores
+>   medida en un procesador IBM Nighthawk, el mismo circuito tiene un éxito
+>   estimado de 29% con el código más grande que probamos, y la incertidumbre
+>   de esa medición va de 0,2% a 82%.
+> - En hardware con 99,99% de fidelidad, el mismo circuito cumple esa meta sin
 >   corrección de errores.
 > - La fusión de gadgets de fase, el paso de ZX-calculus con que pyzx reduce el
 >   T-count, no quita nada de una capa de costo tipo QAOA con ángulos no Clifford.
@@ -118,9 +131,10 @@ Early, thoughtful replies matter more than reach.
 3. When no regime works, it doesn't force an answer: it reports the gap, and
    the best reliability your qubit budget can buy (the staircase in the chart).
    A proof in the paper guarantees that curve never goes down.
-4. At 0.32% superconducting error rates no surface code helps a Shor-like
-   circuit at all; at 0.1% trapped-ion rates partial QEC gets it to 60%
-   reliability at 40% of the cost of full fault tolerance. On 99.99% hardware it needs no QEC at all.
+4. One Shor-like circuit, 50% target. At 0.32% error on superconductors no
+   surface code we searched helps. At 0.1% on trapped ions partial QEC reaches
+   78% reliability at 54% of the cost of full fault tolerance. On 99.99%
+   hardware it needs no QEC at all.
 5. Negative results are in there too: no cheap structural predictor tells you
    whether ZX-calculus will help on a new circuit family. I retracted my own
    82.9% when it didn't survive leave-one-family-out validation.

@@ -38,7 +38,7 @@ del costo de la tolerancia a fallas completa (12.150 con d=15). Estas cifras cue
 las compuertas T *después* de sintetizar en Clifford+T las 1.008 rotaciones de ángulo
 arbitrario del circuito (66.313 T con error total de síntesis 1e-3), no una T por
 rotación como el T-count de pyzx (3.930); ver `qregime.synthesis`. Las figuras del
-artículo son anteriores a esta corrección y usan 3.930; además cuentan los errores
+primer artículo son anteriores a esta corrección y usan 3.930; además cuentan los errores
 lógicos en una sola base, cerca de la mitad de la tasa usada aquí (verificado con Stim
 en `research/qec/validate_partial_qec.py`). Y en hardware con 99,99% de fidelidad, el mismo circuito no
 necesita corrección de errores en absoluto (ver el
