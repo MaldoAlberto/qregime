@@ -125,8 +125,19 @@ def physical_qubits_per_logical(d: int) -> int:
 
 
 def predicted_logical_error_rate(d: int, p_phys: float, fit: dict) -> float:
+    """Fitted failure rate of a d-round Z-memory: one logical basis only."""
     A, p_th = fit["A"], fit["p_th"]
     return A * (p_phys / p_th) ** ((d + 1) / 2.0)
+
+
+def logical_failure_rate(d: int, p_phys: float, fit: dict) -> float:
+    """Failure rate of a logical qubit over d rounds, in either basis.
+
+    X-memory fails about as often as the fitted Z-memory
+    (research/qec/validate_partial_qec.py). Adding both is a union bound: a
+    logical Y counts twice.
+    """
+    return min(1.0, 2 * predicted_logical_error_rate(d, p_phys, fit))
 
 
 def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
@@ -140,7 +151,7 @@ def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
         return None  # por encima del umbral: FTQC no es viable con este p_fisico
     d = 3
     while d <= d_max:
-        if predicted_logical_error_rate(d, p_phys, fit) <= p_logical_target:
+        if logical_failure_rate(d, p_phys, fit) <= p_logical_target:
             return d
         d += 2
     return None  # no se alcanzo el objetivo ni con d_max
@@ -192,7 +203,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     # lo cual es MAS conservador, no menos)
     # Cada T dura ~d rondas, y en esas rondas TODOS los parches logicos
     # acumulan error: p_L(d) del ajuste es por parche y por d rondas (memoria
-    # rotated_memory_z con rounds=d). Hay num_logical_qubits * tcount
+    # rotated_memory_z con rounds=d), x2 para contar tambien la base X. Hay num_logical_qubits * tcount
     # oportunidades de fallo, no solo tcount (antes se contaba un solo parche
     # y el error total real podia superar el presupuesto ~n veces).
     p_logical_target_per_gate = error_budget / (num_logical_qubits * tcount)
@@ -220,7 +231,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     total_rounds = tcount * rounds_per_tgate
     runtime_s = total_rounds * cycle_time_s
 
-    achieved_p_logical = predicted_logical_error_rate(d, p_phys, fit)
+    achieved_p_logical = logical_failure_rate(d, p_phys, fit)
 
     result = {
         "feasible": True,

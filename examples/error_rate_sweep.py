@@ -50,7 +50,7 @@ def plot(path):
     fig.patch.set_facecolor(SURFACE)
     ax.set_facecolor(SURFACE)
     ax.set_yscale("log")
-    for y in (1e3, 1e4, 1e5):
+    for y in (1e3, 1e4, 1e5, 1e6):
         ax.axhline(y, color=GRID, lw=1, zorder=0)
     ax.step(x, ftqc, where="mid", color=FTQC_COLOR, lw=2, zorder=3, label="full fault tolerance")
     ax.step(x, pqec, where="mid", color=PQEC_COLOR, lw=2, zorder=3,
@@ -67,7 +67,7 @@ def plot(path):
     ax.text(0.16, 6.5e3, "partial QEC (50%)", color=INK, fontsize=8)
 
     ax.set_xlim(0, 0.42)
-    ax.set_ylim(300, 2e5)
+    ax.set_ylim(300, 2e6)
     ax.set_xlabel("two-qubit error rate p_2q (%)", color=INK_2, fontsize=9)
     ax.set_ylabel("physical qubits needed", color=INK_2, fontsize=9)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{int(v):,}"))

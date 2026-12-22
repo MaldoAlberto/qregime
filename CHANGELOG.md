@@ -17,6 +17,7 @@ Changes for each qregime version are listed here.
 
 ### Fixed
 
+- FTQC and partial-QEC estimates count logical errors in both bases. They used the fitted Z-memory rate alone, about half the total, so reliabilities were too high and some code distances too small. Independent Stim memories for d = 3-11 agree with the corrected rate (`research/qec/validate_partial_qec.py`).
 - FTQC and partial-QEC estimates now charge the residual error of distilled magic states to the error budget, and use two-level 225-to-1 distillation (Litinski 2019) when 15-to-1 is not enough. Large T-counts were previously reported as feasible with states too noisy to meet the budget.
 - `decide_regime` reports an FTQC runtime based on the device's two-qubit gate duration, or `None` when the calibration has none in seconds, instead of assuming 50 ns for trapped ions.
 - CLI budget reliability now includes the synthesis error bound.
@@ -26,5 +27,5 @@ Changes for each qregime version are listed here.
 
 ### Limitations
 
-- Partial-QEC estimates at small code distances still extrapolate a threshold model and do not validate a concrete partial-QEC implementation.
+- Partial-QEC estimates are checked against single-patch memories only. Lattice surgery, magic-state factories and correlated errors between patches are not simulated.
 - Calibrated trajectories approximate relaxation by Pauli twirling, and mirror estimates depend on assumptions documented in `docs/calibrations.md`.

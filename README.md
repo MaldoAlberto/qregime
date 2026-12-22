@@ -60,7 +60,7 @@ would the hardware have to be? Sweeping the error rate answers that:
 
 ![Physical qubits needed vs. two-qubit error rate](docs/error_rate_sweep.png)
 
-Partial QEC starts to work below ~0.26%, full fault tolerance below ~0.22%, and
+Partial QEC starts to work below ~0.25%, full fault tolerance below ~0.22%, and
 they get affordable (under 20,000 qubits) only below ~0.12% and ~0.08%.
 
 On trapped-ion hardware at 0.1% the same circuit is within reach, and sweeping
@@ -68,7 +68,7 @@ the qubit budget shows what each extra qubit buys:
 
 ![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
 
-Partial error correction reaches 88% reliability at 6,534 physical qubits (d=11),
+Partial error correction reaches 78% reliability at 6,534 physical qubits (d=11),
 54% of the cost of full fault tolerance (12,150 at d=15).
 
 These estimates use a fitted mean T cost for synthesizing the circuit's 1,008
@@ -77,7 +77,9 @@ synthesis error 1e-3), not one T per rotation as pyzx's count does (3,930).
 The formula is an estimate; `--synthesis-method gridsynth` counts each angle
 directly. See
 `qregime.synthesis` and `research/case_studies/synthesis_tcount_2026.py`. The
-paper's figures predate this correction and use 3,930. On 99.99%-fidelity
+paper's figures predate this correction and use 3,930; they also count logical
+errors in one basis only, about half the rate used here (checked with Stim in
+`research/qec/validate_partial_qec.py`). On 99.99%-fidelity
 hardware the same circuit needs no error correction at all (see the
 [tutorial](tutorial/qregime_tutorial_v2.ipynb)).
 
@@ -196,7 +198,7 @@ Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
 - translate the recommendation `reason` strings and code comments (currently Spanish) to English;
 - add a hardware profile for a device you know, with its published source;
 - a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the paper's discussion);
-- validate partial QEC at small code distances (d = 3-11) against simulation;
+- validate partial QEC beyond single-patch memories: lattice surgery, factories, correlated errors;
 - support for dynamic circuits.
 
 ## Citing

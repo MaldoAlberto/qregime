@@ -18,7 +18,7 @@ tolerancia a fallas completa, pero SI reduce el error logico por debajo
 del error fisico crudo, a un costo de qubits mucho menor que la
 distancia completa. Las piezas para calcularlo YA EXISTEN en el
 proyecto -- `physical_qubits_per_logical(d)` y
-`predicted_logical_error_rate(d, p_phys, fit)`, ambas ya validadas
+`logical_failure_rate(d, p_phys, fit)`, ambas ya validadas
 contra Stim+PyMatching -- solo nunca se habian usado para BARRER d desde
 abajo en vez de resolver para un solo d objetivo.
 
@@ -57,7 +57,7 @@ de aparentar mas certeza de la que hay.
 from numbers import Integral
 
 from .resources import (
-    physical_qubits_per_logical, predicted_logical_error_rate,
+    logical_failure_rate, physical_qubits_per_logical,
     DISTILLATION_PROTOCOLS, _load_fit, DEFAULT_NOISE_MODEL,
     _finite_real, _validate_resource_counts, logical_time_steps,
 )
@@ -89,7 +89,7 @@ def _code_points(num_logical_qubits, tcount, p_phys, d_max, fit):
     """
     for d in range(3, d_max + 1, 2):
         data_qubits = num_logical_qubits * physical_qubits_per_logical(d)
-        p_logical = predicted_logical_error_rate(d, p_phys, fit)
+        p_logical = logical_failure_rate(d, p_phys, fit)
         # Todos los parches acumulan error en cada intervalo; el estimador
         # usa al menos uno para circuitos Clifford-only.
         code_reliability = (1 - p_logical) ** (

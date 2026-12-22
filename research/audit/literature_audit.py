@@ -64,7 +64,7 @@ def report(check_id, status, claim, expected, observed, note=""):
 # THEORY
 # ----------------------------------------------------------------------------
 def t1_closed_form_distance():
-    """d* = smallest odd d >= 3 with A (p/p_th)^((d+1)/2) <= eps/(n T)."""
+    """d* = smallest odd d >= 3 with 2 A (p/p_th)^((d+1)/2) <= eps/(n T)."""
     rng = random.Random(0)
     mismatches, n_cases = 0, 0
     for _ in range(2000):
@@ -73,7 +73,7 @@ def t1_closed_form_distance():
         p = fit["p_th"] * rng.uniform(0.01, 0.95)
         n, t = rng.randint(1, 200), rng.randint(1, 10**6)
         target = 1e-2 / (n * t)
-        k = math.log(target / fit["A"]) / math.log(p / fit["p_th"])
+        k = math.log(target / (2 * fit["A"])) / math.log(p / fit["p_th"])
         d = max(3, 2 * math.ceil(k) - 1)
         if d % 2 == 0:
             d += 1
