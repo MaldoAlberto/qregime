@@ -18,9 +18,9 @@ keywords:
   - resource estimation
 preferred-citation:
   type: article
-  title: "QEM, QEC, or FTQC? An Empirical Decision Layer for Quantum Circuit Reduction Techniques, Validated Against the State of the Art"
+  title: "Mitigate, Partially Correct, or Wait? An Open Cost Model for Choosing How to Run a Quantum Circuit"
   authors:
     - family-names: "Maldonado"
       given-names: "Alberto"
   year: 2026
-  notes: "Preprint. PDF in paper/paper_en.pdf; replace with the arXiv reference once posted."
+  notes: "Preprint. PDF in paper/v2/qregime_v2.pdf; replace with the arXiv reference once posted."

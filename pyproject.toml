@@ -50,7 +50,7 @@ qregime = "qregime.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/MaldoAlberto/qregime"
-Paper = "https://github.com/MaldoAlberto/qregime/blob/main/paper/paper_en.pdf"
+Paper = "https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf"
 Issues = "https://github.com/MaldoAlberto/qregime/issues"
 
 [tool.setuptools.packages.find]
