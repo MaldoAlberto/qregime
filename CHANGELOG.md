@@ -2,7 +2,13 @@
 
 Changes for each qregime version are listed here.
 
-## 0.2.0 (in preparation)
+## 0.2.0 (2026-12-22)
+
+### Upgrading from 0.1.0
+
+- Results change a lot. In a check of three circuits, full fault tolerance costs 2.5 to 10 times more physical qubits than in 0.1.0 at two-qubit errors of 0.10% and 0.13%, and is no longer feasible at 0.32%. `decide_regime` now often returns partial QEC where it returned FTQC. Do not compare numbers across the two versions.
+- Qiskit is no longer installed by default. Install the `qiskit` extra for `safe_qasm2_dumps` and for Qiskit Aer simulations.
+- The functions and report fields of 0.1.0 are still there; the new arguments are optional.
 
 ### Added
 
@@ -10,6 +16,12 @@ Changes for each qregime version are listed here.
 - Error-budget accounting for synthesis in partial-QEC and FTQC estimates.
 - Calibrated simulation with quantum trajectories through 20 qubits and a mirror estimate for broad output distributions.
 - Circuit and research examples for synthesis validation and vendor comparisons.
+- Device calibrations for IBM, Google, IQM, IonQ and Quantinuum, and seven new hardware profiles. `--calibration` loads another one and `--no-calibration` turns them off.
+- Surface-code thresholds fitted per noise model (`sd6`, `si1000`, `toy`), and `estimate_ftqc_band` to compare them.
+- `estimate_zne_cost` and the `--zne` option for the shots and simulated effect of zero-noise extrapolation.
+- A draft JSON contract for a future decision planner (`docs/decision-planner-contract.md`). The planner itself is not implemented.
+- Case studies of 2026 results on IBM Nighthawk and Google Willow (`research/case_studies/`).
+- A new paper on the current cost model, its validation and its limits (`paper/v2/`). The first paper keeps its September 2026 figures.
 
 ### Changed
 
@@ -33,7 +45,10 @@ Changes for each qregime version are listed here.
 - OpenQASM input validation rejects non-finite gate parameters.
 - Calibration loading rejects invalid probabilities, durations, qubit indices, and time constants.
 
+- Proposition 1 was stated too broadly. It holds for phase-gadget fusion on ZZ rotations over distinct pairs with non-Clifford angles, not for every ZX-calculus method. The first paper keeps the old statement.
+
 ### Limitations
 
 - Partial-QEC estimates are checked against single-patch memories only. Lattice surgery, magic-state factories and correlated errors between patches are not simulated.
+- The error suppression measured on IBM Nighthawk is well below what the built-in models predict, so QEC costs for real devices can be far too low (`research/case_studies/README.md`).
 - Calibrated trajectories approximate relaxation by Pauli twirling, and mirror estimates depend on assumptions documented in `docs/calibrations.md`.
