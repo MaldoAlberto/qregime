@@ -43,14 +43,17 @@ Techniques worth trying:
   [WARN] possible_classical_shortcut
 
 Regime comparison:
-  QEM           16 qubits   reliability 0.0%   (noisy_simulation (150 shots))
+  QEM           16 qubits   reliability 0.1%   (calibrated_simulation (ibm_torino: native gates, idle and readout errors; output support; 16 trajectories, +/-0.000))
+        mitigated with ZNE (+/-0.01): 14,827,334,331,252 shots (4,942,444,777,084 x 3 noise scales; best case, bias not modelled)
+  pQEC  does not meet the target within the budget
   FTQC  not feasible: no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)
 
 => Regime: GAP
-   QEM falls short by 50.0% reliability; FTQC is not feasible.
+   QEM falls short by 49.9% reliability; FTQC is not feasible.
    Best reachable within budget: d=3, reliability 0.0% (quartile 1, low).
-   FTQC across noise models: sd6 73,926, si1000 infeasible, toy 33,750.
+   FTQC across noise models: sd6 848,256, si1000 infeasible, toy 418,176.
    Warning: p_2q is above half of at least one fitted threshold; the noise model, not the fit, dominates the uncertainty.
+   Advisory: low treewidth and low entanglement -- check for a classical tensor-network shortcut before spending quantum resources.
 ```
 
 "GAP" is a real answer, not an error. Under realistic superconducting noise

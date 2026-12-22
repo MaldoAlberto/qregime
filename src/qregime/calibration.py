@@ -298,11 +298,20 @@ class Calibration:
             raise ValueError(f"qubits {pair} are not coupled on {self.name}")
         return self.tq_pairs.get(pair, self.tq_default)
 
+    @property
+    def usable_edges(self) -> set:
+        """Couplers whose gate still carries information. Vendors report a
+        broken coupler or qubit with error 1.0; an average error of 3/4 on two
+        qubits, or 1/2 on one, is already complete depolarization."""
+        return {(a, b) for a, b in self.edges
+                if self.two_qubit(a, b)[0] < 0.75 and max(self.sq_error[a], self.sq_error[b]) < 0.5}
+
     def coupling_graph(self):
+        """Graph of the couplers that automatic layouts may use."""
         import rustworkx as rx
         g = rx.PyGraph()
         g.add_nodes_from(range(self.num_qubits))
-        edges = self.edges if not self.all_to_all else {
+        edges = self.usable_edges if not self.all_to_all else {
             (a, b) for a in range(self.num_qubits) for b in range(a + 1, self.num_qubits)}
         g.add_edges_from_no_data(sorted(edges))
         return g
@@ -439,8 +448,11 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
         used.update(choice.values())
     if layout_map is not None and len(layout_map) == n:
         return [layout_map[q] for q in range(n)], False
-    # no embedding: grow a connected region from the best qubit
-    seed = min(range(cal.num_qubits), key=lambda q: cost_q[q] if coupling.degree(q) else math.inf)
+    # no embedding: grow a connected region from the best qubit that has room
+    roomy = [q for c in rx.connected_components(coupling) if len(c) >= n for q in c]
+    if not roomy:
+        raise ValueError(f"{cal.name}: no connected region of {n} qubits")
+    seed = min(sorted(roomy), key=lambda q: cost_q[q])
     region, frontier = [seed], [seed]
     while len(region) < n and frontier:
         nxt = []
@@ -450,8 +462,6 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
                     region.append(nb)
                     nxt.append(nb)
         frontier = nxt
-    if len(region) < n:
-        raise ValueError(f"{cal.name}: no connected region of {n} qubits")
     return region, True
 
 
@@ -469,7 +479,9 @@ def compile_to_device(circ, cal: Calibration, layout: Optional[list] = None) -> 
         if op[0] == "2q":
             key = (min(op[1]), max(op[1]))
             pairs[key] = pairs.get(key, 0) + 1
+    edges = cal.edges                     # a layout given by the user is taken as is
     if layout is None:
+        edges = cal.edges if cal.all_to_all else cal.usable_edges
         per_qubit = [0] * n
         for op in ops:
             for q in op[1]:
@@ -493,7 +505,7 @@ def compile_to_device(circ, cal: Calibration, layout: Optional[list] = None) -> 
         slots.add_nodes_from(range(n))
         slots.add_edges_from_no_data([(k, l) for k in range(n) for l in range(k + 1, n)
                                       if (min(physical[k], physical[l]),
-                                          max(physical[k], physical[l])) in cal.edges])
+                                          max(physical[k], physical[l])) in edges])
         dist = rx.distance_matrix(slots, null_value=math.inf)
         adjacent = lambda a, b: dist[a][b] == 1         # noqa: E731
 

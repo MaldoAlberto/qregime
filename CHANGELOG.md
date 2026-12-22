@@ -17,6 +17,7 @@ Changes for each qregime version are listed here.
 
 ### Fixed
 
+- Automatic layouts and routing avoid couplers and qubits that the calibration reports as broken (error 1.0). A circuit needing SWAPs could be routed through one, which made its simulated reliability close to random. Layouts passed by the user are not changed.
 - `decide_regime` always evaluates partial QEC and reports it under `partial_qec`. It was only tried when neither QEM nor FTQC was feasible, so FTQC was chosen even when a smaller code met the target with fewer qubits.
 - The depolarizing model applies noise to every multi-qubit gate. `swap`, `crz`, `cu1`, `cy`, `ccx` and user-defined gates were noiseless; they now get one error event per CX of their decomposition.
 - FTQC and partial-QEC estimates count logical errors in both bases. They used the fitted Z-memory rate alone, about half the total, so reliabilities were too high and some code distances too small. Independent Stim memories for d = 3-11 agree with the corrected rate (`research/qec/validate_partial_qec.py`).

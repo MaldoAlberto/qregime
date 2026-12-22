@@ -465,3 +465,50 @@ def test_zsx_pi_rotation_counts_its_native_pulse_cost():
 
     assert K._pulses(zsx, x) == 2
     assert K._pulses(one_pi_pulse, x) == 1
+
+
+def _broken_line(**overrides):
+    """Line 0-...-7 whose coupler 3-4 is reported as broken."""
+    pairs = {f"{i},{i + 1}": {"error": 1.0 if i == 3 else 0.001} for i in range(7)}
+    return _noiseless(two_qubit={"native": "cz", "pairs": pairs}, **overrides)
+
+
+def _couplers_used(circ, cal, layout=None):
+    compiled = K.compile_to_device(circ, cal, layout)
+    physical = compiled["physical"]
+    return {tuple(sorted(physical[k] for k in op[1])) for op in compiled["ops"] if op[0] == "2q"}
+
+
+def test_automatic_layout_and_routing_avoid_broken_couplers():
+    triangle = C.parse(HEADER + "qreg q[3];\nx q[0];\n" + "ccx q[0],q[1],q[2];\n" * 4)
+    assert (3, 4) not in _couplers_used(triangle, _broken_line())
+    too_wide = C.parse(HEADER + "qreg q[5];\n" + "".join(f"cx q[{i}],q[{i + 1}];\n" for i in range(4)))
+    with pytest.raises(ValueError, match="no connected region of 5 qubits"):
+        K.compile_to_device(too_wide, _broken_line())
+
+
+def test_automatic_layout_avoids_broken_qubits():
+    errors = [0.0] * 8
+    errors[4] = 1.0
+    cal = _noiseless(single_qubit={"decomposition": "zsx", "error": errors})
+    triangle = C.parse(HEADER + "qreg q[3];\nx q[0];\n" + "ccx q[0],q[1],q[2];\n" * 4)
+    assert not any(4 in pair for pair in _couplers_used(triangle, cal))
+
+
+def test_layout_seed_skips_regions_that_are_too_small():
+    # qubit 7 reads out best, but only two qubits are connected there
+    pairs = {f"{i},{i + 1}": {"error": 1.0 if i == 5 else 0.001} for i in range(7)}
+    cal = _noiseless(two_qubit={"native": "cz", "pairs": pairs},
+                     readout={"p01": [0.01] * 7 + [0.0], "p10": [0.01] * 7 + [0.0]})
+    triangle = C.parse(HEADER + "qreg q[3];\nccx q[0],q[1],q[2];\n")
+    assert set(K.compile_to_device(triangle, cal)["physical"]) <= set(range(6))
+
+
+def test_explicit_layout_over_a_broken_coupler_is_respected():
+    pair = C.parse(HEADER + "qreg q[2];\ncx q[0],q[1];\n")
+    assert _couplers_used(pair, _broken_line(), [3, 4]) == {(3, 4)}
+
+
+def test_repeated_ccx_is_not_random_on_torino():
+    circ = C.parse(HEADER + "qreg q[3];\nx q[0];\n" + "ccx q[0],q[1],q[2];\n" * 10)
+    assert K.success_fraction(circ, "ibm_torino")["success_fraction"] > 0.5
