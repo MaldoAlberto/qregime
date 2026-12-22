@@ -165,7 +165,9 @@ rerun, not from a vendor service.
   arbitrary-angle corrections) cannot be ingested yet, by this tool or by the
   ZX-calculus prototype we tested.
 
-The full account, including every correction, is in **[the paper](paper/paper_en.pdf)**.
+The current cost model, its validation and its limits are in **[the new paper](paper/v2/qregime_v2.pdf)**.
+The [first paper](paper/paper_en.pdf) covers the reduction experiments and every
+correction up to September 2026. Its QEC costs predate the corrected model.
 
 ## Why this is open source
 
@@ -216,7 +218,7 @@ src/qregime/     the installable package (public API in api.py, CLI in cli.py)
 tutorial/        executed Jupyter tutorial
 examples/        demo scripts and the reference QASM circuits
 tests/           unit and regression tests, including the paper's numbers
-paper/           the paper (PDF and LaTeX source)
+paper/           the first paper; paper/v2/ has the current one and its script
 research/        the raw research archive behind every number in the paper
 docs/            figures and the dissemination kit
 ```

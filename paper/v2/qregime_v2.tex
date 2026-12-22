@@ -1,0 +1,388 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=1.7cm,columnsep=0.65cm]{geometry}
+\usepackage{graphicx,amsmath,amssymb,amsthm,booktabs,times,microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\ttdefault}{cmtt}
+\newtheorem{proposition}{Proposition}
+\newcommand{\pth}{p_{\mathrm{th}}}
+\input{numbers}
+% \input breaks \multicolumn at the start of a table row; the primitive does not.
+\makeatletter\newcommand{\rows}[1]{\@@input #1.tex }\makeatother
+
+\title{\textbf{Mitigate, Partially Correct, or Wait?\\
+An Open Cost Model for Choosing How to Run a Quantum Circuit}}
+\author{Alberto Maldonado\\\small Quantum Open Source Foundation (QOSF)}
+\date{December 2026}
+
+\raggedbottom
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A quantum circuit can be run without encoding and with error mitigation, on a
+small error-correcting code that leaves some logical errors, or with full
+fault tolerance. We present \texttt{qregime}, an open tool that takes a
+circuit, a device and a qubit budget, and returns the cheapest of these
+options that reaches a target reliability, or states that none does. The cost
+model counts logical errors in both bases, the T gates needed to synthesize
+each rotation, and the residual error of magic-state distillation. For a
+16-qubit Shor-like circuit with 66,313 T gates on trapped-ion noise at a
+two-qubit error of 0.1\%, partial error correction needs \FlagPartialQubits{}
+physical qubits for a 50\% success target and full fault tolerance needs
+\FlagFullQubits{} for a 1\% error budget. Leaving out synthesis and one logical
+basis would have understated these costs by factors of \PartialGrowth{} and
+\FullGrowth. Separate simulations of \ValCount{} surface-code memories
+mostly agree with the fitted error model within about 35\%. Hardware can be far
+from it: with the error suppression measured on an IBM Nighthawk processor, the
+estimated success of the same circuit at the largest distance we search is
+\NightBest, and the published uncertainty of that measurement alone spans
+\NightLow{} to \NightHigh. We conclude that the measured suppression factor,
+with its interval, should replace calibration-derived thresholds wherever it
+exists.
+\end{abstract}
+
+\section{Introduction}
+
+Three options exist for running a circuit on noisy hardware. It can run
+unencoded, with quantum error mitigation (QEM) recovering expectation values at
+the price of more shots~\cite{temme2017,li2017}. It can run fully
+fault-tolerantly (FTQC), with a code large enough that logical errors are
+rare~\cite{fowler2012}. Between the two, it can run on a smaller code and accept
+that a fraction of the runs fail. We call this last option \emph{partial QEC}.
+
+Resource estimators answer how much full fault tolerance
+costs~\cite{beverland2022,litinski2019}. Bounds on mitigation say when its
+sampling cost becomes prohibitive~\cite{quek2022}. Someone holding a circuit
+and a qubit budget needs both answers on one scale, and needs to hear when
+neither option works. This paper describes a tool that gives that answer, tests
+the error model behind it, and reports where the model fails against hardware.
+
+Our contributions are:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item an explicit decision rule over QEM, partial QEC and FTQC that can also
+return ``none of them'' (Section~\ref{sec:model});
+\item a measurement of how much two common omissions, rotation synthesis and
+the second logical basis, change the answer (Section~\ref{sec:corrections});
+\item a test of the logical error model against separate simulations
+(Section~\ref{sec:validation}) and against two hardware results published in
+2025 and 2026 (Section~\ref{sec:hardware}).
+\end{itemize}
+``Partial QEC'' here means a small-distance surface code with distilled T
+states. It differs from partially fault-tolerant architectures that inject
+analog rotations without distillation~\cite{akahoshi2023}, which we do not
+model.
+
+\section{Cost model and decision rule}
+\label{sec:model}
+
+\textbf{Input.} A circuit in OpenQASM~2 with $n$ qubits, a device profile with
+two-qubit error $p$, a budget of $B$ physical qubits, and a target reliability
+$r$ (default 0.5).
+
+\begin{table*}[t]
+\centering\small
+\caption{Decisions at a 50\% reliability target. $T$ is the T count after
+synthesis. ``Unencoded'' is the simulated reliability without encoding or
+mitigation. ``FTQC'' is the cost of full fault tolerance at a 1\% error budget
+(``none'': no distance up to 51 works). The last three columns give the choice
+and its physical qubits for each budget. pQEC: partial QEC.}
+\label{tab:decisions}
+\begin{tabular}{@{}lrrrrlll@{}}
+\toprule
+Circuit & $n$ & $T$ & Unencoded & FTQC & $B=10^4$ & $B=10^5$ & $B=10^6$ \\
+\midrule
+\rows{table_decisions}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{T count.} Every rotation that is not Clifford+T is charged the mean
+gridsynth~\cite{ross2014} cost, which we fitted as
+$3.037\log_2(1/\epsilon)+2.32$ T gates at precision $\epsilon$. The total
+synthesis error $10^{-3}$ is split evenly among the rotations. On our seven
+circuits this estimate is within 4\% of running gridsynth on every angle.
+
+\textbf{Logical errors.} For distance $d$ we fitted the failure probability of
+a $d$-round memory of the rotated surface code to
+\begin{equation}
+p_1(d) = A\,(p/\pth)^{(d+1)/2},
+\label{eq:fit}
+\end{equation}
+separately for each noise model. The fits give $\pth=0.40\%$ for
+SI1000~\cite{gidney2021honeycomb}, used for superconducting devices, and
+$0.85\%$ for a model with cheaper idling and measurement, used for trapped
+ions. A memory protects one logical basis, so a logical qubit fails with
+probability at most $p_L=2p_1$.
+
+\textbf{T states.} One factory distills T states at the same distance $d$:
+15-to-1 (11 tiles, output error $35p^3$) or 225-to-1 (176 tiles,
+$35(35p^3)^3$)~\cite{litinski2019}. A tile is $2d^2$ qubits. The second block
+is not optimized, so its cost is conservative. We write $p_T$ for the output
+error and $T$ for the T count.
+
+\textbf{Cost and reliability.} With $N(d)$ physical qubits per logical qubit
+and $F(d)$ per factory, partial QEC at distance $d$ costs and succeeds as
+\begin{align}
+C(d) &= n N(d) + F(d), \label{eq:cost}\\
+R(d) &= (1-p_L)^{nT}(1-p_T)^{T} - s, \label{eq:rel}
+\end{align}
+where $s=2\times10^{-3}$ bounds the effect of synthesis error on the output.
+Full fault tolerance uses the same costs but requires
+$nTp_L+Tp_T+s\le 1\%$. We search odd $d$ up to 51.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_cost.pdf}
+\caption{Shor-like circuit, $n=16$, $T=66{,}313$. (a)~Physical qubits against
+two-qubit error rate. Curves stop where no distance up to 51 works. The jump in
+the FTQC curve near 0.15\% is where one round of distillation no longer fits
+the error budget. (b)~Best reliability of partial QEC within a qubit budget.
+The dots mark the cheapest partial-QEC and full-FTQC points.}
+\label{fig:cost}
+\end{figure*}
+
+\textbf{Unencoded reliability.} The circuit is compiled to the device and
+simulated with its published calibration: gate, idle and readout errors, exactly
+up to 10 qubits and by sampled trajectories up to 20. If the ideal output is
+concentrated, reliability is the probability of landing on an ideal outcome.
+Otherwise it is estimated from a mirror circuit. We count QEM as viable when
+this \emph{unmitigated} reliability reaches $r$, and report the shots that
+zero-noise extrapolation would need as a separate number.
+
+\textbf{Decision.} QEM is chosen if it reaches $r$ within $B$. Otherwise the
+cheapest of partial QEC and FTQC that reaches $r$ within $B$ is chosen. If none
+does, the tool returns \textsc{gap} and the missing reliability or qubits.
+
+\begin{proposition}
+\label{prop:order}
+(i) The best reliability of partial QEC within a budget $B$ never decreases as
+$B$ grows. (ii) If $r\le 0.99$ and full fault tolerance is feasible, the
+cheapest partial QEC that reaches $r$ costs no more than full fault tolerance.
+\end{proposition}
+\begin{proof}
+(i) Raising $B$ only adds points to the set over which the maximum is taken.
+(ii) Take the distance and factory of the FTQC solution. By Bernoulli's and the
+union inequality, $(1-p_L)^{nT}(1-p_T)^T\ge 1-nTp_L-Tp_T$, so
+$R\ge 1-nTp_L-Tp_T-s\ge 0.99\ge r$. That point is therefore available to
+partial QEC at the same cost.
+\end{proof}
+Part (ii) means that, at the default target, FTQC is never strictly the
+cheapest answer. It is what a stricter target buys.
+
+\section{Results}
+
+\subsection{Which option wins}
+
+Table~\ref{tab:decisions} shows seven example circuits on three device
+profiles. On trapped ions, six circuits already exceed the 50\% target without
+encoding, and only the deepest needs correction. On the 2026 IBM Heron
+calibration three of the four outcomes appear: two circuits run
+unencoded, two need partial QEC within 10,000 qubits, and three need a larger
+budget. On the earlier calibration, at $p=0.32\%$, most circuits have no
+solution at any budget we tried, because the error rate is too close to the
+SI1000 threshold.
+
+\subsection{One circuit in detail}
+
+The Shor-like circuit has $n=16$, \FlagTwoQ{} two-qubit gates and 1,008
+rotations. Unencoded on trapped ions its reliability is \FlagQemRel, and
+zero-noise extrapolation to $\pm0.01$ would need about $\FlagZneShots$ shots.
+Partial QEC reaches \FlagPartialRel{} at $d=\FlagPartialD$ with
+\FlagPartialQubits{} qubits, \FlagSaving{} fewer than full fault tolerance
+(Fig.~\ref{fig:cost}b). The noise model matters more than the option: under the three
+noise models we fitted, full fault tolerance costs between \BandMin{} and
+\BandMax{} qubits at the same $p$.
+
+Under SI1000 (Fig.~\ref{fig:cost}a), partial QEC first works for this circuit
+below $p\approx\PartialAnyP$ and full fault tolerance below \FullAnyP. They fit
+in 20,000 qubits only below \PartialCheapP{} and \FullCheapP.
+
+\subsection{What the usual omissions hide}
+\label{sec:corrections}
+
+An earlier version of our own model counted one T gate per rotation, which is
+what circuit optimizers such as PyZX~\cite{kissinger2019} report, and used the
+memory error of one basis. Table~\ref{tab:corrections} adds the two corrections
+in turn. On trapped-ion noise they multiply the cost of partial QEC by
+\PartialGrowth{} and that of FTQC by \FullGrowth. Because distances are odd
+integers, the second basis can cost nothing, as it does here under SI1000, or a
+full step in $d$.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.2pt}
+\caption{Physical qubits (distance) for the Shor-like circuit at $p=0.1\%$ as
+corrections are added.}
+\label{tab:corrections}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Trapped-ion noise} & \multicolumn{2}{c}{SI1000} \\
+Model & $T$ & pQEC & FTQC & pQEC & FTQC \\
+\midrule
+\rows{table_corrections}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Does the error model hold in simulation?}
+\label{sec:validation}
+
+The fits of Eq.~\eqref{eq:fit} used Z memories only. We generated
+new Z and X memory circuits, sampled them with Stim~\cite{gidney2021stim} and
+decoded them with minimum-weight matching~\cite{higgott2023}.
+Figure~\ref{fig:validation} compares failure rates with the fit.
+
+Of \ValCount{} points, \ValWithin{} lie between 0.75 and 1.35 times the model.
+The two outside, up to \ValMax, rest on 50 failures or fewer. X memories fail
+about as often as Z memories, which supports the factor of two in $p_L$. Under
+SI1000 the simulated rate is above the model at nearly every point, by about
+20\%, so the model is slightly optimistic there.
+
+Equation~\eqref{eq:rel} also assumes that errors accumulate independently over
+time. In \LongCount{} memories of four and eight times $d$ rounds, the failure
+rate per $d$ rounds was \LongMin{} to \LongMax{} times the model.
+
+These tests cover memories up to $d=11$. They do not cover lattice surgery,
+logical errors inside the factories, or correlated noise.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_validation.pdf}
+\caption{Simulated over modelled failure rate of $d$-round memories. Bars are
+two standard errors. Points at the same distance are different values of $p$,
+offset for clarity.}
+\label{fig:validation}
+\end{figure}
+
+\section{Does it hold on hardware?}
+\label{sec:hardware}
+
+\subsection{Error suppression on IBM Nighthawk}
+
+Kan et al.~\cite{kan2026} ran surface-code memories on an IBM Nighthawk
+processor and report the factor $\Lambda$ by which the error per round falls
+when the distance grows by two: 1.68 [1.57, 1.81] for Z and 1.85 [1.71, 2.00]
+for X. We replaced Eq.~\eqref{eq:fit} by these measurements, extrapolated in
+$d$, and compared them with two models that use only the median two-qubit error
+(0.16\%) or the median calibration of the device.
+
+Figure~\ref{fig:nighthawk} shows the result for the Shor-like circuit. The two
+models predict that full fault tolerance is feasible, with
+\NightDefaultQubits{} and \NightMedianQubits{} qubits. With the measured
+$\Lambda$ it is not feasible up to $d=51$, where the success probability is
+\NightBest. The ends of the published intervals give \NightLow{} and
+\NightHigh, on both sides of the target. Meeting the 1\% budget would
+take $d=\NightNeedD$, or \NightNeedQubits{} qubits for data alone.
+
+Even this is optimistic. The measurements reach a distance of 6 in one
+direction with the other fixed at 3. With the other distance at 5 the same work
+reports $\Lambda=1.37$ and $1.03$, and it finds that the advantage of distance
+weakens over memories of up to 150 rounds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_nighthawk.pdf}
+\caption{Probability that the Shor-like circuit has no logical error, against
+distance, for three models of the same processor. The band takes both measured
+$\Lambda$ at the low or high end of their published intervals.}
+\label{fig:nighthawk}
+\end{figure}
+
+\subsection{Cultivated T states}
+
+Magic-state cultivation prepares T states without a distillation
+factory~\cite{gidney2024cultivation}. On a Google processor it reached an error
+of $1(1)\times10^{-4}$~\cite{rosenfeld2025}. The Shor-like circuit needs an
+error \WillowGap{} times lower to spend no more than its 1\% budget on T
+states. Used directly, the measured states would let it succeed \WillowSuccess{} of the time.
+
+At $p=0.1\%$, simulations under SI1000 give an error of
+$2.66\times10^{-6}$~\cite{erickson2026}. Replacing the 15-to-1 factory with one
+cultivation patch then lowers the cost of partial QEC from \DistQubits{} to
+\CultQubits{} qubits at the 50\% target. T errors alone would cap the success at
+\CultCap, so a stricter target still needs distillation or better cultivation.
+This comparison ignores errors while states wait, routing, and
+the variable time per state.
+
+\section{Limitations}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The reliabilities are not the same quantity.} For QEM we
+use the probability of an ideal outcome or a mirror estimate. For QEC we
+use the probability of no logical error. A run with a logical error can
+still give an ideal outcome, so the second is the stricter measure.
+\item \textbf{Mitigation is not simulated in the decision.} A circuit below the
+target might still give useful expectation values with enough shots.
+\item \textbf{The layout is idealized.} We count data patches and one factory,
+without routing space, and take $n$ logical patches active for $T$ steps.
+\item \textbf{One code family.} Only the rotated surface code is modelled. Trapped
+ions could use codes with less overhead.
+\item \textbf{Uniform noise.} The QEC estimates use one error rate per device.
+Section~\ref{sec:hardware} shows how far this can be from a measurement.
+\item \textbf{Few circuits.} Seven examples illustrate the rule. They are not a
+benchmark of how often each option wins.
+\end{itemize}
+
+\section{Conclusion}
+
+With a common cost model, the choice between mitigation, partial correction and
+full fault tolerance becomes a short calculation, and its most useful output is
+sometimes that no option works. For the deepest circuit we studied, accepting a
+50\% success rate nearly halves the qubits. Leaving out
+rotation synthesis and the second logical basis shifts the cost by a similar
+factor, about two. A larger gap separates a calibration-derived model from the error suppression
+measured on a real processor: it turns a feasible circuit into an infeasible
+one. Estimates for a specific device should
+therefore start from its measured $\Lambda$ and carry its interval through to
+the decision.
+
+\section*{Code and data}
+Code, circuits and results are at
+\url{https://github.com/MaldoAlberto/qregime} under Apache-2.0. The script
+\texttt{paper/v2/make\_results.py} produces the tables, the figures and the
+numbers derived from the model. The Stim validation and case studies have
+their own scripts in \texttt{research/}.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{temme2017} K.~Temme, S.~Bravyi, J.~M.~Gambetta, ``Error mitigation for
+short-depth quantum circuits,'' arXiv:1612.02058.
+\bibitem{li2017} Y.~Li, S.~C.~Benjamin, ``Efficient variational quantum
+simulator incorporating active error minimisation,'' arXiv:1611.09301.
+\bibitem{fowler2012} A.~G.~Fowler, M.~Mariantoni, J.~M.~Martinis,
+A.~N.~Cleland, ``Surface codes: Towards practical large-scale quantum
+computation,'' arXiv:1208.0928.
+\bibitem{beverland2022} M.~E.~Beverland et al., ``Assessing requirements to
+scale to practical quantum advantage,'' arXiv:2211.07629.
+\bibitem{litinski2019} D.~Litinski, ``A Game of Surface Codes: Large-Scale
+Quantum Computing with Lattice Surgery,'' arXiv:1808.02892.
+\bibitem{quek2022} Y.~Quek, D.~Stilck Fran\c{c}a, S.~Khatri, J.~J.~Meyer,
+J.~Eisert, ``Exponentially tighter bounds on limitations of quantum error
+mitigation,'' arXiv:2210.11505.
+\bibitem{akahoshi2023} Y.~Akahoshi, K.~Maruyama, H.~Oshima, S.~Sato, K.~Fujii,
+``Partially Fault-tolerant Quantum Computing Architecture with Error-corrected
+Clifford Gates and Space-time Efficient Analog Rotations,'' arXiv:2303.13181.
+\bibitem{ross2014} N.~J.~Ross, P.~Selinger, ``Optimal ancilla-free Clifford+T
+approximation of z-rotations,'' arXiv:1403.2975.
+\bibitem{gidney2021honeycomb} C.~Gidney, M.~Newman, A.~Fowler, M.~Broughton,
+``A Fault-Tolerant Honeycomb Memory,'' arXiv:2108.10457.
+\bibitem{kissinger2019} A.~Kissinger, J.~van~de~Wetering, ``Reducing T-count
+with the ZX-calculus,'' arXiv:1903.10477.
+\bibitem{gidney2021stim} C.~Gidney, ``Stim: a fast stabilizer circuit
+simulator,'' arXiv:2103.02202.
+\bibitem{higgott2023} O.~Higgott, C.~Gidney, ``Sparse Blossom: correcting a
+million errors per core second with minimum-weight matching,''
+arXiv:2303.15933.
+\bibitem{kan2026} S.~Kan et al., ``Demonstration of Logical Error Suppression in
+a Surface Code Memory on a Cloud-Accessible IBM Superconducting Processor,''
+arXiv:2610.23840.
+\bibitem{gidney2024cultivation} C.~Gidney, N.~Shutty, C.~Jones, ``Magic state
+cultivation: growing T states as cheap as CNOT gates,'' arXiv:2409.17595.
+\bibitem{rosenfeld2025} E.~Rosenfeld et al., ``Magic state cultivation on a
+superconducting quantum processor,'' arXiv:2512.13908.
+\bibitem{erickson2026} C.~Erickson et al., ``Quantum computing at the MegaQuOp
+scale: lattice surgery resource estimates for a condensed matter application,''
+arXiv:2611.41716.
+\end{thebibliography}
+\end{document}

@@ -83,7 +83,9 @@ circuitos nuevas* (una cifra de 82,9% que reportamos primero se retractó al
 validarla con leave-one-family-out); QAOA optimizado nunca le ganó a simulated
 annealing clásico en 27 instancias; y los circuitos dinámicos todavía no se
 pueden procesar. Todo el detalle, incluyendo cada corrección, está en
-[el paper](paper/paper_en.pdf).
+[el primer paper](paper/paper_en.pdf), cuyos costos de QEC son anteriores al modelo
+corregido. El modelo actual, su validación y sus límites están en
+[el paper nuevo](paper/v2/qregime_v2.pdf).
 
 ## Por qué es código abierto
 
