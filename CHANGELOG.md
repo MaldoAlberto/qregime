@@ -17,6 +17,8 @@ Changes for each qregime version are listed here.
 
 ### Fixed
 
+- `decide_regime` always evaluates partial QEC and reports it under `partial_qec`. It was only tried when neither QEM nor FTQC was feasible, so FTQC was chosen even when a smaller code met the target with fewer qubits.
+- The depolarizing model applies noise to every multi-qubit gate. `swap`, `crz`, `cu1`, `cy`, `ccx` and user-defined gates were noiseless; they now get one error event per CX of their decomposition.
 - FTQC and partial-QEC estimates count logical errors in both bases. They used the fitted Z-memory rate alone, about half the total, so reliabilities were too high and some code distances too small. Independent Stim memories for d = 3-11 agree with the corrected rate (`research/qec/validate_partial_qec.py`).
 - FTQC and partial-QEC estimates now charge the residual error of distilled magic states to the error budget, and use two-level 225-to-1 distillation (Litinski 2019) when 15-to-1 is not enough. Large T-counts were previously reported as feasible with states too noisy to meet the budget.
 - `decide_regime` reports an FTQC runtime based on the device's two-qubit gate duration, or `None` when the calibration has none in seconds, instead of assuming 50 ns for trapped ions.

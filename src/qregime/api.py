@@ -501,6 +501,9 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
             "best_partial_qec_attempt": raw["gap_report"]["qec_parcial_mejor_intento"],
         }
 
+    partial = raw["partial_qec"]
+    partial_ok = bool(partial.get("feasible"))
+
     if logical_error_budget > 0:
         band = estimate_ftqc_band(
             prof["num_qubits"], ftqc_tcount, hw.p_2q, error_budget=logical_error_budget,
@@ -541,6 +544,12 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "reliability_target": reliability_target,
         "gap": gap,
         "classical_shortcut_advisory": raw["classical_shortcut_advisory"],
+        "partial_qec": {
+            "feasible": partial_ok,
+            "code_distance": partial["chosen_d"] if partial_ok else None,
+            "cost_qubits": partial["cost_qubits"] if partial_ok else None,
+            "reliability": partial["reliability"] if partial_ok else None,
+            "factory_protocol": partial["factory_protocol"] if partial_ok else None},
         "ftqc_noise_band": band,
         "synthesis": synthesis,
         "profile": prof,

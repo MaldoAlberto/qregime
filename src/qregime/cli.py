@@ -101,6 +101,12 @@ def _cmd_decide(args):
               f"{sim['best_method']}, bias {sim['best_abs_bias']:.3f} "
               f"-> {'reaches' if sim['viable'] else 'does NOT reach'} +/-{sim['precision']:g}"
               + (f", {_fmt_int(shots)} shots" if shots else ""))
+    pq = r["partial_qec"]
+    if pq["feasible"]:
+        print(f"  pQEC  {_fmt_int(pq['cost_qubits']):>10s} qubits   reliability {pq['reliability']:.1%}"
+              f"   (d={pq['code_distance']}, cheapest that meets the target)")
+    else:
+        print("  pQEC  does not meet the target within the budget")
     if f["cost_qubits"] is None:
         print(f"  FTQC  not feasible: {f['infeasible_reason']}")
     else:

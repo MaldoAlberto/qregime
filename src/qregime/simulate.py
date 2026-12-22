@@ -412,18 +412,33 @@ def apply_readout_error(probs: np.ndarray, p01, p10) -> np.ndarray:
 DEPOLARIZED_GATES = ("cx", "cz", "ecr", "rzz", "cp")
 
 
+def _noisy_ops(circ: Circuit) -> list:
+    """Fused ops with a ("mark", qubits, None, tags) at every noise event: one
+    after each native two-qubit gate (``DEPOLARIZED_GATES``), and one after
+    each CX in the decomposition of any other gate (swap, crz, ccx,
+    user-defined...)."""
+    native = {k for k, inst in enumerate(circ.instructions)
+              if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2}
+    out = []
+    for op in fused_ops(circ.basis_ops(), marks=native):
+        if op[0] == "mark":
+            op = ("mark", tuple(circ.instructions[op[3][0]].qubits), None, op[3])
+        out.append(op)
+        if op[0] == "CX" and op[3][0] not in native:
+            out.append(("mark", op[1], None, op[3]))
+    return out
+
+
 def depolarizing_probabilities(circ: Circuit, p_2q: float) -> np.ndarray:
     """Exact terminal measurement distribution under the two-qubit noise model."""
     dm = DensityMatrix(circ.num_qubits)
-    noisy = {k for k, inst in enumerate(circ.instructions)
-             if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2}
-    for kind, qubits, m, tags in fused_ops(circ.basis_ops(), marks=noisy):
+    for kind, qubits, m, _ in _noisy_ops(circ):
         if kind == "1q":
             dm.apply_1q(m, qubits[0])
         elif kind == "CX":
             dm.apply_cx(*qubits)
         else:
-            dm.depolarize(circ.instructions[tags[0]].qubits, p_2q)
+            dm.depolarize(qubits, p_2q)
     return dm.probabilities()
 
 
@@ -453,34 +468,32 @@ def depolarizing_trajectories(circ: Circuit, support: np.ndarray, p_2q: float,
     if isinstance(shots, bool) or not isinstance(shots, Integral) or shots <= 0:
         raise ValueError("shots must be a positive integer")
     shots = int(shots)
-    noisy = [k for k, inst in enumerate(circ.instructions)
-             if inst.name in DEPOLARIZED_GATES and len(inst.qubits) == 2]
-    ops = fused_ops(circ.basis_ops(), marks=noisy)
-    sample_bytes = shots * len(noisy) * (
+    ops = _noisy_ops(circ)
+    n_events = sum(op[0] == "mark" for op in ops)
+    sample_bytes = shots * n_events * (
         np.dtype(np.bool_).itemsize + 2 * np.dtype(np.int64).itemsize
     )
     if sample_bytes > MAX_TRAJECTORY_MEMORY_BYTES:
         return None
 
     rng = np.random.default_rng(seed)
-    hits = rng.random((shots, len(noisy))) < p_2q
+    hits = rng.random((shots, n_events)) < p_2q
     to_simulate = int(hits.any(axis=1).sum())
     n = circ.num_qubits
     if to_simulate * len(ops) * 2 ** n > MAX_TRAJECTORY_WORK:
         return None
-    paulis = rng.integers(0, 4, size=(shots, len(noisy), 2))
-    slot = {tag: j for j, tag in enumerate(noisy)}
+    paulis = rng.integers(0, 4, size=(shots, n_events, 2))
     total = 0.0
     noisy_probs = np.zeros(2 ** n, dtype=float) if return_distribution else None
     if return_distribution and ideal_probs is None:
         ideal_probs = np.abs(statevector(circ)) ** 2
     engine = None
     if to_simulate:
-        steps, step_of = [], {}
-        for kind, qubits, m, tags in ops:
+        steps, step_of = [], []          # step_of[event] = its index in steps
+        for kind, qubits, m, _ in ops:
             if kind == "mark":
-                step_of[slot[tags[0]]] = len(steps)
-                steps.append((circ.instructions[tags[0]].qubits, None))
+                step_of.append(len(steps))
+                steps.append((qubits, None))
             elif kind == "CX":
                 steps.append(((qubits[1], qubits[0]), _CX))
             else:

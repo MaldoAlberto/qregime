@@ -132,6 +132,7 @@ def test_decision_reserves_probability_budget_for_synthesis(monkeypatch):
         captured["synthesis_failure_bound"] = kwargs["synthesis_failure_bound"]
         return {
             "chosen_regime": "QEM", "chosen_cost_qubits": 2, "gap_report": None,
+            "partial_qec": {"feasible": False},
             "cost_qem_qubits": 2, "reliability_qem_measured": 0.9,
             "qem_meets_target": True, "cost_ftqc_qubits": None,
             "ftqc_feasible_in_budget": False, "ftqc_meets_target": False,
@@ -169,6 +170,7 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
         "qem": {"cost_qubits": 2, "reliability": 0.4,
                 "reliability_source": "test", "mitigation": {
                     "feasible": False, "simulated": None}},
+        "partial_qec": {"feasible": False},
         "ftqc": {"cost_qubits": None, "infeasible_reason": "test"},
         "regime": "GAP", "cost_physical_qubits": None,
         "gap": {"qem_reliability_shortfall": 0.5,
