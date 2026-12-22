@@ -64,7 +64,7 @@ def report(check_id, status, claim, expected, observed, note=""):
 # THEORY
 # ----------------------------------------------------------------------------
 def t1_closed_form_distance():
-    """d* = smallest odd d >= 3 with A (p/p_th)^((d+1)/2) <= eps/(n T)."""
+    """d* = smallest odd d >= 3 with 2 A (p/p_th)^((d+1)/2) <= eps/(n T)."""
     rng = random.Random(0)
     mismatches, n_cases = 0, 0
     for _ in range(2000):
@@ -73,7 +73,7 @@ def t1_closed_form_distance():
         p = fit["p_th"] * rng.uniform(0.01, 0.95)
         n, t = rng.randint(1, 200), rng.randint(1, 10**6)
         target = 1e-2 / (n * t)
-        k = math.log(target / fit["A"]) / math.log(p / fit["p_th"])
+        k = math.log(target / (2 * fit["A"])) / math.log(p / fit["p_th"])
         d = max(3, 2 * math.ceil(k) - 1)
         if d % 2 == 0:
             d += 1
@@ -137,13 +137,16 @@ def t3_monotone_in_hardware_and_size():
 def t4_qem_simulation_vs_proxy():
     """Simulated QEM success >= (1-p)^n2q (proxy counts every 2q error as fatal)."""
     from qregime.tool import simulate_expectation
-    bad, n = [], 0
+    bad, n, skipped = [], 0, []
     for path in CIRCUITS:
         prof = qregime.profile(path)
         if prof["num_qubits"] > qregime.MAX_QUBITS_FOR_SIMULATION:
             continue
         for key, hw in qregime.HARDWARE_PROFILES.items():
             sim = simulate_expectation(path, hw, shots=400, verbose=False)
+            if sim is None:  # over the simulator's work limit: nothing to compare
+                skipped.append(f"{os.path.basename(path)}@{key}")
+                continue
             if sim["ideal_support_size"] / 2 ** prof["num_qubits"] > 0.5:
                 continue  # uninformative metric, qregime does not use it either
             s = sim["success_fraction_measured"]
@@ -155,7 +158,7 @@ def t4_qem_simulation_vs_proxy():
     report("T4", "PASS" if not bad else "FAIL",
            "noisy-simulation QEM success is never below the all-errors-fatal proxy",
            "sim >= proxy - 3 sigma", f"{n - len(bad)}/{n} circuit x hardware cases",
-           "; ".join(bad))
+           "; ".join(bad + ([f"not simulated (work limit): {', '.join(skipped)}"] if skipped else [])))
 
 
 def t5_qem_ordered_by_hardware():

@@ -20,16 +20,18 @@ def main(hardware="superconductor_ibm"):
     hw = qregime.HARDWARE_PROFILES[hardware]
     print(f"Hardware: {hw.name} (p_2q = {hw.p_2q}), budget 1,121 physical qubits, "
           f"reliability target 50%\n")
-    print(f"{'circuit':22s} {'qubits':>6s} {'T-count':>8s} {'QEM rel.':>9s} "
+    print(f"{'circuit':22s} {'qubits':>6s} {'PyZX T-count':>12s} {'QEM rel.':>9s} "
           f"{'FTQC qubits':>12s}  regime")
-    print("-" * 78)
+    print("-" * 82)
     for name in CIRCUITS:
         path = os.path.join(HERE, "circuits", f"{name}.qasm")
         t0 = time.time()
         r = qregime.decide_regime(path, hardware=hardware)
         p = r["profile"]
+        ftqc = r["ftqc"]["cost_qubits"]
+        ftqc = f"{ftqc:>12,}" if ftqc is not None else f"{'infeasible':>12s}"
         print(f"{name:22s} {p['num_qubits']:>6d} {p['tcount']:>8d} "
-              f"{r['qem']['reliability']:>8.1%} {r['ftqc']['cost_qubits']:>12,}  "
+              f"{r['qem']['reliability']:>8.1%} {ftqc}  "
               f"{r['regime']}  ({time.time() - t0:.0f}s)")
     print("\nRegime GAP = neither mitigation nor fault tolerance meets the target within "
           "budget;\nrun `qregime decide <circuit>` to see how large the gap is.")

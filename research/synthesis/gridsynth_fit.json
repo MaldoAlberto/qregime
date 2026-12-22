@@ -1,0 +1,78 @@
+{
+  "method": "pygridsynth gridsynth_gates, Rz(theta), uniform random theta",
+  "n_angles": 40,
+  "seed": 1312,
+  "fit": {
+    "slope": 3.036574065910485,
+    "intercept": 2.3232456140351023,
+    "max_abs_residual_of_mean": 0.6706140350877661,
+    "form": "T(eps) = slope * log2(1/eps) + intercept"
+  },
+  "rows": [
+    {
+      "epsilon": 0.01,
+      "log2_inv_eps": 6.643856189774724,
+      "t_mean": 22.0,
+      "t_std": 1.3416407864998738,
+      "t_min": 20,
+      "t_max": 24
+    },
+    {
+      "epsilon": 0.001,
+      "log2_inv_eps": 9.965784284662087,
+      "t_mean": 32.2,
+      "t_std": 1.9899748742132402,
+      "t_min": 28,
+      "t_max": 34
+    },
+    {
+      "epsilon": 0.0001,
+      "log2_inv_eps": 13.287712379549449,
+      "t_mean": 43.25,
+      "t_std": 1.713913650100261,
+      "t_min": 40,
+      "t_max": 46
+    },
+    {
+      "epsilon": 1e-05,
+      "log2_inv_eps": 16.609640474436812,
+      "t_mean": 53.0,
+      "t_std": 1.6733200530681511,
+      "t_min": 48,
+      "t_max": 56
+    },
+    {
+      "epsilon": 1e-06,
+      "log2_inv_eps": 19.931568569324174,
+      "t_mean": 62.75,
+      "t_std": 2.082666559965853,
+      "t_min": 56,
+      "t_max": 66
+    },
+    {
+      "epsilon": 1e-08,
+      "log2_inv_eps": 26.575424759098897,
+      "t_mean": 83.55,
+      "t_std": 1.6424067705656842,
+      "t_min": 78,
+      "t_max": 88
+    },
+    {
+      "epsilon": 1e-10,
+      "log2_inv_eps": 33.219280948873624,
+      "t_mean": 103.5,
+      "t_std": 1.396424004376894,
+      "t_min": 100,
+      "t_max": 108
+    },
+    {
+      "epsilon": 1e-12,
+      "log2_inv_eps": 39.86313713864835,
+      "t_mean": 122.7,
+      "t_std": 2.12367605815953,
+      "t_min": 116,
+      "t_max": 126
+    }
+  ],
+  "seconds": 10.041550874710083
+}

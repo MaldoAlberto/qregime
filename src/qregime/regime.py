@@ -26,7 +26,7 @@ treewidth estatico, fraccion de entrelazamiento final -- Proposiciones 1
 y 2], un contexto de hardware (p_2q, presupuesto fisico de qubits B) y un
 umbral de confiabilidad objetivo epsilon_target in (0,1]:
 
-  regimen* = argmin_{r in {QEM, FTQC}} Costo(r)
+  regimen* = argmin_{r in {QEM, QEC parcial, FTQC}} Costo(r)
              sujeto a   Confiabilidad(r) >= epsilon_target
                     y   Costo(r) <= B
 
@@ -52,8 +52,12 @@ umbral de confiabilidad objetivo epsilon_target in (0,1]:
   pero se muestra siempre primero.
 """
 import json
+from numbers import Integral
 
-from .resources import DEFAULT_NOISE_MODEL, estimate_open_ftqc_with_factories
+from .resources import (
+    DEFAULT_NOISE_MODEL, _finite_real, _validate_resource_counts,
+    estimate_open_ftqc_with_factories,
+)
 from .treewidth import treewidth_simulability_certificate
 from .advisor import profile_circuit
 from .partial_qec import sweep_partial_qec
@@ -70,6 +74,7 @@ DEFAULT_PHYSICAL_QUBIT_BUDGET = 1121
 # en el dashboard ("success>=50% -> usable hoy") -- declarado, no
 # calibrado contra una aplicacion real con requisito de precision propio
 DEFAULT_RELIABILITY_TARGET = 0.5
+DEFAULT_FTQC_ERROR_BUDGET = 1e-2
 
 
 def _fmt(x):
@@ -78,13 +83,36 @@ def _fmt(x):
 
 def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
                           p_phys: float, qem_success_fraction: float,
-                          error_budget: float = 1e-2,
+                          error_budget: float = DEFAULT_FTQC_ERROR_BUDGET,
                           reliability_target: float = DEFAULT_RELIABILITY_TARGET,
                           physical_qubit_budget: int = DEFAULT_PHYSICAL_QUBIT_BUDGET,
                           verbose: bool = True, profile: dict = None,
-                          noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                          noise_model: str = DEFAULT_NOISE_MODEL,
+                          circuit=None,
+                          synthesis_failure_bound: float = 0.0) -> dict:
+    num_qubits, tcount, p_phys = _validate_resource_counts(num_qubits, tcount, p_phys)
+    qem_success_fraction = _finite_real("qem_success_fraction", qem_success_fraction)
+    reliability_target = _finite_real("reliability_target", reliability_target)
+    if not 0.0 <= qem_success_fraction <= 1.0:
+        raise ValueError("qem_success_fraction must be in [0, 1]")
+    if not 0.0 <= reliability_target <= 1.0:
+        raise ValueError("reliability_target must be in [0, 1]")
+    error_budget = _finite_real("error_budget", error_budget)
+    if not 0.0 < error_budget < 1.0:
+        raise ValueError("error_budget must be a finite probability in (0, 1)")
+    synthesis_failure_bound = _finite_real("synthesis_failure_bound", synthesis_failure_bound)
+    if not 0.0 <= synthesis_failure_bound < 1.0:
+        raise ValueError("synthesis_failure_bound must be in [0, 1)")
+    if (isinstance(physical_qubit_budget, bool)
+            or not isinstance(physical_qubit_budget, Integral)
+            or physical_qubit_budget < 0):
+        raise ValueError("physical_qubit_budget must be a non-negative integer")
+    physical_qubit_budget = int(physical_qubit_budget)
+    # ``circuit``: the pyzx circuit (basic gates) already parsed from
+    # ``qasm_path``, passed on to the treewidth certificate so it does not
+    # parse the file again.
     # paso 0: aviso de atajo clasico (Proposiciones 1-2), consultivo, no vinculante
-    tw_cert = treewidth_simulability_certificate(qasm_path, verbose=False)
+    tw_cert = treewidth_simulability_certificate(qasm_path, verbose=False, circuit=circuit)
     # Same duplicated-work pattern as Bug 1 (see advisor.recommend_techniques):
     # reuse a profile the caller already computed instead of re-parsing.
     prof = profile if profile is not None else profile_circuit(qasm_path)
@@ -98,12 +126,18 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     reliability_qem = qem_success_fraction
     qem_meets_target = reliability_qem >= reliability_target
 
-    # candidato FTQC: nuestro propio estimador (con fabricas de Litinski, ya validado)
-    ftqc = estimate_open_ftqc_with_factories(
-        num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
-        error_budget=error_budget, verbose=False, noise_model=noise_model,
-    )
-    reliability_ftqc = 1 - error_budget  # por diseño, si es factible
+    # Preserve part of the total failure budget for approximation introduced
+    # by Clifford+T synthesis. The rest covers distillation and logical QEC.
+    logical_error_budget = error_budget - synthesis_failure_bound
+    if logical_error_budget > 0:
+        ftqc = estimate_open_ftqc_with_factories(
+            num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
+            error_budget=logical_error_budget, verbose=False, noise_model=noise_model,
+        )
+    else:
+        ftqc = {"feasible": False,
+                "reason": "synthesis error bound exhausts the FTQC error budget"}
+    reliability_ftqc = 1 - error_budget  # total design bound: synthesis + distillation + logical QEC
     if ftqc["feasible"]:
         cost_ftqc = ftqc["physicalQubits"]
         ftqc_infeasible_reason = None
@@ -118,35 +152,53 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     # (antes se aceptaba aunque reliability_target > 1 - error_budget)
     ftqc_meets_target = reliability_ftqc >= reliability_target
 
-    feasible = []
-    if qem_meets_target:
-        feasible.append(("QEM", cost_qem))
-    if ftqc_feasible_in_budget and ftqc_meets_target:
-        feasible.append(("FTQC", cost_ftqc))
-
-    if feasible:
-        regime, cost = min(feasible, key=lambda kv: kv[1])
-        gap_report = None
-        partial_qec = None
+    # QEC parcial siempre compite: una distancia menor puede cumplir el
+    # objetivo con menos qubits aunque FTQC quepa en el presupuesto. Ver
+    # partial_qec.py para el metodo y sus limites declarados.
+    partial_target = reliability_target + synthesis_failure_bound
+    if partial_target > 1.0:
+        # The best possible logical reliability is 1.0, so after the
+        # synthesis bound no code can meet this end-to-end target.
+        partial_qec = {
+            "feasible": False,
+            "reason": "synthesis failure bound makes the reliability target unattainable",
+            "best_attempt": None,
+        }
     else:
-        # NUEVO: antes de solo reportar la brecha, intentar llenarla con un
-        # barrido de QEC parcial (distancia menor que la de tolerancia a
-        # fallas completa) -- ver partial_qec_sweep.py para el metodo y su
-        # limitacion declarada (extrapolacion de un modelo calibrado para
-        # d grande, no un esquema de QEC parcial real y publicado)
         partial_qec = sweep_partial_qec(
             num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
-            reliability_target=reliability_target, physical_qubit_budget=physical_qubit_budget,
+            reliability_target=partial_target,
+            physical_qubit_budget=physical_qubit_budget,
             verbose=False, noise_model=noise_model,
         )
-        if partial_qec.get("feasible"):
-            regime = f"QEC_PARCIAL (d={partial_qec['chosen_d']})"
-            cost = partial_qec["cost_qubits"]
-        else:
-            regime = "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
-            cost = None
+    # The sweep reports code-only reliability. Convert it to a conservative
+    # end-to-end lower bound that also includes synthesis error.
+    for point in (partial_qec if partial_qec.get("feasible") else None,
+                  partial_qec.get("best_attempt")):
+        if point:
+            point["logical_reliability"] = point["reliability"]
+            point["reliability"] = max(0.0, point["logical_reliability"] - synthesis_failure_bound)
+
+    # (nombre, costo, desempate): a igual costo gana la garantia mas fuerte
+    feasible = []
+    if qem_meets_target and cost_qem <= physical_qubit_budget:
+        feasible.append(("QEM", cost_qem, 2))
+    if ftqc_feasible_in_budget and ftqc_meets_target:
+        feasible.append(("FTQC", cost_ftqc, 0))
+    if partial_qec.get("feasible"):
+        feasible.append((f"QEC_PARCIAL (d={partial_qec['chosen_d']})",
+                         partial_qec["cost_qubits"], 1))
+
+    gap_report = None
+    if feasible:
+        regime, cost, _ = min(feasible, key=lambda option: option[1:])
+    else:
+        regime = "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
+        cost = None
+    if not any(name in ("QEM", "FTQC") for name, _, _ in feasible):
         gap_report = {
             "gap_de_confiabilidad_QEM": max(0.0, reliability_target - reliability_qem),
+            "gap_de_qubits_QEM": max(0, cost_qem - physical_qubit_budget),
             "gap_de_qubits_FTQC": (max(0, cost_ftqc - physical_qubit_budget)
                                     if cost_ftqc is not None else None),
             "qec_parcial_mejor_intento": partial_qec.get("best_attempt"),
@@ -164,10 +216,12 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         "ftqc_feasible_in_budget": ftqc_feasible_in_budget,
         "ftqc_meets_target": ftqc_meets_target,
         "ftqc_infeasible_reason": ftqc_infeasible_reason,
+        "ftqc_estimate": ftqc,
         "physical_qubit_budget": physical_qubit_budget,
         "reliability_target": reliability_target,
         "chosen_regime": regime,
         "chosen_cost_qubits": cost,
+        "partial_qec": partial_qec,
         "gap_report": gap_report,
     }
     if verbose:

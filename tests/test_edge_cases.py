@@ -3,7 +3,7 @@ import pytest
 
 import qregime
 from qregime.regime import decide_regime_formal
-from qregime.resources import estimate_open_ftqc_with_factories, uncertainty_band
+from qregime.resources import estimate_open_ftqc, estimate_open_ftqc_with_factories, uncertainty_band
 from qregime.tool import HardwareProfile
 
 GHZ = """OPENQASM 2.0;
@@ -47,6 +47,42 @@ def test_clifford_only_circuit_does_not_crash(ghz):
     assert est["feasible"] and est["physicalQubitsForFactories"] == 0
 
 
+@pytest.mark.parametrize("kwargs", [
+    {"num_logical_qubits": 0},
+    {"num_logical_qubits": -2},
+    {"num_logical_qubits": 1.5},
+    {"num_logical_qubits": True},
+    {"tcount": -1},
+    {"tcount": 1.5},
+    {"p_phys": -0.1},
+    {"p_phys": 1.1},
+    {"p_phys": float("nan")},
+    {"error_budget": 0},
+    {"error_budget": 1},
+    {"error_budget": float("inf")},
+    {"two_qubit_gate_time_s": 0},
+    {"two_qubit_gate_time_s": -1},
+    {"rounds_per_tgate": 1.5},
+    {"rounds_per_tgate": 0},
+])
+def test_ftqc_estimator_rejects_invalid_inputs(kwargs):
+    inputs = {"num_logical_qubits": 4, "tcount": 20, "p_phys": 0.001}
+    inputs.update(kwargs)
+    with pytest.raises(ValueError):
+        estimate_open_ftqc(**inputs)
+
+
+@pytest.mark.parametrize("num_factories", [-1, 1.5, True, 0])
+def test_ftqc_factory_estimator_rejects_invalid_factory_counts(num_factories):
+    with pytest.raises(ValueError, match="num_factories"):
+        estimate_open_ftqc_with_factories(4, 20, 0.001, num_factories=num_factories)
+
+
+def test_ftqc_factory_estimator_allows_zero_factories_without_t_gates():
+    result = estimate_open_ftqc_with_factories(4, 0, 0.001, num_factories=1)
+    assert result["feasible"] and result["physicalQubitsForFactories"] == 0
+
+
 def test_above_threshold_hardware_reports_gap_not_keyerror(circuit, monkeypatch):
     monkeypatch.setitem(qregime.HARDWARE_PROFILES, "noisy",
                         HardwareProfile("noisy", 0.01, "all_to_all"))
@@ -86,3 +122,52 @@ def test_ftqc_noise_band_near_threshold_is_open_ended():
     assert band["near_threshold"] is True
     assert band["feasible_models"] == ["toy"]
     assert band["max_qubits"] is None  # unbounded: some model finds FTQC infeasible
+
+
+def test_synthesis_error_is_reserved_from_qec_budgets(monkeypatch):
+    calls = {}
+    monkeypatch.setattr("qregime.regime.treewidth_simulability_certificate",
+                        lambda *a, **k: {"best_treewidth_upper_bound": 100})
+
+    def fake_ftqc(**kwargs):
+        calls["ftqc_error_budget"] = kwargs["error_budget"]
+        return {"feasible": False, "reason": "test"}
+
+    def fake_partial(**kwargs):
+        calls["partial_target"] = kwargs["reliability_target"]
+        return {"feasible": False, "best_attempt": {"reliability": 0.4}}
+
+    monkeypatch.setattr("qregime.regime.estimate_open_ftqc_with_factories", fake_ftqc)
+    monkeypatch.setattr("qregime.regime.sweep_partial_qec", fake_partial)
+    result = decide_regime_formal(
+        "unused.qasm", tcount=10, num_qubits=2, p_phys=1e-3,
+        qem_success_fraction=0.0, reliability_target=0.5,
+        physical_qubit_budget=100, profile={"final_state_entanglement_fraction": 1.0},
+        circuit=object(), synthesis_failure_bound=2e-3)
+
+    assert calls["ftqc_error_budget"] == pytest.approx(8e-3)
+    assert calls["partial_target"] == pytest.approx(0.502)
+    attempt = result["gap_report"]["qec_parcial_mejor_intento"]
+    assert attempt["logical_reliability"] == pytest.approx(0.4)
+    assert attempt["reliability"] == pytest.approx(0.398)
+
+
+def test_factory_throughput_is_included_in_runtime():
+    one = estimate_open_ftqc_with_factories(
+        2, 12, 0.001, num_factories=1, noise_model="toy")
+    many = estimate_open_ftqc_with_factories(
+        2, 12, 0.001, num_factories=12, noise_model="toy")
+
+    d = one["codeDistance"]
+    assert one["total_qec_rounds"] == 12 * d + 12 * 11 * d
+    assert many["total_qec_rounds"] == 12 * d + 11 * d
+    assert one["runtime_s"] > many["runtime_s"]
+    assert any("factory production" in a for a in one["assumptions"])
+
+
+def test_runtime_uses_explicit_physical_gate_duration():
+    fast = qregime.estimate_ftqc(
+        2, 12, 0.001, noise_model="toy", two_qubit_gate_time_s=50e-9)
+    slow = qregime.estimate_ftqc(
+        2, 12, 0.001, noise_model="toy", two_qubit_gate_time_s=100e-9)
+    assert slow["runtime_s"] == pytest.approx(2 * fast["runtime_s"])

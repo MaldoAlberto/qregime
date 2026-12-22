@@ -17,18 +17,31 @@ Typical use::
 from __future__ import annotations
 
 import contextlib
+import math
 import os
 import tempfile
+from numbers import Integral
 from typing import Optional
 
-from .advisor import profile_circuit, recommend_techniques
+from .advisor import profile_circuit, profile_circuit_and_parse, recommend_techniques
+from . import calibration as _calibration
+from .mitigation import simulate_zne, zne_sampling_cost
 from .partial_qec import best_feasible_within_hard_budget
 from .regime import (
     DEFAULT_PHYSICAL_QUBIT_BUDGET,
     DEFAULT_RELIABILITY_TARGET,
+    DEFAULT_FTQC_ERROR_BUDGET,
     decide_regime_formal,
 )
-from .resources import DEFAULT_NOISE_MODEL, NOISE_MODELS, estimate_open_ftqc_with_factories
+from .resources import (
+    DEFAULT_NOISE_MODEL,
+    DEFAULT_TWO_QUBIT_GATE_TIME_S,
+    GATE_STEPS_PER_QEC_CYCLE,
+    NOISE_MODELS,
+    _finite_real,
+    estimate_open_ftqc_with_factories,
+)
+from .synthesis import DEFAULT_SYNTHESIS_ERROR, synthesized_tcount
 from .tool import HARDWARE_PROFILES, HardwareProfile, analyze_circuit, simulate_expectation
 
 # Largest circuit for which the empirical (noisy-simulation) QEM estimate is
@@ -51,7 +64,6 @@ _RECOMMENDATION_NAMES = {
 }
 
 
-_NON_UNITARY_OPS = ("measure", "reset", "barrier")
 
 
 @contextlib.contextmanager
@@ -65,33 +77,30 @@ def _gate_only_qasm(qasm_path: str):
     measurements and resets do change it (dynamic circuits), so those still
     raise an explicit error instead of being silently removed.
     """
-    from qiskit import QuantumCircuit
+    from . import circuit as _circuit
 
-    from .qasm_export import safe_qasm2_dumps
-
-    qc = QuantumCircuit.from_qasm_file(qasm_path)
-    if not any(inst.operation.name in _NON_UNITARY_OPS for inst in qc.data):
+    try:
+        stripped = _circuit.strip_final_measurements(_circuit.load(qasm_path))
+    except _circuit.QASMError as e:
+        raise ValueError(f"{qasm_path}: {e}") from None
+    if stripped is None:
         yield qasm_path
         return
-
-    stripped = qc.remove_final_measurements(inplace=False)
-    leftover = {inst.operation.name for inst in stripped.data} & {"measure", "reset"}
-    if leftover:
-        raise ValueError(
-            f"{qasm_path}: mid-circuit {'/'.join(sorted(leftover))} found. Dynamic "
-            "circuits are not supported yet; only final measurements are accepted.")
-    gates_only = QuantumCircuit(*stripped.qregs, name=stripped.name)
-    for inst in stripped.data:
-        if inst.operation.name != "barrier":
-            gates_only.append(inst)
-
-    fd, tmp_path = tempfile.mkstemp(suffix=".qasm")
+    fd, tmp_path = tempfile.mkstemp(suffix=".qasm", dir=os.path.dirname(os.path.abspath(qasm_path))
+                                    if _has_relative_include(stripped) else None)
     try:
         with os.fdopen(fd, "w") as f:
-            f.write(safe_qasm2_dumps(gates_only))
+            f.write(stripped)
         yield tmp_path
     finally:
         os.remove(tmp_path)
+
+
+def _has_relative_include(text: str) -> bool:
+    """True if the circuit includes a file other than qelib1.inc, which must
+    stay resolvable next to the stripped copy."""
+    import re
+    return any(name != "qelib1.inc" for name in re.findall(r'include\s+"([^"]+)"', text))
 
 
 def _english_ftqc_reason(reason):
@@ -104,6 +113,28 @@ def _english_ftqc_reason(reason):
     if "umbral" in reason:
         return "p_2q is at or above the fitted surface-code threshold"
     return reason
+
+
+def _probability_parameter(name: str, value: float) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a finite probability in [0, 1]") from None
+    if not math.isfinite(number) or not 0.0 <= number <= 1.0:
+        raise ValueError(f"{name} must be a finite probability in [0, 1]")
+    return number
+
+
+def _qem_reliability_metric(source: str) -> str:
+    if source == "user_supplied":
+        return "caller_defined_success_fraction"
+    if "mirror estimate" in source:
+        return "calibrated_mirror_return_fraction"
+    if "output support" in source or source.startswith("noisy_simulation"):
+        return "ideal_output_support_hit_fraction"
+    if source.startswith("analytic_proxy"):
+        return "two_qubit_error_free_proxy"
+    return "source_defined_fraction"
 
 
 def profile(qasm_path: str) -> dict:
@@ -144,19 +175,29 @@ def recommend(qasm_path: str, circuit_profile: Optional[dict] = None) -> dict:
 
 def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
                   error_budget: float = 1e-2,
-                  noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                  noise_model: str = DEFAULT_NOISE_MODEL,
+                  two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
+                  rounds_per_tgate: Optional[int] = None,
+                  num_factories: int = 1) -> dict:
     """Physical-qubit and runtime estimate for full fault tolerance.
 
     Rotated surface code, with code distance chosen from this project's own
     threshold fit for ``noise_model`` (one of ``NOISE_MODELS``: "sd6",
     standard circuit-level depolarizing; "si1000", superconducting-inspired;
     "toy", cheap idles, used for trapped ions; all fitted with Deltakit, see
-    research/qec/fit_threshold_deltakit.py), plus Litinski (2019) 15-to-1
-    magic-state factories. ``p_phys`` is the physical two-qubit error rate.
+    research/qec/fit_threshold_deltakit.py), plus Litinski (2019)
+    magic-state factories: 15-to-1, or two-level 225-to-1 when the residual
+    error of 15-to-1 states does not fit ``error_budget`` (``factoryProtocol``
+    says which). ``p_phys`` is the physical two-qubit error rate.
+    Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
+    hardware duration explicitly for a device-specific time estimate. Factory
+    throughput and serial logical T-depth are both included.
     """
     r = estimate_open_ftqc_with_factories(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
-        error_budget=error_budget, verbose=False, noise_model=noise_model)
+        error_budget=error_budget, two_qubit_gate_time_s=two_qubit_gate_time_s,
+        rounds_per_tgate=rounds_per_tgate, num_factories=num_factories,
+        verbose=False, noise_model=noise_model)
     if not r["feasible"]:
         r = dict(r, reason=_english_ftqc_reason(r["reason"]))
     return r
@@ -168,7 +209,10 @@ NEAR_THRESHOLD_FRACTION = 0.5
 
 
 def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
-                       error_budget: float = 1e-2) -> dict:
+                       error_budget: float = DEFAULT_FTQC_ERROR_BUDGET,
+                       *, two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
+                       rounds_per_tgate: Optional[int] = None,
+                       num_factories: int = 1) -> dict:
     """:func:`estimate_ftqc` under every fitted noise model, as a range.
 
     The threshold differs by ~2x between noise models (0.40-0.85%), which
@@ -185,11 +229,15 @@ def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
 
     per_model = {}
     for model in NOISE_MODELS:
-        r = estimate_ftqc(num_logical_qubits, tcount, p_phys, error_budget, noise_model=model)
+        r = estimate_ftqc(
+            num_logical_qubits, tcount, p_phys, error_budget, noise_model=model,
+            two_qubit_gate_time_s=two_qubit_gate_time_s,
+            rounds_per_tgate=rounds_per_tgate, num_factories=num_factories)
         per_model[model] = {
             "feasible": r["feasible"],
             "code_distance": r.get("codeDistance"),
             "physical_qubits": r.get("physicalQubits"),
+            "runtime_s": r.get("runtime_s"),
             "p_over_p_th": p_phys / _load_fit(model)["p_th"],
         }
     costs = [m["physical_qubits"] for m in per_model.values() if m["feasible"]]
@@ -204,26 +252,50 @@ def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
     }
 
 
+def _infeasible_ftqc_band(p_phys: float, reason: str) -> dict:
+    """Band shape when a fixed error source leaves no budget for logical QEC."""
+    from .resources import _load_fit
+
+    per_model = {
+        model: {"feasible": False, "code_distance": None, "physical_qubits": None,
+                "p_over_p_th": p_phys / _load_fit(model)["p_th"], "reason": reason}
+        for model in NOISE_MODELS
+    }
+    return {"per_model": per_model, "min_qubits": None, "max_qubits": None,
+            "feasible_models": [],
+            "near_threshold": any(v["p_over_p_th"] > NEAR_THRESHOLD_FRACTION
+                                  for v in per_model.values())}
+
+
 def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
                        physical_qubit_budget: int,
-                       noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                       noise_model: str = DEFAULT_NOISE_MODEL,
+                       synthesis_failure_bound: float = 0.0) -> dict:
     """Best reliability reachable under a hard physical-qubit budget.
 
     Instead of a pass/fail answer, returns the largest affordable code
-    distance and the confidence quartile its reliability falls into.
+    distance and the confidence quartile its reliability falls into. If the
+    circuit was synthesized approximately, ``synthesis_failure_bound`` is
+    subtracted from the logical reliability to report an end-to-end lower
+    bound.
     Proposition 3 of the paper proves that this answer can only improve as
     the budget grows.
 
     Limitation: small code distances are an extrapolation of a threshold model
     calibrated for full fault tolerance, not a validated partial-QEC scheme.
     """
+    synthesis_failure_bound = _probability_parameter(
+        "synthesis_failure_bound", synthesis_failure_bound)
+    if synthesis_failure_bound == 1.0:
+        raise ValueError("synthesis_failure_bound must be in [0, 1)")
     raw = best_feasible_within_hard_budget(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
         physical_qubit_budget=physical_qubit_budget, verbose=False,
         noise_model=noise_model)
     if not raw.get("realizable"):
         return {"realizable": False, "reason": raw.get("reason")}
-    rel = raw["reliability"]
+    logical_reliability = raw["reliability"]
+    rel = max(0.0, logical_reliability - synthesis_failure_bound)
     quartile = 1 if rel < 0.25 else 2 if rel < 0.5 else 3 if rel < 0.75 else 4
     label = {1: "low", 2: "low-moderate", 3: "moderate", 4: "high"}[quartile]
     return {
@@ -231,6 +303,8 @@ def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
         "code_distance": raw["chosen_d"],
         "cost_physical_qubits": raw["cost_qubits"],
         "reliability": rel,
+        "logical_reliability": logical_reliability,
+        "synthesis_failure_bound": synthesis_failure_bound,
         "confidence_quartile": quartile,
         "confidence_label": label,
         "note": "Not fault tolerance: the best point this budget allows, "
@@ -242,7 +316,11 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   physical_qubit_budget: int = DEFAULT_PHYSICAL_QUBIT_BUDGET,
                   reliability_target: float = DEFAULT_RELIABILITY_TARGET,
                   qem_success_fraction: Optional[float] = None,
-                  shots: int = 150) -> dict:
+                  shots: int = 150, simulate_mitigation: bool = False,
+                  use_calibration: bool = True, calibration=None,
+                  synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
+                  synthesis_method: str = "formula",
+                  two_qubit_gate_time_s: Optional[float] = None) -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -251,38 +329,143 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
 
     The QEM reliability comes from, in order of preference:
       1. ``qem_success_fraction`` if you pass one (e.g. measured on hardware);
-      2. a noisy simulation (depolarizing two-qubit noise at the hardware
+      2. a simulation on a device calibration, for circuits up to 20 qubits:
+         the circuit is mapped and compiled to the device's native gates and
+         simulated with its gate errors, idle decoherence and readout errors
+         (exact density matrix up to 10 qubits, quantum trajectories up to
+         20). Concentrated outputs use the success fraction; broad outputs
+         (variational circuits, QFT on superpositions) use the mirror
+         estimate, sqrt(P(circuit + inverse returns to |0...0>)) times the
+         readout success. The calibration is ``calibration`` (a bundled name
+         such as ``"ibm_boston"`` or ``"quantinuum_helios"``, a JSON path or
+         a dict; see ``qregime.calibration``), else the hardware profile's
+         own one. ``use_calibration=False`` skips it; ``qem["calibration"]``
+         says why it was not used otherwise;
+      3. a noisy simulation (depolarizing two-qubit noise at the hardware
          profile's error rate), for circuits up to 20 qubits whose ideal
          output is concentrated (support <= 50% of all bitstrings) -- the
          metric is the fraction of shots landing in that support, which
          cannot detect errors when the support is nearly everything;
-      3. otherwise a crude analytic proxy, ``(1 - p_2q) ** two_qubit_count``
+      4. otherwise a crude analytic proxy, ``(1 - p_2q) ** two_qubit_count``
          (two-qubit gate errors only), labelled as such in the output.
+
+    The regime decision uses the unmitigated reliability. ``qem["mitigation"]``
+    adds what mitigating it would cost: the shots exponential ZNE needs for
+    +/-0.01 precision (see ``estimate_zne_cost``). That estimate assumes
+    unbiased extrapolation. With ``simulate_mitigation=True`` (up to 10
+    qubits with a concentrated output), qregime also runs ZNE on the device
+    calibration and reports its bias and whether it reaches the precision,
+    under ``qem["mitigation"]["simulated"]``.
+
+    The FTQC and partial-QEC estimates use the T-count after Clifford+T
+    synthesis of the circuit's arbitrary-angle rotations, with total
+    spectral-norm error ``synthesis_error`` split evenly across them
+    (``synthesis_method`` "formula", the fitted gridsynth cost, or
+    "gridsynth", which runs pygridsynth on every distinct angle); see
+    ``qregime.synthesis``. The decision reserves up to ``2*synthesis_error``
+    from the total FTQC failure budget and includes that bound when checking
+    partial-QEC reliability. ``report["synthesis"]`` exposes the bound and
+    remaining logical FTQC budget.
+    ``synthesis_error=None`` uses pyzx's count instead, one T gate per
+    rotation, which undercounts any circuit with rotations.
+
+    ``report["ftqc"]["runtime_s"]`` uses ``two_qubit_gate_time_s`` if given,
+    else the calibration's median two-qubit duration. It is ``None`` when
+    neither exists (the Quantinuum calibrations count layers, not seconds).
+    It excludes measurement, reset and ion transport, so it is optimistic.
     """
+    if (isinstance(physical_qubit_budget, bool)
+            or not isinstance(physical_qubit_budget, Integral)
+            or physical_qubit_budget < 0):
+        raise ValueError("physical_qubit_budget must be a non-negative integer")
+    if isinstance(shots, bool) or not isinstance(shots, Integral) or shots <= 0:
+        raise ValueError("shots must be a positive integer")
+    physical_qubit_budget = int(physical_qubit_budget)
+    shots = int(shots)
+    reliability_target = _probability_parameter("reliability_target", reliability_target)
+    if qem_success_fraction is not None:
+        qem_success_fraction = _probability_parameter("qem_success_fraction", qem_success_fraction)
     if hardware not in HARDWARE_PROFILES:
         raise ValueError(f"unknown hardware profile {hardware!r}; "
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
     hw = HARDWARE_PROFILES[hardware]
+    calibration = calibration if calibration is not None else hw.calibration
+    if two_qubit_gate_time_s is not None:
+        two_qubit_gate_time_s = _finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
+        if two_qubit_gate_time_s <= 0:
+            raise ValueError("two_qubit_gate_time_s must be positive")
+    elif calibration is not None:
+        two_qubit_gate_time_s = _calibration.load(calibration).two_qubit_gate_time_s
     with _gate_only_qasm(qasm_path) as path:
+        calibrated = None
+        if qem_success_fraction is None and use_calibration:
+            calibrated = (_calibration.success_fraction(path, calibration) if calibration
+                          else {"available": False,
+                                "reason": f"no calibration for profile {hardware!r}"})
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
-                                qem_success_fraction, shots)
+                                qem_success_fraction, shots, calibrated,
+                                synthesis_error, synthesis_method, two_qubit_gate_time_s)
+        if simulate_mitigation:
+            report["qem"]["mitigation"]["simulated"] = (
+                simulate_zne(path, calibration) if calibration
+                else {"available": False, "reason": f"no calibration for profile {hardware!r}"})
     report["qasm_path"] = qasm_path
     return report
 
 
 def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
-                   qem_success_fraction, shots):
-    prof = profile_circuit(qasm_path)
+                   qem_success_fraction, shots, calibrated=None,
+                   synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula",
+                   two_qubit_gate_time_s=None):
+    prof, circuit = profile_circuit_and_parse(qasm_path)
+    if synthesis_error is None:
+        synthesis = {"tcount": prof["tcount"], "method": "none (pyzx count, one T per rotation)",
+                     "exact_t": prof["exact_tcount"], "rotations": prof["rotation_count"],
+                     "pyzx_tcount": prof["tcount"], "count_kind": "proxy"}
+    else:
+        synthesis = synthesized_tcount(
+            circuit, synthesis_error, synthesis_method,
+            classified=None if synthesis_method == "gridsynth" else
+            {"exact_t": prof["exact_tcount"], "rotations": prof["rotation_count"],
+             "rotation_phases": []})
+    ftqc_tcount = synthesis["tcount"]
+    # A spectral-norm unitary error epsilon changes any output probability by
+    # at most 2*epsilon. Reserve that part of the total failure budget for
+    # synthesis before estimating logical-code resources.
+    synthesis_failure_bound = (
+        2.0 * float(synthesis.get("synthesis_error", 0.0))
+        if synthesis.get("rotations", 0) else 0.0
+    )
+    logical_error_budget = DEFAULT_FTQC_ERROR_BUDGET - synthesis_failure_bound
+    synthesis["outcome_error_bound"] = synthesis_failure_bound
+    synthesis["ftqc_logical_error_budget"] = max(0.0, logical_error_budget)
 
     proxy = (1 - hw.p_2q) ** prof["two_qubit_count"]
     if qem_success_fraction is not None:
         qem_source = "user_supplied"
+    elif calibrated is not None and calibrated["available"]:
+        qem_success_fraction = calibrated["success_fraction"]
+        metric = ("output support" if calibrated.get("metric", "output_support") == "output_support"
+                  else "mirror estimate")
+        engine = calibrated.get("engine", "exact density matrix")
+        if "standard_error" in calibrated:
+            engine += f", +/-{calibrated['standard_error']:.3f}"
+        qem_source = (f"calibrated_simulation ({calibrated['device_model'].split(' ')[0]}: "
+                      f"native gates, idle and readout errors; {metric}; {engine})")
     elif prof["num_qubits"] <= MAX_QUBITS_FOR_SIMULATION:
         sim = simulate_expectation(qasm_path, hw, shots=shots, verbose=False)
-        support_fraction = sim["ideal_support_size"] / 2 ** prof["num_qubits"]
-        if support_fraction <= MAX_INFORMATIVE_SUPPORT_FRACTION:
+        support_fraction = (sim["ideal_support_size"] / 2 ** prof["num_qubits"]
+                            if sim is not None else None)
+        if sim is None:
+            qem_success_fraction = proxy
+            qem_source = ("analytic_proxy (1-p_2q)^two_qubit_count; noisy simulation "
+                          "too large without qiskit-aer")
+        elif support_fraction <= MAX_INFORMATIVE_SUPPORT_FRACTION:
             qem_success_fraction = sim["success_fraction_measured"]
-            qem_source = f"noisy_simulation ({shots} shots)"
+            qem_source = {"qiskit-aer": f"noisy_simulation ({shots} shots)",
+                          "exact density matrix": "noisy_simulation (exact density matrix)",
+                          "numpy trajectories": f"noisy_simulation ({shots} trajectories)",
+                          }[sim["engine"]]
         else:
             # The simulation metric counts shots landing in the ideal output
             # support. When that support is (nearly) every bitstring -- as for
@@ -297,11 +480,12 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         qem_source = "analytic_proxy (1-p_2q)^two_qubit_count"
 
     raw = decide_regime_formal(
-        qasm_path, tcount=prof["tcount"], num_qubits=prof["num_qubits"],
+        qasm_path, tcount=ftqc_tcount, num_qubits=prof["num_qubits"],
         p_phys=hw.p_2q, qem_success_fraction=qem_success_fraction,
         reliability_target=reliability_target,
         physical_qubit_budget=physical_qubit_budget,
-        verbose=False, profile=prof, noise_model=hw.noise_model)
+        verbose=False, profile=prof, noise_model=hw.noise_model, circuit=circuit,
+        synthesis_failure_bound=synthesis_failure_bound)
 
     regime = raw["chosen_regime"]
     if regime.startswith("QEC_PARCIAL"):
@@ -313,9 +497,28 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
     if raw["gap_report"] is not None:
         gap = {
             "qem_reliability_shortfall": raw["gap_report"]["gap_de_confiabilidad_QEM"],
+            "qem_qubit_overrun": raw["gap_report"]["gap_de_qubits_QEM"],
             "ftqc_qubit_overrun": raw["gap_report"]["gap_de_qubits_FTQC"],
             "best_partial_qec_attempt": raw["gap_report"]["qec_parcial_mejor_intento"],
         }
+
+    partial = raw["partial_qec"]
+    partial_ok = bool(partial.get("feasible"))
+
+    if logical_error_budget > 0:
+        band = estimate_ftqc_band(
+            prof["num_qubits"], ftqc_tcount, hw.p_2q, error_budget=logical_error_budget,
+            two_qubit_gate_time_s=two_qubit_gate_time_s or DEFAULT_TWO_QUBIT_GATE_TIME_S)
+        if two_qubit_gate_time_s is None:
+            for model in band["per_model"].values():
+                model["runtime_s"] = None  # no device duration: do not report the generic one
+    else:
+        band = _infeasible_ftqc_band(hw.p_2q, "synthesis error bound exhausts the FTQC error budget")
+
+    ftqc = raw.get("ftqc_estimate", {})
+    rounds = ftqc.get("total_qec_rounds")
+    runtime_s = (rounds * GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s
+                 if rounds is not None and two_qubit_gate_time_s is not None else None)
 
     return {
         "qasm_path": qasm_path,
@@ -327,18 +530,41 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "qem": {"cost_qubits": raw["cost_qem_qubits"],
                 "reliability": qem_success_fraction,
                 "reliability_source": qem_source,
-                "meets_target": raw["qem_meets_target"]},
+                "reliability_metric": _qem_reliability_metric(qem_source),
+                "fits_budget": raw["cost_qem_qubits"] <= physical_qubit_budget,
+                "meets_target": raw["qem_meets_target"],
+                "mitigation": zne_sampling_cost(qem_success_fraction),
+                "calibration": calibrated},
         "ftqc": {"cost_qubits": raw["cost_ftqc_qubits"],
                  "fits_budget": raw["ftqc_feasible_in_budget"],
                  "meets_target": raw["ftqc_meets_target"],
-                 "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"])},
+                 "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"]),
+                 "factory_protocol": ftqc.get("factoryProtocol"),
+                 "runtime_s": runtime_s,
+                 "two_qubit_gate_time_s": two_qubit_gate_time_s},
         "physical_qubit_budget": physical_qubit_budget,
         "reliability_target": reliability_target,
         "gap": gap,
         "classical_shortcut_advisory": raw["classical_shortcut_advisory"],
-        "ftqc_noise_band": estimate_ftqc_band(prof["num_qubits"], prof["tcount"], hw.p_2q),
+        "partial_qec": {
+            "feasible": partial_ok,
+            "code_distance": partial["chosen_d"] if partial_ok else None,
+            "cost_qubits": partial["cost_qubits"] if partial_ok else None,
+            "reliability": partial["reliability"] if partial_ok else None,
+            "factory_protocol": partial["factory_protocol"] if partial_ok else None},
+        "ftqc_noise_band": band,
+        "synthesis": synthesis,
         "profile": prof,
     }
+
+
+def estimate_zne_cost(reliability: float, precision: float = 0.01,
+                      scale_factors=(1, 2, 3)) -> dict:
+    """Shots that exponential zero-noise extrapolation needs to recover the
+    ideal value to ``precision`` from an unmitigated success fraction
+    ``reliability``. Assumes unbiased (exponential) decay, the best case for
+    ZNE; bias from non-exponential hardware noise is not modelled."""
+    return zne_sampling_cost(reliability, precision, scale_factors)
 
 
 def analyze(qasm_path: str, hardware: str = "superconductor_ibm",
@@ -355,5 +581,5 @@ def analyze(qasm_path: str, hardware: str = "superconductor_ibm",
 __all__ = [
     "profile", "recommend", "estimate_ftqc", "best_within_budget",
     "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile",
-    "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "estimate_ftqc_band",
+    "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "estimate_ftqc_band", "estimate_zne_cost",
 ]

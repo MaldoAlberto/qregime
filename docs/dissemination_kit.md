@@ -19,9 +19,9 @@ the ones in the paper and README, so keep them in sync if they change.
 4. **Open 4-5 issues labelled `good first issue`** from the table in
    `CONTRIBUTING.md`. A repo with visible, scoped entry points gets contributors;
    one without them gets stars at most.
-5. **Tag a release `v0.1.0`.** If you connect the repo to Zenodo first
-   (zenodo.org > GitHub), the release gets a citable DOI automatically; add it
-   to `CITATION.cff` and the README.
+5. **Tag a release `v0.2.0` after the version is approved.** If you connect the
+   repo to Zenodo first (zenodo.org > GitHub), the release gets a citable DOI
+   automatically; add it to `CITATION.cff` and the README.
 6. **Publish to PyPI** (the name `qregime` was free on 29 Sep 2026):
    `python -m build && twine upload dist/*`. Then the quickstart becomes
    `pip install qregime`.

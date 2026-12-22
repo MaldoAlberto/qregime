@@ -8,7 +8,7 @@ import pytest
 
 import qregime
 from qregime.resources import (NOISE_MODELS, _load_fit, litinski_15to1_factory_qubits,
-                               physical_qubits_per_logical, predicted_logical_error_rate)
+                               logical_failure_rate, physical_qubits_per_logical)
 
 
 def cost(n, d):
@@ -16,7 +16,7 @@ def cost(n, d):
 
 
 def reliability(t, p, d, fit):
-    return (1 - predicted_logical_error_rate(d, p, fit)) ** t
+    return (1 - logical_failure_rate(d, p, fit)) ** t
 
 
 def test_cost_strictly_increasing():

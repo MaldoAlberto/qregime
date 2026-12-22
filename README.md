@@ -31,6 +31,7 @@ $ qregime decide examples/circuits/shor_like_sequential.qasm
 
 Circuit   examples/circuits/shor_like_sequential.qasm
           16 qubits, 28618 gates, T-count 3930
+          1008 rotations + 2922 exact T gates -> estimated 66,313 T (9.9e-07 per rotation)
 Hardware  Superconducting (IBM heavy-hex)  (p_2q = 0.0032, noise model si1000)
 Budget    1,121 physical qubits, reliability target 50%
 
@@ -42,14 +43,17 @@ Techniques worth trying:
   [WARN] possible_classical_shortcut
 
 Regime comparison:
-  QEM           16 qubits   reliability 0.0%   (noisy_simulation (150 shots))
+  QEM           16 qubits   reliability 0.1%   (calibrated_simulation (ibm_torino: native gates, idle and readout errors; output support; 16 trajectories, +/-0.000))
+        mitigated with ZNE (+/-0.01): 14,827,334,331,252 shots (4,942,444,777,084 x 3 noise scales; best case, bias not modelled)
+  pQEC  does not meet the target within the budget
   FTQC  not feasible: no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)
 
 => Regime: GAP
-   QEM falls short by 50.0% reliability; FTQC is not feasible.
+   QEM falls short by 49.9% reliability; FTQC is not feasible.
    Best reachable within budget: d=3, reliability 0.0% (quartile 1, low).
-   FTQC across noise models: sd6 73,926, si1000 infeasible, toy 33,750.
+   FTQC across noise models: sd6 848,256, si1000 infeasible, toy 418,176.
    Warning: p_2q is above half of at least one fitted threshold; the noise model, not the fit, dominates the uncertainty.
+   Advisory: low treewidth and low entanglement -- check for a classical tensor-network shortcut before spending quantum resources.
 ```
 
 "GAP" is a real answer, not an error. Under realistic superconducting noise
@@ -59,18 +63,28 @@ would the hardware have to be? Sweeping the error rate answers that:
 
 ![Physical qubits needed vs. two-qubit error rate](docs/error_rate_sweep.png)
 
-Partial QEC starts to work below ~0.29%, full fault tolerance below ~0.25%, and
-it gets affordable (under 20,000 qubits) only around 0.1%.
+Partial QEC starts to work below ~0.25%, full fault tolerance below ~0.22%, and
+they get affordable (under 20,000 qubits) only below ~0.12% and ~0.08%.
 
 On trapped-ion hardware at 0.1% the same circuit is within reach, and sweeping
 the qubit budget shows what each extra qubit buys:
 
 ![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
 
-Partial error correction reaches 60% reliability at 2,646 physical qubits (d=7),
-40% of the cost of full fault tolerance (6,534 at d=11). On 99.99%-fidelity
+Partial error correction reaches 78% reliability at 6,534 physical qubits (d=11),
+54% of the cost of full fault tolerance (12,150 at d=15).
+
+These estimates use a fitted mean T cost for synthesizing the circuit's 1,008
+arbitrary-angle rotations into Clifford+T (estimated 66,313 T at total
+synthesis error 1e-3), not one T per rotation as pyzx's count does (3,930).
+The formula is an estimate; `--synthesis-method gridsynth` counts each angle
+directly. See
+`qregime.synthesis` and `research/case_studies/synthesis_tcount_2026.py`. The
+paper's figures predate this correction and use 3,930; they also count logical
+errors in one basis only, about half the rate used here (checked with Stim in
+`research/qec/validate_partial_qec.py`). On 99.99%-fidelity
 hardware the same circuit needs no error correction at all (see the
-[tutorial](tutorial/qregime_tutorial.ipynb)).
+[tutorial](tutorial/qregime_tutorial_v2.ipynb)).
 
 ## Quickstart
 
@@ -86,18 +100,39 @@ import qregime
 r = qregime.decide_regime("my_circuit.qasm", hardware="superconductor_ibm",
                           physical_qubit_budget=1121, reliability_target=0.5)
 print(r["regime"], r["cost_physical_qubits"])
+# up to 20 qubits, the QEM reliability comes from a simulation on the
+# profile's device calibration (IBM Heron and Nighthawk 2026, Google Willow,
+# IQM Garnet and Emerald, Quantinuum Helios and H2-2, IonQ Forte) or your own
+# JSON file: exact up to 10 qubits, quantum trajectories above. Broad outputs
+# (VQE, QAOA) use a mirror estimate. See docs/calibrations.md.
+# use_calibration=False keeps the depolarizing model.
+print(r["qem"]["mitigation"]["total_shots"])         # shots ZNE needs for +/-0.01
+qregime.decide_regime("small.qasm", calibration="my_device.json")
+# ZNE bias on the device calibration (<= 10 qubits, concentrated output)
+qregime.decide_regime("small.qasm", simulate_mitigation=True)["qem"]["mitigation"]["simulated"]
 
 qregime.recommend("my_circuit.qasm")                 # which reductions to try
-qregime.estimate_ftqc(16, tcount=3930, p_phys=0.001,  # full fault-tolerance cost
+qregime.estimate_ftqc(16, tcount=66_313, p_phys=0.001,  # synthesized T-count
                       noise_model="toy")
-qregime.estimate_ftqc_band(16, 3930, 0.001)           # same, under every noise model
-qregime.best_within_budget(16, 3930, 0.001, 5_000,   # best point under a hard budget
+qregime.estimate_ftqc_band(16, 66_313, 0.001)        # same, under every noise model
+qregime.best_within_budget(16, 66_313, 0.001, 5_000, # best point under a hard budget
                            noise_model="toy")
+qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigated reliability
 ```
 
-Then work through **[the tutorial](tutorial/qregime_tutorial.ipynb)** (about 2
-minutes to run), or `python examples/demo.py` for a one-screen comparison of six
-circuits.
+`qem.reliability_metric` identifies what the returned QEM fraction measures;
+for example, an ideal-support hit rate is not distribution fidelity or a
+task-specific success probability. FTQC runtime is a conservative serial
+schedule. `decide_regime` takes the two-qubit duration from the device
+calibration and reports no runtime when there is none in seconds (Quantinuum);
+`estimate_ftqc` defaults to a generic 50 ns. Pass `two_qubit_gate_time_s=` to
+either to set it. Magic-state distillation errors are charged to the error
+budget, with a second distillation level when one is not enough. Layout,
+feed-forward, measurement time and ion transport are still excluded.
+
+Then work through **[the updated tutorial](tutorial/qregime_tutorial_v2.ipynb)**
+for the full analysis with current synthesis estimates, or run
+`python examples/demo.py` for a one-screen comparison of six circuits.
 
 ## What is behind the numbers
 
@@ -109,8 +144,9 @@ rerun, not from a vendor service.
 | Surface-code threshold fitted per noise model from our own simulations: 0.40% (SI1000, superconducting), 0.85% (cheap idles, trapped ion), 0.65% (SD6, native CX) | Deltakit rotated planar code + PyMatching, `research/qec/fit_threshold_deltakit.py`; cross-checked against Stim in `examples/deltakit_crosscheck.py` |
 | **Proposition 1 (proved):** ZX-calculus cannot reduce T-count when the non-Clifford content is one layer of diagonal $Z_aZ_b$ rotations (QAOA cost layers, Ising Trotter steps) | Proof in the paper; 0% measured reduction on 24/24 QAOA instances and on a circuit derived from IBM's 2023 utility experiment |
 | **Proposition 3 (proved):** the best reliability reachable under a budget can never decrease as the budget grows, so the sweep above is provably optimal | Proof in the paper; checked numerically in `tests/test_proposition3.py` |
-| Partial QEC reaches the same reliability bar at ~40% of the qubits of full fault tolerance on the flagship circuit (trapped ion, 0.1%) | 2,646 vs 6,534 physical qubits |
-| On superconducting noise at 0.32%, no surface code helps the flagship circuit; error correction needs p_2q below ~0.25-0.29% | `examples/error_rate_sweep.py` |
+| Partial QEC reaches the same reliability bar at ~54% of the qubits of full fault tolerance on the flagship circuit (trapped ion, 0.1%) | 6,534 vs 12,150 physical qubits, using the estimated synthesis-aware T-count (2,646 vs 6,534 with pyzx's count, as in the paper) |
+| Synthesis-aware T-count: each arbitrary rotation costs its gridsynth T-count, `3.037 log2(1/eps) + 2.32`, not one T | Fit on pygridsynth, `research/synthesis/fit_gridsynth.py` (max residual 0.7 T, eps 1e-2 to 1e-12); within 0.6-3.9% of running gridsynth per angle on all 7 example circuits |
+| On superconducting noise at 0.32%, no surface code helps the flagship circuit; error correction needs p_2q below ~0.22-0.26% | `examples/error_rate_sweep.py` |
 | Audit against theory and literature: 7 theory checks (closed-form distance, Lambda = p_th/p, monotonicity, Proposition 1, ...) and 7 literature checks (Fowler 2012, Gidney et al. 2021, Google Willow 2024, Litinski 2019) | `research/audit/literature_audit.py`: 14 PASS, 0 WARN, 0 FAIL |
 | The technique recommender generalizes to circuits larger than it was calibrated on: 73.7% accuracy vs a 57.9% baseline on 19 unseen circuits of up to 32 qubits | `research/decision-layer/large_scale_*` |
 | Cheap enough to run before dispatch: profiling + recommendations take 0.06-1 s on most reference circuits, 11.6 s on the heaviest | after fixing three scaling bugs found by our own stress test (44 s before) |
@@ -152,7 +188,10 @@ The full account, including every correction, is in **[the paper](paper/paper_en
 5. **One independent researcher cannot finish this alone.** The limitations
    above are concrete, scoped problems. Open source is how they get solved.
 6. **It stands on open source.** Qiskit, PyZX, Stim, PyMatching and NetworkX
-   made it possible; this is our contribution back.
+   made it possible; this is our contribution back. qregime itself needs no
+   quantum SDK: it reads OpenQASM 2 and simulates with numpy. Qiskit and
+   Qiskit Aer are optional (`pip install "qregime[qiskit]"`) and only speed
+   up noisy simulation of 11-20 qubit circuits.
 
 ## Contributing
 
@@ -162,7 +201,7 @@ Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
 - translate the recommendation `reason` strings and code comments (currently Spanish) to English;
 - add a hardware profile for a device you know, with its published source;
 - a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the paper's discussion);
-- validate partial QEC at small code distances (d = 3-11) against simulation;
+- validate partial QEC beyond single-patch memories: lattice surgery, factories, correlated errors;
 - support for dynamic circuits.
 
 ## Citing

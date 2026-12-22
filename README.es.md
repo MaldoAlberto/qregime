@@ -24,8 +24,8 @@ hardware, y te dice:
 Con ruido superconductor realista (SI1000, umbral ajustado 0,40%), una tasa de
 error de 2 qubits de 0,32% está demasiado cerca del umbral: ningún código de
 superficie ayuda al circuito insignia. La QEC parcial empieza a servir por debajo
-de ~0,29%, la tolerancia a fallas completa por debajo de ~0,25%, y se vuelve
-asequible (menos de 20.000 qubits) solo cerca de 0,1%:
+de ~0,25%, la tolerancia a fallas completa por debajo de ~0,22%, y se vuelven
+asequibles (menos de 20.000 qubits) solo por debajo de ~0,12% y ~0,08%:
 
 ![Qubits físicos necesarios vs. tasa de error de 2 qubits](docs/error_rate_sweep.png)
 
@@ -33,10 +33,16 @@ En iones atrapados con 0,1% el mismo circuito sí está al alcance:
 
 ![Mejor confiabilidad alcanzable vs. presupuesto de qubits físicos](docs/budget_staircase.png)
 
-La QEC parcial llega a 60% de confiabilidad con 2.646 qubits físicos (d=7), el 40%
-del costo de la tolerancia a fallas completa (6.534 con d=11). Y en hardware con 99,99% de fidelidad, el mismo circuito no
+La QEC parcial llega a 78% de confiabilidad con 6.534 qubits físicos (d=11), el 54%
+del costo de la tolerancia a fallas completa (12.150 con d=15). Estas cifras cuentan
+las compuertas T *después* de sintetizar en Clifford+T las 1.008 rotaciones de ángulo
+arbitrario del circuito (66.313 T con error total de síntesis 1e-3), no una T por
+rotación como el T-count de pyzx (3.930); ver `qregime.synthesis`. Las figuras del
+artículo son anteriores a esta corrección y usan 3.930; además cuentan los errores
+lógicos en una sola base, cerca de la mitad de la tasa usada aquí (verificado con Stim
+en `research/qec/validate_partial_qec.py`). Y en hardware con 99,99% de fidelidad, el mismo circuito no
 necesita corrección de errores en absoluto (ver el
-[tutorial](tutorial/qregime_tutorial.ipynb)).
+[tutorial actualizado](tutorial/qregime_tutorial_v2.ipynb)).
 
 ## Inicio rápido
 
@@ -54,8 +60,8 @@ r = qregime.decide_regime("mi_circuito.qasm", hardware="superconductor_ibm",
 print(r["regime"], r["cost_physical_qubits"])
 ```
 
-El [tutorial](tutorial/qregime_tutorial.ipynb) (en inglés, ~2 minutos de
-ejecución) recorre cada paso con circuitos reales.
+El [tutorial actualizado](tutorial/qregime_tutorial_v2.ipynb) (en inglés)
+recorre cada paso con circuitos reales y usa el T-count posterior a la síntesis.
 
 ## Qué hay detrás de los números
 

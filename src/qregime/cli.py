@@ -3,20 +3,32 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 
-from . import api
+from . import api, calibration
 
 
 def _fmt_int(x):
     return f"{x:,}" if isinstance(x, int) else str(x)
 
 
+def _synthesis_error_arg(value):
+    try:
+        result = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("must be a finite number >= 0") from None
+    if not math.isfinite(result) or result < 0:
+        raise argparse.ArgumentTypeError("must be a finite number >= 0")
+    return result
+
+
 def _cmd_hardware(_args):
     for key, hw in api.HARDWARE_PROFILES.items():
         print(f"{key:28s} p_2q={hw.p_2q:<8g} noise={hw.noise_model:<7s} "
-              f"connectivity={hw.connectivity:<11s} {hw.name}")
+              f"connectivity={hw.connectivity:<11s} calibration={hw.calibration or '-':<16s} "
+              f"{hw.name}")
     return 0
 
 
@@ -34,7 +46,12 @@ def _cmd_decide(args):
     t0 = time.time()
     r = api.decide_regime(args.qasm, hardware=args.hardware,
                           physical_qubit_budget=args.budget,
-                          reliability_target=args.target)
+                          reliability_target=args.target,
+                          simulate_mitigation=args.zne,
+                          use_calibration=not args.no_calibration,
+                          calibration=args.calibration,
+                          synthesis_error=None if args.synthesis_error == 0 else args.synthesis_error,
+                          synthesis_method=args.synthesis_method)
     recs = api.recommend(args.qasm, circuit_profile=r["profile"])
     elapsed = time.time() - t0
     if args.json:
@@ -43,7 +60,20 @@ def _cmd_decide(args):
 
     p = r["profile"]
     print(f"\nCircuit   {args.qasm}")
-    print(f"          {p['num_qubits']} qubits, {p['num_gates']} gates, T-count {p['tcount']}")
+    count_label = "T-count proxy" if p.get("rotation_count", 0) else "T-count"
+    print(f"          {p['num_qubits']} qubits, {p['num_gates']} gates, "
+          f"{count_label} {p['tcount']}")
+    syn = r["synthesis"]
+    if syn["rotations"]:
+        eps = syn.get("epsilon_per_rotation")
+        count_label = {
+            "estimated": "estimated T-count",
+            "exact": "exact T-count",
+            "proxy": "pyzx T-count proxy",
+        }.get(syn.get("count_kind"), "T-count")
+        print(f"          {syn['rotations']} rotations + {syn['exact_t']} exact T gates -> "
+              f"{_fmt_int(syn['tcount'])} {count_label}"
+              + (f" ({eps:.1e} per rotation)" if eps else ""))
     print(f"Hardware  {r['hardware']}  (p_2q = {r['p_2q']}, noise model {r['noise_model']})")
     print(f"Budget    {_fmt_int(r['physical_qubit_budget'])} physical qubits, "
           f"reliability target {r['reliability_target']:.0%}\n")
@@ -57,6 +87,26 @@ def _cmd_decide(args):
     print("\nRegime comparison:")
     print(f"  QEM   {_fmt_int(q['cost_qubits']):>10s} qubits   reliability {q['reliability']:.1%}"
           f"   ({q['reliability_source']})")
+    m = q["mitigation"]
+    if m["feasible"]:
+        print(f"        mitigated with ZNE (+/-{m['precision']:g}): "
+              f"{_fmt_int(m['total_shots'])} shots ({_fmt_int(m['shots_per_circuit'])} "
+              f"x {len(m['scale_factors'])} noise scales; best case, bias not modelled)")
+    sim = m.get("simulated")
+    if sim is not None and not sim["available"]:
+        print(f"        ZNE on device calibration: not run ({sim['reason']})")
+    elif sim is not None:
+        shots = sim["total_shots"]
+        print(f"        ZNE on {sim['device_model'].split(' ')[0]} calibration: "
+              f"{sim['best_method']}, bias {sim['best_abs_bias']:.3f} "
+              f"-> {'reaches' if sim['viable'] else 'does NOT reach'} +/-{sim['precision']:g}"
+              + (f", {_fmt_int(shots)} shots" if shots else ""))
+    pq = r["partial_qec"]
+    if pq["feasible"]:
+        print(f"  pQEC  {_fmt_int(pq['cost_qubits']):>10s} qubits   reliability {pq['reliability']:.1%}"
+              f"   (d={pq['code_distance']}, cheapest that meets the target)")
+    else:
+        print("  pQEC  does not meet the target within the budget")
     if f["cost_qubits"] is None:
         print(f"  FTQC  not feasible: {f['infeasible_reason']}")
     else:
@@ -72,10 +122,16 @@ def _cmd_decide(args):
         g = r["gap"]
         ftqc_msg = (f"FTQC overruns the budget by {_fmt_int(g['ftqc_qubit_overrun'])} qubits."
                     if g["ftqc_qubit_overrun"] is not None else "FTQC is not feasible.")
-        print(f"   QEM falls short by {g['qem_reliability_shortfall']:.1%} reliability; {ftqc_msg}")
-        best = api.best_within_budget(p["num_qubits"], max(p["tcount"], 1), r["p_2q"],
+        qem_msg = []
+        if g["qem_reliability_shortfall"] > 0:
+            qem_msg.append(f"falls short by {g['qem_reliability_shortfall']:.1%} reliability")
+        if g["qem_qubit_overrun"] > 0:
+            qem_msg.append(f"overruns the budget by {_fmt_int(g['qem_qubit_overrun'])} qubits")
+        print(f"   QEM {' and '.join(qem_msg)}; {ftqc_msg}")
+        best = api.best_within_budget(p["num_qubits"], max(r["synthesis"]["tcount"], 1), r["p_2q"],
                                       r["physical_qubit_budget"],
-                                      noise_model=r["noise_model"])
+                                      noise_model=r["noise_model"],
+                                      synthesis_failure_bound=r["synthesis"]["outcome_error_bound"])
         if best.get("realizable"):
             print(f"   Best reachable within budget: d={best['code_distance']}, "
                   f"reliability {best['reliability']:.1%} "
@@ -117,13 +173,32 @@ def main(argv=None) -> int:
                        choices=sorted(api.HARDWARE_PROFILES))
     p_dec.add_argument("--budget", type=int, default=1121,
                        help="physical-qubit budget (default: 1121, IBM Condor)")
+    p_dec.add_argument("--calibration", default=None,
+                       help="device calibration: a bundled name "
+                            f"({', '.join(calibration.available())}) or a JSON file "
+                            "(default: the hardware profile's own)")
+    p_dec.add_argument("--no-calibration", action="store_true",
+                       help="use the depolarizing model even when a device calibration "
+                            "is available")
+    p_dec.add_argument("--zne", action="store_true",
+                       help="also simulate ZNE on the device calibration (<= 10 qubits)")
     p_dec.add_argument("--target", type=float, default=0.5,
                        help="reliability target in [0,1] (default: 0.5)")
+    p_dec.add_argument("--synthesis-error", type=_synthesis_error_arg, default=1e-3,
+                       help="total spectral-norm error for synthesizing the rotations into "
+                            "Clifford+T, split evenly (default: 1e-3); 0 counts one T per "
+                            "rotation, as pyzx does")
+    p_dec.add_argument("--synthesis-method", choices=["formula", "gridsynth"], default="formula",
+                       help="fitted gridsynth cost (default) or run pygridsynth per angle")
     p_dec.add_argument("--json", action="store_true")
     p_dec.set_defaults(func=_cmd_decide)
 
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (ValueError, OSError) as error:      # bad input, not a bug: no traceback
+        print(f"qregime: error: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
