@@ -5,7 +5,7 @@
 [![CI](https://github.com/MaldoAlberto/qregime/actions/workflows/ci.yml/badge.svg)](https://github.com/MaldoAlberto/qregime/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](paper/paper_en.pdf)
+[![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](paper/v2/qregime_v2.pdf)
 
 *[Leer en español](README.es.md)*
 
@@ -143,7 +143,7 @@ rerun, not from a vendor service.
 |---|---|
 | Surface-code threshold fitted per noise model from our own simulations: 0.40% (SI1000, superconducting), 0.85% (cheap idles, trapped ion), 0.65% (SD6, native CX) | Deltakit rotated planar code + PyMatching, `research/qec/fit_threshold_deltakit.py`; cross-checked against Stim in `examples/deltakit_crosscheck.py` |
 | **Proposition 1 (corrected December 2026):** phase-gadget fusion, the step pyzx's `full_reduce` uses to lower T-count, removes nothing from one layer of $Z_aZ_b$ rotations on distinct pairs with non-Clifford angles (QAOA cost layers, Ising Trotter steps) | Fusion needs two gadgets on the same parity, and distinct pairs have distinct parities. `full_reduce` left the count unchanged on 24/24 QAOA instances, a circuit derived from IBM's 2023 utility experiment, and the random layers in `tests/test_proposition1.py`. The first paper omits the angle condition. This is not a limit on every method: with T angles on all pairs of 5 qubits, 10 T gates can be replaced by 5 |
-| **Proposition 3 (proved):** the best reliability reachable under a budget can never decrease as the budget grows, so the sweep above is provably optimal | Proof in the paper; checked numerically in `tests/test_proposition3.py` |
+| **Proposition 3 (proved):** the best reliability reachable under a budget can never decrease as the budget grows, so the sweep above is provably optimal | Proof in both papers; checked numerically in `tests/test_proposition3.py` |
 | Partial QEC reaches the same reliability bar at ~54% of the qubits of full fault tolerance on the flagship circuit (trapped ion, 0.1%) | 6,534 vs 12,150 physical qubits, using the estimated synthesis-aware T-count (2,646 vs 6,534 with pyzx's count, as in the paper) |
 | Synthesis-aware T-count: each arbitrary rotation costs its gridsynth T-count, `3.037 log2(1/eps) + 2.32`, not one T | Fit on pygridsynth, `research/synthesis/fit_gridsynth.py` (max residual 0.7 T, eps 1e-2 to 1e-12); within 0.6-3.9% of running gridsynth per angle on all 7 example circuits |
 | On superconducting noise at 0.32%, no surface code helps the flagship circuit; error correction needs p_2q below ~0.22-0.26% | `examples/error_rate_sweep.py` |
@@ -202,13 +202,13 @@ Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
 
 - translate the recommendation `reason` strings and code comments (currently Spanish) to English;
 - add a hardware profile for a device you know, with its published source;
-- a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the paper's discussion);
+- a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the first paper's discussion);
 - validate partial QEC beyond single-patch memories: lattice surgery, factories, correlated errors;
 - support for dynamic circuits.
 
 ## Citing
 
-If you use `qregime` or its results, please cite the paper; GitHub's "Cite this
+If you use `qregime` or its results, please cite the [new paper](paper/v2/qregime_v2.pdf); GitHub's "Cite this
 repository" button uses [CITATION.cff](CITATION.cff).
 
 ## Repository layout
