@@ -11,6 +11,10 @@ Changes for each qregime version are listed here.
 - Calibrated simulation with quantum trajectories through 20 qubits and a mirror estimate for broad output distributions.
 - Circuit and research examples for synthesis validation and vendor comparisons.
 
+### Changed
+
+- Noisy simulations are much faster: gates and noise channels are fused into blocks of a few qubits. Results are unchanged, including the trajectories drawn for a given seed.
+
 ### Fixed
 
 - FTQC and partial-QEC estimates now charge the residual error of distilled magic states to the error budget, and use two-level 225-to-1 distillation (Litinski 2019) when 15-to-1 is not enough. Large T-counts were previously reported as feasible with states too noisy to meet the budget.

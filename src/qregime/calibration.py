@@ -47,7 +47,7 @@ from typing import Optional, Union
 import numpy as np
 
 from . import circuit as _circuit
-from .simulate import DensityMatrix, StateVector, apply_readout_error, statevector, u_matrix
+from .simulate import DensityMatrix, FusedTrajectories, apply_readout_error, statevector, u_matrix
 
 SCHEMA = "qregime-calibration/1"
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "calibrations")
@@ -704,15 +704,13 @@ class _Program:
             self.steps.append(("p", (q,), float(weights.sum()), weights / weights.sum()))
 
 
-def _apply_event(state: StateVector, qubits, weights, rng):
-    """A non-identity Pauli on ``qubits``: uniform for depolarizing noise
-    (weights None), else X/Y/Z with the given weights."""
+def _draw_error(qubits, weights, rng):
+    """A non-identity Pauli on ``qubits``, one number per qubit: uniform for
+    depolarizing noise (weights None), else X/Y/Z with the given weights."""
     if weights is None:
         k = int(rng.integers(1, 4 ** len(qubits)))
-        for i, q in enumerate(qubits):
-            state.pauli((k >> (2 * i)) & 3, q)
-    else:
-        state.pauli(int(rng.choice(3, p=weights)) + 1, qubits[0])
+        return [(k >> (2 * i)) & 3 for i in range(len(qubits))]
+    return [int(rng.choice(3, p=weights)) + 1]
 
 
 def _trajectories(compiled: dict, cal: Calibration, n: int, support: np.ndarray, seed: int = 7):
@@ -721,7 +719,7 @@ def _trajectories(compiled: dict, cal: Calibration, n: int, support: np.ndarray,
     The probability P0 that no noise event happens is computed exactly; its
     contribution is the ideal output. Only trajectories with at least one
     event are sampled: the first event is drawn from its exact distribution,
-    and the run restarts from a saved copy of the ideal state just before it.
+    and the run restarts from a saved copy of the ideal state before it.
     """
     prog = _Program()
     _run(compiled, cal, n, prog)
@@ -733,15 +731,10 @@ def _trajectories(compiled: dict, cal: Calibration, n: int, support: np.ndarray,
     first = np.where(p_event > 0, p_event * np.exp(before), 0.0)
     n_unitary = sum(1 for st in steps if st[0] == "u")
 
-    # ideal run with checkpoints
-    stride = max(1, math.ceil(len(steps) / max(1, CHECKPOINT_BYTES // (16 * 2 ** n))))
-    state, checkpoints = StateVector(n), {}
-    for i, st in enumerate(steps):
-        if i % stride == 0:
-            checkpoints[i] = state.copy()
-        if st[0] == "u":
-            (state.apply_1q if len(st[1]) == 1 else state.apply_2q)(st[2], *st[1])
-    ideal = _to_logical(state.probabilities(), compiled, n)
+    engine = FusedTrajectories(n, [(st[1], st[2] if st[0] == "u" else None) for st in steps],
+                               CHECKPOINT_BYTES)
+    noise_steps = np.nonzero(p_event > 0)[0].tolist()
+    ideal = _to_logical(engine.ideal, compiled, n)
     if p0 >= 1 - 1e-12 or first.sum() <= 0:
         return ideal, {"engine": "trajectories (no noise events)", "trajectories": 0,
                        "standard_error": 0.0}
@@ -753,15 +746,11 @@ def _trajectories(compiled: dict, cal: Calibration, n: int, support: np.ndarray,
     total, values = None, []
     while len(values) < max_traj:
         i0 = int(rng.choice(len(steps), p=first))
-        start = (i0 // stride) * stride
-        sv = checkpoints[start].copy()
-        for i in range(start, len(steps)):
-            st = steps[i]
-            if st[0] == "u":
-                (sv.apply_1q if len(st[1]) == 1 else sv.apply_2q)(st[2], *st[1])
-            elif i == i0 or (i > i0 and rng.random() < st[2]):
-                _apply_event(sv, st[1], st[3], rng)
-        probs = _to_logical(sv.probabilities(), compiled, n)
+        errors = {}
+        for i in noise_steps:
+            if i == i0 or (i > i0 and rng.random() < steps[i][2]):
+                errors[i] = _draw_error(steps[i][1], steps[i][3], rng)
+        probs = _to_logical(engine.run(errors), compiled, n)
         total = probs if total is None else total + probs
         values.append(float(probs[support].sum()))
         k = len(values)

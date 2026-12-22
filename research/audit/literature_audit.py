@@ -137,13 +137,16 @@ def t3_monotone_in_hardware_and_size():
 def t4_qem_simulation_vs_proxy():
     """Simulated QEM success >= (1-p)^n2q (proxy counts every 2q error as fatal)."""
     from qregime.tool import simulate_expectation
-    bad, n = [], 0
+    bad, n, skipped = [], 0, []
     for path in CIRCUITS:
         prof = qregime.profile(path)
         if prof["num_qubits"] > qregime.MAX_QUBITS_FOR_SIMULATION:
             continue
         for key, hw in qregime.HARDWARE_PROFILES.items():
             sim = simulate_expectation(path, hw, shots=400, verbose=False)
+            if sim is None:  # over the simulator's work limit: nothing to compare
+                skipped.append(f"{os.path.basename(path)}@{key}")
+                continue
             if sim["ideal_support_size"] / 2 ** prof["num_qubits"] > 0.5:
                 continue  # uninformative metric, qregime does not use it either
             s = sim["success_fraction_measured"]
@@ -155,7 +158,7 @@ def t4_qem_simulation_vs_proxy():
     report("T4", "PASS" if not bad else "FAIL",
            "noisy-simulation QEM success is never below the all-errors-fatal proxy",
            "sim >= proxy - 3 sigma", f"{n - len(bad)}/{n} circuit x hardware cases",
-           "; ".join(bad))
+           "; ".join(bad + ([f"not simulated (work limit): {', '.join(skipped)}"] if skipped else [])))
 
 
 def t5_qem_ordered_by_hardware():
