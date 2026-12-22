@@ -33,7 +33,7 @@ En iones atrapados con 0,1% el mismo circuito sí está al alcance:
 
 ![Mejor confiabilidad alcanzable vs. presupuesto de qubits físicos](docs/budget_staircase.png)
 
-La QEC parcial llega a 89% de confiabilidad con 6.534 qubits físicos (d=11), el 54%
+La QEC parcial llega a 88% de confiabilidad con 6.534 qubits físicos (d=11), el 54%
 del costo de la tolerancia a fallas completa (12.150 con d=15). Estas cifras cuentan
 las compuertas T *después* de sintetizar en Clifford+T las 1.008 rotaciones de ángulo
 arbitrario del circuito (66.313 T con error total de síntesis 1e-3), no una T por

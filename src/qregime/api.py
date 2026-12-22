@@ -36,7 +36,9 @@ from .regime import (
 from .resources import (
     DEFAULT_NOISE_MODEL,
     DEFAULT_TWO_QUBIT_GATE_TIME_S,
+    GATE_STEPS_PER_QEC_CYCLE,
     NOISE_MODELS,
+    _finite_real,
     estimate_open_ftqc_with_factories,
 )
 from .synthesis import DEFAULT_SYNTHESIS_ERROR, synthesized_tcount
@@ -183,8 +185,10 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     threshold fit for ``noise_model`` (one of ``NOISE_MODELS``: "sd6",
     standard circuit-level depolarizing; "si1000", superconducting-inspired;
     "toy", cheap idles, used for trapped ions; all fitted with Deltakit, see
-    research/qec/fit_threshold_deltakit.py), plus Litinski (2019) 15-to-1
-    magic-state factories. ``p_phys`` is the physical two-qubit error rate.
+    research/qec/fit_threshold_deltakit.py), plus Litinski (2019)
+    magic-state factories: 15-to-1, or two-level 225-to-1 when the residual
+    error of 15-to-1 states does not fit ``error_budget`` (``factoryProtocol``
+    says which). ``p_phys`` is the physical two-qubit error rate.
     Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
     hardware duration explicitly for a device-specific time estimate. Factory
     throughput and serial logical T-depth are both included.
@@ -315,7 +319,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   shots: int = 150, simulate_mitigation: bool = False,
                   use_calibration: bool = True, calibration=None,
                   synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
-                  synthesis_method: str = "formula") -> dict:
+                  synthesis_method: str = "formula",
+                  two_qubit_gate_time_s: Optional[float] = None) -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -363,6 +368,11 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     remaining logical FTQC budget.
     ``synthesis_error=None`` uses pyzx's count instead, one T gate per
     rotation, which undercounts any circuit with rotations.
+
+    ``report["ftqc"]["runtime_s"]`` uses ``two_qubit_gate_time_s`` if given,
+    else the calibration's median two-qubit duration. It is ``None`` when
+    neither exists (the Quantinuum calibrations count layers, not seconds).
+    It excludes measurement, reset and ion transport, so it is optimistic.
     """
     if (isinstance(physical_qubit_budget, bool)
             or not isinstance(physical_qubit_budget, Integral)
@@ -380,6 +390,12 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
     hw = HARDWARE_PROFILES[hardware]
     calibration = calibration if calibration is not None else hw.calibration
+    if two_qubit_gate_time_s is not None:
+        two_qubit_gate_time_s = _finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
+        if two_qubit_gate_time_s <= 0:
+            raise ValueError("two_qubit_gate_time_s must be positive")
+    elif calibration is not None:
+        two_qubit_gate_time_s = _calibration.load(calibration).two_qubit_gate_time_s
     with _gate_only_qasm(qasm_path) as path:
         calibrated = None
         if qem_success_fraction is None and use_calibration:
@@ -388,7 +404,7 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                                 "reason": f"no calibration for profile {hardware!r}"})
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
                                 qem_success_fraction, shots, calibrated,
-                                synthesis_error, synthesis_method)
+                                synthesis_error, synthesis_method, two_qubit_gate_time_s)
         if simulate_mitigation:
             report["qem"]["mitigation"]["simulated"] = (
                 simulate_zne(path, calibration) if calibration
@@ -399,7 +415,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
 
 def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                    qem_success_fraction, shots, calibrated=None,
-                   synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula"):
+                   synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula",
+                   two_qubit_gate_time_s=None):
     prof, circuit = profile_circuit_and_parse(qasm_path)
     if synthesis_error is None:
         synthesis = {"tcount": prof["tcount"], "method": "none (pyzx count, one T per rotation)",
@@ -484,6 +501,21 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
             "best_partial_qec_attempt": raw["gap_report"]["qec_parcial_mejor_intento"],
         }
 
+    if logical_error_budget > 0:
+        band = estimate_ftqc_band(
+            prof["num_qubits"], ftqc_tcount, hw.p_2q, error_budget=logical_error_budget,
+            two_qubit_gate_time_s=two_qubit_gate_time_s or DEFAULT_TWO_QUBIT_GATE_TIME_S)
+        if two_qubit_gate_time_s is None:
+            for model in band["per_model"].values():
+                model["runtime_s"] = None  # no device duration: do not report the generic one
+    else:
+        band = _infeasible_ftqc_band(hw.p_2q, "synthesis error bound exhausts the FTQC error budget")
+
+    ftqc = raw.get("ftqc_estimate", {})
+    rounds = ftqc.get("total_qec_rounds")
+    runtime_s = (rounds * GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s
+                 if rounds is not None and two_qubit_gate_time_s is not None else None)
+
     return {
         "qasm_path": qasm_path,
         "hardware": hw.name,
@@ -501,17 +533,15 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "ftqc": {"cost_qubits": raw["cost_ftqc_qubits"],
                  "fits_budget": raw["ftqc_feasible_in_budget"],
                  "meets_target": raw["ftqc_meets_target"],
-                 "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"])},
+                 "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"]),
+                 "factory_protocol": ftqc.get("factoryProtocol"),
+                 "runtime_s": runtime_s,
+                 "two_qubit_gate_time_s": two_qubit_gate_time_s},
         "physical_qubit_budget": physical_qubit_budget,
         "reliability_target": reliability_target,
         "gap": gap,
         "classical_shortcut_advisory": raw["classical_shortcut_advisory"],
-        "ftqc_noise_band": (
-            estimate_ftqc_band(prof["num_qubits"], ftqc_tcount, hw.p_2q,
-                               error_budget=logical_error_budget)
-            if logical_error_budget > 0
-            else _infeasible_ftqc_band(hw.p_2q, "synthesis error bound exhausts the FTQC error budget")
-        ),
+        "ftqc_noise_band": band,
         "synthesis": synthesis,
         "profile": prof,
     }

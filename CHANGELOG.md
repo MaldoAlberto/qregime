@@ -13,6 +13,8 @@ Changes for each qregime version are listed here.
 
 ### Fixed
 
+- FTQC and partial-QEC estimates now charge the residual error of distilled magic states to the error budget, and use two-level 225-to-1 distillation (Litinski 2019) when 15-to-1 is not enough. Large T-counts were previously reported as feasible with states too noisy to meet the budget.
+- `decide_regime` reports an FTQC runtime based on the device's two-qubit gate duration, or `None` when the calibration has none in seconds, instead of assuming 50 ns for trapped ions.
 - CLI budget reliability now includes the synthesis error bound.
 - Mirror readout reliability now handles per-qubit calibration rates correctly.
 - OpenQASM input validation rejects non-finite gate parameters.

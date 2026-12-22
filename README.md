@@ -68,7 +68,7 @@ the qubit budget shows what each extra qubit buys:
 
 ![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
 
-Partial error correction reaches 89% reliability at 6,534 physical qubits (d=11),
+Partial error correction reaches 88% reliability at 6,534 physical qubits (d=11),
 54% of the cost of full fault tolerance (12,150 at d=15).
 
 These estimates use a fitted mean T cost for synthesizing the circuit's 1,008
@@ -118,10 +118,12 @@ qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigate
 `qem.reliability_metric` identifies what the returned QEM fraction measures;
 for example, an ideal-support hit rate is not distribution fidelity or a
 task-specific success probability. FTQC runtime is a conservative serial
-schedule with a generic 50 ns two-qubit duration by default. Pass
-`two_qubit_gate_time_s=` to `estimate_ftqc` for a device-specific timing input;
-the result still excludes layout, feed-forward, and magic-state distillation
-errors.
+schedule. `decide_regime` takes the two-qubit duration from the device
+calibration and reports no runtime when there is none in seconds (Quantinuum);
+`estimate_ftqc` defaults to a generic 50 ns. Pass `two_qubit_gate_time_s=` to
+either to set it. Magic-state distillation errors are charged to the error
+budget, with a second distillation level when one is not enough. Layout,
+feed-forward, measurement time and ion transport are still excluded.
 
 Then work through **[the updated tutorial](tutorial/qregime_tutorial_v2.ipynb)**
 for the full analysis with current synthesis estimates, or run

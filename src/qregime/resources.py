@@ -25,6 +25,7 @@ medicion Monte Carlo real (qec_surface_code_experiment.py) -- si los tres
 coinciden en orden de magnitud, la confianza no depende de creer en ningun
 vendor.
 """
+from dataclasses import dataclass
 import functools
 import json
 import math
@@ -41,6 +42,7 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
 DEFAULT_TWO_QUBIT_GATE_TIME_S = 50e-9
+GATE_STEPS_PER_QEC_CYCLE = 6  # pasos por ronda de estabilizadores (estandar)
 
 
 def _finite_real(name, value):
@@ -212,7 +214,7 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     physical_qubits_per_lq = physical_qubits_per_logical(d)
     total_physical_qubits = num_logical_qubits * physical_qubits_per_lq
 
-    cycle_time_s = 6 * two_qubit_gate_time_s  # 6 pasos por ronda de estabilizadores (estandar)
+    cycle_time_s = GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s
     # A Clifford-only circuit still performs logical work; use one code
     # interval for its runtime instead of reporting zero seconds.
     total_rounds = tcount * rounds_per_tgate
@@ -234,8 +236,8 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
                      "noise_model": noise_model},
         "assumptions": [
             "logical T-depth is modeled as sequential; physical gate scheduling and idle overlap are not modeled",
-            "the error budget is divided evenly across num_logical_qubits x tcount logical events; magic-state distillation errors are excluded",
-            f"cycle time = 6 x the supplied two-qubit gate time ({two_qubit_gate_time_s*1e9:g} ns); the 50 ns default is a generic scenario, not hardware-calibrated",
+            "the error budget is divided evenly across num_logical_qubits x tcount logical events",
+            f"cycle time = 6 x the supplied two-qubit gate time ({two_qubit_gate_time_s*1e9:g} ns); the 50 ns default is a generic scenario, not hardware-calibrated; measurement, reset and ion transport time are excluded",
         ],
     }
     if clifford_only:
@@ -277,6 +279,34 @@ def litinski_15to1_factory_qubits(d: int) -> int:
     return 11 * 2 * d * d
 
 
+@dataclass(frozen=True)
+class DistillationProtocol:
+    """A magic-state factory block from Litinski 2019 (arXiv:1808.02892)."""
+    name: str
+    levels: int        # concatenated rounds of 15-to-1
+    tiles: int         # 2*d^2 physical qubits each
+    code_cycles: int   # time per output state, in units of d QEC rounds
+
+    def qubits(self, d: int) -> int:
+        return self.tiles * 2 * d * d
+
+    def output_error(self, p_injected: float) -> float:
+        """Leading-order error of one distilled state: p -> 35 p^3 per level."""
+        p = p_injected
+        for _ in range(self.levels):
+            p = min(1.0, 35 * p ** 3)
+        return p
+
+
+# Section 3.3 / Fig. 17c (15-to-1) and Section 3.5 / Fig. 19 (225-to-1). The
+# 225-to-1 block runs its first level at full code distance, which the paper
+# itself calls unoptimized, so its qubit cost is conservative.
+DISTILLATION_PROTOCOLS = (
+    DistillationProtocol("15-to-1", levels=1, tiles=11, code_cycles=11),
+    DistillationProtocol("225-to-1", levels=2, tiles=176, code_cycles=15),
+)
+
+
 def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
                                        p_phys: float, error_budget: float = 1e-2,
                                        two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
@@ -285,17 +315,20 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
                                        verbose: bool = False,
                                        noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
     """
-    Estimate data patches plus 15-to-1 magic-state factory qubits.
+    Estimate data patches plus magic-state factory qubits.
+
+    Distilled T states carry a residual error that no code distance removes.
+    ``tcount`` times that error is charged to ``error_budget`` and the rest
+    goes to logical QEC. Of the protocols in ``DISTILLATION_PROTOCOLS`` that
+    fit the budget, the one with the fewest physical qubits is used.
+    Injected states are assumed to have error ``p_phys``.
 
     Runtime conservatively serializes logical T execution and factory
-    production. Each 15-to-1 factory is modeled as producing one state per
-    11*d QEC rounds (Litinski 2019). The runtime is a conservative no-overlap
-    schedule, not a device prediction. Physical layout, feed-forward, and
-    magic-state distillation errors are not modeled. `two_qubit_gate_time_s`
-    defaults to a generic 50 ns scenario; supply a measured device duration
-    for hardware-specific timing.
-
-    A zero-T circuit does not allocate a magic-state factory.
+    production (one state per ``code_cycles``*d QEC rounds per factory). It is
+    a no-overlap schedule, not a device prediction. Physical layout and
+    feed-forward are not modeled. `two_qubit_gate_time_s` defaults to a
+    generic 50 ns scenario; supply a measured device duration for a
+    hardware-specific estimate.
     """
     if isinstance(num_factories, bool) or not isinstance(num_factories, Integral) \
             or num_factories < 0:
@@ -303,39 +336,62 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     num_factories = int(num_factories)
     if tcount > 0 and num_factories == 0:
         raise ValueError("num_factories must be positive when tcount is non-zero")
-    base = estimate_open_ftqc(num_logical_qubits, tcount, p_phys, error_budget,
-                               two_qubit_gate_time_s, rounds_per_tgate, verbose=False,
-                               noise_model=noise_model)
+
+    def data_estimate(budget):
+        return estimate_open_ftqc(num_logical_qubits, tcount, p_phys, budget,
+                                  two_qubit_gate_time_s, rounds_per_tgate, verbose=False,
+                                  noise_model=noise_model)
+
+    # Also validates the inputs, and settles infeasibility that no
+    # distillation protocol can change.
+    base = data_estimate(error_budget)
     if not base["feasible"]:
         return base
-
-    d = base["codeDistance"]
     if tcount == 0:
-        num_factories = 0  # sin compuertas T no hacen falta estados magicos
-    if tcount > 0:
-        factory_rounds = math.ceil(tcount / num_factories) * 11 * d
-        logical_rounds = tcount * (rounds_per_tgate or d)
-        total_rounds = logical_rounds + factory_rounds
-        base["total_qec_rounds"] = total_rounds
-        base["runtime_s"] = total_rounds * base["cycle_time_s"]
-    qubits_per_factory = litinski_15to1_factory_qubits(d)
-    factory_qubits_total = num_factories * qubits_per_factory
+        return dict(base, codeDistanceUsedForFactory=base["codeDistance"],
+                    factoryProtocol=None, distillation_error_total=0.0,
+                    qubitsPerFactory_litinski2019=0, numFactories=0,
+                    physicalQubitsForFactories=0,
+                    physicalQubitsForData=base["physicalQubits"])
 
-    result = dict(base)
-    result["codeDistanceUsedForFactory"] = d
-    result["qubitsPerFactory_litinski2019"] = qubits_per_factory
-    result["numFactories"] = num_factories
-    result["physicalQubitsForFactories"] = factory_qubits_total
-    result["physicalQubitsForData"] = base["physicalQubits"]
-    result["physicalQubits"] = base["physicalQubits"] + factory_qubits_total
-    result["assumptions"] = base["assumptions"] + [
-        "runtime conservatively serializes logical T execution and factory production; each 15-to-1 factory outputs one state per 11*d QEC rounds",
-        "factory qubits = num_factories * 11 * 2 * d^2, using the Litinski 2019 formula (Fig. 17c / Sec. 4.1); increasing num_factories trades more physical qubits for higher factory throughput",
-        "factory cost does not depend on num_logical_qubits for a fixed code distance, unlike data-qubit cost, which can benefit from max_concurrent_qubits when modeling temporal reuse",
-    ]
+    candidates = []
+    for protocol in DISTILLATION_PROTOCOLS:
+        distillation_error = tcount * protocol.output_error(p_phys)
+        if distillation_error >= error_budget:
+            continue
+        data = data_estimate(error_budget - distillation_error)
+        if not data["feasible"]:
+            continue
+        d = data["codeDistance"]
+        per_factory = protocol.qubits(d)
+        rounds = (tcount * (rounds_per_tgate or d)
+                  + math.ceil(tcount / num_factories) * protocol.code_cycles * d)
+        candidates.append(dict(
+            data,
+            total_qec_rounds=rounds,
+            runtime_s=rounds * data["cycle_time_s"],
+            codeDistanceUsedForFactory=d,
+            factoryProtocol=protocol.name,
+            distillation_error_total=distillation_error,
+            qubitsPerFactory_litinski2019=per_factory,
+            numFactories=num_factories,
+            physicalQubitsForFactories=num_factories * per_factory,
+            physicalQubitsForData=data["physicalQubits"],
+            physicalQubits=data["physicalQubits"] + num_factories * per_factory,
+            assumptions=data["assumptions"] + [
+                f"runtime conservatively serializes logical T execution and factory production; each {protocol.name} factory outputs one state per {protocol.code_cycles}*d QEC rounds",
+                f"magic states use {protocol.name} distillation (Litinski 2019) with injected error p_phys; tcount x output error is charged to the error budget, logical errors inside the factory are not",
+                "factory cost does not depend on num_logical_qubits for a fixed code distance, unlike data-qubit cost, which can benefit from max_concurrent_qubits when modeling temporal reuse",
+            ]))
+    if not candidates:
+        return {"feasible": False, "fit_used": base["fit_used"],
+                "reason": "magic-state distillation error exceeds the error budget, "
+                          "even with two-level 225-to-1 distillation"}
+    result = min(candidates, key=lambda c: c["physicalQubits"])
     if verbose:
-        print(f"  [con fabricas] d={d}  qubits_datos={base['physicalQubits']:,}  "
-              f"qubits_fabricas({num_factories}x)={factory_qubits_total:,}  "
+        print(f"  [con fabricas {result['factoryProtocol']}] d={result['codeDistance']}  "
+              f"qubits_datos={result['physicalQubitsForData']:,}  "
+              f"qubits_fabricas({num_factories}x)={result['physicalQubitsForFactories']:,}  "
               f"TOTAL={result['physicalQubits']:,}")
     return result
 

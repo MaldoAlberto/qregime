@@ -127,7 +127,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     qem_meets_target = reliability_qem >= reliability_target
 
     # Preserve part of the total failure budget for approximation introduced
-    # by Clifford+T synthesis. The remaining budget belongs to logical QEC.
+    # by Clifford+T synthesis. The rest covers distillation and logical QEC.
     logical_error_budget = error_budget - synthesis_failure_bound
     if logical_error_budget > 0:
         ftqc = estimate_open_ftqc_with_factories(
@@ -137,7 +137,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     else:
         ftqc = {"feasible": False,
                 "reason": "synthesis error bound exhausts the FTQC error budget"}
-    reliability_ftqc = 1 - error_budget  # total design bound: synthesis + logical QEC
+    reliability_ftqc = 1 - error_budget  # total design bound: synthesis + distillation + logical QEC
     if ftqc["feasible"]:
         cost_ftqc = ftqc["physicalQubits"]
         ftqc_infeasible_reason = None
@@ -219,6 +219,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         "ftqc_feasible_in_budget": ftqc_feasible_in_budget,
         "ftqc_meets_target": ftqc_meets_target,
         "ftqc_infeasible_reason": ftqc_infeasible_reason,
+        "ftqc_estimate": ftqc,
         "physical_qubit_budget": physical_qubit_budget,
         "reliability_target": reliability_target,
         "chosen_regime": regime,

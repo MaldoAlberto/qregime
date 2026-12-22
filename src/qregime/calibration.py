@@ -267,7 +267,9 @@ class Calibration:
         self.p10 = _per_qubit(ro.get("p10"), n, "readout.p10")
 
         idle = _section(data, "idle")
-        if "memory_error_per_layer" in idle:
+        # With a per-layer memory error, durations count layers, not seconds.
+        self.durations_in_seconds = "memory_error_per_layer" not in idle
+        if not self.durations_in_seconds:
             m = _probability(idle["memory_error_per_layer"], "idle.memory_error_per_layer")
             if m >= 0.5:
                 raise ValueError("calibration idle.memory_error_per_layer must be below 0.5")
@@ -280,6 +282,15 @@ class Calibration:
                                  validate=_time_constant)
             self.t2 = _per_qubit(idle.get("t2"), n, "idle.t2", default=math.inf,
                                  validate=_time_constant)
+
+    @property
+    def two_qubit_gate_time_s(self) -> Optional[float]:
+        """Median two-qubit gate duration in seconds, or ``None`` when the
+        calibration does not state one."""
+        if not self.durations_in_seconds:
+            return None
+        durations = [duration for _, duration in self.tq_pairs.values()] or [self.tq_default[1]]
+        return float(np.median(durations)) or None
 
     def two_qubit(self, a: int, b: int):
         pair = (min(a, b), max(a, b))
