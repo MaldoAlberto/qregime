@@ -12,18 +12,25 @@ leakage, not included in its noise model.
 This script asks:
 
   1. qregime: is a 1e-4 T state good enough for a real circuit, the paper's
-     flagship (16 logical qubits, T-count 3,930)? If not, what physical error
-     rate would cultivation need (p^3 scaling), and what does adding one
-     15-to-1 distillation round on cultivated inputs buy?
-  2. Deltakit: how much can leakage degrade a distance-5 surface-code memory
+     flagship (16 logical qubits; T-count 66,313 after synthesizing its
+     rotations, 3,930 in pyzx's count)? If not, what physical error rate
+     would cultivation need (p^3 scaling), and what does adding one 15-to-1
+     distillation round on cultivated inputs buy?
+  2. How do published simulated cultivation points compare, and what does
+     replacing the distillation factory with one cultivation patch save?
+  3. Deltakit: how much can leakage degrade a distance-5 surface-code memory
      at the paper's simulated noise strength (SI1000, p = 2.3e-3)? Deltakit's
      SI1000Noise has a leakage parameter pL (arXiv:2411.10343).
 
     pip install 'qregime[deltakit]'
     python research/case_studies/google_cultivation_2026.py   # writes google_cultivation_2026_results.json
+
+The leakage scan is the only part that needs Deltakit and does not depend on
+the circuit. --keep-leakage recomputes the rest and keeps the stored scan.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -36,6 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "qec"))
 
 import qregime
+from qregime import resources
 
 # arXiv:2512.13908 (read in the HTML version)
 T_ERROR_MEASURED = 1e-4        # upper bound, 1(1)e-4
@@ -44,36 +52,102 @@ P_SIM = 2.3e-3                 # SI1000 strength used for the cultivation simula
 CULTIVATION_QUBITS = 14        # qubits used in the cultivation experiment (Fig. 3)
 INJECTION_ONLY_ERROR = 4.4e-3  # "4.4(2)e-3" without cultivation
 
-# qregime's flagship circuit (paper, README): 16 logical qubits, T-count 3,930.
-N_LOGICAL, TCOUNT = 16, 3930
+# qregime's flagship circuit: 16 logical qubits. T-count in pyzx's count (one T
+# per rotation, kept to compare with older results) and after synthesis.
+N_LOGICAL, TCOUNTS = 16, (3930, 66313)
 ERROR_BUDGET = 1e-2
+RELIABILITY_TARGET = 0.5       # qregime's default for partial QEC
+D_SEARCH = 401                 # the estimators stop at d=51; this search goes on
+
+# Cultivated T states: (output error, p, noise, fraction of attempts discarded).
+# "simulated" means simulated with a stand-in for the T state; see each paper.
+CULTIVATION_POINTS = {
+    "willow_measured": {
+        "error": T_ERROR_MEASURED, "discard": 1 - KEEP_FRACTION,
+        "source": "arXiv:2512.13908, measured upper bound, before growing to a large code"},
+    "simulated_si1000_f3": {
+        "error": 2.66e-6, "qubit_rounds": 9.99e3,
+        "source": "arXiv:2611.41716 App. F, SI1000 p=1e-3, fault distance 3, final distance 15"},
+    "simulated_depolarizing_f3": {
+        "error": 3e-6, "discard": 0.80,
+        "source": "arXiv:2409.17595 Fig. 2, uniform depolarizing p=1e-3, end to end"},
+    "simulated_depolarizing_f5": {
+        "error": 2e-9, "discard": 0.99,
+        "source": "arXiv:2409.17595 Fig. 2, uniform depolarizing p=1e-3, end to end"},
+}
+P_CULTIVATION_SIM = 1e-3
 LEAKAGE_SCAN = (0.0, 1e-4, 3e-4, 1e-3, 2.3e-3)
 
 
-def t_state_analysis() -> dict:
+def distance_needed(tcount: int, p: float) -> int | None:
+    """Smallest odd distance whose logical errors alone fit the 1% budget."""
+    fit = resources._load_fit("si1000")
+    target = ERROR_BUDGET / (N_LOGICAL * tcount)
+    return next((d for d in range(3, D_SEARCH + 1, 2)
+                 if resources.logical_failure_rate(d, p, fit) <= target), None)
+
+
+def t_state_analysis(tcount: int) -> dict:
     """What T-state error does the flagship circuit need, and what would it take?"""
-    needed = ERROR_BUDGET / TCOUNT  # whole budget spent on T states (optimistic)
-    success_measured = (1 - T_ERROR_MEASURED) ** TCOUNT
+    needed = ERROR_BUDGET / tcount  # whole budget spent on T states (optimistic)
     # p^3 scaling anchored at the measured bound (an upper bound, so the
     # p it implies is conservative)
     p_needed = P_SIM * (needed / T_ERROR_MEASURED) ** (1 / 3)
     # one 15-to-1 round on cultivated inputs: output error ~ 35 eps_in^3
     distilled = 35 * T_ERROR_MEASURED ** 3
-    ftqc_willow = qregime.estimate_ftqc(N_LOGICAL, TCOUNT, P_SIM, noise_model="si1000")
-    d = ftqc_willow.get("codeDistance")
+    ftqc = qregime.estimate_ftqc(N_LOGICAL, tcount, P_SIM, error_budget=ERROR_BUDGET,
+                                 noise_model="si1000")
+    d = distance_needed(tcount, P_SIM)
     return {
         "t_error_needed_for_1pct_budget": needed,
         "gap_factor_vs_measured": T_ERROR_MEASURED / needed,
-        "circuit_success_from_T_errors_alone_at_measured": success_measured,
+        "circuit_success_from_T_errors_alone": {
+            name: (1 - point["error"]) ** tcount for name, point in CULTIVATION_POINTS.items()},
         "p_needed_for_cultivation_alone_p3_scaling": p_needed,
         "one_15to1_round_on_cultivated_inputs_error": distilled,
+        "one_15to1_round_total_over_circuit": distilled * tcount,
         "attempts_per_accepted_state": 1 / KEEP_FRACTION,
         "cultivation_qubits": CULTIVATION_QUBITS,
         "qregime_ftqc_at_p_sim_si1000": {
-            k: ftqc_willow.get(k) for k in ("feasible", "codeDistance", "physicalQubits",
-                                            "physicalQubitsForFactories", "reason")},
-        "litinski_15to1_factory_qubits_at_that_d": (22 * d * d) if d else None,
+            k: ftqc.get(k) for k in ("feasible", "codeDistance", "physicalQubits",
+                                     "physicalQubitsForFactories", "factoryProtocol", "reason")},
+        "distance_needed_at_p_sim": d,
+        "data_qubits_at_distance_needed":
+            N_LOGICAL * resources.physical_qubits_per_logical(d) if d else None,
     }
+
+
+def cultivation_instead_of_distillation(tcount: int) -> dict:
+    """Cheapest partial QEC at p = 1e-3 (SI1000) with each source of T states.
+
+    One source of each kind. A cultivation patch is charged one logical patch
+    of the same distance (2 d^2 qubits, as a Litinski tile). Waiting errors in
+    that patch and the time per state are not modeled.
+    """
+    fit = resources._load_fit("si1000")
+    point = CULTIVATION_POINTS["simulated_si1000_f3"]
+    sources = {p.name: (p.tiles, p.output_error(P_CULTIVATION_SIM))
+               for p in resources.DISTILLATION_PROTOCOLS}
+    sources["cultivation"] = (1, point["error"])
+    out = {}
+    for name, (tiles, t_error) in sources.items():
+        t_success = (1 - t_error) ** tcount
+        row = {"tiles": tiles, "t_error": t_error, "success_from_T_errors_alone": t_success}
+        for goal, target in (("reliability_50pct", RELIABILITY_TARGET),
+                             ("reliability_99pct", 1 - ERROR_BUDGET)):
+            row[goal] = None
+            for d in range(3, 52, 2):
+                p_logical = resources.logical_failure_rate(d, P_CULTIVATION_SIM, fit)
+                reliability = t_success * (1 - p_logical) ** (N_LOGICAL * tcount)
+                if reliability >= target:
+                    source_qubits = tiles * 2 * d * d
+                    row[goal] = {
+                        "d": d, "reliability": reliability, "source_qubits": source_qubits,
+                        "qubits": N_LOGICAL * resources.physical_qubits_per_logical(d)
+                        + source_qubits}
+                    break
+        out[name] = row
+    return out
 
 
 def leakage_scan() -> list[dict]:
@@ -93,17 +167,33 @@ def leakage_scan() -> list[dict]:
     return rows
 
 
+def compute() -> dict:
+    """Everything except the Deltakit leakage scan."""
+    return {"source": "arXiv:2512.13908 (Science, 15 Oct 2026)",
+            "inputs": {"t_error_measured": T_ERROR_MEASURED, "keep_fraction": KEEP_FRACTION,
+                       "p_sim_si1000": P_SIM, "n_logical": N_LOGICAL,
+                       "tcounts": list(TCOUNTS), "error_budget": ERROR_BUDGET,
+                       "cultivation_points": CULTIVATION_POINTS},
+            "t_state": {str(t): t_state_analysis(t) for t in TCOUNTS},
+            "cultivation_instead_of_distillation": {
+                str(t): cultivation_instead_of_distillation(t) for t in TCOUNTS}}
+
+
 def main():
-    out = {"source": "arXiv:2512.13908 (Science, 15 Oct 2026)",
-           "inputs": {"t_error_measured": T_ERROR_MEASURED, "keep_fraction": KEEP_FRACTION,
-                      "p_sim_si1000": P_SIM, "n_logical": N_LOGICAL, "tcount": TCOUNT,
-                      "error_budget": ERROR_BUDGET}}
-    out["t_state"] = t_state_analysis()
-    for k, v in out["t_state"].items():
-        print(f"{k}: {v}")
-    print("Deltakit leakage scan (distance-5 surface-code memory, 5 rounds):")
-    out["leakage_scan"] = leakage_scan()
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--keep-leakage", action="store_true",
+                        help="keep the stored leakage scan instead of rerunning Deltakit")
+    keep_leakage = parser.parse_args().keep_leakage
     path = os.path.join(HERE, "google_cultivation_2026_results.json")
+    out = compute()
+    print(json.dumps({k: out[k] for k in ("t_state", "cultivation_instead_of_distillation")},
+                     indent=1))
+    if keep_leakage:
+        with open(path) as f:
+            out["leakage_scan"] = json.load(f)["leakage_scan"]
+    else:
+        print("Deltakit leakage scan (distance-5 surface-code memory, 5 rounds):")
+        out["leakage_scan"] = leakage_scan()
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
     print(f"wrote {path}")

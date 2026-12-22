@@ -5,25 +5,183 @@
   "keep_fraction": 0.08,
   "p_sim_si1000": 0.0023,
   "n_logical": 16,
-  "tcount": 3930,
-  "error_budget": 0.01
+  "tcounts": [
+   3930,
+   66313
+  ],
+  "error_budget": 0.01,
+  "cultivation_points": {
+   "willow_measured": {
+    "error": 0.0001,
+    "discard": 0.92,
+    "source": "arXiv:2512.13908, measured upper bound, before growing to a large code"
+   },
+   "simulated_si1000_f3": {
+    "error": 2.66e-06,
+    "qubit_rounds": 9990.0,
+    "source": "arXiv:2611.41716 App. F, SI1000 p=1e-3, fault distance 3, final distance 15"
+   },
+   "simulated_depolarizing_f3": {
+    "error": 3e-06,
+    "discard": 0.8,
+    "source": "arXiv:2409.17595 Fig. 2, uniform depolarizing p=1e-3, end to end"
+   },
+   "simulated_depolarizing_f5": {
+    "error": 2e-09,
+    "discard": 0.99,
+    "source": "arXiv:2409.17595 Fig. 2, uniform depolarizing p=1e-3, end to end"
+   }
+  }
  },
  "t_state": {
-  "t_error_needed_for_1pct_budget": 2.5445292620865143e-06,
-  "gap_factor_vs_measured": 39.3,
-  "circuit_success_from_T_errors_alone_at_measured": 0.6750154825172567,
-  "p_needed_for_cultivation_alone_p3_scaling": 0.0006764935381127794,
-  "one_15to1_round_on_cultivated_inputs_error": 3.500000000000001e-11,
-  "attempts_per_accepted_state": 12.5,
-  "cultivation_qubits": 14,
-  "qregime_ftqc_at_p_sim_si1000": {
-   "feasible": true,
-   "codeDistance": 45,
-   "physicalQubits": 109350,
-   "physicalQubitsForFactories": 44550,
-   "reason": null
+  "3930": {
+   "t_error_needed_for_1pct_budget": 2.5445292620865143e-06,
+   "gap_factor_vs_measured": 39.3,
+   "circuit_success_from_T_errors_alone": {
+    "willow_measured": 0.6750154825172567,
+    "simulated_si1000_f3": 0.9896006373027146,
+    "simulated_depolarizing_f3": 0.9882792122324812,
+    "simulated_depolarizing_f5": 0.9999921400306678
+   },
+   "p_needed_for_cultivation_alone_p3_scaling": 0.0006764935381127794,
+   "one_15to1_round_on_cultivated_inputs_error": 3.500000000000001e-11,
+   "one_15to1_round_total_over_circuit": 1.3755000000000004e-07,
+   "attempts_per_accepted_state": 12.5,
+   "cultivation_qubits": 14,
+   "qregime_ftqc_at_p_sim_si1000": {
+    "feasible": true,
+    "codeDistance": 49,
+    "physicalQubits": 129654,
+    "physicalQubitsForFactories": 52822,
+    "factoryProtocol": "15-to-1",
+    "reason": null
+   },
+   "distance_needed_at_p_sim": 47,
+   "data_qubits_at_distance_needed": 70688
   },
-  "litinski_15to1_factory_qubits_at_that_d": 44550
+  "66313": {
+   "t_error_needed_for_1pct_budget": 1.5079999396800024e-07,
+   "gap_factor_vs_measured": 663.13,
+   "circuit_success_from_T_errors_alone": {
+    "willow_measured": 0.0013180108811847834,
+    "simulated_si1000_f3": 0.838288626637155,
+    "simulated_depolarizing_f3": 0.8195996428265423,
+    "simulated_depolarizing_f5": 0.9998673827906958
+   },
+   "p_needed_for_cultivation_alone_p3_scaling": 0.00026375150355375826,
+   "one_15to1_round_on_cultivated_inputs_error": 3.500000000000001e-11,
+   "one_15to1_round_total_over_circuit": 2.3209550000000005e-06,
+   "attempts_per_accepted_state": 12.5,
+   "cultivation_qubits": 14,
+   "qregime_ftqc_at_p_sim_si1000": {
+    "feasible": false,
+    "codeDistance": null,
+    "physicalQubits": null,
+    "physicalQubitsForFactories": null,
+    "factoryProtocol": null,
+    "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+   },
+   "distance_needed_at_p_sim": 57,
+   "data_qubits_at_distance_needed": 103968
+  }
+ },
+ "cultivation_instead_of_distillation": {
+  "3930": {
+   "15-to-1": {
+    "tiles": 11,
+    "t_error": 3.5e-08,
+    "success_from_T_errors_alone": 0.999862459457124,
+    "reliability_50pct": {
+     "d": 13,
+     "reliability": 0.6571835991633828,
+     "source_qubits": 3718,
+     "qubits": 9126
+    },
+    "reliability_99pct": {
+     "d": 19,
+     "reliability": 0.9935303242519519,
+     "source_qubits": 7942,
+     "qubits": 19494
+    }
+   },
+   "225-to-1": {
+    "tiles": 176,
+    "t_error": 1.5006250000000003e-21,
+    "success_from_T_errors_alone": 1.0,
+    "reliability_50pct": {
+     "d": 13,
+     "reliability": 0.6572740009862966,
+     "source_qubits": 59488,
+     "qubits": 64896
+    },
+    "reliability_99pct": {
+     "d": 19,
+     "reliability": 0.9936669937497101,
+     "source_qubits": 127072,
+     "qubits": 138624
+    }
+   },
+   "cultivation": {
+    "tiles": 1,
+    "t_error": 2.66e-06,
+    "success_from_T_errors_alone": 0.9896006373027146,
+    "reliability_50pct": {
+     "d": 13,
+     "reliability": 0.6504387702585442,
+     "source_qubits": 338,
+     "qubits": 5746
+    },
+    "reliability_99pct": null
+   }
+  },
+  "66313": {
+   "15-to-1": {
+    "tiles": 11,
+    "t_error": 3.5e-08,
+    "success_from_T_errors_alone": 0.9976817362923587,
+    "reliability_50pct": {
+     "d": 17,
+     "reliability": 0.6468369962298453,
+     "source_qubits": 6358,
+     "qubits": 15606
+    },
+    "reliability_99pct": {
+     "d": 23,
+     "reliability": 0.9911580144960452,
+     "source_qubits": 11638,
+     "qubits": 28566
+    }
+   },
+   "225-to-1": {
+    "tiles": 176,
+    "t_error": 1.5006250000000003e-21,
+    "success_from_T_errors_alone": 1.0,
+    "reliability_50pct": {
+     "d": 17,
+     "reliability": 0.6483400193669552,
+     "source_qubits": 101728,
+     "qubits": 110976
+    },
+    "reliability_99pct": {
+     "d": 23,
+     "reliability": 0.9934611193539963,
+     "source_qubits": 186208,
+     "qubits": 203136
+    }
+   },
+   "cultivation": {
+    "tiles": 1,
+    "t_error": 2.66e-06,
+    "success_from_T_errors_alone": 0.838288626637155,
+    "reliability_50pct": {
+     "d": 17,
+     "reliability": 0.5434960644290313,
+     "source_qubits": 578,
+     "qubits": 9826
+    },
+    "reliability_99pct": null
+   }
+  }
  },
  "leakage_scan": [
   {
