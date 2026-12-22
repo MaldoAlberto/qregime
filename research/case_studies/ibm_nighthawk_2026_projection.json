@@ -1,131 +1,511 @@
 {
  "n_logical": 16,
- "tcount": 3930,
  "p_2q": 0.0016,
- "models": {
+ "error_budget": 0.01,
+ "failure_rate_per_d_rounds": {
   "qregime_si1000": {
-   "fit": {
-    "A": 0.0588551565667522,
-    "p_th": 0.004042349237926711
-   },
-   "ftqc": {
-    "feasible": true,
-    "codeDistance": 27,
-    "physicalQubits": 39366,
-    "physicalQubitsForFactories": 16038,
-    "reason": null
-   },
-   "best_within_budget": {
-    "10000": {
-     "realizable": true,
-     "code_distance": 13,
-     "cost_physical_qubits": 9126,
-     "reliability": 0.0035787627548439353,
-     "confidence_quartile": 1,
-     "confidence_label": "low",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
-    },
-    "100000": {
-     "realizable": true,
-     "code_distance": 43,
-     "cost_physical_qubits": 99846,
-     "reliability": 0.999994835939152,
-     "confidence_quartile": 4,
-     "confidence_label": "high",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
-    },
-    "1000000": {
-     "realizable": true,
-     "code_distance": 51,
-     "cost_physical_qubits": 140454,
-     "reliability": 0.9999998732514763,
-     "confidence_quartile": 4,
-     "confidence_label": "high",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
-    }
-   }
+   "3": 0.01844109975717351,
+   "11": 0.00045261758333010736,
+   "27": 2.726594975376737e-07,
+   "51": 4.031386553753525e-12
   },
   "deltakit_median": {
-   "fit": {
-    "A": 0.73439004136567,
-    "p_th": 0.010360528307840981
-   },
-   "ftqc": {
-    "feasible": true,
-    "codeDistance": 17,
-    "physicalQubits": 15606,
-    "physicalQubitsForFactories": 6358,
-    "reason": null
-   },
-   "best_within_budget": {
-    "10000": {
-     "realizable": true,
-     "code_distance": 13,
-     "cost_physical_qubits": 9126,
-     "reliability": 0.9077919750964074,
-     "confidence_quartile": 4,
-     "confidence_label": "high",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+   "3": 0.015370277900323526,
+   "11": 2.1770728992023397e-05,
+   "27": 7.974137011423744e-12,
+   "51": 8.682595515151803e-22
+  },
+  "measured_ml": {
+   "3": 0.03147,
+   "11": 0.012174846788369064,
+   "27": 0.0003688186150873987,
+   "51": 1.1531286200040762e-06
+  },
+  "measured_ml_low": {
+   "3": 0.03147,
+   "11": 0.016251503374555297,
+   "27": 0.0008591164896029667,
+   "51": 6.015508418837206e-06
+  },
+  "measured_ml_high": {
+   "3": 0.03147,
+   "11": 0.008986560426813629,
+   "27": 0.00014934509469788332,
+   "51": 1.9139551924432073e-07
+  }
+ },
+ "tcounts": {
+  "3930": {
+   "qregime_si1000": {
+    "ftqc": {
+     "feasible": true,
+     "codeDistance": 29,
+     "physicalQubits": 45414,
+     "physicalQubitsForFactories": 18502,
+     "factoryProtocol": "15-to-1",
+     "reason": null
     },
-    "100000": {
-     "realizable": true,
-     "code_distance": 43,
-     "cost_physical_qubits": 99846,
-     "reliability": 1.0,
-     "confidence_quartile": 4,
-     "confidence_label": "high",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+    "distance_needed": 29,
+    "data_qubits_at_distance_needed": 26912,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 13,
+      "cost_physical_qubits": 9126,
+      "reliability": 1.2793871368168803e-05,
+      "logical_reliability": 1.2793871368168803e-05,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.9994264315646205,
+      "logical_reliability": 0.9994264315646205,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.9999997465029687,
+      "logical_reliability": 0.9999997465029687,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "deltakit_median": {
+    "ftqc": {
+     "feasible": true,
+     "codeDistance": 17,
+     "physicalQubits": 15606,
+     "physicalQubitsForFactories": 6358,
+     "factoryProtocol": "15-to-1",
+     "reason": null
     },
-    "1000000": {
-     "realizable": true,
-     "code_distance": 51,
-     "cost_physical_qubits": 140454,
-     "reliability": 1.0,
-     "confidence_quartile": 4,
-     "confidence_label": "high",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+    "distance_needed": 17,
+    "data_qubits_at_distance_needed": 9248,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 13,
+      "cost_physical_qubits": 9126,
+      "reliability": 0.7966213034675544,
+      "logical_reliability": 0.7966213034675544,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 41,
+      "cost_physical_qubits": 90774,
+      "reliability": 0.9994367538423896,
+      "logical_reliability": 0.9994367538423896,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 41,
+      "cost_physical_qubits": 645504,
+      "reliability": 1.0,
+      "logical_reliability": 1.0,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "measured_ml": {
+    "ftqc": {
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    },
+    "distance_needed": 61,
+    "data_qubits_at_distance_needed": 119072,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 13,
+      "cost_physical_qubits": 9126,
+      "reliability": 7.10158183109563e-227,
+      "logical_reliability": 7.10158183109563e-227,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.601650469416583,
+      "logical_reliability": 0.601650469416583,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 3,
+      "confidence_label": "moderate",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.9300575905460652,
+      "logical_reliability": 0.9300575905460652,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "measured_ml_low": {
+    "ftqc": {
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    },
+    "distance_needed": 69,
+    "data_qubits_at_distance_needed": 152352,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 3,
+      "cost_physical_qubits": 486,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.1316209612471187,
+      "logical_reliability": 0.1316209612471187,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.6850548937431703,
+      "logical_reliability": 0.6850548937431703,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 3,
+      "confidence_label": "moderate",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "measured_ml_high": {
+    "ftqc": {
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    },
+    "distance_needed": 53,
+    "data_qubits_at_distance_needed": 89888,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 13,
+      "cost_physical_qubits": 9126,
+      "reliability": 2.6115261435059766e-155,
+      "logical_reliability": 2.6115261435059766e-155,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.8923379597078054,
+      "logical_reliability": 0.8923379597078054,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.9880371789760506,
+      "logical_reliability": 0.9880371789760506,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
     }
    }
   },
-  "measured_ml": {
-   "fit": {
-    "A": 0.08364895656130955,
-    "p_th": 0.002440175929120703
-   },
-   "ftqc": {
-    "feasible": false,
-    "codeDistance": null,
-    "physicalQubits": null,
-    "physicalQubitsForFactories": null,
-    "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
-   },
-   "best_within_budget": {
-    "10000": {
-     "realizable": true,
-     "code_distance": 13,
-     "cost_physical_qubits": 9126,
-     "reliability": 5.149955264093371e-120,
-     "confidence_quartile": 1,
-     "confidence_label": "low",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+  "66313": {
+   "qregime_si1000": {
+    "ftqc": {
+     "feasible": true,
+     "codeDistance": 41,
+     "physicalQubits": 90774,
+     "physicalQubitsForFactories": 36982,
+     "factoryProtocol": "15-to-1",
+     "reason": null
     },
-    "100000": {
-     "realizable": true,
-     "code_distance": 43,
-     "cost_physical_qubits": 99846,
-     "reliability": 0.6139015063498089,
-     "confidence_quartile": 3,
-     "confidence_label": "moderate",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+    "distance_needed": 35,
+    "data_qubits_at_distance_needed": 39200,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 13,
+      "cost_physical_qubits": 9126,
+      "reliability": 2.7404215742906747e-83,
+      "logical_reliability": 2.7404215742906747e-83,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.9903658043553414,
+      "logical_reliability": 0.9903658043553414,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.9999957226170968,
+      "logical_reliability": 0.9999957226170968,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "deltakit_median": {
+    "ftqc": {
+     "feasible": true,
+     "codeDistance": 23,
+     "physicalQubits": 28566,
+     "physicalQubitsForFactories": 11638,
+     "factoryProtocol": "15-to-1",
+     "reason": null
     },
-    "1000000": {
-     "realizable": true,
-     "code_distance": 51,
-     "cost_physical_qubits": 140454,
-     "reliability": 0.9137604150606313,
-     "confidence_quartile": 4,
-     "confidence_label": "high",
-     "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+    "distance_needed": 21,
+    "data_qubits_at_distance_needed": 14112,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 13,
+      "cost_physical_qubits": 9126,
+      "reliability": 0.02156604790103815,
+      "logical_reliability": 0.02156604790103815,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 41,
+      "cost_physical_qubits": 90774,
+      "reliability": 0.9905384128135094,
+      "logical_reliability": 0.9905384128135094,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 41,
+      "cost_physical_qubits": 645504,
+      "reliability": 1.0,
+      "logical_reliability": 1.0,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "measured_ml": {
+    "ftqc": {
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    },
+    "distance_needed": 71,
+    "data_qubits_at_distance_needed": 161312,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 3,
+      "cost_physical_qubits": 486,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.00018912860874852546,
+      "logical_reliability": 0.00018912860874852546,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.2942047291600243,
+      "logical_reliability": 0.2942047291600243,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 2,
+      "confidence_label": "low-moderate",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "measured_ml_low": {
+    "ftqc": {
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    },
+    "distance_needed": 83,
+    "data_qubits_at_distance_needed": 220448,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 3,
+      "cost_physical_qubits": 486,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 1.3800628851730896e-15,
+      "logical_reliability": 1.3800628851730896e-15,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.001690853659651892,
+      "logical_reliability": 0.001690853659651892,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
+    }
+   },
+   "measured_ml_high": {
+    "ftqc": {
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    },
+    "distance_needed": 63,
+    "data_qubits_at_distance_needed": 127008,
+    "best_within_budget": {
+     "10000": {
+      "realizable": true,
+      "code_distance": 3,
+      "cost_physical_qubits": 486,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "100000": {
+      "realizable": true,
+      "code_distance": 43,
+      "cost_physical_qubits": 99846,
+      "reliability": 0.14630375316290428,
+      "logical_reliability": 0.14630375316290428,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 1,
+      "confidence_label": "low",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     },
+     "1000000": {
+      "realizable": true,
+      "code_distance": 51,
+      "cost_physical_qubits": 998784,
+      "reliability": 0.8162193111365265,
+      "logical_reliability": 0.8162193111365265,
+      "synthesis_failure_bound": 0.0,
+      "confidence_quartile": 4,
+      "confidence_label": "high",
+      "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
+     }
     }
    }
   }

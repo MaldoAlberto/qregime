@@ -20,12 +20,16 @@ the numbers the papers state; each input below says where it comes from.
 | [`vendor_synthesis_2026.py`](vendor_synthesis_2026.py) | `vendor_synthesis_2026_results.json` (Haiqu `clifford_t_synthesis`; needs `HAIQU_API_KEY`, not yet run) |
 
 The circuit used for the projections is qregime's flagship circuit:
-16 logical qubits, T-count 3,930, 1% error budget. That is pyzx's count, one
-T per rotation; the fitted mean cost for synthesizing its 1,008 rotations
-(total error 1e-3) is an estimated 66,313 T. Exact per-angle counts require
-`--synthesis-method gridsynth`; the projections below use the fitted estimate
-and have not been redone with exact counts. See
+16 logical qubits, 1% error budget. Its T-count is an estimated 66,313 once
+its 1,008 rotations are synthesized (total error 1e-3, fitted mean cost).
+Results for 3,930, pyzx's count with one T per rotation, are kept only to
+compare with older figures. The projections use the fitted estimate; exact
+per-angle counts need `--synthesis-method gridsynth`. Reliabilities do not
+include the synthesis error. See
 [`../comparison/VENDOR_TOOLS_2026.md`](../comparison/VENDOR_TOOLS_2026.md).
+
+Both projections were recalculated in December 2026 with the corrected model:
+logical errors in both bases, and distillation errors charged to the budget.
 
 ## 1. IBM Nighthawk r2: the model does not reproduce the hardware
 
@@ -86,24 +90,38 @@ Every error probability is scaled by k, and T1 and T2 are divided by k
 
 ### What it means for a real circuit
 
-Flagship circuit at p = 1.6×10⁻³, under three surface-code models
-(`ibm_nighthawk_2026_projection.py`):
+Flagship circuit at p = 1.6×10⁻³ (`ibm_nighthawk_2026_projection.py`). "Best
+within 1M qubits" is the reliability of the best partial-QEC point:
 
-| Model | p/p_th | Full fault tolerance | Best within 1M qubits |
+| Model | Full fault tolerance, T = 66,313 | Best within 1M qubits | Same, T = 3,930 |
 |---|---|---|---|
-| qregime SI1000 (default superconducting model) | 0.40 | d=27, 39,366 qubits | reliability 1.00 |
-| Deltakit, median calibration | 0.15 | d=17, 15,606 qubits | reliability 1.00 |
-| **Measured Λ (ML decoding)** | **0.66** | **infeasible up to d=51** | **reliability 0.91 (d=51)** |
+| qregime SI1000 (default superconducting model) | d=41, 90,774 qubits | 1.00 | d=29, 45,414 qubits; 1.00 |
+| Deltakit, median calibration | d=23, 28,566 qubits | 1.00 | d=17, 15,606 qubits; 1.00 |
+| **Measured Λ (ML decoding)** | **infeasible up to d=51; needs d=71** | **0.29 (d=51)** | infeasible, needs d=61; 0.93 |
+| Measured Λ, low end of both intervals | infeasible up to d=51; needs d=83 | 0.002 (d=51) | infeasible, needs d=69; 0.69 |
+| Measured Λ, high end of both intervals | infeasible up to d=51; needs d=63 | 0.82 (d=51) | infeasible, needs d=53; 0.99 |
 
-- With the measured Λ, a 100,000-qubit budget reaches 0.61 reliability (d=43)
-  and a 10,000-qubit budget essentially zero.
-- The measured-Λ row extrapolates Λ from d = 3-6 to d = 51. The paper
-  reports that Λ weakens over long memories, so even this row is
-  optimistic.
+"Needs d" is the distance at which logical errors alone fit the 1% budget. At
+d=71 the 16 data patches take 161,312 qubits, before any factory.
+
+- **The conclusion changed.** With T = 3,930 the measured Λ still reached the
+  default 50% target within 1M qubits. With T = 66,313 it does not. A
+  100,000-qubit budget (d=43) gives 0.0002.
+- The published uncertainty of Λ alone moves the best reliability from 0.002
+  to 0.82, across the 50% target. No single number should be quoted without
+  that range.
+- The measured rows use the measured Z and X memories directly. The earlier
+  version fitted the Z memory to a threshold formula, which was off by up to
+  2.3 times, and ignored X.
+- These rows extrapolate from d = 3-6 to d = 51 with the other distance fixed
+  at 3. At other distance 5 the paper reports only Λ = 1.37 (Z) and 1.03 (X),
+  and the distance advantage weakens over memories of up to 150 rounds. Even
+  the low row is therefore optimistic. With Λ = 1.03, more distance barely
+  helps.
 - **Lesson for qregime:** a threshold fitted to a standard noise model
   (SI1000) or to median calibration can understate the cost on real
-  hardware by orders of magnitude. Where a measured Λ exists, it should
-  drive the estimate.
+  hardware severely. Where a measured Λ exists, it should drive the estimate,
+  with its interval.
 
 ## 2. Google Willow: cultivated T states for a real circuit
 
@@ -121,22 +139,51 @@ A |T⟩ state grown in a distance-3 color code on Willow, using 12-14 qubits:
 
 ### Is 10⁻⁴ enough for the flagship circuit?
 
-| Question | Answer |
-|---|---|
-| T error needed (1% budget, all spent on T states) | 2.5×10⁻⁶, 39 times below the measured bound |
-| Circuit success from T errors alone at 10⁻⁴ | 67.5%: passes qregime's default 50% reliability target, not the 1% budget |
-| p for cultivation alone to reach 2.5×10⁻⁶ (p³ scaling) | 6.8×10⁻⁴, 3.4 times below today's 2.3×10⁻³ |
-| One 15-to-1 round on cultivated inputs (35 ε³) | 3.5×10⁻¹¹, far below the need |
-| Expected attempts per accepted state | 12.5 |
-| qregime FTQC at p = 2.3×10⁻³ (SI1000 fit) | d=45, 109,350 qubits, of which 44,550 are the Litinski factory |
+| Question | T = 66,313 | T = 3,930 |
+|---|---|---|
+| T error needed (1% budget, all spent on T states) | 1.5×10⁻⁷, 663 times below the measured bound | 2.5×10⁻⁶, 39 times below |
+| Circuit success from T errors alone at 10⁻⁴ | **0.13%**: fails the 50% target | 67.5% |
+| p for cultivation alone to reach the needed error (p³ scaling) | 2.6×10⁻⁴, 8.7 times below today's 2.3×10⁻³ | 6.8×10⁻⁴, 3.4 times below |
+| One 15-to-1 round on cultivated inputs (35 ε³) | 3.5×10⁻¹¹, far below the need | same |
+| Expected attempts per accepted state | 12.5 | same |
+| qregime FTQC at p = 2.3×10⁻³ (SI1000 fit) | **infeasible up to d=51**; needs d=57 | d=49, 129,654 qubits, of which 52,822 are the factory |
 
-- At p = 2.3×10⁻³ the surface code itself is the bottleneck (p/p_th = 0.57),
-  not the T states. qregime needs d=45, and the factory alone is 44,550
-  qubits, against about 14 qubits per cultivation attempt.
-- Cultivation followed by one distillation round already meets the T
-  requirement. The open question for a cost model is the time per accepted
-  state (12.5 attempts on average), which the paper does not give as a
-  wall-clock number.
+- **The conclusion changed.** With T = 3,930, today's cultivated states passed
+  the 50% target without distillation. With T = 66,313 they do not.
+- At p = 2.3×10⁻³ the surface code itself is also a bottleneck
+  (p/p_th = 0.57): the data patches alone would take 103,968 qubits at d=57.
+- Cultivation followed by one distillation round meets the T requirement, if
+  the distillation circuit itself adds no error.
+
+### Can cultivation replace the factory?
+
+At p = 10⁻³ there are published simulations of cultivation grown to a full
+surface code: error 2.66×10⁻⁶ at 10⁴ qubit-rounds per state under SI1000
+([arXiv:2611.41716](https://arxiv.org/abs/2611.41716), Appendix F). Cheapest
+partial QEC for the flagship circuit with one source of T states, SI1000 fit:
+
+| T-state source | 50% target, T = 66,313 | 99% target, T = 66,313 | 50% target, T = 3,930 |
+|---|---|---|---|
+| 15-to-1 (11 tiles) | d=17, 15,606 qubits | d=23, 28,566 qubits | d=13, 9,126 qubits |
+| Cultivation (1 patch) | **d=17, 9,826 qubits** | not reachable | d=13, 5,746 qubits |
+
+- At the 50% target, one cultivation patch in place of the factory saves 37%
+  of the qubits. T errors alone then cap the reliability at 84%, so
+  cultivation at this error cannot reach 99%.
+- The patch is not slower than the factory on average. With the paper's 1.5
+  packing factor, one state takes about 26 rounds in a d=17 patch, against
+  187 (11d) for 15-to-1.
+- Under uniform depolarizing noise at the same p, fault distance 5 reaches
+  2×10⁻⁹ while discarding 99% of attempts
+  ([arXiv:2409.17595](https://arxiv.org/abs/2409.17595)), enough for the 99%
+  target. It is not in the table because its noise model differs from the
+  SI1000 fit.
+- None of this applies at today's p = 2.3×10⁻³. The same paper reports that
+  cultivation is extremely sensitive to p: at 2×10⁻³, fault distance 5 needs
+  1,000 attempts per state to match fault distance 3 with 20.
+- Not modeled: errors while a state waits, lattice-surgery routing, and
+  variation in the time per state. qregime itself still charges 15-to-1 or
+  225-to-1; cultivation exists only in this case study.
 
 ### Deltakit: how much can leakage cost?
 
@@ -152,8 +199,9 @@ paper's p = 2.3×10⁻³, with the leakage parameter `pL`:
 | 2.3×10⁻³ | 10.31% | 9.5 |
 
 The paper says the distance-5 graft performed worse than simulated and that
-leakage, absent from its model, may explain it. A secondary summary puts the
-excess at about 7 times (not verified against the paper's text). In
+leakage, absent from its model, may explain it. Its supplement puts the
+logical error rate of the grafted memory at about seven times the simulated
+one, and names population leakage as the likely main cause. In
 Deltakit, a leakage rate of about 1.5×10⁻³, comparable to p, produces a
 factor of that size. Leakage is a plausible cause, not a demonstrated one.
 
@@ -217,5 +265,7 @@ What this shows:
 
 - S. Kan et al., "Demonstration of Logical Error Suppression in a Surface Code Memory on a Cloud-Accessible IBM Superconducting Processor", [arXiv:2610.23840](https://arxiv.org/abs/2610.23840) (16 Oct 2026).
 - Rosenfeld, Gidney, Satzinger et al., "Magic state cultivation on a superconducting quantum processor", [arXiv:2512.13908](https://arxiv.org/abs/2512.13908); *Science* (15 Oct 2026).
+- C. Gidney, N. Shutty, C. Jones, "Magic state cultivation: growing T states as cheap as CNOT gates", [arXiv:2409.17595](https://arxiv.org/abs/2409.17595).
+- "Quantum computing at the MegaQuOp scale: lattice surgery resource estimates for a condensed matter application", [arXiv:2611.41716](https://arxiv.org/abs/2611.41716).
 - D. Litinski, "A Game of Surface Codes", [arXiv:1808.02892](https://arxiv.org/abs/1808.02892) (15-to-1 factory cost).
 - Deltakit leakage model: [arXiv:2411.10343](https://arxiv.org/abs/2411.10343).

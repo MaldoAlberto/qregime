@@ -2,22 +2,29 @@
 
 Reads ibm_nighthawk_2026_results.json (written by ibm_nighthawk_2026.py) and
 runs qregime's fault-tolerance estimators for the paper's flagship circuit
-(16 logical qubits, T-count 3,930) at the Nighthawk two-qubit error rate,
-under three surface-code models:
+(16 logical qubits) at the Nighthawk two-qubit error rate, for two T-counts:
+3,930 (pyzx's count, one T per rotation, kept to compare with older results)
+and 66,313 (rotations synthesized, qregime.synthesis). Surface-code models:
 
   qregime_si1000      qregime's default superconducting model: SI1000 noise,
                       threshold fitted with Deltakit (p_th ~0.40%).
   deltakit_median     the calibration-derived Deltakit model of
                       ibm_nighthawk_2026.py (median calibration, echo).
-  measured_ml         the error per round and Lambda measured on hardware
-                      (arXiv:2610.23840, Z memory, exact ML decoding).
+  measured_ml         errors per round and Lambdas measured on hardware
+                      (arXiv:2610.23840, Z and X memory, exact ML decoding).
+  measured_ml_low/high  the same with both Lambdas at the low or high end of
+                      their published intervals.
 
-Each model gives an error per round eps(d) = eps(3) * Lambda ** (-(d - 3) / 2).
-qregime's model is per patch per d rounds, p_L(d) = A * (p / p_th) ** ((d+1)/2),
-so p_L(d) = d * eps(d) is fitted to that form over d = 3..51 (least squares
-on log p_L; the factor d is absorbed into A and p_th). The projection
-extrapolates Lambda far beyond the measured d = 3..6, which the paper itself
-warns weakens over long memories: read it as an optimistic bound.
+Except for SI1000, a model is an error per round in each memory basis,
+eps(d) = eps(3) * Lambda ** (-(d - 3) / 2), and a logical qubit fails over d
+rounds with probability d * (eps_Z(d) + eps_X(d)), a union bound. That curve
+is used directly. An earlier version fitted it to A * (p / p_th) ** ((d+1)/2),
+which was off by up to 2.3 times, and counted the Z basis only.
+
+The measured rows extrapolate from d = 3..6 with the other distance fixed at
+3. The paper reports lower Lambdas at other distance 5 (1.37 in Z, 1.03 in X)
+and a weaker distance advantage over long memories, so read them as
+optimistic bounds, including measured_ml_low.
 
     python research/case_studies/ibm_nighthawk_2026_projection.py
 """
@@ -27,60 +34,96 @@ import json
 import os
 from unittest import mock
 
-import numpy as np
-
 import qregime
 from qregime import partial_qec, resources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-N_LOGICAL, TCOUNT = 16, 3930
+N_LOGICAL = 16
+TCOUNTS = (3930, 66313)  # pyzx's count; after rotation synthesis
+ERROR_BUDGET = 1e-2
 P_2Q = 1.6e-3          # Nighthawk r2 median CZ error, day 2 (Table 1)
 BUDGETS = (10_000, 100_000, 1_000_000)
+D_SEARCH = 401         # the estimators stop at d=51; this search goes on
 
 
-def fit_from_eps(eps3: float, lam: float, p: float = P_2Q) -> dict:
-    ds = np.arange(3, 53, 2)
-    p_l = ds * eps3 * lam ** (-(ds - 3) / 2)
-    slope, intercept = np.polyfit((ds + 1) / 2, np.log(p_l), 1)
-    return {"A": float(np.exp(intercept)), "p_th": float(p / np.exp(slope)),
-            "p_th_stderr": 0.0, "eps3": eps3, "lambda": lam}
+def memory_model(*bases: tuple[float, float]):
+    """Failure rate of a logical qubit over d rounds from (eps3, Lambda) per basis."""
+    def failure(d, *_):
+        return min(1.0, sum(d * eps3 * lam ** (-(d - 3) / 2) for eps3, lam in bases))
+    return failure
 
 
 def models() -> dict:
     with open(os.path.join(HERE, "ibm_nighthawk_2026_results.json")) as f:
         sim = json.load(f)
     base = next(r for r in sim["scale_scan"] if r["scale"] == 1.0)
-    measured = sim["measured"]["Z"]
+    z, x = sim["measured"]["Z"], sim["measured"]["X"]
+    si1000 = resources._load_fit("si1000")
+    fitted = resources.logical_failure_rate  # bound now: project() patches the name
+
+    def measured(pick):
+        return memory_model(*((b["eps"]["3"], pick(b)) for b in (z, x)))
+
     return {
-        "qregime_si1000": resources._load_fit("si1000"),
-        "deltakit_median": fit_from_eps(base["eps_d3"], base["lambda"]),
-        "measured_ml": fit_from_eps(measured["eps"]["3"], measured["lambda"]),
+        "qregime_si1000": lambda d, *_: fitted(d, P_2Q, si1000),
+        # Only the Z memory was scanned; X is assumed equal, as in qregime.
+        "deltakit_median": memory_model(*[(base["eps_d3"], base["lambda"])] * 2),
+        "measured_ml": measured(lambda b: b["lambda"]),
+        "measured_ml_low": measured(lambda b: b["lambda_ci"][0]),
+        "measured_ml_high": measured(lambda b: b["lambda_ci"][1]),
     }
 
 
-def project(fit: dict) -> dict:
+def distance_needed(failure, tcount: int) -> int | None:
+    """Smallest odd distance whose logical errors alone fit the error budget."""
+    target = ERROR_BUDGET / (N_LOGICAL * tcount)
+    return next((d for d in range(3, D_SEARCH + 1, 2) if failure(d) <= target), None)
+
+
+def project(failure, tcount: int) -> dict:
+    needed = distance_needed(failure, tcount)
+    # Every model here is below threshold, which is all the estimators read
+    # from the fit once the failure rate is replaced.
+    fit = {"A": 1.0, "p_th": 1.0, "p_th_stderr": 0.0}
     with mock.patch.object(resources, "_load_fit", lambda *_a, **_k: fit), \
-            mock.patch.object(partial_qec, "_load_fit", lambda *_a, **_k: fit):
-        ftqc = qregime.estimate_ftqc(N_LOGICAL, TCOUNT, P_2Q)
-        budget = {b: qregime.best_within_budget(N_LOGICAL, TCOUNT, P_2Q, b) for b in BUDGETS}
+            mock.patch.object(partial_qec, "_load_fit", lambda *_a, **_k: fit), \
+            mock.patch.object(resources, "logical_failure_rate", failure), \
+            mock.patch.object(partial_qec, "logical_failure_rate", failure):
+        ftqc = qregime.estimate_ftqc(N_LOGICAL, tcount, P_2Q, error_budget=ERROR_BUDGET)
+        budget = {b: qregime.best_within_budget(N_LOGICAL, tcount, P_2Q, b) for b in BUDGETS}
     return {"ftqc": {k: ftqc.get(k) for k in ("feasible", "codeDistance", "physicalQubits",
-                                               "physicalQubitsForFactories", "reason")},
+                                               "physicalQubitsForFactories", "factoryProtocol",
+                                               "reason")},
+            "distance_needed": needed,
+            "data_qubits_at_distance_needed":
+                N_LOGICAL * resources.physical_qubits_per_logical(needed) if needed else None,
             "best_within_budget": budget}
 
 
+def compute() -> dict:
+    curves = models()
+    return {"n_logical": N_LOGICAL, "p_2q": P_2Q, "error_budget": ERROR_BUDGET,
+            "failure_rate_per_d_rounds": {
+                name: {str(d): f(d) for d in (3, 11, 27, 51)} for name, f in curves.items()},
+            "tcounts": {str(t): {name: project(f, t) for name, f in curves.items()}
+                        for t in TCOUNTS}}
+
+
 def main():
-    out = {"n_logical": N_LOGICAL, "tcount": TCOUNT, "p_2q": P_2Q, "models": {}}
-    for name, fit in models().items():
-        res = project(fit)
-        out["models"][name] = {"fit": {k: fit[k] for k in ("A", "p_th")}, **res}
-        f = res["ftqc"]
-        print(f"{name:16s} p/p_th={P_2Q / fit['p_th']:.2f}  "
-              + (f"FTQC d={f['codeDistance']}, {f['physicalQubits']:,} qubits"
-                 if f["feasible"] else f"FTQC infeasible: {f['reason']}"))
-        for b, r in res["best_within_budget"].items():
-            print(f"    budget {b:>9,}: " + (
-                f"d={r['code_distance']}, reliability {r['reliability']:.3f} ({r['confidence_label']})"
-                if r["realizable"] else f"not realizable: {r['reason']}"))
+    out = compute()
+    for tcount, rows in out["tcounts"].items():
+        print(f"T-count {int(tcount):,}")
+        for name, res in rows.items():
+            f = res["ftqc"]
+            print(f"  {name:17s} "
+                  + (f"FTQC d={f['codeDistance']}, {f['physicalQubits']:,} qubits"
+                     if f["feasible"] else
+                     f"FTQC infeasible up to d=51; needs d={res['distance_needed']}, "
+                     f"{res['data_qubits_at_distance_needed'] or 0:,} data qubits"))
+            for b, r in res["best_within_budget"].items():
+                print(f"      budget {b:>9,}: " + (
+                    f"d={r['code_distance']}, reliability {r['reliability']:.3g}"
+                    if r["realizable"] else f"not realizable: {r['reason']}"))
     path = os.path.join(HERE, "ibm_nighthawk_2026_projection.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1, default=str)
