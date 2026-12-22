@@ -19,7 +19,7 @@ usually made by rule of thumb.
 profile, and it tells you:
 
 - which **circuit-reduction techniques** are worth trying first (and when one
-  provably cannot help);
+  is not expected to help);
 - what **full fault tolerance** would cost, in physical qubits and runtime;
 - the **best reliability reachable with the qubits you actually have**, as a
   confidence quartile instead of a pass/fail bit;
@@ -142,7 +142,7 @@ rerun, not from a vendor service.
 | Result | Evidence |
 |---|---|
 | Surface-code threshold fitted per noise model from our own simulations: 0.40% (SI1000, superconducting), 0.85% (cheap idles, trapped ion), 0.65% (SD6, native CX) | Deltakit rotated planar code + PyMatching, `research/qec/fit_threshold_deltakit.py`; cross-checked against Stim in `examples/deltakit_crosscheck.py` |
-| **Proposition 1 (proved):** ZX-calculus cannot reduce T-count when the non-Clifford content is one layer of diagonal $Z_aZ_b$ rotations (QAOA cost layers, Ising Trotter steps) | Proof in the paper; 0% measured reduction on 24/24 QAOA instances and on a circuit derived from IBM's 2023 utility experiment |
+| **Proposition 1 (corrected December 2026):** phase-gadget fusion, the step pyzx's `full_reduce` uses to lower T-count, removes nothing from one layer of $Z_aZ_b$ rotations on distinct pairs with non-Clifford angles (QAOA cost layers, Ising Trotter steps) | Fusion needs two gadgets on the same parity, and distinct pairs have distinct parities. `full_reduce` left the count unchanged on 24/24 QAOA instances, a circuit derived from IBM's 2023 utility experiment, and the random layers in `tests/test_proposition1.py`. The first paper omits the angle condition. This is not a limit on every method: with T angles on all pairs of 5 qubits, 10 T gates can be replaced by 5 |
 | **Proposition 3 (proved):** the best reliability reachable under a budget can never decrease as the budget grows, so the sweep above is provably optimal | Proof in the paper; checked numerically in `tests/test_proposition3.py` |
 | Partial QEC reaches the same reliability bar at ~54% of the qubits of full fault tolerance on the flagship circuit (trapped ion, 0.1%) | 6,534 vs 12,150 physical qubits, using the estimated synthesis-aware T-count (2,646 vs 6,534 with pyzx's count, as in the paper) |
 | Synthesis-aware T-count: each arbitrary rotation costs its gridsynth T-count, `3.037 log2(1/eps) + 2.32`, not one T | Fit on pygridsynth, `research/synthesis/fit_gridsynth.py` (max residual 0.7 T, eps 1e-2 to 1e-12); within 0.6-3.9% of running gridsynth per angle on all 7 example circuits |
@@ -165,7 +165,9 @@ rerun, not from a vendor service.
   arbitrary-angle corrections) cannot be ingested yet, by this tool or by the
   ZX-calculus prototype we tested.
 
-The full account, including every correction, is in **[the paper](paper/paper_en.pdf)**.
+The current cost model, its validation and its limits are in **[the new paper](paper/v2/qregime_v2.pdf)**.
+The [first paper](paper/paper_en.pdf) covers the reduction experiments and every
+correction up to September 2026. Its QEC costs predate the corrected model.
 
 ## Why this is open source
 
@@ -179,8 +181,8 @@ The full account, including every correction, is in **[the paper](paper/paper_en
    discipline means nothing unless anyone can repeat the checks, on the same
    data, with the same code.
 3. **Negative results save other people time.** "No cheap structural predictor
-   generalizes to new circuit families" and "ZX-calculus provably cannot help
-   on diagonal cost layers" are rarely published, and they are exactly what
+   generalizes to new circuit families" and "phase-gadget fusion does not
+   help on diagonal cost layers" are rarely published, and they are exactly what
    the next person trying the same thing needs to know.
 4. **Hardware-agnostic means anyone can plug in their device.** A hardware
    profile is three numbers. Open code lets every hardware team, lab or
@@ -216,7 +218,7 @@ src/qregime/     the installable package (public API in api.py, CLI in cli.py)
 tutorial/        executed Jupyter tutorial
 examples/        demo scripts and the reference QASM circuits
 tests/           unit and regression tests, including the paper's numbers
-paper/           the paper (PDF and LaTeX source)
+paper/           the first paper; paper/v2/ has the current one and its script
 research/        the raw research archive behind every number in the paper
 docs/            figures and the dissemination kit
 ```

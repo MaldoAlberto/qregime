@@ -14,7 +14,7 @@ fallas completa** (FTQC). Esa decisión define si necesitas 16 qubits físicos o
 hardware, y te dice:
 
 - qué **técnicas de reducción de circuitos** vale la pena probar primero (y
-  cuándo una de ellas está demostrado que no puede ayudar);
+  cuándo no se espera que una de ellas ayude);
 - cuánto costaría la **tolerancia a fallas completa**, en qubits físicos y tiempo;
 - la **mejor confiabilidad alcanzable con los qubits que realmente tienes**, como
   un cuartil de confianza en vez de un sí/no;
@@ -68,10 +68,15 @@ recorre cada paso con circuitos reales y usa el T-count posterior a la síntesis
 - **Umbral del código de superficie ajustado con simulación propia, por modelo de ruido**:
   0,40% (SI1000, superconductores), 0,85% (reposo barato, iones atrapados), 0,65% (SD6, CX nativo),
   con Deltakit + PyMatching y verificado contra Stim (`examples/deltakit_crosscheck.py`).
-- **Proposición 1 (demostrada):** ZX-calculus no puede reducir el T-count
-  cuando todo el contenido no-Clifford es una capa de rotaciones diagonales
-  $Z_aZ_b$ (capas de costo de QAOA, pasos de Trotter de Ising). Medido: 0% de
-  reducción en 24/24 instancias de QAOA.
+- **Proposición 1 (corregida en diciembre de 2026):** la fusión de gadgets de
+  fase, el paso con que `full_reduce` de pyzx baja el T-count, no quita nada de
+  una capa de rotaciones $Z_aZ_b$ sobre pares distintos con ángulos no Clifford
+  (capas de costo de QAOA, pasos de Trotter de Ising). Fusionar exige dos
+  gadgets con la misma paridad, y pares distintos tienen paridades distintas.
+  Medido: 0% de reducción en 24/24 instancias de QAOA y en las capas aleatorias
+  de `tests/test_proposition1.py`. El primer paper omite la condición sobre los
+  ángulos. No es un límite para todo método: con ángulos T en todos los pares de
+  5 qubits, 10 puertas T se pueden sustituir por 5.
 - **Proposición 3 (demostrada):** la mejor confiabilidad alcanzable nunca
   baja al crecer el presupuesto, así que el barrido del gráfico es óptimo.
 - **Generaliza a circuitos más grandes** que los usados para calibrarlo: 73,7%
@@ -83,7 +88,9 @@ circuitos nuevas* (una cifra de 82,9% que reportamos primero se retractó al
 validarla con leave-one-family-out); QAOA optimizado nunca le ganó a simulated
 annealing clásico en 27 instancias; y los circuitos dinámicos todavía no se
 pueden procesar. Todo el detalle, incluyendo cada corrección, está en
-[el paper](paper/paper_en.pdf).
+[el primer paper](paper/paper_en.pdf), cuyos costos de QEC son anteriores al modelo
+corregido. El modelo actual, su validación y sus límites están en
+[el paper nuevo](paper/v2/qregime_v2.pdf).
 
 ## Por qué es código abierto
 
@@ -97,8 +104,8 @@ pueden procesar. Todo el detalle, incluyendo cada corrección, está en
    con más rigor. Esa disciplina no vale nada si nadie más puede repetir las
    verificaciones con los mismos datos y el mismo código.
 3. **Los resultados negativos le ahorran tiempo a otros.** "Ningún predictor
-   estructural barato generaliza a familias nuevas" o "ZX-calculus está
-   demostrado que no ayuda en capas de costo diagonales" casi nunca se
+   estructural barato generaliza a familias nuevas" o "la fusión de
+   gadgets de fase no ayuda en capas de costo diagonales" casi nunca se
    publican, y son justo lo que necesita saber la próxima persona que lo intente.
 4. **Agnóstico de hardware significa que cualquiera puede probar su equipo.**
    Un perfil de hardware son tres números. Con código abierto, cualquier
