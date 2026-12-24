@@ -19,7 +19,9 @@ Except for SI1000, a model is an error per round in each memory basis,
 eps(d) = eps(3) * Lambda ** (-(d - 3) / 2), and a logical qubit fails over d
 rounds with probability d * (eps_Z(d) + eps_X(d)), a union bound. That curve
 is used directly. An earlier version fitted it to A * (p / p_th) ** ((d+1)/2),
-which was off by up to 2.3 times, and counted the Z basis only.
+which was off by up to 2.3 times, and counted the Z basis only. The estimators
+charge that rate to every tile, routing and factories included, for the whole
+schedule (resources.code_points).
 
 The measured rows extrapolate from d = 3..6 with the other distance fixed at
 3. The paper reports lower Lambdas at other distance 5 (1.37 in Z, 1.03 in X)
@@ -30,6 +32,7 @@ optimistic bounds, including measured_ml_low.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 from unittest import mock
@@ -42,6 +45,7 @@ N_LOGICAL = 16
 TCOUNTS = (3930, 66313)  # pyzx's count; after rotation synthesis
 ERROR_BUDGET = 1e-2
 P_2Q = 1.6e-3          # Nighthawk r2 median CZ error, day 2 (Table 1)
+P_DEPOLARIZING = resources.stim_error_rate(P_2Q)  # as the SI1000 fit uses it
 BUDGETS = (10_000, 100_000, 1_000_000)
 D_SEARCH = 401         # the estimators stop at d=51; this search goes on
 
@@ -59,13 +63,13 @@ def models() -> dict:
     base = next(r for r in sim["scale_scan"] if r["scale"] == 1.0)
     z, x = sim["measured"]["Z"], sim["measured"]["X"]
     si1000 = resources._load_fit("si1000")
-    fitted = resources.logical_failure_rate  # bound now: project() patches the name
+    fitted = resources.logical_failure_rate  # bound now: patched() replaces the name
 
     def measured(pick):
         return memory_model(*((b["eps"]["3"], pick(b)) for b in (z, x)))
 
     return {
-        "qregime_si1000": lambda d, *_: fitted(d, P_2Q, si1000),
+        "qregime_si1000": lambda d, *_: fitted(d, P_DEPOLARIZING, si1000),
         # Only the Z memory was scanned; X is assumed equal, as in qregime.
         "deltakit_median": memory_model(*[(base["eps_d3"], base["lambda"])] * 2),
         "measured_ml": measured(lambda b: b["lambda"]),
@@ -74,35 +78,51 @@ def models() -> dict:
     }
 
 
-def distance_needed(failure, tcount: int) -> int | None:
-    """Smallest odd distance whose logical errors alone fit the error budget."""
-    target = ERROR_BUDGET / (N_LOGICAL * tcount)
-    return next((d for d in range(3, D_SEARCH + 1, 2) if failure(d) <= target), None)
+def patched(failure):
+    """Replace the package's failure rate by ``failure``. Every model here is
+    below threshold, which is all the estimators read from the fit then."""
+    fit = {"A": 1.0, "p_th": 1.0, "p_th_stderr": 0.0, "chi2_per_dof": float("nan")}
+    stack = contextlib.ExitStack()
+    for target, name, value in ((resources, "_load_fit", lambda *_a, **_k: fit),
+                                (partial_qec, "_load_fit", lambda *_a, **_k: fit),
+                                (resources, "logical_failure_rate", failure)):
+        stack.enter_context(mock.patch.object(target, name, value))
+    return stack
+
+
+def distance_needed(tcount: int) -> dict | None:
+    """Cheapest layout whose logical errors alone fit the error budget, with
+    no limit at d=51. Call it inside ``patched``."""
+    return min((r for r in resources.code_points(N_LOGICAL, tcount, P_DEPOLARIZING, {}, D_SEARCH)
+                if r["failure_bound"] - r["distillation_error_total"] <= ERROR_BUDGET),
+               key=lambda r: r["cost_qubits"], default=None)
+
+
+def reliability_by_distance(failure, tcount: int, distances) -> list[float]:
+    """Best circuit success probability at each distance, over all layouts."""
+    with patched(failure):
+        points = list(resources.code_points(N_LOGICAL, tcount, P_DEPOLARIZING, {},
+                                            max(distances)))
+    return [max(r["reliability"] for r in points if r["d"] == d) for d in distances]
 
 
 def project(failure, tcount: int) -> dict:
-    needed = distance_needed(failure, tcount)
-    # Every model here is below threshold, which is all the estimators read
-    # from the fit once the failure rate is replaced.
-    fit = {"A": 1.0, "p_th": 1.0, "p_th_stderr": 0.0}
-    with mock.patch.object(resources, "_load_fit", lambda *_a, **_k: fit), \
-            mock.patch.object(partial_qec, "_load_fit", lambda *_a, **_k: fit), \
-            mock.patch.object(resources, "logical_failure_rate", failure), \
-            mock.patch.object(partial_qec, "logical_failure_rate", failure):
-        ftqc = qregime.estimate_ftqc(N_LOGICAL, tcount, P_2Q, error_budget=ERROR_BUDGET)
-        budget = {b: qregime.best_within_budget(N_LOGICAL, tcount, P_2Q, b) for b in BUDGETS}
+    with patched(failure):
+        needed = distance_needed(tcount)
+        ftqc = qregime.estimate_ftqc(N_LOGICAL, tcount, P_DEPOLARIZING, error_budget=ERROR_BUDGET)
+        budget = {b: qregime.best_within_budget(N_LOGICAL, tcount, P_DEPOLARIZING, b)
+                  for b in BUDGETS}
     return {"ftqc": {k: ftqc.get(k) for k in ("feasible", "codeDistance", "physicalQubits",
                                                "physicalQubitsForFactories", "factoryProtocol",
-                                               "reason")},
-            "distance_needed": needed,
-            "data_qubits_at_distance_needed":
-                N_LOGICAL * resources.physical_qubits_per_logical(needed) if needed else None,
+                                               "dataBlock", "reason")},
+            "distance_needed": needed["d"] if needed else None,
+            "data_qubits_at_distance_needed": needed["data_qubits"] if needed else None,
             "best_within_budget": budget}
 
 
 def compute() -> dict:
     curves = models()
-    return {"n_logical": N_LOGICAL, "p_2q": P_2Q, "error_budget": ERROR_BUDGET,
+    return {"n_logical": N_LOGICAL, "p_2q": P_2Q, "p_depolarizing": P_DEPOLARIZING, "error_budget": ERROR_BUDGET,
             "failure_rate_per_d_rounds": {
                 name: {str(d): f(d) for d in (3, 11, 27, 51)} for name, f in curves.items()},
             "tcounts": {str(t): {name: project(f, t) for name, f in curves.items()}

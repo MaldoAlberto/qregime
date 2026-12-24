@@ -57,9 +57,8 @@ de aparentar mas certeza de la que hay.
 from numbers import Integral
 
 from .resources import (
-    logical_failure_rate, physical_qubits_per_logical,
-    DISTILLATION_PROTOCOLS, _load_fit, DEFAULT_NOISE_MODEL,
-    _finite_real, _validate_resource_counts, logical_time_steps,
+    code_points, _load_fit, DEFAULT_NOISE_MODEL,
+    _finite_real, _validate_resource_counts,
 )
 
 
@@ -81,30 +80,6 @@ def _validate_partial_qec_inputs(num_logical_qubits, tcount, p_phys, d_max,
             int(physical_qubit_budget), reliability_target)
 
 
-def _code_points(num_logical_qubits, tcount, p_phys, d_max, fit):
-    """Cost and reliability of every (distance, distillation protocol) pair.
-
-    Reliability includes the residual error of the distilled T states, which
-    does not improve with code distance. Clifford-only circuits need no factory.
-    """
-    for d in range(3, d_max + 1, 2):
-        data_qubits = num_logical_qubits * physical_qubits_per_logical(d)
-        p_logical = logical_failure_rate(d, p_phys, fit)
-        # Todos los parches acumulan error en cada intervalo; el estimador
-        # usa al menos uno para circuitos Clifford-only.
-        code_reliability = (1 - p_logical) ** (
-            num_logical_qubits * logical_time_steps(tcount))
-        for protocol in (DISTILLATION_PROTOCOLS if tcount else (None,)):
-            yield {
-                "d": d,
-                "cost_qubits": data_qubits + (protocol.qubits(d) if protocol else 0),
-                "p_logical_per_gate": p_logical,
-                "factory_protocol": protocol.name if protocol else None,
-                "reliability": code_reliability * (
-                    (1 - protocol.output_error(p_phys)) ** tcount if protocol else 1.0),
-            }
-
-
 def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
                        reliability_target: float, physical_qubit_budget: int,
                        d_max: int = 51, verbose: bool = True,
@@ -118,7 +93,7 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
         return {"feasible": False, "reason": f"p_fisico ({p_phys}) >= umbral ajustado "
                 f"({fit['p_th']:.4f}) -- ningun d ayuda, ni QEC parcial ni completo"}
 
-    rows = list(_code_points(num_logical_qubits, tcount, p_phys, d_max, fit))
+    rows = list(code_points(num_logical_qubits, tcount, p_phys, fit, d_max))
     chosen = min((r for r in rows if r["reliability"] >= reliability_target
                   and r["cost_qubits"] <= physical_qubit_budget),
                  key=lambda r: r["cost_qubits"], default=None)
@@ -127,7 +102,7 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
         print(f"  Barrido de distancia (n={num_logical_qubits}, tcount={tcount}, p_phys={p_phys}):")
         for r in rows[:8]:
             print(f"    d={r['d']:3d}  costo={r['cost_qubits']:>8,}  "
-                  f"p_logico/compuerta={r['p_logical_per_gate']:.2e}  "
+                  f"p_logico/tile-ciclo={r['p_logical_per_tile_cycle']:.2e}  "
                   f"confiabilidad~{r['reliability']*100:6.2f}%")
         if len(rows) > 8:
             print(f"    ... ({len(rows)-8} puntos mas, hasta d={d_max})")
@@ -184,7 +159,7 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
         return {"realizable": False, "reason": f"p_fisico >= umbral ajustado ({fit['p_th']:.4f})"}
 
     # Highest reliability among the affordable points; the cheapest on a tie.
-    best = max((r for r in _code_points(num_logical_qubits, tcount, p_phys, d_max, fit)
+    best = max((r for r in code_points(num_logical_qubits, tcount, p_phys, fit, d_max)
                 if r["cost_qubits"] <= physical_qubit_budget),
                key=lambda r: (r["reliability"], -r["cost_qubits"]), default=None)
 

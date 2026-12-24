@@ -8,6 +8,7 @@
         "pyzx_tcount": 112,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "exact",
         "tcount": 112,
         "epsilon_per_rotation": null,
         "t_per_rotation": 0.0
@@ -20,16 +21,16 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 2842,
-            "runtime_s": 0.0002352,
+            "codeDistance": 13,
+            "physicalQubits": 13858,
+            "runtime_s": 0.004911899999999999,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 2842,
-            "runtime_s": 0.0002352,
+            "codeDistance": 13,
+            "physicalQubits": 13858,
+            "runtime_s": 0.004911899999999999,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -46,23 +47,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9166666666666666
+          "qem_reliability": 0.879999542234582
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 17,
-            "physicalQubits": 16762,
-            "runtime_s": 0.0005712,
+            "codeDistance": 29,
+            "physicalQubits": 68962,
+            "runtime_s": 0.0110616,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 17,
-            "physicalQubits": 16762,
-            "runtime_s": 0.0005712,
+            "codeDistance": 29,
+            "physicalQubits": 68962,
+            "runtime_s": 0.0110616,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -79,23 +80,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.8633333333333333
+          "qem_reliability": 0.8333326975480306
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1450,
-            "runtime_s": 0.000168,
+            "codeDistance": 7,
+            "physicalQubits": 4018,
+            "runtime_s": 0.0026111999999999997,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1450,
-            "runtime_s": 0.000168,
+            "codeDistance": 7,
+            "physicalQubits": 4018,
+            "runtime_s": 0.0026111999999999997,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -112,7 +113,7 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.98
+          "qem_reliability": 0.973333231607685
         }
       },
       "num_qubits": 18
@@ -124,6 +125,7 @@
         "pyzx_tcount": 172,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "estimated",
         "tcount": 4456,
         "epsilon_per_rotation": 1.1904761904761905e-05,
         "t_per_rotation": 51.99955488549786
@@ -136,16 +138,16 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 1568,
-            "runtime_s": 0.0003612,
+            "codeDistance": 11,
+            "physicalQubits": 5324,
+            "runtime_s": 0.0063666,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 9,
-            "physicalQubits": 2592,
-            "runtime_s": 0.012031199999999999,
+            "codeDistance": 15,
+            "physicalQubits": 9900,
+            "runtime_s": 0.2239059,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -162,23 +164,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.8924319998458577
+          "qem_reliability": 0.8673868070106936
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 15,
-            "physicalQubits": 7200,
-            "runtime_s": 0.000774,
+            "codeDistance": 29,
+            "physicalQubits": 37004,
+            "runtime_s": 0.0169452,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 21,
-            "physicalQubits": 14112,
-            "runtime_s": 0.0280728,
+            "codeDistance": 37,
+            "physicalQubits": 60236,
+            "runtime_s": 0.5576135999999999,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -195,23 +197,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.8291768763072591
+          "qem_reliability": 0.7912112093686411
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 3,
-            "physicalQubits": 288,
-            "runtime_s": 0.0001548,
+            "codeDistance": 7,
+            "physicalQubits": 2156,
+            "runtime_s": 0.0039996,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 800,
-            "runtime_s": 0.006684,
+            "codeDistance": 7,
+            "physicalQubits": 2156,
+            "runtime_s": 0.10314569999999999,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -228,7 +230,7 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9857024743690902
+          "qem_reliability": 0.9821599273356688
         }
       },
       "num_qubits": 5
@@ -240,6 +242,7 @@
         "pyzx_tcount": 124,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "estimated",
         "tcount": 6660,
         "epsilon_per_rotation": 8.064516129032258e-06,
         "t_per_rotation": 53.7059810671637
@@ -252,16 +255,16 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 2646,
-            "runtime_s": 0.0002604,
+            "codeDistance": 13,
+            "physicalQubits": 12844,
+            "runtime_s": 0.0054342,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 11,
-            "physicalQubits": 6534,
-            "runtime_s": 0.021977999999999998,
+            "codeDistance": 15,
+            "physicalQubits": 17100,
+            "runtime_s": 0.3346326,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -278,23 +281,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9095207507436195
+          "qem_reliability": 0.8881998118809556
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 17,
-            "physicalQubits": 15606,
-            "runtime_s": 0.0006324,
+            "codeDistance": 29,
+            "physicalQubits": 63916,
+            "runtime_s": 0.0122382,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 23,
-            "physicalQubits": 28566,
-            "runtime_s": 0.045953999999999995,
+            "codeDistance": 39,
+            "physicalQubits": 115596,
+            "runtime_s": 0.8784143999999999,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -311,23 +314,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.8554723658150916
+          "qem_reliability": 0.8227041591351266
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1350,
-            "runtime_s": 0.000186,
+            "codeDistance": 7,
+            "physicalQubits": 3724,
+            "runtime_s": 0.0028886999999999997,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1350,
-            "runtime_s": 0.009989999999999999,
+            "codeDistance": 9,
+            "physicalQubits": 6156,
+            "runtime_s": 0.1981977,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -344,7 +347,7 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9880711199795562
+          "qem_reliability": 0.9851110159840782
         }
       },
       "num_qubits": 16
@@ -356,6 +359,7 @@
         "pyzx_tcount": 56,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "estimated",
         "tcount": 2813,
         "epsilon_per_rotation": 1.785714285714286e-05,
         "t_per_rotation": 50.2230237708077
@@ -368,16 +372,16 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 2744,
-            "runtime_s": 0.0001176,
+            "codeDistance": 11,
+            "physicalQubits": 9680,
+            "runtime_s": 0.0020931,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 11,
-            "physicalQubits": 6776,
-            "runtime_s": 0.0092829,
+            "codeDistance": 15,
+            "physicalQubits": 18000,
+            "runtime_s": 0.141363,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -394,23 +398,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9402172130246642
+          "qem_reliability": 0.9258314723981815
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 15,
-            "physicalQubits": 12600,
-            "runtime_s": 0.000252,
+            "codeDistance": 27,
+            "physicalQubits": 58320,
+            "runtime_s": 0.0051858,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 23,
-            "physicalQubits": 29624,
-            "runtime_s": 0.0194097,
+            "codeDistance": 37,
+            "physicalQubits": 109520,
+            "runtime_s": 0.3520491,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -427,23 +431,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9035119278798308
+          "qem_reliability": 0.8808630653322094
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 3,
-            "physicalQubits": 504,
-            "runtime_s": 5.04e-05,
+            "codeDistance": 5,
+            "physicalQubits": 2000,
+            "runtime_s": 0.0009393,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1400,
-            "runtime_s": 0.0042195,
+            "codeDistance": 7,
+            "physicalQubits": 3920,
+            "runtime_s": 0.0651213,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -460,7 +464,7 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9922299540664326
+          "qem_reliability": 0.9902967736366642
         }
       },
       "num_qubits": 17
@@ -472,6 +476,7 @@
         "pyzx_tcount": 135,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "estimated",
         "tcount": 5762,
         "epsilon_per_rotation": 9.259259259259259e-06,
         "t_per_rotation": 53.10068021658921
@@ -484,16 +489,16 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 2058,
-            "runtime_s": 0.0002835,
+            "codeDistance": 11,
+            "physicalQubits": 7018,
+            "runtime_s": 0.0050034,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 11,
-            "physicalQubits": 5082,
-            "runtime_s": 0.0190146,
+            "codeDistance": 15,
+            "physicalQubits": 13050,
+            "runtime_s": 0.289518,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -510,23 +515,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9203669934871481
+          "qem_reliability": 0.9014607918291444
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 15,
-            "physicalQubits": 9450,
-            "runtime_s": 0.0006075,
+            "codeDistance": 29,
+            "physicalQubits": 48778,
+            "runtime_s": 0.013316999999999999,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 23,
-            "physicalQubits": 22218,
-            "runtime_s": 0.039757799999999996,
+            "codeDistance": 37,
+            "physicalQubits": 79402,
+            "runtime_s": 0.7210139999999999,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -543,23 +548,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.8723288522994059
+          "qem_reliability": 0.8430206856183112
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 3,
-            "physicalQubits": 378,
-            "runtime_s": 0.0001215,
+            "codeDistance": 7,
+            "physicalQubits": 2842,
+            "runtime_s": 0.0031433999999999998,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1050,
-            "runtime_s": 0.008643,
+            "codeDistance": 7,
+            "physicalQubits": 2842,
+            "runtime_s": 0.133371,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -576,7 +581,7 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9895544130170602
+          "qem_reliability": 0.9869599475312908
         }
       },
       "num_qubits": 10
@@ -588,6 +593,7 @@
         "pyzx_tcount": 3930,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "estimated",
         "tcount": 66313,
         "epsilon_per_rotation": 9.92063492063492e-07,
         "t_per_rotation": 62.887086000188
@@ -600,49 +606,49 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 11,
-            "physicalQubits": 6534,
-            "runtime_s": 0.012969,
+            "codeDistance": 15,
+            "physicalQubits": 17100,
+            "runtime_s": 0.1974801,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 13,
-            "physicalQubits": 9126,
-            "runtime_s": 0.2586207,
+            "codeDistance": 19,
+            "physicalQubits": 27436,
+            "runtime_s": 4.2199536,
             "numFactories": 1
           },
           "regime_by_budget": {
             "10000": {
-              "regime_pyzx": "FTQC",
-              "regime_synth": "FTQC"
+              "regime_pyzx": "QEC_PARCIAL (d=11)",
+              "regime_synth": "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
             },
             "100000": {
-              "regime_pyzx": "FTQC",
-              "regime_synth": "FTQC"
+              "regime_pyzx": "QEC_PARCIAL (d=11)",
+              "regime_synth": "QEC_PARCIAL (d=15)"
             },
             "1000000": {
-              "regime_pyzx": "FTQC",
-              "regime_synth": "FTQC"
+              "regime_pyzx": "QEC_PARCIAL (d=11)",
+              "regime_synth": "QEC_PARCIAL (d=15)"
             }
           },
-          "qem_reliability": 0.08575247224629508
+          "qem_reliability": 0.04639023051400585
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 23,
-            "physicalQubits": 28566,
-            "runtime_s": 0.027117,
+            "codeDistance": 37,
+            "physicalQubits": 104044,
+            "runtime_s": 0.4918029,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 27,
-            "physicalQubits": 39366,
-            "runtime_s": 0.5371353,
+            "codeDistance": 47,
+            "physicalQubits": 896854,
+            "runtime_s": 14.3716761,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -651,31 +657,31 @@
               "regime_synth": "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
             },
             "100000": {
-              "regime_pyzx": "FTQC",
-              "regime_synth": "FTQC"
+              "regime_pyzx": "QEC_PARCIAL (d=27)",
+              "regime_synth": "QEC_PARCIAL (d=33)"
             },
             "1000000": {
-              "regime_pyzx": "FTQC",
-              "regime_synth": "FTQC"
+              "regime_pyzx": "QEC_PARCIAL (d=27)",
+              "regime_synth": "QEC_PARCIAL (d=33)"
             }
           },
-          "qem_reliability": 0.017544258417183642
+          "qem_reliability": 0.006379867293924095
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 1350,
-            "runtime_s": 0.005895,
+            "codeDistance": 7,
+            "physicalQubits": 3724,
+            "runtime_s": 0.09097229999999999,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 2646,
-            "runtime_s": 0.1392573,
+            "codeDistance": 9,
+            "physicalQubits": 6156,
+            "runtime_s": 1.973217,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -692,7 +698,7 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.782499999999998
+          "qem_reliability": 0.7439165852069127
         }
       },
       "num_qubits": 16
@@ -704,6 +710,7 @@
         "pyzx_tcount": 48,
         "synthesis_error": 0.001,
         "method": "formula",
+        "count_kind": "estimated",
         "tcount": 2379,
         "epsilon_per_rotation": 2.0833333333333333e-05,
         "t_per_rotation": 49.5476179872089
@@ -716,16 +723,16 @@
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 7,
-            "physicalQubits": 1862,
-            "runtime_s": 0.0001008,
+            "codeDistance": 11,
+            "physicalQubits": 6292,
+            "runtime_s": 0.0017982,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 9,
-            "physicalQubits": 3078,
-            "runtime_s": 0.0064233,
+            "codeDistance": 15,
+            "physicalQubits": 11700,
+            "runtime_s": 0.1195593,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -742,23 +749,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9889966140230796
+          "qem_reliability": 0.986263389648839
         },
         "superconductor_ibm_heron": {
           "p_2q": 0.0013,
           "noise_model": "si1000",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 13,
-            "physicalQubits": 6422,
-            "runtime_s": 0.0001872,
+            "codeDistance": 27,
+            "physicalQubits": 37908,
+            "runtime_s": 0.0044556,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 21,
-            "physicalQubits": 16758,
-            "runtime_s": 0.0149877,
+            "codeDistance": 35,
+            "physicalQubits": 63700,
+            "runtime_s": 0.2816547,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -775,23 +782,23 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9819529931435377
+          "qem_reliability": 0.9774887419025565
         },
         "trapped_ion_ionq_oxford": {
           "p_2q": 0.0001,
           "noise_model": "toy",
           "ftqc_pyzx": {
             "feasible": true,
-            "codeDistance": 3,
-            "physicalQubits": 342,
-            "runtime_s": 4.32e-05,
+            "codeDistance": 5,
+            "physicalQubits": 1300,
+            "runtime_s": 0.000807,
             "numFactories": 1
           },
           "ftqc_synth": {
             "feasible": true,
-            "codeDistance": 5,
-            "physicalQubits": 950,
-            "runtime_s": 0.0035684999999999996,
+            "codeDistance": 7,
+            "physicalQubits": 2548,
+            "runtime_s": 0.055077,
             "numFactories": 1
           },
           "regime_by_budget": {
@@ -808,11 +815,11 @@
               "regime_synth": "QEM"
             }
           },
-          "qem_reliability": 0.9986009096361003
+          "qem_reliability": 0.9982514211643062
         }
       },
       "num_qubits": 8
     }
   },
-  "seconds": 321.5380229949951
+  "seconds": 54.58470010757446
 }

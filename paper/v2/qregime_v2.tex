@@ -27,18 +27,19 @@ fault tolerance. We present \texttt{qregime}, an open tool that takes a
 circuit, a device and a qubit budget, and returns the cheapest of these
 options that reaches a target reliability, or states that none does. The cost
 model counts logical errors in both bases, the T gates needed to synthesize
-each rotation, and the residual error of magic-state distillation. For a
+each rotation, the residual error of magic-state distillation, the space for
+routing, and the errors that build up while data waits for T states. For a
 16-qubit Shor-like circuit with 66,313 T gates on trapped-ion noise at a
 two-qubit error of 0.1\%, partial error correction needs \FlagPartialQubits{}
 physical qubits for a 50\% success target and full fault tolerance needs
-\FlagFullQubits{} for a 1\% error budget. Leaving out synthesis and one logical
-basis would have understated these costs by factors of \PartialGrowth{} and
-\FullGrowth. Separate simulations of \ValCount{} surface-code memories
-mostly agree with the fitted error model within about 35\%. Hardware can be far
-from it: with the error suppression measured on an IBM Nighthawk processor, the
-estimated success of the same circuit at the largest distance we search is
-\NightBest, and the published uncertainty of that measurement alone spans
-\NightLow{} to \NightHigh. We conclude that the measured suppression factor,
+\FlagFullQubits{} for a 1\% error budget. A simpler model that leaves out
+synthesis, one logical basis, waiting and routing understates these costs by
+factors of \PartialGrowth{} and \FullGrowth. Separate simulations of surface-code
+memories mostly agree with the fitted error model within about 35\%, up to
+distance 21. Hardware can be far from it: with the error suppression measured on
+an IBM Nighthawk processor, the same circuit almost never succeeds at the largest
+distance we search, \NightHigh{} of the time at the favorable end of the
+published interval, where a standard noise model predicts \NightModelBest. We conclude that the measured suppression factor,
 with its interval, should replace calibration-derived thresholds wherever it
 exists.
 \end{abstract}
@@ -63,8 +64,9 @@ Our contributions are:
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item an explicit decision rule over QEM, partial QEC and FTQC that can also
 return ``none of them'' (Section~\ref{sec:model});
-\item a measurement of how much two common omissions, rotation synthesis and
-the second logical basis, change the answer (Section~\ref{sec:corrections});
+\item a measurement of how much common omissions change the answer: rotation
+synthesis, the second logical basis, waiting and routing, and the convention of
+the error rate (Section~\ref{sec:corrections});
 \item a test of the logical error model against separate simulations
 (Section~\ref{sec:validation}) and against two hardware results published in
 2025 and 2026 (Section~\ref{sec:hardware}).
@@ -78,8 +80,11 @@ model.
 \label{sec:model}
 
 \textbf{Input.} A circuit in OpenQASM~2 with $n$ qubits, a device profile with
-two-qubit error $p$, a budget of $B$ physical qubits, and a target reliability
-$r$ (default 0.5).
+two-qubit error, a budget of $B$ physical qubits, and a target reliability
+$r$ (default 0.5). Devices usually publish the average gate infidelity. Our
+fits use the probability $p$ of a two-qubit depolarizing error, which is the
+process infidelity and 1.25 times larger, so we convert. The error rates that we
+quote for devices are the published ones.
 
 \begin{table*}[t]
 \centering\small
@@ -122,22 +127,32 @@ $35(35p^3)^3$)~\cite{litinski2019}. A tile is $2d^2$ qubits. The second block
 is not optimized, so its cost is conservative. We write $p_T$ for the output
 error and $T$ for the T count.
 
-\textbf{Cost and reliability.} With $N(d)$ physical qubits per logical qubit
-and $F(d)$ per factory, partial QEC at distance $d$ costs and succeeds as
+\textbf{Layout and schedule.} The $n$ logical qubits sit in one of the three
+data blocks of Litinski~\cite{litinski2019}: compact ($1.5n+3$ tiles, up to 9
+code cycles to consume a T state), intermediate ($2n+4$, 5) or fast
+($2n+\sqrt{8n}+1$, 1). A code cycle is $d$ rounds. T gates run one after another.
+The factory delivers a state every 11 (15-to-1) or 15 (225-to-1) cycles, divided
+by its acceptance $(1-p)^{15}$, so the slower of factory and block sets the pace
+$\tau$, and the circuit takes about $T\tau$ cycles.
+
+\textbf{Cost and reliability.} With $D$ tiles in the data block and $F$ in the
+factory, partial QEC at distance $d$ costs and succeeds as
 \begin{align}
-C(d) &= n N(d) + F(d), \label{eq:cost}\\
-R(d) &= (1-p_L)^{nT}(1-p_T)^{T} - s, \label{eq:rel}
+C(d) &= (D+F)\,2d^2, \label{eq:cost}\\
+R(d) &= (1-p_L)^{V}(1-p_T)^{T} - s, \label{eq:rel}
 \end{align}
-where $s=2\times10^{-3}$ bounds the effect of synthesis error on the output.
-Full fault tolerance uses the same costs but requires
-$nTp_L+Tp_T+s\le 1\%$. We search odd $d$ up to 51.
+where $V=(D+F)\,T\tau$ is the number of tiles times cycles in which a logical
+error can happen, and $s=2\times10^{-3}$ bounds the effect of synthesis error on
+the output. Full fault tolerance uses the same costs but requires
+$Vp_L+Tp_T+s\le 1\%$, which is Litinski's criterion for the distance plus the
+other two errors. We search all blocks, both factories and odd $d$ up to 51.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_cost.pdf}
 \caption{Shor-like circuit, $n=16$, $T=66{,}313$. (a)~Physical qubits against
 two-qubit error rate. Curves stop where no distance up to 51 works. The jump in
-the FTQC curve near 0.15\% is where one round of distillation no longer fits
+the FTQC curve near 0.13\% is where one round of distillation no longer fits
 the error budget. (b)~Best reliability of partial QEC within a qubit budget.
 The dots mark the cheapest partial-QEC and full-FTQC points.}
 \label{fig:cost}
@@ -146,7 +161,10 @@ The dots mark the cheapest partial-QEC and full-FTQC points.}
 \textbf{Unencoded reliability.} The circuit is compiled to the device and
 simulated with its published calibration: gate, idle and readout errors, exactly
 up to 10 qubits and by sampled trajectories up to 20. If the ideal output is
-concentrated, reliability is the probability of landing on an ideal outcome.
+concentrated, reliability compares the two output distributions: it is 1 if they
+are equal and 0 if the noisy one is as far from the ideal one as random
+bitstrings are, over all bitstrings or over the ideal ones only. Global
+depolarizing noise of fidelity $F$ gives $F$.
 Otherwise it is estimated from a mirror circuit. We count QEM as viable when
 this \emph{unmitigated} reliability reaches $r$, and report the shots that
 zero-noise extrapolation would need as a separate number.
@@ -163,9 +181,9 @@ cheapest partial QEC that reaches $r$ costs no more than full fault tolerance.
 \end{proposition}
 \begin{proof}
 (i) Raising $B$ only adds points to the set over which the maximum is taken.
-(ii) Take the distance and factory of the FTQC solution. By Bernoulli's and the
-union inequality, $(1-p_L)^{nT}(1-p_T)^T\ge 1-nTp_L-Tp_T$, so
-$R\ge 1-nTp_L-Tp_T-s\ge 0.99\ge r$. That point is therefore available to
+(ii) Take the layout and distance of the FTQC solution. By Bernoulli's and the
+union inequality, $(1-p_L)^{V}(1-p_T)^T\ge 1-Vp_L-Tp_T$, so
+$R\ge 1-Vp_L-Tp_T-s\ge 0.99\ge r$. That point is therefore available to
 partial QEC at the same cost.
 \end{proof}
 Part (ii) means that, at the default target, FTQC is never strictly the
@@ -178,11 +196,10 @@ cheapest answer. It is what a stricter target buys.
 Table~\ref{tab:decisions} shows seven example circuits on three device
 profiles. On trapped ions, six circuits already exceed the 50\% target without
 encoding, and only the deepest needs correction. On the 2026 IBM Heron
-calibration three of the four outcomes appear: two circuits run
-unencoded, two need partial QEC within 10,000 qubits, and three need a larger
-budget. On the earlier calibration, at $p=0.32\%$, most circuits have no
-solution at any budget we tried, because the error rate is too close to the
-SI1000 threshold.
+calibration two circuits run unencoded. The other five need partial QEC with
+about 30,000 to 83,000 qubits, and have no solution within 10,000. On the
+earlier calibration, at 0.32\%, error correction never helps: once converted,
+that error rate is at the SI1000 threshold.
 
 \subsection{One circuit in detail}
 
@@ -193,10 +210,10 @@ Partial QEC reaches \FlagPartialRel{} at $d=\FlagPartialD$ with
 \FlagPartialQubits{} qubits, \FlagSaving{} fewer than full fault tolerance
 (Fig.~\ref{fig:cost}b). The noise model matters more than the option: under the three
 noise models we fitted, full fault tolerance costs between \BandMin{} and
-\BandMax{} qubits at the same $p$.
+\BandMax{} qubits at the same error rate.
 
 Under SI1000 (Fig.~\ref{fig:cost}a), partial QEC first works for this circuit
-below $p\approx\PartialAnyP$ and full fault tolerance below \FullAnyP. They fit
+below an error rate of about \PartialAnyP{} and full fault tolerance below \FullAnyP. They fit
 in 20,000 qubits only below \PartialCheapP{} and \FullCheapP.
 
 \subsection{What the usual omissions hide}
@@ -204,15 +221,19 @@ in 20,000 qubits only below \PartialCheapP{} and \FullCheapP.
 
 An earlier version of our own model counted one T gate per rotation, which is
 what circuit optimizers such as PyZX~\cite{kissinger2019} report, and used the
-memory error of one basis. Table~\ref{tab:corrections} adds the two corrections
-in turn. On trapped-ion noise they multiply the cost of partial QEC by
+memory error of one basis. Version 0.2.0 of the tool corrected both, but still
+charged errors to $n$ bare patches for one cycle per T gate, although its
+factory needs 11, and used the published error rate as $p$. At its
+recommended distance of 11 it claimed a reliability of 78\%; with waiting and
+routing the same distance reaches $\OldModelRel$ at best. Table~\ref{tab:corrections} adds
+the corrections in turn. On trapped-ion noise they multiply the cost of partial QEC by
 \PartialGrowth{} and that of FTQC by \FullGrowth. Because distances are odd
-integers, the second basis can cost nothing, as it does here under SI1000, or a
-full step in $d$.
+integers, a correction can cost nothing, as the second basis does here under
+SI1000, or a full step in $d$.
 
 \begin{table}[t]
 \centering\small\setlength{\tabcolsep}{3.2pt}
-\caption{Physical qubits (distance) for the Shor-like circuit at $p=0.1\%$ as
+\caption{Physical qubits (distance) for the Shor-like circuit at a two-qubit error of 0.1\% as
 corrections are added.}
 \label{tab:corrections}
 \resizebox{\columnwidth}{!}{%
@@ -244,8 +265,14 @@ Equation~\eqref{eq:rel} also assumes that errors accumulate independently over
 time. In \LongCount{} memories of four and eight times $d$ rounds, the failure
 rate per $d$ rounds was \LongMin{} to \LongMax{} times the model.
 
-These tests cover memories up to $d=11$. They do not cover lattice surgery,
-logical errors inside the factories, or correlated noise.
+The fits use $d=5$ to 11, and our answers need distances above 20. We therefore
+sampled \FarCount{} further Z memories at $d=13$ to 21, not used in any fit. In
+the \FarSolid{} with at least 20 failures the simulated rate is \FarMin{} to
+\FarMax{} times the model, and it falls below the model as $d$ grows. The model
+is on the safe side there.
+
+These tests do not cover lattice surgery, errors inside the distillation circuit, or
+correlated noise.
 
 \begin{figure}[t]
 \centering
@@ -268,13 +295,13 @@ for X. We replaced Eq.~\eqref{eq:fit} by these measurements, extrapolated in
 $d$, and compared them with two models that use only the median two-qubit error
 (0.16\%) or the median calibration of the device.
 
-Figure~\ref{fig:nighthawk} shows the result for the Shor-like circuit. The two
-models predict that full fault tolerance is feasible, with
-\NightDefaultQubits{} and \NightMedianQubits{} qubits. With the measured
-$\Lambda$ it is not feasible up to $d=51$, where the success probability is
-\NightBest. The ends of the published intervals give \NightLow{} and
-\NightHigh, on both sides of the target. Meeting the 1\% budget would
-take $d=\NightNeedD$, or \NightNeedQubits{} qubits for data alone.
+Figure~\ref{fig:nighthawk} shows the result for the Shor-like circuit. With the
+median calibration full fault tolerance is feasible, with \NightMedianQubits{}
+qubits. The SI1000 fit misses the 1\% budget up to $d=51$ but reaches a success
+probability of \NightModelBest{} there. With the measured $\Lambda$ that
+probability is about $\NightBest$, and \NightHigh{} at the favorable end of the
+published intervals, far from the 50\% target. Meeting the 1\% budget would
+take $d=\NightNeedD$, or \NightNeedQubits{} qubits for the data block alone.
 
 Even this is optimistic. The measurements reach a distance of 6 in one
 direction with the other fixed at 3. With the other distance at 5 the same work
@@ -303,20 +330,22 @@ $2.66\times10^{-6}$~\cite{erickson2026}. Replacing the 15-to-1 factory with one
 cultivation patch then lowers the cost of partial QEC from \DistQubits{} to
 \CultQubits{} qubits at the 50\% target. T errors alone would cap the success at
 \CultCap, so a stricter target still needs distillation or better cultivation.
-This comparison ignores errors while states wait, routing, and
-the variable time per state.
+This comparison takes $p$ as in the simulations, uses the
+published cost per accepted state as the time per state, and ignores its variation.
 
 \section{Limitations}
 
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \textbf{The reliabilities are not the same quantity.} For QEM we
-use the probability of an ideal outcome or a mirror estimate. For QEC we
-use the probability of no logical error. A run with a logical error can
-still give an ideal outcome, so the second is the stricter measure.
+compare output distributions or use a mirror estimate, which is optimistic when
+the fidelity is low. For QEC we use the probability of no logical error. A run
+with a logical error can still give an ideal outcome, so the second is the
+stricter measure.
 \item \textbf{Mitigation is not simulated in the decision.} A circuit below the
 target might still give useful expectation values with enough shots.
-\item \textbf{The layout is idealized.} We count data patches and one factory,
-without routing space, and take $n$ logical patches active for $T$ steps.
+\item \textbf{The schedule is serial.} One T gate runs at a time, with one
+factory. More factories could shorten the wait. We do not count the
+connections between block and factory, or Clifford gates that need extra time.
 \item \textbf{One code family.} Only the rotated surface code is modelled. Trapped
 ions could use codes with less overhead.
 \item \textbf{Uniform noise.} The QEC estimates use one error rate per device.
@@ -330,11 +359,11 @@ benchmark of how often each option wins.
 With a common cost model, the choice between mitigation, partial correction and
 full fault tolerance becomes a short calculation, and its most useful output is
 sometimes that no option works. For the deepest circuit we studied, accepting a
-50\% success rate nearly halves the qubits. Leaving out
-rotation synthesis and the second logical basis shifts the cost by a similar
-factor, about two. A larger gap separates a calibration-derived model from the error suppression
-measured on a real processor: it turns a feasible circuit into an infeasible
-one. Estimates for a specific device should
+50\% success rate about halves the qubits. The omissions of
+Section~\ref{sec:corrections} shift the cost by much more, a factor of five or
+six. An even larger gap separates a calibration-derived model from the error suppression
+measured on a real processor: it turns a circuit that usually succeeds into
+one that almost never does. Estimates for a specific device should
 therefore start from its measured $\Lambda$ and carry its interval through to
 the decision.
 

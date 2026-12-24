@@ -114,7 +114,7 @@ def test_partial_qec_zero_t_sweep_does_not_add_a_factory():
 
 
 def test_partial_qec_zero_t_count_charges_one_logical_interval(monkeypatch):
-    monkeypatch.setattr("qregime.partial_qec.logical_failure_rate",
+    monkeypatch.setattr("qregime.resources.logical_failure_rate",
                         lambda *_args: 0.2)
 
     sweep = sweep_partial_qec(1, 0, 0.001, 0.85, 1_000, d_max=3,

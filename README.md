@@ -43,36 +43,37 @@ Techniques worth trying:
   [WARN] possible_classical_shortcut
 
 Regime comparison:
-  QEM           16 qubits   reliability 0.1%   (calibrated_simulation (ibm_torino: native gates, idle and readout errors; output support; 16 trajectories, +/-0.000))
-        mitigated with ZNE (+/-0.01): 14,827,334,331,252 shots (4,942,444,777,084 x 3 noise scales; best case, bias not modelled)
+  QEM           16 qubits   reliability 0.0%   (calibrated_simulation (ibm_torino: native gates, idle and readout errors; output distribution; 16 trajectories, +/-0.000))
   pQEC  does not meet the target within the budget
   FTQC  not feasible: no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)
 
 => Regime: GAP
-   QEM falls short by 49.9% reliability; FTQC is not feasible.
+   QEM falls short by 50.0% reliability; FTQC is not feasible.
    Best reachable within budget: d=3, reliability 0.0% (quartile 1, low).
-   FTQC across noise models: sd6 848,256, si1000 infeasible, toy 418,176.
+   FTQC across noise models: sd6 infeasible, si1000 infeasible, toy infeasible.
    Warning: p_2q is above half of at least one fitted threshold; the noise model, not the fit, dominates the uncertainty.
    Advisory: low treewidth and low entanglement -- check for a classical tensor-network shortcut before spending quantum resources.
 ```
 
 "GAP" is a real answer, not an error. Under realistic superconducting noise
-(SI1000, fitted threshold 0.40%), a two-qubit error rate of 0.32% is too close to
-threshold for *any* surface-code distance to help this circuit. How much better
+(SI1000), a two-qubit error rate of 0.32% sits at the threshold, so no
+surface-code distance helps this circuit. How much better
 would the hardware have to be? Sweeping the error rate answers that:
 
 ![Physical qubits needed vs. two-qubit error rate](docs/error_rate_sweep.png)
 
-Partial QEC starts to work below ~0.25%, full fault tolerance below ~0.22%, and
-they get affordable (under 20,000 qubits) only below ~0.12% and ~0.08%.
+Partial QEC starts to work below ~0.18%, full fault tolerance below ~0.14%, and
+they get affordable (under 20,000 qubits) only below ~0.05% and ~0.03%.
 
 On trapped-ion hardware at 0.1% the same circuit is within reach, and sweeping
 the qubit budget shows what each extra qubit buys:
 
 ![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
 
-Partial error correction reaches 78% reliability at 6,534 physical qubits (d=11),
-54% of the cost of full fault tolerance (12,150 at d=15).
+Partial error correction reaches 58% reliability at 17,100 physical qubits (d=15),
+51% of the cost of full fault tolerance (33,516 at d=21). Both include the routing
+space and the errors that build up while the data waits for T states; version 0.2.0
+left those out and gave 6,534 and 12,150.
 
 These estimates use a fitted mean T cost for synthesizing the circuit's 1,008
 arbitrary-angle rotations into Clifford+T (estimated 66,313 T at total
@@ -121,8 +122,8 @@ qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigate
 ```
 
 `qem.reliability_metric` identifies what the returned QEM fraction measures;
-for example, an ideal-support hit rate is not distribution fidelity or a
-task-specific success probability. FTQC runtime is a conservative serial
+for example, `output_distribution_quality` compares output distributions (1 =
+ideal, 0 = random bitstrings) and is not a task-specific success probability. FTQC runtime is a conservative serial
 schedule. `decide_regime` takes the two-qubit duration from the device
 calibration and reports no runtime when there is none in seconds (Quantinuum);
 `estimate_ftqc` defaults to a generic 50 ns. Pass `two_qubit_gate_time_s=` to

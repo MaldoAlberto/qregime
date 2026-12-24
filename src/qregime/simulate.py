@@ -412,6 +412,33 @@ def apply_readout_error(probs: np.ndarray, p01, p10) -> np.ndarray:
 DEPOLARIZED_GATES = ("cx", "cz", "ecr", "rzz", "cp")
 
 
+def distribution_quality(noisy: np.ndarray, ideal: np.ndarray) -> float:
+    """How much of the ideal output distribution is left: 1 if ``noisy`` equals
+    ``ideal``, 0 if it is as far from it as random bitstrings are.
+
+    1 - TV(noisy, ideal) / TV(random, ideal), floored at 0, for two kinds of
+    random output, and the lower of the two results:
+
+    - uniform over all bitstrings;
+    - uniform over the ideal support, with ``noisy`` restricted to it. Noise
+      that only shuffles the allowed outcomes shows here. Skipped if the ideal
+      is within 0.1 of uniform on its support: there is nothing to shuffle.
+
+    Global depolarizing noise of fidelity F gives exactly F. Needs a
+    non-uniform ideal.
+    """
+    scale = 0.5 * np.abs(ideal - 1 / len(ideal)).sum()
+    if scale <= 1e-9:
+        raise ValueError("a uniform ideal output cannot show noise")
+    quality = 1 - 0.5 * np.abs(noisy - ideal).sum() / scale
+    support = ideal > 1e-9
+    kept, inside = noisy[support].sum(), ideal[support]
+    spread = 0.5 * np.abs(inside - 1 / len(inside)).sum()
+    if spread >= 0.1 and kept > 0:
+        quality = min(quality, 1 - 0.5 * np.abs(noisy[support] / kept - inside).sum() / spread)
+    return float(max(0.0, quality))
+
+
 def _noisy_ops(circ: Circuit) -> list:
     """Fused ops with a ("mark", qubits, None, tags) at every noise event: one
     after each native two-qubit gate (``DEPOLARIZED_GATES``), and one after

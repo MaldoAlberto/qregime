@@ -95,21 +95,21 @@ within 1M qubits" is the reliability of the best partial-QEC point:
 
 | Model | Full fault tolerance, T = 66,313 | Best within 1M qubits | Same, T = 3,930 |
 |---|---|---|---|
-| qregime SI1000 (default superconducting model) | d=41, 90,774 qubits | 1.00 | d=29, 45,414 qubits; 1.00 |
-| Deltakit, median calibration | d=23, 28,566 qubits | 1.00 | d=17, 15,606 qubits; 1.00 |
-| **Measured Λ (ML decoding)** | **infeasible up to d=51; needs d=71** | **0.29 (d=51)** | infeasible, needs d=61; 0.93 |
-| Measured Λ, low end of both intervals | infeasible up to d=51; needs d=83 | 0.002 (d=51) | infeasible, needs d=69; 0.69 |
-| Measured Λ, high end of both intervals | infeasible up to d=51; needs d=63 | 0.82 (d=51) | infeasible, needs d=53; 0.99 |
+| qregime SI1000 (default superconducting model) | infeasible up to d=51; needs d=55 | 0.94 (d=51) | d=49, 182,476 qubits; 1.00 |
+| Deltakit, median calibration | d=27, 295,974 qubits | 1.00 | d=21, 33,516 qubits; 1.00 |
+| **Measured Λ (ML decoding)** | **infeasible up to d=51; needs d=85** | **5×10⁻¹⁵ (d=51)** | infeasible, needs d=73; 0.14 |
+| Measured Λ, low end of both intervals | infeasible up to d=51; needs d=97 | 2×10⁻⁷⁵ (d=51) | infeasible, needs d=85; 4×10⁻⁵ |
+| Measured Λ, high end of both intervals | infeasible up to d=51; needs d=75 | 0.004 (d=51) | infeasible, needs d=65; 0.72 |
 
 "Needs d" is the distance at which logical errors alone fit the 1% budget. At
-d=71 the 16 data patches take 161,312 qubits, before any factory.
+d=85 the data block takes 390,150 qubits, before any factory. All rows count
+routing space and the errors during the wait for T states, and read the
+published 0.16% as average gate infidelity (0.2% depolarizing). Version 0.2.0
+did neither, and gave 0.29 for the measured Λ within 1M qubits.
 
-- **The conclusion changed.** With T = 3,930 the measured Λ still reached the
-  default 50% target within 1M qubits. With T = 66,313 it does not. A
-  100,000-qubit budget (d=43) gives 0.0002.
-- The published uncertainty of Λ alone moves the best reliability from 0.002
-  to 0.82, across the 50% target. No single number should be quoted without
-  that range.
+- With T = 66,313 the measured Λ misses the 50% target at every point of its
+  published interval. With T = 3,930 the interval runs from 4×10⁻⁵ to 0.72,
+  across the target. No single number should be quoted without that range.
 - The measured rows use the measured Z and X memories directly. The earlier
   version fitted the Z memory to a threshold formula, which was off by up to
   2.3 times, and ignored X.
@@ -146,12 +146,12 @@ A |T⟩ state grown in a distance-3 color code on Willow, using 12-14 qubits:
 | p for cultivation alone to reach the needed error (p³ scaling) | 2.6×10⁻⁴, 8.7 times below today's 2.3×10⁻³ | 6.8×10⁻⁴, 3.4 times below |
 | One 15-to-1 round on cultivated inputs (35 ε³) | 3.5×10⁻¹¹, far below the need | same |
 | Expected attempts per accepted state | 12.5 | same |
-| qregime FTQC at p = 2.3×10⁻³ (SI1000 fit) | **infeasible up to d=51**; needs d=57 | d=49, 129,654 qubits, of which 52,822 are the factory |
+| qregime FTQC at p = 2.3×10⁻³ (SI1000 fit) | **infeasible up to d=51**; needs d=69 | **infeasible up to d=51**; needs d=59 |
 
-- **The conclusion changed.** With T = 3,930, today's cultivated states passed
-  the 50% target without distillation. With T = 66,313 they do not.
+- With T = 3,930, T errors alone would let today's cultivated states pass the
+  50% target without distillation. With T = 66,313 they do not.
 - At p = 2.3×10⁻³ the surface code itself is also a bottleneck
-  (p/p_th = 0.57): the data patches alone would take 103,968 qubits at d=57.
+  (p/p_th = 0.57): the data block alone would take 257,094 qubits at d=69.
 - Cultivation followed by one distillation round meets the T requirement, if
   the distillation circuit itself adds no error.
 
@@ -160,19 +160,20 @@ A |T⟩ state grown in a distance-3 color code on Willow, using 12-14 qubits:
 At p = 10⁻³ there are published simulations of cultivation grown to a full
 surface code: error 2.66×10⁻⁶ at 10⁴ qubit-rounds per state under SI1000
 ([arXiv:2611.41716](https://arxiv.org/abs/2611.41716), Appendix F). Cheapest
-partial QEC for the flagship circuit with one source of T states, SI1000 fit:
+partial QEC for the flagship circuit with one source of T states, SI1000 fit,
+with qregime's own schedule and layouts:
 
 | T-state source | 50% target, T = 66,313 | 99% target, T = 66,313 | 50% target, T = 3,930 |
 |---|---|---|---|
-| 15-to-1 (11 tiles) | d=17, 15,606 qubits | d=23, 28,566 qubits | d=13, 9,126 qubits |
-| Cultivation (1 patch) | **d=17, 9,826 qubits** | not reachable | d=13, 5,746 qubits |
+| 15-to-1 (11 tiles) | d=23, 40,204 qubits | d=29, 63,916 qubits | d=17, 21,964 qubits |
+| Cultivation (1 patch) | **d=21, 24,696 qubits** | not reachable | d=17, 16,184 qubits |
 
-- At the 50% target, one cultivation patch in place of the factory saves 37%
+- At the 50% target, one cultivation patch in place of the factory saves 39%
   of the qubits. T errors alone then cap the reliability at 84%, so
   cultivation at this error cannot reach 99%.
-- The patch is not slower than the factory on average. With the paper's 1.5
-  packing factor, one state takes about 26 rounds in a d=17 patch, against
-  187 (11d) for 15-to-1.
+- One state takes 10⁴ qubit-rounds, retries included, or about 1.5 d rounds on
+  one d=15 patch, against 11 d for 15-to-1. The data block then sets the pace:
+  its compact layout needs up to 9 d per T state.
 - Under uniform depolarizing noise at the same p, fault distance 5 reaches
   2×10⁻⁹ while discarding 99% of attempts
   ([arXiv:2409.17595](https://arxiv.org/abs/2409.17595)), enough for the 99%
@@ -181,9 +182,9 @@ partial QEC for the flagship circuit with one source of T states, SI1000 fit:
 - None of this applies at today's p = 2.3×10⁻³. The same paper reports that
   cultivation is extremely sensitive to p: at 2×10⁻³, fault distance 5 needs
   1,000 attempts per state to match fault distance 3 with 20.
-- Not modeled: errors while a state waits, lattice-surgery routing, and
-  variation in the time per state. qregime itself still charges 15-to-1 or
-  225-to-1; cultivation exists only in this case study.
+- Not modeled: variation in the time per state and the space to store states.
+  qregime itself still charges 15-to-1 or 225-to-1; cultivation exists only in
+  this case study.
 
 ### Deltakit: how much can leakage cost?
 

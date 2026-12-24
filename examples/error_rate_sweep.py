@@ -1,7 +1,8 @@
 """What two-qubit error rate does a superconducting device need before
 error correction helps the flagship circuit?
 
-Sweeps p_2q under the superconducting-inspired SI1000 noise fit (p_th ~0.40%)
+Sweeps p_2q under the superconducting-inspired SI1000 noise fit (p_th ~0.40%
+as a depolarizing probability, ~0.32% as average gate infidelity)
 for the paper's flagship circuit (16 logical qubits, T-count 66,313 after
 synthesizing its rotations; 3,930 in pyzx's count) and plots
 the physical qubits needed for full fault tolerance and for partial QEC at a
@@ -20,6 +21,7 @@ import matplotlib.pyplot as plt
 
 import qregime
 from qregime.partial_qec import sweep_partial_qec
+from qregime.resources import stim_error_rate
 from qregime.resources import _load_fit
 
 # T-count after Clifford+T synthesis of the flagship's 1,008 rotations at total
@@ -32,8 +34,8 @@ FTQC_COLOR, PQEC_COLOR = "#2a78d6", "#eb6834"  # categorical slots 1-2, validate
 def sweep(ps):
     ftqc, pqec = [], []
     for p in ps:
-        e = qregime.estimate_ftqc(N_LOGICAL, TCOUNT, p, noise_model=NOISE)
-        r = sweep_partial_qec(N_LOGICAL, TCOUNT, p, 0.5, 10**9, verbose=False,
+        e = qregime.estimate_ftqc(N_LOGICAL, TCOUNT, stim_error_rate(p), noise_model=NOISE)
+        r = sweep_partial_qec(N_LOGICAL, TCOUNT, stim_error_rate(p), 0.5, 10**9, verbose=False,
                               noise_model=NOISE)
         ftqc.append(e["physicalQubits"] if e["feasible"] else np.nan)
         pqec.append(r["cost_qubits"] if r.get("feasible") else np.nan)
@@ -58,13 +60,14 @@ def plot(path):
 
     ax.axhline(1121, color=INK_2, lw=1, ls=(0, (3, 3)))
     ax.text(0.415, 1121 * 1.12, "1,121 qubits (IBM Condor)", color=INK_2, fontsize=8, ha="right")
-    for xv, label in ((TODAY * 100, "today\n0.32%"), (p_th * 100, f"threshold\n{p_th * 100:.2f}%")):
+    # the fitted threshold is a depolarizing probability, 1.25 times the axis
+    for xv, label in ((p_th * 80, f"ibm_torino, 0.32%\nthreshold, {p_th * 80:.2f}%"),):
         ax.axvline(xv, color=INK_2, lw=1, ls=(0, (3, 3)))
         ax.text(xv - 0.005, 420, label, color=INK_2, fontsize=8, ha="right", va="bottom")
 
     # direct labels mid-series: FTQC above its line, partial QEC below its line
-    ax.text(0.085, 2.6e4, "full fault tolerance", color=INK, fontsize=8, ha="right")
-    ax.text(0.16, 6.5e3, "partial QEC (50%)", color=INK, fontsize=8)
+    ax.text(0.122, 4.5e5, "full fault tolerance", color=INK, fontsize=8, ha="right")
+    ax.text(0.125, 2.6e4, "partial QEC (50%)", color=INK, fontsize=8)
 
     ax.set_xlim(0, 0.42)
     ax.set_ylim(300, 2e6)

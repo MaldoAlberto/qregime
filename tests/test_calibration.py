@@ -199,7 +199,8 @@ def test_agrees_with_qiskit_aer_on_fake_backend(tmp_path, fake, name):
                        .run(timed).result().data()["probabilities"])
     support = np.abs(Statevector(qc).data) ** 2 > 1e-9
     ours = K.success_fraction(circ, name, layout=list(phys))
-    assert ours["success_fraction_readout_mitigated"] == pytest.approx(probs[support].sum(), abs=5e-3)
+    assert ours["success_fraction_readout_mitigated"] == pytest.approx(
+        _one_outcome_quality(probs[support].sum(), support), abs=5e-3)
 
 
 def test_bundled_vendor_calibrations():
@@ -224,7 +225,15 @@ def test_fsim_coherent_error_is_exact():
     # X on q0, CZ: fSim moves sin^2(theta) of the population to |01>
     circ = C.parse(HEADER + "qreg q[2];\nx q[0];\ncz q[0],q[1];\n")
     r = K.success_fraction(circ, cal, layout=[0, 1])
-    assert r["success_fraction"] == pytest.approx(math.cos(theta) ** 2)
+    assert r["output_support_probability"] == pytest.approx(math.cos(theta) ** 2)
+    # one ideal outcome of four: TV = sin^2(theta), uniform output has TV 3/4
+    assert r["success_fraction"] == pytest.approx(1 - math.sin(theta) ** 2 / 0.75)
+
+
+def _one_outcome_quality(p, support):
+    """distribution_quality of a circuit with one ideal outcome of probability p."""
+    assert support.sum() == 1
+    return (p - 1 / len(support)) / (1 - 1 / len(support))
 
 
 def _vendor_mirror(n, layers):
@@ -275,7 +284,8 @@ def test_agrees_with_cirq_google_noise_model():
         theirs = sum(float(np.real(rho[i, i])) * support[sum(
             ((i >> (m - 1 - comp["final_pos"][q])) & 1) << q for q in range(n))]
             for i in range(2 ** m))
-        assert ours["success_fraction_readout_mitigated"] == pytest.approx(theirs, abs=3e-3)
+        assert ours["success_fraction_readout_mitigated"] == pytest.approx(
+            _one_outcome_quality(theirs, support), abs=3e-3)
 
 
 def test_agrees_with_iqm_garnet_noise_model():
@@ -344,7 +354,8 @@ def test_agrees_with_iqm_garnet_noise_model():
         theirs = sum(float(np.real(rho[i, i])) * support[sum(
             ((i >> comp["final_pos"][q]) & 1) << q for q in range(n))]
             for i in range(2 ** len(phys)))
-        assert ours["success_fraction_readout_mitigated"] == pytest.approx(theirs, abs=3e-3)
+        assert ours["success_fraction_readout_mitigated"] == pytest.approx(
+            _one_outcome_quality(theirs, support), abs=3e-3)
 
 
 @pytest.mark.parametrize("hardware", ["superconductor_google_willow",
@@ -415,7 +426,7 @@ def test_large_circuit_uses_trajectories(tmp_path):
     text = HEADER + f"qreg q[{n}];\nh q[0];\n" + "".join(
         f"cx q[{q}],q[{q + 1}];\n" for q in range(n - 1))
     r = K.success_fraction(C.parse(text), "quantinuum_helios")
-    assert r["available"] and r["metric"] == "output_support"
+    assert r["available"] and r["metric"] == "output_distribution"
     assert r["engine"].endswith("trajectories") and r["standard_error"] < 0.02
     # 11 ZZ gates at ~8e-4 plus readout: high but below 1
     assert 0.9 < r["success_fraction"] < 1.0

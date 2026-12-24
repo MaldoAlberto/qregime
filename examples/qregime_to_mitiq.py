@@ -102,7 +102,9 @@ def make_executor(p_2q: float, rng: np.random.Generator):
 def run() -> dict:
     rng = np.random.default_rng(SEED)
     hw = qregime.HARDWARE_PROFILES[HARDWARE]
-    execute, exact = make_executor(hw.p_2q, rng)
+    # qregime reads p_2q as average infidelity; Qiskit's depolarizing
+    # parameter is 16/15 of the process infidelity
+    execute, exact = make_executor(hw.p_depolarizing * 16 / 15, rng)
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         for layers in LAYERS:

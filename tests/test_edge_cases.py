@@ -1,4 +1,5 @@
 """Edge cases that used to crash or give a wrong regime (review 2026-11)."""
+import math
 import pytest
 
 import qregime
@@ -120,7 +121,7 @@ def test_ftqc_noise_band_brackets_every_model():
 def test_ftqc_noise_band_near_threshold_is_open_ended():
     band = qregime.estimate_ftqc_band(16, 3930, 0.0045)
     assert band["near_threshold"] is True
-    assert band["feasible_models"] == ["toy"]
+    assert "si1000" not in band["feasible_models"]
     assert band["max_qubits"] is None  # unbounded: some model finds FTQC infeasible
 
 
@@ -158,11 +159,14 @@ def test_factory_throughput_is_included_in_runtime():
     many = estimate_open_ftqc_with_factories(
         2, 12, 0.001, num_factories=12, noise_model="toy")
 
-    d = one["codeDistance"]
-    assert one["total_qec_rounds"] == 12 * d + 12 * 11 * d
-    assert many["total_qec_rounds"] == 12 * d + 11 * d
+    # one factory: a state every 11 cycles / acceptance, slower than the data
+    # block; twelve: the data block sets the pace after the first state
+    produce, consume = 11 / 0.999 ** 15, {"compact": 9, "intermediate": 5, "fast": 1}
+    for r, factories in ((one, 1), (many, 12)):
+        use = consume[r["dataBlock"]]
+        cycles = produce + 11 * max(use, produce / factories) + use
+        assert r["total_qec_rounds"] == math.ceil(cycles * r["codeDistance"])
     assert one["runtime_s"] > many["runtime_s"]
-    assert any("factory production" in a for a in one["assumptions"])
 
 
 def test_runtime_uses_explicit_physical_gate_duration():

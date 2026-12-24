@@ -51,10 +51,13 @@ def _intercept_weights(scale_factors) -> list[float]:
 
 
 def zne_sampling_cost(reliability: float, precision: float = DEFAULT_PRECISION,
-                      scale_factors=DEFAULT_SCALE_FACTORS) -> dict:
+                      scale_factors=DEFAULT_SCALE_FACTORS, asymptote: float = 0.0) -> dict:
     """Shots exponential ZNE needs to reach ``precision`` (one standard deviation).
 
     ``reliability`` is the unmitigated success fraction F, in (0, 1].
+    ``asymptote`` a is the success probability of random bitstrings (the share
+    of bitstrings that count as a success): at noise scale x the success
+    probability is a + (1 - a) F^x.
     Returns the shots per scale factor and the total over all scale factors.
     """
     precision = _validate_precision(precision)
@@ -67,9 +70,27 @@ def zne_sampling_cost(reliability: float, precision: float = DEFAULT_PRECISION,
         return {**base, "feasible": False, "shots_per_circuit": None, "total_shots": None,
                 "reason": "unmitigated reliability is zero: no signal to extrapolate"}
     reliability = min(reliability, 1.0)
-    weights = _intercept_weights(factors)
-    variance_unit = sum(w * w * (1 - reliability ** x) / reliability ** x
-                        for w, x in zip(weights, factors))
+    if not 0.0 <= asymptote < 1.0:
+        raise ValueError("asymptote must be in [0, 1)")
+    # Least-squares fit of y = a + b exp(-k x) with a known (as in Mitiq's
+    # ExpFactory). To first order the error of y(0) = a + b is sum_i c_i dy_i,
+    # with c the first row of the pseudoinverse of the Jacobian, whose rows are
+    # g_i (1, x_i) and g_i = reliability^x_i. Var(dy) = y (1 - y) / shots.
+    # Written with differences of x, and g relative to the first scale, so that
+    # it stays accurate when g is tiny.
+    first = min(factors)
+    g = [reliability ** (x - first) for x in factors]
+    det = sum((g[i] * g[j] * (factors[i] - factors[j])) ** 2
+              for i in range(len(factors)) for j in range(i))
+    head = reliability ** first
+    if det == 0.0 or head == 0.0:
+        return {**base, "feasible": False, "shots_per_circuit": None, "total_shots": None,
+                "reason": "the signal vanishes at the largest noise scale"}
+    variance_unit = 0.0
+    for gi, xi in zip(g, factors):
+        c = gi * sum(gj * gj * xj * (xj - xi) for gj, xj in zip(g, factors)) / det / head
+        y = asymptote + (1 - asymptote) * gi * head
+        variance_unit += c * c * y * (1 - y)
     per_circuit = max(1, math.ceil(variance_unit / precision ** 2))
     total = per_circuit * len(factors)
     return {**base, "feasible": True, "shots_per_circuit": per_circuit, "total_shots": total}

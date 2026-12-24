@@ -38,28 +38,30 @@ Mitiq's zero-noise extrapolation actually recovers.
 
 | CX | qregime | qregime reliability | Raw (exact) | ZNE Richardson | ZNE exponential |
 |---|---|---|---|---|---|
-| 40 | QEM | 0.904 | 0.903 | 0.999 ± 0.042 | 0.995 ± 0.007 |
-| 120 | QEM | 0.693 | 0.715 | 0.983 ± 0.055 | 0.996 ± 0.011 |
-| 200 | QEM | 0.545 | 0.564 | 0.918 ± 0.040 | 0.994 ± 0.017 |
-| 240 | GAP | 0.481 | 0.504 | 0.864 ± 0.029 | 0.999 ± 0.019 |
-| 400 | GAP | 0.295 | 0.322 | 0.674 ± 0.020 | 0.997 ± 0.032 |
-| 640 | GAP | 0.141 | 0.164 | 0.394 ± 0.009 | 1.002 ± 0.129 |
+| 40 | QEM | 0.863 | 0.865 | 0.994 ± 0.047 | 0.996 ± 0.009 |
+| 120 | QEM | 0.639 | 0.645 | 0.940 ± 0.055 | 0.987 ± 0.013 |
+| 160 | QEM | 0.541 | 0.548 | 0.907 ± 0.050 | 0.990 ± 0.018 |
+| 200 | GAP | 0.458 | 0.466 | 0.854 ± 0.033 | 0.987 ± 0.028 |
+| 400 | GAP | 0.205 | 0.218 | 0.509 ± 0.016 | 0.993 ± 0.076 |
+| 640 | GAP | 0.080 | 0.094 | 0.230 ± 0.010 | 1.042 ± 0.450 |
 
 (± is the standard deviation over 20 repeats; ideal = 1.)
 
 1. **qregime's reliability prediction is accurate.** Its noisy simulation
-   tracks the exact unmitigated success within 0.03 at every depth.
+   tracks the exact unmitigated success within 0.02 at every depth. The two
+   differ by the chance that a random bitstring is the right one (1/64),
+   which qregime's metric subtracts.
 2. **Richardson ZNE fails where qregime leaves QEM.** Its error stays at or
-   below 0.09 while qregime says QEM, and grows to 0.14 at the boundary and
-   0.61 at 640 CX. The failure is bias, not noise: the spread stays at
+   below 0.11 while qregime says QEM, and grows to 0.15 at the boundary and
+   0.77 at 640 CX. The failure is bias, not noise: the spread stays at
    0.01-0.06.
 3. **Exponential ZNE keeps working far past qregime's boundary.** Under pure
    depolarizing noise, decay is exactly exponential, which is the best case
-   for this extrapolation. Its mean stays within 0.01 of the ideal up to
-   640 CX, while its spread grows from 0.002 to 0.13.
+   for this extrapolation. Its mean stays within 0.02 of the ideal up to
+   480 CX, while its spread grows from 0.003 to 0.11, and to 0.45 at 640 CX.
 4. **The real limit is shots.** For ±0.01 precision with exponential ZNE,
-   each executed circuit needs about 5,500 shots at 40 CX, 38,000 at the
-   qregime boundary (240 CX), and 1.7 million at 640 CX.
+   each executed circuit needs about 5,100 shots at 40 CX, 52,000 at the
+   qregime boundary (200 CX), and 5.7 million at 640 CX.
 
 ## What this means
 
@@ -75,8 +77,8 @@ Mitiq's zero-noise extrapolation actually recovers.
   `qregime.estimate_zne_cost(reliability, precision)` computes it directly.
   The model propagates binomial shot noise through the least-squares
   exponential fit (`src/qregime/mitigation.py`). On this benchmark its
-  predicted spread is within about 30% of Mitiq's measured spread at every
-  depth (`tests/test_mitigation.py`). It assumes no extrapolation bias, so it
+  predicted spread is within about 30% of Mitiq's measured spread up to 480
+  CX, and half of it at 640 CX (`tests/test_mitigation.py`). It assumes no extrapolation bias, so it
   is a lower bound on real hardware; see the next section for the bias. The decision becomes "mitigate at
   N shots, or correct at M qubits", which is the comparison a user actually
   faces.
@@ -134,9 +136,9 @@ Quantinuum H2-2:
    bias stayed below 0.01 up to 640 CX.
 3. **Richardson is unreliable on both.** It falls short on IBM beyond
    80 CX and overshoots the ideal value by up to 0.11 on H2-2.
-4. **The depolarizing model is optimistic.** On IBM it predicts 0.85 at
-   60 CX, where the calibration gives 0.66, and it keeps QEM up to 240 CX;
-   with the calibration the boundary is at 120 CX.
+4. **The depolarizing model is optimistic.** On IBM it predicts 0.80 at
+   60 CX, where the calibration gives 0.65, and it keeps QEM up to 160 CX;
+   with the calibration the last QEM point is at 80 CX.
 
 Not modelled: leakage, crosstalk and drift (absent from both calibrations),
 and coherent errors unless a calibration sets `zz_overrotation`. On

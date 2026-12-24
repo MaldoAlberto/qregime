@@ -17,7 +17,7 @@ from unittest import mock
 import numpy as np
 
 import qregime
-from qregime import partial_qec, resources
+from qregime import resources
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -26,13 +26,14 @@ CIRCUITS = {  # file name: label
     "adder8": "Adder", "qaoa_farm": "QAOA", "kicked_ising_analog_16q": "Kicked Ising",
     "shor_like_sequential": "Shor-like"}
 DEVICES = {
-    "trapped_ion_quantinuum_h2": "Quantinuum H2, $p=0.10\\%$",
-    "superconductor_ibm_heron": "IBM Heron, 2026 calibration (\\texttt{ibm\\_boston}), $p=0.13\\%$",
-    "superconductor_ibm": "IBM Heron, earlier calibration (\\texttt{ibm\\_torino}), $p=0.32\\%$"}
+    "trapped_ion_quantinuum_h2": "Quantinuum H2, two-qubit error 0.10\\%",
+    "superconductor_ibm_heron": "IBM Heron, 2026 calibration (\\texttt{ibm\\_boston}), 0.13\\%",
+    "superconductor_ibm": "IBM Heron, earlier calibration (\\texttt{ibm\\_torino}), 0.32\\%"}
 BUDGETS = (10_000, 100_000, 1_000_000)
 N, T_PYZX, T_SYNTH = 16, 3930, 66313
 P_ION = 1e-3
 TARGET = 0.5
+stim = resources.stim_error_rate  # published average infidelity -> fit convention
 D_MAX = 51
 
 
@@ -55,13 +56,12 @@ def decide(job):
 
 
 def cheapest_partial(tcount, p, noise, target=TARGET):
-    """Cheapest point that reaches the target, from the package's own sweep."""
-    points = partial_qec._code_points(N, tcount, p, D_MAX, resources._load_fit(noise))
-    good = [c for c in points if c["reliability"] >= target]
-    if not good:
-        return None
-    c = min(good, key=lambda c: c["cost_qubits"])
-    return {"d": c["d"], "qubits": c["cost_qubits"], "reliability": c["reliability"]}
+    """Cheapest point that reaches the target, from the package's own sweep.
+    ``p`` is the depolarizing probability, as in the fits."""
+    points = resources.code_points(N, tcount, p, resources._load_fit(noise), D_MAX)
+    c = min((c for c in points if c["reliability"] >= target),
+            key=lambda c: c["cost_qubits"], default=None)
+    return c and {"d": c["d"], "qubits": c["cost_qubits"], "reliability": c["reliability"]}
 
 
 def full(tcount, p, noise, budget):
@@ -69,20 +69,40 @@ def full(tcount, p, noise, budget):
     return {"d": f["codeDistance"], "qubits": f["physicalQubits"]} if f["feasible"] else None
 
 
+def bare_points(n, tcount, p, fit, d_max=D_MAX, **_):
+    """The model of qregime 0.2.0: bare patches, exposed for d rounds per T gate."""
+    for d in range(3, d_max + 1, 2):
+        rate = resources.logical_failure_rate(d, p, fit)
+        for f in resources.DISTILLATION_PROTOCOLS:
+            t_error = f.output_error(p)
+            yield {"d": d, "data_block": "bare", "factory_protocol": f.name,
+                   "data_qubits": n * 2 * d * d, "factory_qubits": f.qubits(d),
+                   "cost_qubits": (n + f.tiles) * 2 * d * d, "code_cycles": tcount * 12,
+                   "tile_cycles": n * tcount, "p_logical_per_tile_cycle": rate,
+                   "distillation_error_total": tcount * t_error,
+                   "failure_bound": n * tcount * rate + tcount * t_error,
+                   "reliability": (1 - rate) ** (n * tcount) * (1 - t_error) ** tcount}
+
+
 def corrections() -> list:
     """What each correction of the model does to the flagship circuit at p = 0.1%."""
     rows = []
     one_basis = resources.predicted_logical_error_rate
     two_bases = resources.logical_failure_rate
-    for label, rate, tcount in (("One T per rotation, one basis", one_basis, T_PYZX),
-                                ("+ both logical bases", two_bases, T_PYZX),
-                                ("+ synthesized rotations", two_bases, T_SYNTH)):
+    layouts = resources.code_points
+    for label, rate, points, tcount, p in (
+            ("One T per rotation, one basis", one_basis, bare_points, T_PYZX, P_ION),
+            ("+ both logical bases", two_bases, bare_points, T_PYZX, P_ION),
+            ("+ synthesized rotations", two_bases, bare_points, T_SYNTH, P_ION),
+            ("+ waiting and routing", two_bases, layouts, T_SYNTH, P_ION),
+            ("+ error rate convention", two_bases, layouts, T_SYNTH,
+             resources.stim_error_rate(P_ION))):
         budget = 0.01 if tcount == T_PYZX else 0.008  # synthesis takes 0.002 of the 1%
         with mock.patch.object(resources, "logical_failure_rate", rate), \
-                mock.patch.object(partial_qec, "logical_failure_rate", rate):
+                mock.patch.object(resources, "code_points", points):
             rows.append({"label": label, "tcount": tcount, **{
-                noise: {"partial": cheapest_partial(tcount, P_ION, noise),
-                        "full": full(tcount, P_ION, noise, budget)}
+                noise: {"partial": cheapest_partial(tcount, p, noise),
+                        "full": full(tcount, p, noise, budget)}
                 for noise in ("toy", "si1000")}})
     return rows
 
@@ -92,7 +112,7 @@ def sweep() -> dict:
     ps = np.round(np.geomspace(3e-4, 4e-3, 260), 7)
     out = {"p": ps.tolist(), "partial": [], "full": []}
     for p in ps:
-        a, b = cheapest_partial(T_SYNTH, p, "si1000"), full(T_SYNTH, p, "si1000", 0.008)
+        a, b = cheapest_partial(T_SYNTH, stim(p), "si1000"), full(T_SYNTH, stim(p), "si1000", 0.008)
         out["partial"].append(a and a["qubits"])
         out["full"].append(b and b["qubits"])
     return out
@@ -118,6 +138,11 @@ def validation() -> dict:
     return points
 
 
+def large_distance() -> list:
+    with open(os.path.join(ROOT, "research", "qec", "validate_large_distance_results.json")) as f:
+        return json.load(f)["points"]
+
+
 def case_study(name):
     path = os.path.join(ROOT, "research", "case_studies", name + ".py")
     spec = importlib.util.spec_from_file_location(name, path)
@@ -130,7 +155,7 @@ def nighthawk() -> dict:
     study = case_study("ibm_nighthawk_2026_projection")
     ds = list(range(3, 90, 2))
     return {"d": ds, "curves": {
-        name: [(1 - f(d)) ** (N * T_SYNTH) for d in ds] for name, f in study.models().items()},
+        name: study.reliability_by_distance(f, T_SYNTH, ds) for name, f in study.models().items()},
         "projection": study.compute()["tcounts"][str(T_SYNTH)]}
 
 
@@ -140,17 +165,18 @@ def compute() -> dict:
         decisions = {f"{h}/{c}": r for (c, h), r in zip(jobs, pool.map(decide, jobs))}
     cultivation = case_study("google_cultivation_2026").compute()
     limits = {}
-    for name, fn in (("partial", lambda p: cheapest_partial(T_SYNTH, p, "si1000")),
-                     ("full", lambda p: full(T_SYNTH, p, "si1000", 0.008))):
+    for name, fn in (("partial", lambda p: cheapest_partial(T_SYNTH, stim(p), "si1000")),
+                     ("full", lambda p: full(T_SYNTH, stim(p), "si1000", 0.008))):
         limits[name] = {"any": largest_p(fn, 10 ** 9), "20000": largest_p(fn, 20_000)}
     budgets = [int(b) for b in np.unique(np.geomspace(1_000, 40_000, 300).astype(int))]
     stairs = []
     for b in budgets:
-        r = qregime.best_within_budget(N, T_SYNTH, P_ION, b, noise_model="toy")
+        r = qregime.best_within_budget(N, T_SYNTH, stim(P_ION), b, noise_model="toy")
         stairs.append(r["reliability"] if r["realizable"] else 0.0)
     return {"decisions": decisions, "corrections": corrections(), "sweep": sweep(),
             "largest_p": limits, "stairs": {"budget": budgets, "reliability": stairs},
-            "validation": validation(), "nighthawk": nighthawk(),
+            "validation": validation(), "large_distance": large_distance(),
+            "nighthawk": nighthawk(),
             "cultivation": {k: cultivation[k][str(T_SYNTH)] for k in
                             ("t_state", "cultivation_instead_of_distillation")},
             "fits": {m: {k: resources._load_fit(m)[k] for k in ("A", "p_th", "p_th_stderr")}
@@ -160,7 +186,14 @@ def compute() -> dict:
 # --- output -----------------------------------------------------------------
 
 def num(x):
+    if x is None:
+        return "none"
     return f"{x:,.0f}".replace(",", "{,}")
+
+
+def power(x):
+    mantissa, exponent = f"{x:.0e}".split("e")
+    return f"{x:.2f}" if x >= 0.01 else f"{mantissa}\\times10^{{{int(exponent)}}}"
 
 
 def regime_cell(row):
@@ -176,7 +209,7 @@ def write_tables(res):
         lines.append(f"\\multicolumn{{8}}{{@{{}}l}}{{\\emph{{{p}}}}} \\\\")
         for c, label in CIRCUITS.items():
             rows = res["decisions"][f"{device}/{c}"]
-            r = rows["10000"]
+            r = rows["100000"]
             cells = [regime_cell(rows[str(b)]) for b in BUDGETS]
             ft = num(r["ftqc_qubits"]) if r["ftqc_qubits"] else "none"
             lines.append(f"{label} & {r['n']} & {num(r['t_synth'])} & "
@@ -195,7 +228,7 @@ def write_tables(res):
 
 
 def write_numbers(res):
-    flag = res["decisions"]["trapped_ion_quantinuum_h2/shor_like_sequential"]["10000"]
+    flag = res["decisions"]["trapped_ion_quantinuum_h2/shor_like_sequential"]["100000"]
     one = [q["ratio"] for q in res["validation"] if q["blocks"] == 1]
     many = [q["ratio"] for q in res["validation"] if q["blocks"] > 1]
     cult = res["cultivation"]["cultivation_instead_of_distillation"]
@@ -203,6 +236,8 @@ def write_numbers(res):
     best = {k: proj[k]["best_within_budget"][1_000_000]["reliability"] for k in proj}
     last = res["corrections"][-1]
     first = res["corrections"][0]
+    far = res["large_distance"]
+    solid = [q["ratio"] for q in far if q["fails"] >= 20]
     macros = {
         "FlagPartialQubits": num(flag["partial_qec"]["cost_qubits"]),
         "FlagPartialD": flag["partial_qec"]["code_distance"],
@@ -225,8 +260,12 @@ def write_numbers(res):
         "ValMin": f"{min(one):.2f}", "ValMax": f"{max(one):.2f}", "ValCount": len(one),
         "ValWithin": sum(0.75 <= r <= 1.35 for r in one),
         "LongMin": f"{min(many):.2f}", "LongMax": f"{max(many):.2f}", "LongCount": len(many),
-        "NightBest": f"{best['measured_ml']:.2f}",
-        "NightLow": f"{best['measured_ml_low']:.3f}", "NightHigh": f"{best['measured_ml_high']:.2f}",
+        "NightBest": power(best["measured_ml"]), "NightHigh": f"{100 * best['measured_ml_high']:.1f}\\%",
+        "NightModelBest": f"{best['qregime_si1000']:.2f}",
+        "OldModelRel": power(max(r["reliability"] for r in resources.code_points(
+            N, T_SYNTH, P_ION, resources._load_fit("toy"), 11) if r["d"] == 11)),
+        "FarCount": len(far), "FarSolid": len(solid),
+        "FarMin": f"{min(solid):.2f}", "FarMax": f"{max(solid):.2f}",
         "NightNeedD": proj["measured_ml"]["distance_needed"],
         "NightNeedQubits": num(proj["measured_ml"]["data_qubits_at_distance_needed"]),
         "NightDefaultQubits": num(proj["qregime_si1000"]["ftqc"]["physicalQubits"]),
@@ -285,14 +324,14 @@ def draw(res):
     b.axhline(TARGET, color=MUTED, lw=0.8, ls=(0, (4, 3)))
     b.text(39.5, TARGET + 0.02, "50% target", ha="right", fontsize=7, color=MUTED)
     last = res["corrections"][-1]["toy"]
-    for point, label, dy in ((last["partial"], "partial QEC", -0.13), (last["full"], "full", -0.13)):
+    for point, label, dy in ((last["partial"], "partial QEC", -0.24), (last["full"], "full", -0.13)):
         rel = next(r for q, r in zip(st["budget"], st["reliability"]) if q >= point["qubits"])
         b.plot(point["qubits"] / 1000, rel, "o", ms=5, color=BLUE, mec="white", mew=1)
         b.text(point["qubits"] / 1000 + 0.8, rel + dy, f"{label}\n{point['qubits']:,}",
                fontsize=7, va="center")
     b.set(xlim=(0, 40), ylim=(0, 1.04), xlabel="Qubit budget (thousands)",
           ylabel="Best reachable reliability")
-    b.set_title("(b) Trapped-ion noise, $p=0.10\\%$", loc="left", fontsize=8)
+    b.set_title("(b) Trapped-ion noise, error 0.10%", loc="left", fontsize=8)
     save(fig, "fig_cost.pdf")
 
     # Validation: simulated over modelled logical error.
@@ -321,7 +360,7 @@ def draw(res):
     ax.plot(n["d"], c["qregime_si1000"], color=ORANGE, lw=1.6, label="SI1000 fit")
     ax.plot(n["d"], c["deltakit_median"], color=AQUA, lw=1.6, label="Median calibration")
     ax.axvline(D_MAX, color=MUTED, lw=0.8, ls=(0, (4, 3)))
-    ax.text(D_MAX - 3, 0.9, "largest $d$\nsearched", fontsize=7, color=MUTED, ha="right", va="center")
+    ax.text(D_MAX + 1, 0.93, "largest $d$\nsearched", fontsize=7, color=MUTED, ha="left", va="center")
     ax.set(xlim=(3, 89), ylim=(0, 1.04), xlabel="Code distance", ylabel="Success, logical errors only")
     ax.legend(loc="lower center", bbox_to_anchor=(0.46, 1.0), fontsize=6.5, ncol=2,
               columnspacing=1, handlelength=1.4)
@@ -330,11 +369,11 @@ def draw(res):
 
 def main():
     res = compute()
+    with open(os.path.join(HERE, "results.json"), "w") as f:
+        json.dump(res, f, indent=1, default=float)
     macros = write_numbers(res)
     write_tables(res)
     draw(res)
-    with open(os.path.join(HERE, "results.json"), "w") as f:
-        json.dump(res, f, indent=1, default=float)
     print("\n".join(f"{k} = {v}" for k, v in macros.items()))
 
 
