@@ -14311,6 +14311,8896 @@
      }
     }
    }
+  },
+  "google_sycamore": {
+   "p": 0.00605,
+   "summary": {
+    "10000": {
+     "decisions": {
+      "fit": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "one_pct": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "measured": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "low": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "high": {
+       "QEM": 29,
+       "GAP": 46
+      }
+     },
+     "changes_to_measured": {
+      "fit": {},
+      "one_pct": {},
+      "measured": {},
+      "low": {},
+      "high": {}
+     },
+     "families_changed_from_fit": 0
+    },
+    "100000": {
+     "decisions": {
+      "fit": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "one_pct": {
+       "QEM": 29,
+       "PARTIAL_QEC": 4,
+       "GAP": 42
+      },
+      "measured": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "low": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "high": {
+       "QEM": 29,
+       "GAP": 46
+      }
+     },
+     "changes_to_measured": {
+      "fit": {},
+      "one_pct": {
+       "PARTIAL_QEC -> GAP": 4
+      },
+      "measured": {},
+      "low": {},
+      "high": {}
+     },
+     "families_changed_from_fit": 0
+    },
+    "1000000": {
+     "decisions": {
+      "fit": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "one_pct": {
+       "QEM": 29,
+       "PARTIAL_QEC": 19,
+       "GAP": 27
+      },
+      "measured": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "low": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "high": {
+       "QEM": 29,
+       "GAP": 46
+      }
+     },
+     "changes_to_measured": {
+      "fit": {},
+      "one_pct": {
+       "PARTIAL_QEC -> GAP": 19
+      },
+      "measured": {},
+      "low": {},
+      "high": {}
+     },
+     "families_changed_from_fit": 0
+    },
+    "partial_cost_over_measured": {}
+   },
+   "rows": {
+    "small/adder_n10": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 27,
+        "qubits": 42282
+       },
+       "full": {
+        "d": 43,
+        "qubits": 107242
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/adder_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 17,
+        "qubits": 11560
+       },
+       "full": {
+        "d": 35,
+        "qubits": 49000
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/basis_change_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 37,
+        "qubits": 52022
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/basis_trotter_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 96040
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "small/bell_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 17,
+        "qubits": 11560
+       },
+       "full": {
+        "d": 35,
+        "qubits": 49000
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/dnn_n2": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 43,
+        "qubits": 62866
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/dnn_n8": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 135252
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "small/fredkin_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 17,
+        "qubits": 10982
+       },
+       "full": {
+        "d": 35,
+        "qubits": 46550
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/hhl_n7": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 130050
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "small/ising_n10": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 139258
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/linearsolver_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 27,
+        "qubits": 27702
+       },
+       "full": {
+        "d": 45,
+        "qubits": 76950
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qaoa_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 31,
+        "qubits": 36518
+       },
+       "full": {
+        "d": 49,
+        "qubits": 91238
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qaoa_n6": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 93150
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qec_en_n5": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 11,
+        "qubits": 5324
+       },
+       "full": {
+        "d": 29,
+        "qubits": 37004
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qft_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 43560
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qpe_n9": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 39,
+        "qubits": 85176
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/quantumwalks_n2": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 35,
+        "qubits": 41650
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/sat_n7": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 27,
+        "qubits": 36450
+       },
+       "full": {
+        "d": 45,
+        "qubits": 101250
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/simon_n6": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 21,
+        "qubits": 20286
+       },
+       "full": {
+        "d": 37,
+        "qubits": 62974
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/teleportation_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 11,
+        "qubits": 4598
+       },
+       "full": {
+        "d": 27,
+        "qubits": 30618
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/toffoli_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 17,
+        "qubits": 10982
+       },
+       "full": {
+        "d": 35,
+        "qubits": 46550
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/variational_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 43560
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/vqe_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 39,
+        "qubits": 60840
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/wstate_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 25,
+        "qubits": 23750
+       },
+       "full": {
+        "d": 41,
+        "qubits": 63878
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/bigadder_n18": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 31,
+        "qubits": 78802
+       },
+       "full": {
+        "d": 49,
+        "qubits": 196882
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/dnn_n16": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/factor247_n15": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/gcm_n13": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 176868
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/ising_n26": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 234154
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/knn_n25": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 41,
+        "qubits": 174824
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/multiplier_n15": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 80586
+       },
+       "full": {
+        "d": 51,
+        "qubits": 192474
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/multiply_n13": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 27,
+        "qubits": 49572
+       },
+       "full": {
+        "d": 43,
+        "qubits": 125732
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/qf21_n15": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 163466
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/qft_n18": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/qram_n20": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 95832
+       },
+       "full": {
+        "d": 49,
+        "qubits": 211288
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/swap_test_n25": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 41,
+        "qubits": 174824
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/wstate_n27": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 222750
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/QV_n100": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/QV_n32": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/adder_n118": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 773550
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/adder_n28": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 121968
+       },
+       "full": {
+        "d": 51,
+        "qubits": 291312
+       }
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/adder_n433": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/adder_n64": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 39,
+        "qubits": 334620
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/dnn_n33": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 332928
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/dnn_n51": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/ising_n34": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 312130
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/ising_n42": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 400554
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/ising_n420": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/ising_n66": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/ising_n98": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/knn_n129": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/knn_n31": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 43,
+        "qubits": 225578
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/knn_n341": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/knn_n41": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 307800
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/knn_n67": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 552230
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/multiplier_n350": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/multiplier_n400": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/multiplier_n45": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 362276
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/multiplier_n75": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qft_n160": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qft_n29": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qft_n320": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qft_n63": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qugan_n111": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qugan_n39": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 379746
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qugan_n395": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qugan_n71": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/swap_test_n115": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/swap_test_n361": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/swap_test_n41": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 307800
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/swap_test_n83": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 723078
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/wstate_n118": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/wstate_n36": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 300424
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/wstate_n380": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/wstate_n76": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    }
+   }
+  },
+  "harvard_atoms": {
+   "p": 0.00625,
+   "summary": {
+    "10000": {
+     "decisions": {
+      "fit": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "one_pct": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "measured": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "low": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "high": {
+       "QEM": 29,
+       "GAP": 46
+      }
+     },
+     "changes_to_measured": {
+      "fit": {},
+      "one_pct": {},
+      "measured": {},
+      "low": {},
+      "high": {}
+     },
+     "families_changed_from_fit": 0
+    },
+    "100000": {
+     "decisions": {
+      "fit": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "one_pct": {
+       "QEM": 29,
+       "GAP": 45,
+       "PARTIAL_QEC": 1
+      },
+      "measured": {
+       "QEM": 29,
+       "PARTIAL_QEC": 3,
+       "GAP": 43
+      },
+      "low": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "high": {
+       "QEM": 29,
+       "PARTIAL_QEC": 6,
+       "GAP": 40
+      }
+     },
+     "changes_to_measured": {
+      "fit": {
+       "GAP -> PARTIAL_QEC": 3
+      },
+      "one_pct": {
+       "GAP -> PARTIAL_QEC": 2
+      },
+      "measured": {},
+      "low": {
+       "GAP -> PARTIAL_QEC": 3
+      },
+      "high": {
+       "PARTIAL_QEC -> GAP": 3
+      }
+     },
+     "families_changed_from_fit": 3
+    },
+    "1000000": {
+     "decisions": {
+      "fit": {
+       "QEM": 29,
+       "GAP": 46
+      },
+      "one_pct": {
+       "QEM": 29,
+       "GAP": 35,
+       "PARTIAL_QEC": 11
+      },
+      "measured": {
+       "QEM": 29,
+       "PARTIAL_QEC": 29,
+       "GAP": 17
+      },
+      "low": {
+       "QEM": 29,
+       "GAP": 37,
+       "PARTIAL_QEC": 9
+      },
+      "high": {
+       "QEM": 29,
+       "PARTIAL_QEC": 32,
+       "GAP": 14
+      }
+     },
+     "changes_to_measured": {
+      "fit": {
+       "GAP -> PARTIAL_QEC": 29
+      },
+      "one_pct": {
+       "GAP -> PARTIAL_QEC": 18
+      },
+      "measured": {},
+      "low": {
+       "GAP -> PARTIAL_QEC": 20
+      },
+      "high": {
+       "PARTIAL_QEC -> GAP": 3
+      }
+     },
+     "families_changed_from_fit": 15
+    },
+    "partial_cost_over_measured": {
+     "one_pct": {
+      "median": 1.1110299488677866,
+      "min": 0.38227771927185195,
+      "max": 1.314098750743605,
+      "circuits": 37
+     }
+    }
+   },
+   "rows": {
+    "small/adder_n10": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 29,
+        "qubits": 48778
+       },
+       "full": {
+        "d": 47,
+        "qubits": 128122
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 31,
+        "qubits": 55738
+       },
+       "full": {
+        "d": 43,
+        "qubits": 107242
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 35,
+        "qubits": 71050
+       },
+       "full": {
+        "d": 51,
+        "qubits": 150858
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 27,
+        "qubits": 42282
+       },
+       "full": {
+        "d": 37,
+        "qubits": 79402
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/adder_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 19,
+        "qubits": 14440
+       },
+       "full": {
+        "d": 37,
+        "qubits": 54760
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 23,
+        "qubits": 21160
+       },
+       "full": {
+        "d": 37,
+        "qubits": 54760
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 27,
+        "qubits": 29160
+       },
+       "full": {
+        "d": 43,
+        "qubits": 73960
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 21,
+        "qubits": 17640
+       },
+       "full": {
+        "d": 31,
+        "qubits": 38440
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/basis_change_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 39,
+        "qubits": 57798
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 37,
+        "qubits": 52022
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 45,
+        "qubits": 76950
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 33,
+        "qubits": 41382
+       },
+       "full": {
+        "d": 51,
+        "qubits": 957168
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/basis_trotter_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 88360
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 67240
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "small/bell_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 19,
+        "qubits": 14440
+       },
+       "full": {
+        "d": 37,
+        "qubits": 54760
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 23,
+        "qubits": 21160
+       },
+       "full": {
+        "d": 35,
+        "qubits": 49000
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 27,
+        "qubits": 29160
+       },
+       "full": {
+        "d": 43,
+        "qubits": 73960
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 21,
+        "qubits": 17640
+       },
+       "full": {
+        "d": 31,
+        "qubits": 38440
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/dnn_n2": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 68850
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 41,
+        "qubits": 57154
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 49,
+        "qubits": 81634
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 37,
+        "qubits": 46546
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/dnn_n8": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 114868
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 87412
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "small/fredkin_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 19,
+        "qubits": 13718
+       },
+       "full": {
+        "d": 37,
+        "qubits": 52022
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 23,
+        "qubits": 20102
+       },
+       "full": {
+        "d": 35,
+        "qubits": 46550
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 27,
+        "qubits": 27702
+       },
+       "full": {
+        "d": 43,
+        "qubits": 70262
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 21,
+        "qubits": 16758
+       },
+       "full": {
+        "d": 31,
+        "qubits": 36518
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/hhl_n7": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 110450
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 92450
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "small/ising_n10": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 128122
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 97498
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/linearsolver_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 29,
+        "qubits": 31958
+       },
+       "full": {
+        "d": 47,
+        "qubits": 83942
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 29,
+        "qubits": 31958
+       },
+       "full": {
+        "d": 43,
+        "qubits": 70262
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 35,
+        "qubits": 46550
+       },
+       "full": {
+        "d": 51,
+        "qubits": 98838
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 27,
+        "qubits": 27702
+       },
+       "full": {
+        "d": 37,
+        "qubits": 52022
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qaoa_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 41382
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 33,
+        "qubits": 41382
+       },
+       "full": {
+        "d": 47,
+        "qubits": 83942
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 39,
+        "qubits": 57798
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 29,
+        "qubits": 31958
+       },
+       "full": {
+        "d": 41,
+        "qubits": 63878
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qaoa_n6": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 110446
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 43,
+        "qubits": 85054
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 51,
+        "qubits": 119646
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 69966
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qec_en_n5": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 11,
+        "qubits": 7018
+       },
+       "full": {
+        "d": 31,
+        "qubits": 42284
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 19,
+        "qubits": 15884
+       },
+       "full": {
+        "d": 31,
+        "qubits": 42284
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 23,
+        "qubits": 23276
+       },
+       "full": {
+        "d": 37,
+        "qubits": 60236
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 17,
+        "qubits": 12716
+       },
+       "full": {
+        "d": 27,
+        "qubits": 36450
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qft_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 35,
+        "qubits": 49000
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 35,
+        "qubits": 49000
+       },
+       "full": {
+        "d": 49,
+        "qubits": 96040
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 41,
+        "qubits": 67240
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 31,
+        "qubits": 38440
+       },
+       "full": {
+        "d": 43,
+        "qubits": 73960
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/qpe_n9": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 43,
+        "qubits": 103544
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 39,
+        "qubits": 85176
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 47,
+        "qubits": 123704
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 35,
+        "qubits": 68600
+       },
+       "full": {
+        "d": 51,
+        "qubits": 1003986
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/quantumwalks_n2": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 37,
+        "qubits": 46546
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 35,
+        "qubits": 41650
+       },
+       "full": {
+        "d": 51,
+        "qubits": 88434
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 43,
+        "qubits": 62866
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 31,
+        "qubits": 32674
+       },
+       "full": {
+        "d": 45,
+        "qubits": 68850
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/sat_n7": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 29,
+        "qubits": 42050
+       },
+       "full": {
+        "d": 47,
+        "qubits": 110450
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 31,
+        "qubits": 48050
+       },
+       "full": {
+        "d": 43,
+        "qubits": 92450
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 37,
+        "qubits": 68450
+       },
+       "full": {
+        "d": 51,
+        "qubits": 130050
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 27,
+        "qubits": 36450
+       },
+       "full": {
+        "d": 37,
+        "qubits": 68450
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/simon_n6": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 23,
+        "qubits": 24334
+       },
+       "full": {
+        "d": 41,
+        "qubits": 77326
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 25,
+        "qubits": 28750
+       },
+       "full": {
+        "d": 37,
+        "qubits": 62974
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 31,
+        "qubits": 44206
+       },
+       "full": {
+        "d": 45,
+        "qubits": 93150
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 23,
+        "qubits": 24334
+       },
+       "full": {
+        "d": 33,
+        "qubits": 50094
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/teleportation_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 11,
+        "qubits": 5082
+       },
+       "full": {
+        "d": 29,
+        "qubits": 35322
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 17,
+        "qubits": 13294
+       },
+       "full": {
+        "d": 31,
+        "qubits": 36518
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 21,
+        "qubits": 16758
+       },
+       "full": {
+        "d": 37,
+        "qubits": 52022
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 17,
+        "qubits": 10982
+       },
+       "full": {
+        "d": 27,
+        "qubits": 27702
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/toffoli_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 19,
+        "qubits": 13718
+       },
+       "full": {
+        "d": 37,
+        "qubits": 52022
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 23,
+        "qubits": 20102
+       },
+       "full": {
+        "d": 35,
+        "qubits": 46550
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 27,
+        "qubits": 27702
+       },
+       "full": {
+        "d": 43,
+        "qubits": 70262
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 21,
+        "qubits": 16758
+       },
+       "full": {
+        "d": 31,
+        "qubits": 36518
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/variational_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 35,
+        "qubits": 49000
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 35,
+        "qubits": 49000
+       },
+       "full": {
+        "d": 49,
+        "qubits": 96040
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 41,
+        "qubits": 67240
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 31,
+        "qubits": 38440
+       },
+       "full": {
+        "d": 43,
+        "qubits": 73960
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/vqe_n4": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 41,
+        "qubits": 67240
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 39,
+        "qubits": 60840
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 47,
+        "qubits": 88360
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 35,
+        "qubits": 49000
+       },
+       "full": {
+        "d": 51,
+        "qubits": 962370
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "small/wstate_n3": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 25,
+        "qubits": 23750
+       },
+       "full": {
+        "d": 45,
+        "qubits": 76950
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 29,
+        "qubits": 31958
+       },
+       "full": {
+        "d": 41,
+        "qubits": 63878
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 33,
+        "qubits": 41382
+       },
+       "full": {
+        "d": 49,
+        "qubits": 91238
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 25,
+        "qubits": 23750
+       },
+       "full": {
+        "d": 37,
+        "qubits": 52022
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/bigadder_n18": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 33,
+        "qubits": 89298
+       },
+       "full": {
+        "d": 51,
+        "qubits": 213282
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 33,
+        "qubits": 89298
+       },
+       "full": {
+        "d": 45,
+        "qubits": 166050
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 39,
+        "qubits": 124722
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 29,
+        "qubits": 68962
+       },
+       "full": {
+        "d": 41,
+        "qubits": 137842
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/dnn_n16": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 51,
+        "qubits": 197676
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 45,
+        "qubits": 153900
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/factor247_n15": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "medium/gcm_n13": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 150212
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 114308
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/ising_n26": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 275706
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 45,
+        "qubits": 214650
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 161226
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/knn_n25": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 210600
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 41,
+        "qubits": 174824
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 49,
+        "qubits": 249704
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 35,
+        "qubits": 127400
+       },
+       "full": {
+        "d": 51,
+        "qubits": 1128834
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/multiplier_n15": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 37,
+        "qubits": 101306
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 35,
+        "qubits": 90650
+       },
+       "full": {
+        "d": 47,
+        "qubits": 163466
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 41,
+        "qubits": 124394
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 31,
+        "qubits": 71114
+       },
+       "full": {
+        "d": 43,
+        "qubits": 136826
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/multiply_n13": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 29,
+        "qubits": 57188
+       },
+       "full": {
+        "d": 47,
+        "qubits": 150212
+       }
+      },
+      "measured": {
+       "partial": {
+        "d": 29,
+        "qubits": 57188
+       },
+       "full": {
+        "d": 43,
+        "qubits": 125732
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 35,
+        "qubits": 83300
+       },
+       "full": {
+        "d": 51,
+        "qubits": 176868
+       }
+      },
+      "high": {
+       "partial": {
+        "d": 27,
+        "qubits": 49572
+       },
+       "full": {
+        "d": 37,
+        "qubits": 93092
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/qf21_n15": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 177674
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 45,
+        "qubits": 149850
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 112554
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/qft_n18": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 49,
+        "qubits": 196882
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 151618
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/qram_n20": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 35,
+        "qubits": 107800
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 35,
+        "qubits": 107800
+       },
+       "full": {
+        "d": 47,
+        "qubits": 194392
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 41,
+        "qubits": 147928
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 31,
+        "qubits": 84568
+       },
+       "full": {
+        "d": 41,
+        "qubits": 147928
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "PARTIAL_QEC",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "medium/swap_test_n25": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 45,
+        "qubits": 210600
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 41,
+        "qubits": 174824
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 49,
+        "qubits": 249704
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 35,
+        "qubits": 127400
+       },
+       "full": {
+        "d": 51,
+        "qubits": 1128834
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "medium/wstate_n27": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 242990
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 43,
+        "qubits": 203390
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 51,
+        "qubits": 286110
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 37,
+        "qubits": 150590
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/QV_n100": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/QV_n32": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/adder_n118": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 843838
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 43,
+        "qubits": 706318
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 51,
+        "qubits": 993582
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 37,
+        "qubits": 522958
+       },
+       "full": {
+        "d": 51,
+        "qubits": 993582
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/adder_n28": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 37,
+        "qubits": 153328
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 35,
+        "qubits": 137200
+       },
+       "full": {
+        "d": 47,
+        "qubits": 247408
+       }
+      },
+      "low": {
+       "partial": {
+        "d": 41,
+        "qubits": 188272
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 31,
+        "qubits": 107632
+       },
+       "full": {
+        "d": 41,
+        "qubits": 188272
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/adder_n433": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 51,
+        "qubits": 3454128
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 45,
+        "qubits": 2689200
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/adder_n64": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 43,
+        "qubits": 406780
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 39,
+        "qubits": 334620
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 47,
+        "qubits": 485980
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 35,
+        "qubits": 269500
+       },
+       "full": {
+        "d": 47,
+        "qubits": 485980
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/dnn_n33": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 282752
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 215168
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/dnn_n51": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 49,
+        "qubits": 436982
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 336518
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/ising_n34": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 287170
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 218530
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/ising_n42": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 340186
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 258874
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/ising_n420": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/ising_n66": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 51,
+        "qubits": 587826
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 45,
+        "qubits": 457650
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/ising_n98": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 47,
+        "qubits": 711298
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/knn_n129": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 49,
+        "qubits": 998816
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 769184
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/knn_n31": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 47,
+        "qubits": 269498
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 41,
+        "qubits": 205082
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 49,
+        "qubits": 292922
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 37,
+        "qubits": 167018
+       },
+       "full": {
+        "d": 51,
+        "qubits": 1175652
+       }
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/knn_n341": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 49,
+        "qubits": 2525852
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/knn_n41": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 364952
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 43,
+        "qubits": 281048
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 51,
+        "qubits": 395352
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 231192
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/knn_n67": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 508070
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 386630
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/multiplier_n350": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/multiplier_n400": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/multiplier_n45": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 393764
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 45,
+        "qubits": 332100
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 249444
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/multiplier_n75": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 49,
+        "qubits": 609854
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 469646
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/qft_n160": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qft_n29": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 49,
+        "qubits": 278516
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/qft_n320": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qft_n63": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qugan_n111": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 47,
+        "qubits": 799658
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/qugan_n39": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 322514
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 245426
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/qugan_n395": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": null,
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/qugan_n71": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 51,
+        "qubits": 629442
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 45,
+        "qubits": 490050
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/swap_test_n115": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 49,
+        "qubits": 897974
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 691526
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/swap_test_n361": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 49,
+        "qubits": 2669912
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/swap_test_n41": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 49,
+        "qubits": 364952
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 43,
+        "qubits": 281048
+       },
+       "full": null
+      },
+      "low": {
+       "partial": {
+        "d": 51,
+        "qubits": 395352
+       },
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 231192
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/swap_test_n83": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 47,
+        "qubits": 614102
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 41,
+        "qubits": 467318
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/wstate_n118": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 51,
+        "qubits": 993582
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 45,
+        "qubits": 773550
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    },
+    "large/wstate_n36": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": {
+        "d": 51,
+        "qubits": 353736
+       },
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 45,
+        "qubits": 275400
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 39,
+        "qubits": 206856
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "one_pct": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "measured": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "low": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ],
+      "high": [
+       "QEM",
+       "QEM",
+       "QEM"
+      ]
+     }
+    },
+    "large/wstate_n380": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": null,
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 51,
+        "qubits": 3896298
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ]
+     }
+    },
+    "large/wstate_n76": {
+     "costs": {
+      "fit": {
+       "partial": null,
+       "full": null
+      },
+      "one_pct": {
+       "partial": null,
+       "full": null
+      },
+      "measured": {
+       "partial": {
+        "d": 49,
+        "qubits": 614656
+       },
+       "full": null
+      },
+      "low": {
+       "partial": null,
+       "full": null
+      },
+      "high": {
+       "partial": {
+        "d": 43,
+        "qubits": 473344
+       },
+       "full": null
+      }
+     },
+     "decisions": {
+      "fit": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "one_pct": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "measured": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ],
+      "low": [
+       "GAP",
+       "GAP",
+       "GAP"
+      ],
+      "high": [
+       "GAP",
+       "GAP",
+       "PARTIAL_QEC"
+      ]
+     }
+    }
+   }
   }
  }
 }

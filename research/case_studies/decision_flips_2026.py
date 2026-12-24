@@ -1,7 +1,7 @@
 """How often does a measured error suppression change the decision?
 
 Every QASMBench circuit with T gates that qregime can read (benchmark_counts.json)
-is decided on three processors and three qubit budgets, changing only the model
+is decided on five processors and three qubit budgets, changing only the model
 of the logical error:
 
   fit        qregime's SI1000 fit at the chip's two-qubit error (the default)
@@ -44,6 +44,8 @@ CHIPS = {
                       (math.sqrt(1.57 * 1.71), math.sqrt(1.81 * 2.00)),
                       (5.26e-3 + 5.23e-3) / 2, 3),
     "ustc_zuchongzhi": (1.25 * 5.43e-3, 1.40, (1.28, 1.52), 7.83e-3, 7),
+    "google_sycamore": (6.05e-3, 3.028 / 2.914, (1.02, 1.06), 2.914e-2, 5),
+    "harvard_atoms": (1.25 * 5e-3, 2.14, (1.88, 2.40), 6.2e-3, 5),
 }
 
 

@@ -17,6 +17,7 @@ the numbers the papers state; each input below says where it comes from.
 | [`google_cultivation_2026.py`](google_cultivation_2026.py) | `google_cultivation_2026_results.json` (qregime + Deltakit, under 1 min) |
 | [`published_lambda_2026.py`](published_lambda_2026.py) | `published_lambda_2026_results.json` (five processors, about 15 s; see [`PUBLISHED_LAMBDA.md`](PUBLISHED_LAMBDA.md)) |
 | [`benchmark_counts.py`](benchmark_counts.py), [`decision_flips_2026.py`](decision_flips_2026.py) | `benchmark_counts.json`, `decision_flips_2026_results.json` (75 QASMBench circuits; see [`DECISION_FLIPS.md`](DECISION_FLIPS.md)) |
+| [`decoder_effect_2026.py`](decoder_effect_2026.py) | `decoder_effect_2026_results.json` (Sycamore and Harvard raw data, not included; seconds) |
 | [`calibrated_qec.py`](calibrated_qec.py) | `calibrated_qec_results.json` (Deltakit + Stim + PyMatching on qregime calibrations, about 14 min) |
 | [`synthesis_tcount_2026.py`](synthesis_tcount_2026.py) | `synthesis_tcount_2026_results.json` (pyzx vs synthesis-aware T-count on the example circuits, about 3 min) |
 | [`vendor_synthesis_2026.py`](vendor_synthesis_2026.py) | `vendor_synthesis_2026_results.json` (Haiqu `clifford_t_synthesis`; needs `HAIQU_API_KEY`, not yet run) |
