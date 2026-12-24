@@ -3,11 +3,11 @@
 **QEM, QEC or FTQC? A validated, open decision layer for quantum circuits.**
 
 [![CI](https://github.com/MaldoAlberto/qregime/actions/workflows/ci.yml/badge.svg)](https://github.com/MaldoAlberto/qregime/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](paper/v2/qregime_v2.pdf)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/MaldoAlberto/qregime/blob/main/LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://github.com/MaldoAlberto/qregime/blob/main/pyproject.toml)
+[![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf)
 
-*[Leer en español](README.es.md)*
+*[Leer en español](https://github.com/MaldoAlberto/qregime/blob/main/README.es.md)*
 
 Before you run a quantum circuit, someone has to decide how errors will be
 handled: **mitigate** them on raw physical qubits (QEM), **correct** them with a
@@ -60,7 +60,7 @@ Regime comparison:
 surface-code distance helps this circuit. How much better
 would the hardware have to be? Sweeping the error rate answers that:
 
-![Physical qubits needed vs. two-qubit error rate](docs/error_rate_sweep.png)
+![Physical qubits needed vs. two-qubit error rate](https://raw.githubusercontent.com/MaldoAlberto/qregime/main/docs/error_rate_sweep.png)
 
 Partial QEC starts to work below ~0.18%, full fault tolerance below ~0.14%, and
 they get affordable (under 20,000 qubits) only below ~0.05% and ~0.03%.
@@ -68,7 +68,7 @@ they get affordable (under 20,000 qubits) only below ~0.05% and ~0.03%.
 On trapped-ion hardware at 0.1% the same circuit is within reach, and sweeping
 the qubit budget shows what each extra qubit buys:
 
-![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
+![Best reachable reliability vs. physical-qubit budget](https://raw.githubusercontent.com/MaldoAlberto/qregime/main/docs/budget_staircase.png)
 
 Partial error correction reaches 58% reliability at 17,100 physical qubits (d=15),
 51% of the cost of full fault tolerance (33,516 at d=21). Both include the routing
@@ -85,7 +85,7 @@ first paper's figures predate this correction and use 3,930; they also count log
 errors in one basis only, about half the rate used here (checked with Stim in
 `research/qec/validate_partial_qec.py`). On 99.99%-fidelity
 hardware the same circuit needs no error correction at all (see the
-[tutorial](tutorial/qregime_tutorial_v2.ipynb)).
+[tutorial](https://github.com/MaldoAlberto/qregime/blob/main/tutorial/qregime_tutorial_v2.ipynb)).
 
 ## Quickstart
 
@@ -131,7 +131,7 @@ either to set it. Magic-state distillation errors are charged to the error
 budget, with a second distillation level when one is not enough. Layout,
 feed-forward, measurement time and ion transport are still excluded.
 
-Then work through **[the updated tutorial](tutorial/qregime_tutorial_v2.ipynb)**
+Then work through **[the updated tutorial](https://github.com/MaldoAlberto/qregime/blob/main/tutorial/qregime_tutorial_v2.ipynb)**
 for the full analysis with current synthesis estimates, or run
 `python examples/demo.py` for a one-screen comparison of six circuits.
 
@@ -166,8 +166,8 @@ rerun, not from a vendor service.
   arbitrary-angle corrections) cannot be ingested yet, by this tool or by the
   ZX-calculus prototype we tested.
 
-The current cost model, its validation and its limits are in **[the new paper](paper/v2/qregime_v2.pdf)**.
-The [first paper](paper/paper_en.pdf) covers the reduction experiments and every
+The current cost model, its validation and its limits are in **[the new paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf)**.
+The [first paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/paper_en.pdf) covers the reduction experiments and every
 correction up to September 2026. Its QEC costs predate the corrected model.
 
 ## Why this is open source
@@ -199,7 +199,7 @@ correction up to September 2026. Its QEC costs predate the corrected model.
 ## Contributing
 
 Contributions of any size are welcome, from a typo to a new hardware profile.
-Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
+Good places to start (details in [CONTRIBUTING.md](https://github.com/MaldoAlberto/qregime/blob/main/CONTRIBUTING.md)):
 
 - translate the recommendation `reason` strings and code comments (currently Spanish) to English;
 - add a hardware profile for a device you know, with its published source;
@@ -209,8 +209,8 @@ Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
 
 ## Citing
 
-If you use `qregime` or its results, please cite the [new paper](paper/v2/qregime_v2.pdf); GitHub's "Cite this
-repository" button uses [CITATION.cff](CITATION.cff).
+If you use `qregime` or its results, please cite the [new paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf); GitHub's "Cite this
+repository" button uses [CITATION.cff](https://github.com/MaldoAlberto/qregime/blob/main/CITATION.cff).
 
 ## Repository layout
 
@@ -226,4 +226,4 @@ docs/            figures and the dissemination kit
 
 ## License
 
-[Apache 2.0](LICENSE), the same license as Qiskit, PyZX and Stim.
+[Apache 2.0](https://github.com/MaldoAlberto/qregime/blob/main/LICENSE), the same license as Qiskit, PyZX and Stim.
