@@ -24,7 +24,6 @@ import math
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from unittest import mock
 
 import numpy as np
 
@@ -102,9 +101,8 @@ def shor_like_cost(name):
     measured search goes past the tool's limit of d = 51, up to 151."""
     x, targets = DEVICES[name], {"full": 0.008, "partial": -math.log(0.502)}
 
-    def cheapest(d_max):
-        points = list(resources.code_points(16, 66_313, x["p"],
-                                            resources._load_fit("si1000"), d_max))
+    def cheapest(fit, d_max):
+        points = list(resources.code_points(16, 66_313, x["p"], fit, d_max))
         out = {}
         for target, budget in targets.items():
             best = min((c for c in points if c["failure_bound"] <= budget),
@@ -112,14 +110,10 @@ def shor_like_cost(name):
             out[target] = best and {k: best[k] for k in ("d", "cost_qubits")}
         return out
 
-    def measured(d, *_):  # same error assumed in both bases, over d rounds
-        eps = MEASURED_AT_7[name] * x["lambda"] ** ((7 - d) / 2)
-        return 1 - (1 - min(eps, 0.5)) ** (2 * d)
-
-    result = {"si1000": cheapest(51) if x["p"] < resources._load_fit("si1000")["p_th"] else None}
-    with mock.patch.object(resources, "logical_failure_rate", measured):
-        result["measured"] = cheapest(151)
-    return result
+    fit = resources._load_fit("si1000")
+    memory = resources.MeasuredMemory(x["lambda"], MEASURED_AT_7[name], 7)
+    return {"si1000": cheapest(fit, 51) if x["p"] < fit["p_th"] else None,
+            "measured": cheapest(resources._load_fit(memory), 151)}
 
 
 def main():

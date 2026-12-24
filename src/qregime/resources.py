@@ -91,8 +91,52 @@ def _estimator_inputs(num_logical_qubits, tcount, p_phys, error_budget,
             None if rounds_per_tgate is None else int(rounds_per_tgate))
 
 
+NO_SUPPRESSION = "the measured error suppression is not above 1: larger codes do not help"
+
+
+@dataclass(frozen=True)
+class MeasuredMemory:
+    """Surface-code memory measured on a device, used instead of a fitted noise model.
+
+    ``suppression`` is Lambda, the factor by which the logical error per round
+    falls when the distance grows by two. ``logical_error_per_round`` is the
+    error of one basis measured at ``distance``. Other distances are
+    extrapolated with Lambda, and both bases are assumed to fail equally.
+    """
+    suppression: float
+    logical_error_per_round: float
+    distance: int
+
+    def __post_init__(self):
+        for name in ("suppression", "logical_error_per_round"):
+            object.__setattr__(self, name, _finite_real(name, getattr(self, name)))
+        if self.suppression <= 0.0:
+            raise ValueError("suppression must be positive")
+        if not 0.0 < self.logical_error_per_round < 0.5:
+            raise ValueError("logical_error_per_round must be in (0, 0.5)")
+        if isinstance(self.distance, bool) or not isinstance(self.distance, Integral) \
+                or self.distance < 2:
+            raise ValueError("distance must be an integer >= 2")
+
+    def failure_rate(self, d: int) -> float:
+        """Failure rate of a logical qubit over d rounds, in either basis."""
+        per_round = min(0.5, self.logical_error_per_round
+                        * self.suppression ** ((self.distance - d) / 2))
+        return -math.expm1(2 * d * math.log1p(-per_round))
+
+
+def error_over_threshold(p_phys: float, fit: dict) -> float:
+    """p / p_th. A measured memory gives it directly, as 1 / Lambda."""
+    if "measured" in fit:
+        return 1 / fit["measured"].suppression
+    return p_phys / fit["p_th"]
+
+
 @functools.cache
-def _load_fit(noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
+    """Error model for a name in ``NOISE_MODELS`` or a :class:`MeasuredMemory`."""
+    if isinstance(noise_model, MeasuredMemory):
+        return {"noise_model": "measured", "measured": noise_model}
     if noise_model not in NOISE_MODELS:
         raise ValueError(f"modelo de ruido desconocido {noise_model!r}; opciones: {NOISE_MODELS}")
     path = os.path.join(_DATA_DIR, f"threshold_fit_{noise_model}.json")
@@ -136,6 +180,8 @@ def logical_failure_rate(d: int, p_phys: float, fit: dict) -> float:
     (research/qec/validate_partial_qec.py). Adding both is a union bound: a
     logical Y counts twice.
     """
+    if "measured" in fit:
+        return fit["measured"].failure_rate(d)
     return min(1.0, 2 * predicted_logical_error_rate(d, p_phys, fit))
 
 
@@ -294,7 +340,10 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
          num_logical_qubits, tcount, p_phys, error_budget,
          two_qubit_gate_time_s, rounds_per_tgate)
     fit = _load_fit(noise_model)
-    if p_phys >= fit["p_th"]:
+    measured = "measured" in fit
+    if error_over_threshold(p_phys, fit) >= 1:
+        if measured:
+            return {"feasible": False, "fit_used": fit, "reason": NO_SUPPRESSION}
         return {"feasible": False, "fit_used": fit,
                 "reason": (f"p_fisico ({p_phys*100:.3f}%) esta en o por encima del "
                            f"umbral ajustado ({fit['p_th']*100:.3f}%) -- ningun codigo "
@@ -310,12 +359,16 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
                key=lambda r: (r["cost_qubits"], r["code_cycles"]), default=None)
     if best is None:
         return {"feasible": False, "fit_used": fit,
-                "reason": "no se alcanzo el objetivo de error logico ni con d=51"}
+                "reason": ("no code distance up to 51 meets the logical error budget "
+                           "with the measured error suppression") if measured else
+                          "no se alcanzo el objetivo de error logico ni con d=51"}
     d = best["d"]
     cycle_time_s = GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s
     rounds = math.ceil(best["code_cycles"] * d)
     assumptions = [
-        f"every tile can fail during the whole schedule (Litinski 2019, Eq. 11); logical error extrapolated from this project's own fit (chi2/dof={fit['chi2_per_dof']:.1f})",
+        f"every tile can fail during the whole schedule (Litinski 2019, Eq. 11); logical error extrapolated from "
+        + (f"a memory measured at d={fit['measured'].distance}" if measured else
+           f"this project's own fit (chi2/dof={fit['chi2_per_dof']:.1f})"),
         f"QEC cycle time = {GATE_STEPS_PER_QEC_CYCLE} steps x two_qubit_gate_time_s ({two_qubit_gate_time_s*1e9:.0f} ns by default if not supplied)",
         "decoder latency, defects and the connections between data block and factories are not modeled",
     ]
@@ -433,6 +486,8 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
         raise ValueError("n_sigma must be a finite non-negative number") from None
     if not math.isfinite(n_sigma) or n_sigma < 0:
         raise ValueError("n_sigma must be a finite non-negative number")
+    if isinstance(noise_model, MeasuredMemory):
+        raise ValueError("uncertainty_band needs a fitted noise model, not a measured memory")
     fit = _load_fit(noise_model)
     band = {}
     # p_th mas alto = umbral mas holgado = menor d = optimista (antes las

@@ -23,6 +23,7 @@ PRL 135, 260601, arXiv:2506.20661, arXiv:2610.23840.
   from d = 7, the Shor-like circuit needs d = 49 and 182,476 qubits for a 50%
   success, or d = 67 and 1,822,534 qubits for the 1% budget. The first is inside
   the tool's search limit: a GAP that the measurement turns into partial QEC.
+  `decide_regime(..., measured_memory=...)` now accepts the measurement.
 - **USTC:** 50% success needs d = 129 and 6.8 million qubits, so GAP stands for
   budgets up to one million.
 - A lower two-qubit error does not imply a larger Lambda: Nighthawk has the lowest

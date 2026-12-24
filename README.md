@@ -121,6 +121,22 @@ qregime.best_within_budget(16, 66_313, 0.001, 5_000, # best point under a hard b
 qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigated reliability
 ```
 
+If a surface-code memory was measured on your device, pass it. The two-qubit
+error alone does not predict error suppression well: on five published
+processors no single threshold fits
+([details](research/case_studies/PUBLISHED_LAMBDA.md)).
+
+```python
+memory = qregime.MeasuredMemory(suppression=2.14,               # Lambda, per distance step of 2
+                                logical_error_per_round=1.43e-3, distance=7)
+qregime.decide_regime("my_circuit.qasm", measured_memory=memory,
+                      physical_qubit_budget=1_000_000)
+```
+
+The result extrapolates the measured suppression to larger distances and
+assumes that both logical bases fail equally. It does not carry the
+uncertainty of the measurement: run it again at both ends of the interval.
+
 `qem.reliability_metric` identifies what the returned QEM fraction measures;
 for example, `output_distribution_quality` compares output distributions (1 =
 ideal, 0 = random bitstrings) and is not a task-specific success probability. FTQC runtime is a conservative serial

@@ -57,7 +57,7 @@ de aparentar mas certeza de la que hay.
 from numbers import Integral
 
 from .resources import (
-    code_points, _load_fit, DEFAULT_NOISE_MODEL,
+    code_points, error_over_threshold, _load_fit, DEFAULT_NOISE_MODEL, NO_SUPPRESSION,
     _finite_real, _validate_resource_counts,
 )
 
@@ -89,7 +89,9 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
         num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget,
         reliability_target)
     fit = _load_fit(noise_model)
-    if p_phys >= fit["p_th"]:
+    if error_over_threshold(p_phys, fit) >= 1:
+        if "measured" in fit:
+            return {"feasible": False, "reason": NO_SUPPRESSION}
         return {"feasible": False, "reason": f"p_fisico ({p_phys}) >= umbral ajustado "
                 f"({fit['p_th']:.4f}) -- ningun d ayuda, ni QEC parcial ni completo"}
 
@@ -155,7 +157,9 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
      physical_qubit_budget, _) = _validate_partial_qec_inputs(
         num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget)
     fit = _load_fit(noise_model)
-    if p_phys >= fit["p_th"]:
+    if error_over_threshold(p_phys, fit) >= 1:
+        if "measured" in fit:
+            return {"realizable": False, "reason": NO_SUPPRESSION}
         return {"realizable": False, "reason": f"p_fisico >= umbral ajustado ({fit['p_th']:.4f})"}
 
     # Highest reliability among the affordable points; the cheapest on a tie.
