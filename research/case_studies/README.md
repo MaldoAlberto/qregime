@@ -15,6 +15,7 @@ the numbers the papers state; each input below says where it comes from.
 | [`ibm_nighthawk_2026.py`](ibm_nighthawk_2026.py) | `ibm_nighthawk_2026_results.json` (Deltakit memories, about 6 min) |
 | [`ibm_nighthawk_2026_projection.py`](ibm_nighthawk_2026_projection.py) | `ibm_nighthawk_2026_projection.json` (qregime, seconds) |
 | [`google_cultivation_2026.py`](google_cultivation_2026.py) | `google_cultivation_2026_results.json` (qregime + Deltakit, under 1 min) |
+| [`published_lambda_2026.py`](published_lambda_2026.py) | `published_lambda_2026_results.json` (five processors, about 15 s; see [`PUBLISHED_LAMBDA.md`](PUBLISHED_LAMBDA.md)) |
 | [`calibrated_qec.py`](calibrated_qec.py) | `calibrated_qec_results.json` (Deltakit + Stim + PyMatching on qregime calibrations, about 14 min) |
 | [`synthesis_tcount_2026.py`](synthesis_tcount_2026.py) | `synthesis_tcount_2026_results.json` (pyzx vs synthesis-aware T-count on the example circuits, about 3 min) |
 | [`vendor_synthesis_2026.py`](vendor_synthesis_2026.py) | `vendor_synthesis_2026_results.json` (Haiqu `clifford_t_synthesis`; needs `HAIQU_API_KEY`, not yet run) |

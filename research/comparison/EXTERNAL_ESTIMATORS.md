@@ -35,8 +35,9 @@ values are 1.68 (Z) and 1.85 (X) (arXiv:2610.23840). For the Shor-like circuit
 at the 1% budget, Azure answers d = 25 and Qualtran d = 27 to 29. With the
 measured suppression the paper finds that d = 85 is needed.
 
-One processor, distances up to 6, extrapolated: this supports SI1000 over a 1%
-threshold on that device, not in general.
+This does not generalize. On four other processors the 1% threshold is closer to
+the measurement than the SI1000 threshold in three, and SI1000 is too pessimistic:
+see [`PUBLISHED_LAMBDA.md`](../case_studies/PUBLISHED_LAMBDA.md).
 
 ## Limits
 
