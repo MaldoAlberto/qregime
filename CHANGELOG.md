@@ -2,7 +2,7 @@
 
 Changes for each qregime version are listed here.
 
-## 0.2.0 (2026-12-22)
+## 0.2.0 (2026-12-23)
 
 ### Upgrading from 0.1.0
 
