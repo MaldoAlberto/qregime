@@ -20,7 +20,7 @@ change. Link that paper, not the first one, whose QEC costs are out of date.
 4. **Open 4-5 issues labelled `good first issue`** from the table in
    `CONTRIBUTING.md`. A repo with visible, scoped entry points gets contributors;
    one without them gets stars at most.
-5. **Tag a release `v0.2.0` after the version is approved.** If you connect the
+5. **Tag a release `v0.2.1` after the version is approved.** If you connect the
    repo to Zenodo first (zenodo.org > GitHub), the release gets a citable DOI
    automatically; add it to `CITATION.cff` and the README.
 6. **Publish to PyPI** (the name `qregime` was free on 29 Sep 2026):

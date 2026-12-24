@@ -2,7 +2,7 @@
 
 Changes for each qregime version are listed here.
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-12-23)
 
 Corrects three errors in the model of 0.2.0, found in an audit of its
 mathematics. **Error-correction costs from 0.2.0 are too low; do not use them.**
