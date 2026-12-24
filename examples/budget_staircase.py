@@ -18,11 +18,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import qregime
+from qregime.resources import stim_error_rate
 
 # T-count after Clifford+T synthesis of the flagship's 1,008 rotations at total
 # error 1e-3 (qregime.synthesis); pyzx counts them as one T each (3,930 total)
-N_LOGICAL, TCOUNT, P_PHYS, NOISE = 16, 66313, 0.001, "toy"
-XMAX = 14_000
+N_LOGICAL, TCOUNT, P_PHYS, NOISE = 16, 66313, stim_error_rate(0.001), "toy"
+XMAX = 42_000
 SURFACE, INK, INK_2, GRID, SERIES = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df", "#2a78d6"
 
 
@@ -35,7 +36,7 @@ def sweep(budgets):
 
 
 def plot(path):
-    budgets = list(range(0, XMAX + 1, 10))
+    budgets = list(range(0, XMAX + 1, 50))
     rel = sweep(budgets)
     full = qregime.estimate_ftqc(N_LOGICAL, TCOUNT, P_PHYS, noise_model=NOISE)["physicalQubits"]
 
@@ -54,7 +55,7 @@ def plot(path):
                 xytext=(full - 2_100, 0.35), color=INK_2, fontsize=8, va="top")
     for label, y in (("low", 0.125), ("low-moderate", 0.375),
                      ("moderate", 0.625), ("high", 0.875)):
-        ax.text(XMAX - 20, y, label, color=INK_2, fontsize=8, ha="right", va="center")
+        ax.text(XMAX - 100, y, label, color=INK_2, fontsize=8, ha="right", va="center")
 
     ax.set_xlim(0, XMAX)
     ax.set_ylim(0, 1.0)

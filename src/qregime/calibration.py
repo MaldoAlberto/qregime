@@ -47,7 +47,8 @@ from typing import Optional, Union
 import numpy as np
 
 from . import circuit as _circuit
-from .simulate import DensityMatrix, FusedTrajectories, apply_readout_error, statevector, u_matrix
+from .simulate import (DensityMatrix, FusedTrajectories, apply_readout_error, distribution_quality,
+                       statevector, u_matrix)
 
 SCHEMA = "qregime-calibration/1"
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "calibrations")
@@ -829,8 +830,10 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
 
     Two metrics, chosen from the ideal output:
 
-    - ``output_support`` (ideal output on at most half of the bitstrings):
-      the probability of landing in the ideal output support;
+    - ``output_distribution`` (ideal output on at most half of the bitstrings):
+      ``simulate.distribution_quality``, 1 for the ideal output distribution
+      and 0 for random bitstrings. With trajectories, ``standard_error`` is
+      that of ``output_support_probability``, the chance of an allowed outcome;
     - ``mirror`` (broad outputs, e.g. variational circuits): the circuit
       followed by its inverse is simulated on the device; its probability of
       returning to |0...0> without readout error, F_mirror, gives the
@@ -855,9 +858,13 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
               "two_qubit_gates": sum(1 for op in compiled["ops"] if op[0] == "2q")}
     if fraction <= 0.5:
         probs, engine = _simulate(compiled, cal, n, support)
-        result.update(metric="output_support", **engine,
-                      success_fraction=float(apply_readout_error(probs, p01, p10)[support].sum()),
-                      success_fraction_readout_mitigated=float(probs[support].sum()))
+        ideal = np.abs(statevector(circ)) ** 2
+        noisy = apply_readout_error(probs, p01, p10)
+        result.update(metric="output_distribution", **engine,
+                      output_support_fraction=fraction,
+                      output_support_probability=float(noisy[support].sum()),
+                      success_fraction=distribution_quality(noisy, ideal),
+                      success_fraction_readout_mitigated=distribution_quality(probs, ideal))
     else:
         zero = np.zeros(2 ** n, dtype=bool)
         zero[0] = True

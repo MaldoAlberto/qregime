@@ -61,14 +61,14 @@ Early, thoughtful replies matter more than reach.
 > A few things I learned building it:
 > - One Shor-like circuit, 50% success target. At a 0.32% two-qubit error (an
 >   earlier IBM Heron calibration) no surface code helps at any distance we
->   searched: the hardware has to reach ~0.25% first. At 0.13% (a 2026
->   calibration) partial error correction needs an estimated 23,814 physical
->   qubits. At 0.1% on trapped ions it reaches 78% with 6,534, 54% of the cost
+>   searched: the hardware has to reach ~0.18% first. At 0.13% (a 2026
+>   calibration) partial error correction needs an estimated 82,764 physical
+>   qubits. At 0.1% on trapped ions it reaches 58% with 17,100, 51% of the cost
 >   of full fault tolerance.
 > - Models can be too kind to hardware. With the error suppression measured on
->   an IBM Nighthawk processor, the same circuit succeeds an estimated 29% of
->   the time at the largest code we searched, and the measurement's own
->   uncertainty spans 0.2% to 82%.
+>   an IBM Nighthawk processor, the same circuit almost never succeeds, even at
+>   the largest code we searched: under 1% at the favorable end of the
+>   measurement's own uncertainty. A standard noise model predicts 94%.
 > - On 99.99%-fidelity hardware, the same circuit meets that target with no
 >   error correction at all.
 > - Phase-gadget fusion, the ZX-calculus step behind pyzx's T-count reduction,
@@ -100,13 +100,14 @@ Early, thoughtful replies matter more than reach.
 > - Un circuito tipo Shor, con meta de 50% de éxito. Con 0,32% de error de dos
 >   qubits (una calibración anterior de IBM Heron), ningún código de superficie
 >   ayuda en las distancias que probamos: el hardware primero tiene que llegar a
->   ~0,25%. Con 0,13% (una calibración de 2026), la corrección parcial necesita
->   unos 23.814 qubits físicos. Con 0,1% en iones atrapados llega a 78% con
->   6.534, el 54% del costo de la tolerancia a fallas completa.
+>   ~0,18%. Con 0,13% (una calibración de 2026), la corrección parcial necesita
+>   unos 82.764 qubits físicos. Con 0,1% en iones atrapados llega a 58% con
+>   17.100, el 51% del costo de la tolerancia a fallas completa.
 > - Los modelos pueden ser demasiado optimistas. Con la supresión de errores
->   medida en un procesador IBM Nighthawk, el mismo circuito tiene un éxito
->   estimado de 29% con el código más grande que probamos, y la incertidumbre
->   de esa medición va de 0,2% a 82%.
+>   medida en un procesador IBM Nighthawk, el mismo circuito casi nunca tiene
+>   éxito, ni con el código más grande que probamos: menos de 1% en el extremo
+>   favorable de la incertidumbre de esa medición. Un modelo de ruido estándar
+>   predice 94%.
 > - En hardware con 99,99% de fidelidad, el mismo circuito cumple esa meta sin
 >   corrección de errores.
 > - La fusión de gadgets de fase, el paso de ZX-calculus con que pyzx reduce el
@@ -133,7 +134,7 @@ Early, thoughtful replies matter more than reach.
    A proof in the paper guarantees that curve never goes down.
 4. One Shor-like circuit, 50% target. At 0.32% error on superconductors no
    surface code we searched helps. At 0.1% on trapped ions partial QEC reaches
-   78% reliability at 54% of the cost of full fault tolerance. On 99.99%
+   58% reliability at 51% of the cost of full fault tolerance. On 99.99%
    hardware it needs no QEC at all.
 5. Negative results are in there too: no cheap structural predictor tells you
    whether ZX-calculus will help on a new circuit family. I retracted my own

@@ -4,38 +4,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 8,
-    "ftqc_qubits": 4598,
+    "ftqc_qubits": 15028,
     "qem_reliability": 0.9479359082494052,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 5628,
+    "zne_shots": 5403,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 7,
-     "cost_qubits": 1862,
-     "reliability": 0.7299838990381752,
+     "code_distance": 11,
+     "cost_qubits": 6292,
+     "reliability": 0.5442323103828366,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 6422,
+      "code_distance": 19,
+      "physical_qubits": 18772,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 10982,
+      "code_distance": 27,
+      "physical_qubits": 37908,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 4598,
+      "code_distance": 17,
+      "physical_qubits": 15028,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 8,
@@ -46,38 +46,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 8,
-    "ftqc_qubits": 4598,
+    "ftqc_qubits": 15028,
     "qem_reliability": 0.9479359082494052,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 5628,
+    "zne_shots": 5403,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 7,
-     "cost_qubits": 1862,
-     "reliability": 0.7299838990381752,
+     "code_distance": 11,
+     "cost_qubits": 6292,
+     "reliability": 0.5442323103828366,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 6422,
+      "code_distance": 19,
+      "physical_qubits": 18772,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 10982,
+      "code_distance": 27,
+      "physical_qubits": 37908,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 4598,
+      "code_distance": 17,
+      "physical_qubits": 15028,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 8,
@@ -88,38 +88,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 8,
-    "ftqc_qubits": 4598,
+    "ftqc_qubits": 15028,
     "qem_reliability": 0.9479359082494052,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 5628,
+    "zne_shots": 5403,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 7,
-     "cost_qubits": 1862,
-     "reliability": 0.7299838990381752,
+     "code_distance": 11,
+     "cost_qubits": 6292,
+     "reliability": 0.5442323103828366,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 6422,
+      "code_distance": 19,
+      "physical_qubits": 18772,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 10982,
+      "code_distance": 27,
+      "physical_qubits": 37908,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 4598,
+      "code_distance": 17,
+      "physical_qubits": 15028,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 8,
@@ -132,38 +132,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 5,
-    "ftqc_qubits": 3872,
+    "ftqc_qubits": 12716,
     "qem_reliability": 0.694236470335127,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 53589,
+    "zne_shots": 44151,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 7,
-     "cost_qubits": 1568,
-     "reliability": 0.6919880101925294,
+     "code_distance": 13,
+     "cost_qubits": 7436,
+     "reliability": 0.8658753480658693,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 5408,
+      "code_distance": 21,
+      "physical_qubits": 19404,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 11552,
+      "code_distance": 29,
+      "physical_qubits": 37004,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 3872,
+      "code_distance": 17,
+      "physical_qubits": 12716,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 5,
@@ -174,38 +174,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 5,
-    "ftqc_qubits": 3872,
+    "ftqc_qubits": 12716,
     "qem_reliability": 0.694236470335127,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 53589,
+    "zne_shots": 44151,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 7,
-     "cost_qubits": 1568,
-     "reliability": 0.6919880101925294,
+     "code_distance": 13,
+     "cost_qubits": 7436,
+     "reliability": 0.8658753480658693,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 5408,
+      "code_distance": 21,
+      "physical_qubits": 19404,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 11552,
+      "code_distance": 29,
+      "physical_qubits": 37004,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 3872,
+      "code_distance": 17,
+      "physical_qubits": 12716,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 5,
@@ -216,38 +216,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 5,
-    "ftqc_qubits": 3872,
+    "ftqc_qubits": 12716,
     "qem_reliability": 0.694236470335127,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 53589,
+    "zne_shots": 44151,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 7,
-     "cost_qubits": 1568,
-     "reliability": 0.6919880101925294,
+     "code_distance": 13,
+     "cost_qubits": 7436,
+     "reliability": 0.8658753480658693,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 5408,
+      "code_distance": 21,
+      "physical_qubits": 19404,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 11552,
+      "code_distance": 29,
+      "physical_qubits": 37004,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 3872,
+      "code_distance": 17,
+      "physical_qubits": 12716,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 5,
@@ -260,38 +260,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 10,
-    "ftqc_qubits": 7098,
+    "ftqc_qubits": 16762,
     "qem_reliability": 0.7891474631971754,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 30069,
+    "zne_shots": 25995,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 3402,
-     "reliability": 0.8923042014389312,
+     "code_distance": 13,
+     "cost_qubits": 9802,
+     "reliability": 0.7835208538030066,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 9450,
+      "code_distance": 21,
+      "physical_qubits": 25578,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 15162,
+      "code_distance": 29,
+      "physical_qubits": 48778,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 7098,
+      "code_distance": 17,
+      "physical_qubits": 16762,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 10,
@@ -302,38 +302,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 10,
-    "ftqc_qubits": 7098,
+    "ftqc_qubits": 16762,
     "qem_reliability": 0.7891474631971754,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 30069,
+    "zne_shots": 25995,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 3402,
-     "reliability": 0.8923042014389312,
+     "code_distance": 13,
+     "cost_qubits": 9802,
+     "reliability": 0.7835208538030066,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 9450,
+      "code_distance": 21,
+      "physical_qubits": 25578,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 15162,
+      "code_distance": 29,
+      "physical_qubits": 48778,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 7098,
+      "code_distance": 17,
+      "physical_qubits": 16762,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 10,
@@ -344,38 +344,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 10,
-    "ftqc_qubits": 7098,
+    "ftqc_qubits": 16762,
     "qem_reliability": 0.7891474631971754,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 30069,
+    "zne_shots": 25995,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 3402,
-     "reliability": 0.8923042014389312,
+     "code_distance": 13,
+     "cost_qubits": 9802,
+     "reliability": 0.7835208538030066,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 9450,
+      "code_distance": 21,
+      "physical_qubits": 25578,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 15162,
+      "code_distance": 29,
+      "physical_qubits": 48778,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 7098,
+      "code_distance": 17,
+      "physical_qubits": 16762,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 10,
@@ -388,38 +388,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 18,
-    "ftqc_qubits": 4698,
-    "qem_reliability": 0.8502610674780358,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 19029,
+    "ftqc_qubits": 13858,
+    "qem_reliability": 0.8502604962671854,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 17070,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 5,
-     "cost_qubits": 1450,
-     "reliability": 0.7559151784147576,
+     "code_distance": 9,
+     "cost_qubits": 6642,
+     "reliability": 0.7362740772158946,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 7018,
+      "code_distance": 17,
+      "physical_qubits": 23698,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 13050,
+      "code_distance": 23,
+      "physical_qubits": 43378,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 9,
-      "physical_qubits": 4698,
+      "code_distance": 13,
+      "physical_qubits": 13858,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 18,
@@ -430,38 +430,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 18,
-    "ftqc_qubits": 4698,
-    "qem_reliability": 0.8502610674780358,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 19029,
+    "ftqc_qubits": 13858,
+    "qem_reliability": 0.8502604962671854,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 17070,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 5,
-     "cost_qubits": 1450,
-     "reliability": 0.7559151784147576,
+     "code_distance": 9,
+     "cost_qubits": 6642,
+     "reliability": 0.7362740772158946,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 7018,
+      "code_distance": 17,
+      "physical_qubits": 23698,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 13050,
+      "code_distance": 23,
+      "physical_qubits": 43378,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 9,
-      "physical_qubits": 4698,
+      "code_distance": 13,
+      "physical_qubits": 13858,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 18,
@@ -472,38 +472,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 18,
-    "ftqc_qubits": 4698,
-    "qem_reliability": 0.8502610674780358,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 19029,
+    "ftqc_qubits": 13858,
+    "qem_reliability": 0.8502604962671854,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 17070,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 5,
-     "cost_qubits": 1450,
-     "reliability": 0.7559151784147576,
+     "code_distance": 9,
+     "cost_qubits": 6642,
+     "reliability": 0.7362740772158946,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 7018,
+      "code_distance": 17,
+      "physical_qubits": 23698,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 13050,
+      "code_distance": 23,
+      "physical_qubits": 43378,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 9,
-      "physical_qubits": 4698,
+      "code_distance": 13,
+      "physical_qubits": 13858,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 18,
@@ -516,38 +516,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 17,
-    "ftqc_qubits": 9464,
+    "ftqc_qubits": 23120,
     "qem_reliability": 0.8016141695135849,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 27606,
+    "zne_shots": 24039,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 4536,
-     "reliability": 0.9095190238654283,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12600,
+      "code_distance": 21,
+      "physical_qubits": 35280,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 20216,
+      "code_distance": 29,
+      "physical_qubits": 67280,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9464,
+      "code_distance": 17,
+      "physical_qubits": 23120,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 17,
@@ -558,38 +558,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 17,
-    "ftqc_qubits": 9464,
+    "ftqc_qubits": 23120,
     "qem_reliability": 0.8016141695135849,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 27606,
+    "zne_shots": 24039,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 4536,
-     "reliability": 0.9095190238654283,
+     "code_distance": 13,
+     "cost_qubits": 13520,
+     "reliability": 0.8480079143699678,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12600,
+      "code_distance": 21,
+      "physical_qubits": 35280,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 20216,
+      "code_distance": 29,
+      "physical_qubits": 67280,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9464,
+      "code_distance": 17,
+      "physical_qubits": 23120,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 17,
@@ -600,38 +600,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 17,
-    "ftqc_qubits": 9464,
+    "ftqc_qubits": 23120,
     "qem_reliability": 0.8016141695135849,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 27606,
+    "zne_shots": 24039,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 4536,
-     "reliability": 0.9095190238654283,
+     "code_distance": 13,
+     "cost_qubits": 13520,
+     "reliability": 0.8480079143699678,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12600,
+      "code_distance": 21,
+      "physical_qubits": 35280,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 20216,
+      "code_distance": 29,
+      "physical_qubits": 67280,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9464,
+      "code_distance": 17,
+      "physical_qubits": 23120,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 17,
@@ -644,38 +644,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 16,
-    "ftqc_qubits": 9126,
+    "ftqc_qubits": 27436,
     "qem_reliability": 0.8603724195484074,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 17430,
+    "zne_shots": 15738,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 4374,
-     "reliability": 0.8114664483915015,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
+      "code_distance": 21,
+      "physical_qubits": 33516,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 23814,
+      "code_distance": 31,
+      "physical_qubits": 73036,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9126,
+      "code_distance": 19,
+      "physical_qubits": 27436,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 16,
@@ -686,38 +686,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 16,
-    "ftqc_qubits": 9126,
+    "ftqc_qubits": 27436,
     "qem_reliability": 0.8603724195484074,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 17430,
+    "zne_shots": 15738,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 4374,
-     "reliability": 0.8114664483915015,
+     "code_distance": 13,
+     "cost_qubits": 12844,
+     "reliability": 0.691864042949484,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
+      "code_distance": 21,
+      "physical_qubits": 33516,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 23814,
+      "code_distance": 31,
+      "physical_qubits": 73036,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9126,
+      "code_distance": 19,
+      "physical_qubits": 27436,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 16,
@@ -728,38 +728,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 16,
-    "ftqc_qubits": 9126,
+    "ftqc_qubits": 27436,
     "qem_reliability": 0.8603724195484074,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 17430,
+    "zne_shots": 15738,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 9,
-     "cost_qubits": 4374,
-     "reliability": 0.8114664483915015,
+     "code_distance": 13,
+     "cost_qubits": 12844,
+     "reliability": 0.691864042949484,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
+      "code_distance": 21,
+      "physical_qubits": 33516,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 23814,
+      "code_distance": 31,
+      "physical_qubits": 73036,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9126,
+      "code_distance": 19,
+      "physical_qubits": 27436,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 16,
@@ -770,40 +770,40 @@
   },
   "trapped_ion_quantinuum_h2/shor_like_sequential": {
    "10000": {
-    "regime": "PARTIAL_QEC (d=11)",
-    "qubits": 6534,
-    "ftqc_qubits": 12150,
-    "qem_reliability": 0.0019875335842637755,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 1699095893070,
+    "regime": "GAP",
+    "qubits": null,
+    "ftqc_qubits": 33516,
+    "qem_reliability": 0.0010119593264121818,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 27938357408757,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 11,
-     "cost_qubits": 6534,
-     "reliability": 0.7808785457722347,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 19494,
+      "code_distance": 25,
+      "physical_qubits": 47500,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 33750,
+      "code_distance": 35,
+      "physical_qubits": 93100,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
+      "code_distance": 21,
+      "physical_qubits": 33516,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 16,
@@ -812,40 +812,40 @@
     "t_synth": 66313
    },
    "100000": {
-    "regime": "PARTIAL_QEC (d=11)",
-    "qubits": 6534,
-    "ftqc_qubits": 12150,
-    "qem_reliability": 0.0019875335842637755,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 1699095893070,
+    "regime": "PARTIAL_QEC (d=15)",
+    "qubits": 17100,
+    "ftqc_qubits": 33516,
+    "qem_reliability": 0.0010119593264121818,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 27938357408757,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 11,
-     "cost_qubits": 6534,
-     "reliability": 0.7808785457722347,
+     "code_distance": 15,
+     "cost_qubits": 17100,
+     "reliability": 0.5802013914905035,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 19494,
+      "code_distance": 25,
+      "physical_qubits": 47500,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 33750,
+      "code_distance": 35,
+      "physical_qubits": 93100,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
+      "code_distance": 21,
+      "physical_qubits": 33516,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 16,
@@ -854,40 +854,40 @@
     "t_synth": 66313
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=11)",
-    "qubits": 6534,
-    "ftqc_qubits": 12150,
-    "qem_reliability": 0.0019875335842637755,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 1699095893070,
+    "regime": "PARTIAL_QEC (d=15)",
+    "qubits": 17100,
+    "ftqc_qubits": 33516,
+    "qem_reliability": 0.0010119593264121818,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 27938357408757,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 11,
-     "cost_qubits": 6534,
-     "reliability": 0.7808785457722347,
+     "code_distance": 15,
+     "cost_qubits": 17100,
+     "reliability": 0.5802013914905035,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 19494,
+      "code_distance": 25,
+      "physical_qubits": 47500,
       "runtime_s": null,
-      "p_over_p_th": 0.15323381160628652
+      "p_over_p_th": 0.19154226450785813
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 33750,
+      "code_distance": 35,
+      "physical_qubits": 93100,
       "runtime_s": null,
-      "p_over_p_th": 0.24738090183244338
+      "p_over_p_th": 0.3092261272905542
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
+      "code_distance": 21,
+      "physical_qubits": 33516,
       "runtime_s": null,
-      "p_over_p_th": 0.11808227174862962
+      "p_over_p_th": 0.14760283968578702
      }
     },
     "n": 16,
@@ -900,38 +900,38 @@
    "10000": {
     "regime": "QEM",
     "qubits": 8,
-    "ftqc_qubits": 20102,
+    "ftqc_qubits": 63700,
     "qem_reliability": 0.9389450873544415,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 6690,
+    "zne_shots": 6384,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 8550,
-     "reliability": 0.7717547617465566,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 8550,
-      "runtime_s": 0.17471376,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 23,
+      "physical_qubits": 27508,
+      "runtime_s": 0.251718864,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 20102,
-      "runtime_s": 0.267894432,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 35,
+      "physical_qubits": 63700,
+      "runtime_s": 0.383050392,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 6422,
-      "runtime_s": 0.151418592,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 18772,
+      "runtime_s": 0.207941688,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 8,
@@ -942,38 +942,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 8,
-    "ftqc_qubits": 20102,
+    "ftqc_qubits": 63700,
     "qem_reliability": 0.9389450873544415,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 6690,
+    "zne_shots": 6384,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 8550,
-     "reliability": 0.7717547617465566,
+     "code_distance": 25,
+     "cost_qubits": 32500,
+     "reliability": 0.5533949330691393,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 8550,
-      "runtime_s": 0.17471376,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 23,
+      "physical_qubits": 27508,
+      "runtime_s": 0.251718864,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 20102,
-      "runtime_s": 0.267894432,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 35,
+      "physical_qubits": 63700,
+      "runtime_s": 0.383050392,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 6422,
-      "runtime_s": 0.151418592,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 18772,
+      "runtime_s": 0.207941688,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 8,
@@ -984,38 +984,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 8,
-    "ftqc_qubits": 20102,
+    "ftqc_qubits": 63700,
     "qem_reliability": 0.9389450873544415,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 6690,
+    "zne_shots": 6384,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 8550,
-     "reliability": 0.7717547617465566,
+     "code_distance": 25,
+     "cost_qubits": 32500,
+     "reliability": 0.5533949330691393,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 8550,
-      "runtime_s": 0.17471376,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 23,
+      "physical_qubits": 27508,
+      "runtime_s": 0.251718864,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 20102,
-      "runtime_s": 0.267894432,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 35,
+      "physical_qubits": 63700,
+      "runtime_s": 0.383050392,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 6422,
-      "runtime_s": 0.151418592,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 18772,
+      "runtime_s": 0.207941688,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 8,
@@ -1026,40 +1026,40 @@
   },
   "superconductor_ibm_heron/grover": {
    "10000": {
-    "regime": "PARTIAL_QEC (d=15)",
-    "qubits": 7200,
-    "ftqc_qubits": 16928,
+    "regime": "GAP",
+    "qubits": null,
+    "ftqc_qubits": 60236,
     "qem_reliability": 0.3780504876957147,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 341166,
+    "zne_shots": 243645,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 7200,
-     "reliability": 0.7385196431947305,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 7200,
-      "runtime_s": 0.32724864,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 27500,
+      "runtime_s": 0.512401896,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 16928,
-      "runtime_s": 0.501781248,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 60236,
+      "runtime_s": 0.758354496,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 5408,
-      "runtime_s": 0.283615488,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 15884,
+      "runtime_s": 0.389425392,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 5,
@@ -1068,40 +1068,40 @@
     "t_synth": 4456
    },
    "100000": {
-    "regime": "PARTIAL_QEC (d=15)",
-    "qubits": 7200,
-    "ftqc_qubits": 16928,
+    "regime": "PARTIAL_QEC (d=27)",
+    "qubits": 32076,
+    "ftqc_qubits": 60236,
     "qem_reliability": 0.3780504876957147,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 341166,
+    "zne_shots": 243645,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 7200,
-     "reliability": 0.7385196431947305,
+     "code_distance": 27,
+     "cost_qubits": 32076,
+     "reliability": 0.6852505168138276,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 7200,
-      "runtime_s": 0.32724864,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 27500,
+      "runtime_s": 0.512401896,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 16928,
-      "runtime_s": 0.501781248,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 60236,
+      "runtime_s": 0.758354496,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 5408,
-      "runtime_s": 0.283615488,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 15884,
+      "runtime_s": 0.389425392,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 5,
@@ -1110,40 +1110,40 @@
     "t_synth": 4456
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=15)",
-    "qubits": 7200,
-    "ftqc_qubits": 16928,
+    "regime": "PARTIAL_QEC (d=27)",
+    "qubits": 32076,
+    "ftqc_qubits": 60236,
     "qem_reliability": 0.3780504876957147,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 341166,
+    "zne_shots": 243645,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 7200,
-     "reliability": 0.7385196431947305,
+     "code_distance": 27,
+     "cost_qubits": 32076,
+     "reliability": 0.6852505168138276,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 7200,
-      "runtime_s": 0.32724864,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 27500,
+      "runtime_s": 0.512401896,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 16928,
-      "runtime_s": 0.501781248,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 60236,
+      "runtime_s": 0.758354496,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 5408,
-      "runtime_s": 0.283615488,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 15884,
+      "runtime_s": 0.389425392,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 5,
@@ -1156,10 +1156,10 @@
    "10000": {
     "regime": "GAP",
     "qubits": null,
-    "ftqc_qubits": 26250,
+    "ftqc_qubits": 79402,
     "qem_reliability": 0.3551531323659947,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 404238,
+    "zne_shots": 282936,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1170,24 +1170,24 @@
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 12138,
-      "runtime_s": 0.479582784,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 36250,
+      "runtime_s": 0.662553648,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 26250,
-      "runtime_s": 0.7052688,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 79402,
+      "runtime_s": 0.98057904,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 9450,
-      "runtime_s": 0.42316128,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 21,
+      "physical_qubits": 25578,
+      "runtime_s": 0.556545048,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 10,
@@ -1196,40 +1196,40 @@
     "t_synth": 5762
    },
    "100000": {
-    "regime": "PARTIAL_QEC (d=17)",
-    "qubits": 12138,
-    "ftqc_qubits": 26250,
+    "regime": "PARTIAL_QEC (d=27)",
+    "qubits": 42282,
+    "ftqc_qubits": 79402,
     "qem_reliability": 0.3551531323659947,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 404238,
+    "zne_shots": 282936,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 17,
-     "cost_qubits": 12138,
-     "reliability": 0.7767986529330537,
+     "code_distance": 27,
+     "cost_qubits": 42282,
+     "reliability": 0.5258243232683545,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 12138,
-      "runtime_s": 0.479582784,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 36250,
+      "runtime_s": 0.662553648,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 26250,
-      "runtime_s": 0.7052688,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 79402,
+      "runtime_s": 0.98057904,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 9450,
-      "runtime_s": 0.42316128,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 21,
+      "physical_qubits": 25578,
+      "runtime_s": 0.556545048,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 10,
@@ -1238,40 +1238,40 @@
     "t_synth": 5762
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=17)",
-    "qubits": 12138,
-    "ftqc_qubits": 26250,
+    "regime": "PARTIAL_QEC (d=27)",
+    "qubits": 42282,
+    "ftqc_qubits": 79402,
     "qem_reliability": 0.3551531323659947,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 404238,
+    "zne_shots": 282936,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 17,
-     "cost_qubits": 12138,
-     "reliability": 0.7767986529330537,
+     "code_distance": 27,
+     "cost_qubits": 42282,
+     "reliability": 0.5258243232683545,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 12138,
-      "runtime_s": 0.479582784,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 36250,
+      "runtime_s": 0.662553648,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 26250,
-      "runtime_s": 0.7052688,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 79402,
+      "runtime_s": 0.98057904,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 9450,
-      "runtime_s": 0.42316128,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 21,
+      "physical_qubits": 25578,
+      "runtime_s": 0.556545048,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 10,
@@ -1282,40 +1282,40 @@
   },
   "superconductor_ibm_heron/adder8": {
    "10000": {
-    "regime": "PARTIAL_QEC (d=11)",
-    "qubits": 7018,
-    "ftqc_qubits": 16762,
-    "qem_reliability": 0.0966141306435914,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 15623976,
+    "regime": "GAP",
+    "qubits": null,
+    "ftqc_qubits": 68962,
+    "qem_reliability": 0.096610684486932,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 4071108,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 11,
-     "cost_qubits": 7018,
-     "reliability": 0.7690913175676284,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9802,
-      "runtime_s": 0.007128576,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 19,
+      "physical_qubits": 29602,
+      "runtime_s": 0.009856464,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 16762,
-      "runtime_s": 0.009321984,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 29,
+      "physical_qubits": 68962,
+      "runtime_s": 0.015043776,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 7018,
-      "runtime_s": 0.006031872,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 15,
+      "physical_qubits": 18450,
+      "runtime_s": 0.0077813760000000004,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 18,
@@ -1324,40 +1324,40 @@
     "t_synth": 112
    },
    "100000": {
-    "regime": "PARTIAL_QEC (d=11)",
-    "qubits": 7018,
-    "ftqc_qubits": 16762,
-    "qem_reliability": 0.0966141306435914,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 15623976,
+    "regime": "PARTIAL_QEC (d=19)",
+    "qubits": 29602,
+    "ftqc_qubits": 68962,
+    "qem_reliability": 0.096610684486932,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 4071108,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 11,
-     "cost_qubits": 7018,
-     "reliability": 0.7690913175676284,
+     "code_distance": 19,
+     "cost_qubits": 29602,
+     "reliability": 0.5085279270000109,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9802,
-      "runtime_s": 0.007128576,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 19,
+      "physical_qubits": 29602,
+      "runtime_s": 0.009856464,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 16762,
-      "runtime_s": 0.009321984,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 29,
+      "physical_qubits": 68962,
+      "runtime_s": 0.015043776,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 7018,
-      "runtime_s": 0.006031872,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 15,
+      "physical_qubits": 18450,
+      "runtime_s": 0.0077813760000000004,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 18,
@@ -1366,40 +1366,40 @@
     "t_synth": 112
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=11)",
-    "qubits": 7018,
-    "ftqc_qubits": 16762,
-    "qem_reliability": 0.0966141306435914,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 15623976,
+    "regime": "PARTIAL_QEC (d=19)",
+    "qubits": 29602,
+    "ftqc_qubits": 68962,
+    "qem_reliability": 0.096610684486932,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 4071108,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 11,
-     "cost_qubits": 7018,
-     "reliability": 0.7690913175676284,
+     "code_distance": 19,
+     "cost_qubits": 29602,
+     "reliability": 0.5085279270000109,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 13,
-      "physical_qubits": 9802,
-      "runtime_s": 0.007128576,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 19,
+      "physical_qubits": 29602,
+      "runtime_s": 0.009856464,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 16762,
-      "runtime_s": 0.009321984,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 29,
+      "physical_qubits": 68962,
+      "runtime_s": 0.015043776,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 11,
-      "physical_qubits": 7018,
-      "runtime_s": 0.006031872,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 15,
+      "physical_qubits": 18450,
+      "runtime_s": 0.0077813760000000004,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 18,
@@ -1412,10 +1412,10 @@
    "10000": {
     "regime": "GAP",
     "qubits": null,
-    "ftqc_qubits": 29624,
+    "ftqc_qubits": 109520,
     "qem_reliability": 0.17465789656473146,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 2847132,
+    "zne_shots": 1305174,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1426,24 +1426,24 @@
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 16184,
-      "runtime_s": 0.234131616,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 50000,
+      "runtime_s": 0.323504832,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 29624,
-      "runtime_s": 0.316766304,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 109520,
+      "runtime_s": 0.478786776,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12600,
-      "runtime_s": 0.20658672,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 28880,
+      "runtime_s": 0.245863656,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 17,
@@ -1452,40 +1452,40 @@
     "t_synth": 2813
    },
    "100000": {
-    "regime": "PARTIAL_QEC (d=15)",
-    "qubits": 12600,
-    "ftqc_qubits": 29624,
+    "regime": "PARTIAL_QEC (d=27)",
+    "qubits": 58320,
+    "ftqc_qubits": 109520,
     "qem_reliability": 0.17465789656473146,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 2847132,
+    "zne_shots": 1305174,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 12600,
-     "reliability": 0.523053329361347,
+     "code_distance": 27,
+     "cost_qubits": 58320,
+     "reliability": 0.6483889430445262,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 16184,
-      "runtime_s": 0.234131616,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 50000,
+      "runtime_s": 0.323504832,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 29624,
-      "runtime_s": 0.316766304,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 109520,
+      "runtime_s": 0.478786776,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12600,
-      "runtime_s": 0.20658672,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 28880,
+      "runtime_s": 0.245863656,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 17,
@@ -1494,40 +1494,40 @@
     "t_synth": 2813
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=15)",
-    "qubits": 12600,
-    "ftqc_qubits": 29624,
+    "regime": "PARTIAL_QEC (d=27)",
+    "qubits": 58320,
+    "ftqc_qubits": 109520,
     "qem_reliability": 0.17465789656473146,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 2847132,
+    "zne_shots": 1305174,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 15,
-     "cost_qubits": 12600,
-     "reliability": 0.523053329361347,
+     "code_distance": 27,
+     "cost_qubits": 58320,
+     "reliability": 0.6483889430445262,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 16184,
-      "runtime_s": 0.234131616,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 50000,
+      "runtime_s": 0.323504832,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 23,
-      "physical_qubits": 29624,
-      "runtime_s": 0.316766304,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 37,
+      "physical_qubits": 109520,
+      "runtime_s": 0.478786776,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12600,
-      "runtime_s": 0.20658672,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 19,
+      "physical_qubits": 28880,
+      "runtime_s": 0.245863656,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 17,
@@ -1540,10 +1540,10 @@
    "10000": {
     "regime": "QEM",
     "qubits": 16,
-    "ftqc_qubits": 33750,
+    "ftqc_qubits": 115596,
     "qem_reliability": 0.7077051823148545,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 49635,
+    "zne_shots": 41145,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1554,24 +1554,24 @@
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 15606,
-      "runtime_s": 0.55432512,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 47500,
+      "runtime_s": 0.765797232,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 33750,
-      "runtime_s": 0.815184,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 39,
+      "physical_qubits": 115596,
+      "runtime_s": 1.194643584,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
-      "runtime_s": 0.4891104,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 21,
+      "physical_qubits": 33516,
+      "runtime_s": 0.643269528,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 16,
@@ -1582,38 +1582,38 @@
    "100000": {
     "regime": "QEM",
     "qubits": 16,
-    "ftqc_qubits": 33750,
+    "ftqc_qubits": 115596,
     "qem_reliability": 0.7077051823148545,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 49635,
+    "zne_shots": 41145,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 17,
-     "cost_qubits": 15606,
-     "reliability": 0.6279988712197769,
+     "code_distance": 29,
+     "cost_qubits": 63916,
+     "reliability": 0.6753870618607393,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 15606,
-      "runtime_s": 0.55432512,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 47500,
+      "runtime_s": 0.765797232,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 33750,
-      "runtime_s": 0.815184,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 39,
+      "physical_qubits": 115596,
+      "runtime_s": 1.194643584,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
-      "runtime_s": 0.4891104,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 21,
+      "physical_qubits": 33516,
+      "runtime_s": 0.643269528,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 16,
@@ -1624,38 +1624,38 @@
    "1000000": {
     "regime": "QEM",
     "qubits": 16,
-    "ftqc_qubits": 33750,
+    "ftqc_qubits": 115596,
     "qem_reliability": 0.7077051823148545,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 49635,
+    "zne_shots": 41145,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 17,
-     "cost_qubits": 15606,
-     "reliability": 0.6279988712197769,
+     "code_distance": 29,
+     "cost_qubits": 63916,
+     "reliability": 0.6753870618607393,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 17,
-      "physical_qubits": 15606,
-      "runtime_s": 0.55432512,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 25,
+      "physical_qubits": 47500,
+      "runtime_s": 0.765797232,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 33750,
-      "runtime_s": 0.815184,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 39,
+      "physical_qubits": 115596,
+      "runtime_s": 1.194643584,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 15,
-      "physical_qubits": 12150,
-      "runtime_s": 0.4891104,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 21,
+      "physical_qubits": 33516,
+      "runtime_s": 0.643269528,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 16,
@@ -1668,10 +1668,10 @@
    "10000": {
     "regime": "GAP",
     "qubits": null,
-    "ftqc_qubits": 51894,
-    "qem_reliability": 0.0010720024590353486,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 10826043317754,
+    "ftqc_qubits": 896854,
+    "qem_reliability": 9.553325464251028e-05,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 351384607399392000,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1682,24 +1682,24 @@
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 23814,
-      "runtime_s": 6.818037408,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 31,
+      "physical_qubits": 390166,
+      "runtime_s": 12.891699624,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 31,
-      "physical_qubits": 51894,
-      "runtime_s": 10.064721888,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 47,
+      "physical_qubits": 896854,
+      "runtime_s": 19.545479496,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 19494,
-      "runtime_s": 6.168700512,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 27,
+      "physical_qubits": 295974,
+      "runtime_s": 11.228254248,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 16,
@@ -1708,40 +1708,40 @@
     "t_synth": 66313
    },
    "100000": {
-    "regime": "PARTIAL_QEC (d=21)",
-    "qubits": 23814,
-    "ftqc_qubits": 51894,
-    "qem_reliability": 0.0010720024590353486,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 10826043317754,
+    "regime": "PARTIAL_QEC (d=33)",
+    "qubits": 82764,
+    "ftqc_qubits": 896854,
+    "qem_reliability": 9.553325464251028e-05,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 351384607399392000,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 21,
-     "cost_qubits": 23814,
-     "reliability": 0.6165566438389566,
+     "code_distance": 33,
+     "cost_qubits": 82764,
+     "reliability": 0.5279255810380049,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 23814,
-      "runtime_s": 6.818037408,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 31,
+      "physical_qubits": 390166,
+      "runtime_s": 12.891699624,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 31,
-      "physical_qubits": 51894,
-      "runtime_s": 10.064721888,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 47,
+      "physical_qubits": 896854,
+      "runtime_s": 19.545479496,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 19494,
-      "runtime_s": 6.168700512,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 27,
+      "physical_qubits": 295974,
+      "runtime_s": 11.228254248,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 16,
@@ -1750,40 +1750,40 @@
     "t_synth": 66313
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=21)",
-    "qubits": 23814,
-    "ftqc_qubits": 51894,
-    "qem_reliability": 0.0010720024590353486,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 10826043317754,
+    "regime": "PARTIAL_QEC (d=33)",
+    "qubits": 82764,
+    "ftqc_qubits": 896854,
+    "qem_reliability": 9.553325464251028e-05,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 351384607399392000,
     "partial_qec": {
      "feasible": true,
-     "code_distance": 21,
-     "cost_qubits": 23814,
-     "reliability": 0.6165566438389566,
+     "code_distance": 33,
+     "cost_qubits": 82764,
+     "reliability": 0.5279255810380049,
      "factory_protocol": "15-to-1"
     },
     "band": {
      "sd6": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 23814,
-      "runtime_s": 6.818037408,
-      "p_over_p_th": 0.19920395508817246
+      "code_distance": 31,
+      "physical_qubits": 390166,
+      "runtime_s": 12.891699624,
+      "p_over_p_th": 0.24900494386021557
      },
      "si1000": {
       "feasible": true,
-      "code_distance": 31,
-      "physical_qubits": 51894,
-      "runtime_s": 10.064721888,
-      "p_over_p_th": 0.3215951723821764
+      "code_distance": 47,
+      "physical_qubits": 896854,
+      "runtime_s": 19.545479496,
+      "p_over_p_th": 0.4019939654777205
      },
      "toy": {
       "feasible": true,
-      "code_distance": 19,
-      "physical_qubits": 19494,
-      "runtime_s": 6.168700512,
-      "p_over_p_th": 0.15350695327321848
+      "code_distance": 27,
+      "physical_qubits": 295974,
+      "runtime_s": 11.228254248,
+      "p_over_p_th": 0.1918836915915231
      }
     },
     "n": 16,
@@ -1799,7 +1799,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.7652468216254085,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 35142,
+    "zne_shots": 29982,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1809,25 +1809,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 37,
-      "physical_qubits": 52022,
-      "runtime_s": 0.430960608,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 23750,
-      "runtime_s": 0.2911896,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 45,
+      "physical_qubits": 105300,
+      "runtime_s": 0.51039984,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 8,
@@ -1841,7 +1841,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.7652468216254085,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 35142,
+    "zne_shots": 29982,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1851,25 +1851,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 37,
-      "physical_qubits": 52022,
-      "runtime_s": 0.430960608,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 23750,
-      "runtime_s": 0.2911896,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 45,
+      "physical_qubits": 105300,
+      "runtime_s": 0.51039984,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 8,
@@ -1883,7 +1883,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.7652468216254085,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 35142,
+    "zne_shots": 29982,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1893,25 +1893,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 37,
-      "physical_qubits": 52022,
-      "runtime_s": 0.430960608,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 25,
-      "physical_qubits": 23750,
-      "runtime_s": 0.2911896,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 45,
+      "physical_qubits": 105300,
+      "runtime_s": 0.51039984,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 8,
@@ -1927,7 +1927,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.2004591345120272,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 1934250,
+    "zne_shots": 989181,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1937,25 +1937,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 39,
-      "physical_qubits": 48672,
-      "runtime_s": 0.850846464,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 27,
-      "physical_qubits": 23328,
-      "runtime_s": 0.589047552,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 972774,
+      "runtime_s": 1.4771746080000001,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 5,
@@ -1969,7 +1969,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.2004591345120272,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 1934250,
+    "zne_shots": 989181,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -1979,25 +1979,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 39,
-      "physical_qubits": 48672,
-      "runtime_s": 0.850846464,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 27,
-      "physical_qubits": 23328,
-      "runtime_s": 0.589047552,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 972774,
+      "runtime_s": 1.4771746080000001,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 5,
@@ -2011,7 +2011,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.2004591345120272,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 1934250,
+    "zne_shots": 989181,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2021,25 +2021,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 39,
-      "physical_qubits": 48672,
-      "runtime_s": 0.850846464,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 27,
-      "physical_qubits": 23328,
-      "runtime_s": 0.589047552,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 972774,
+      "runtime_s": 1.4771746080000001,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 5,
@@ -2055,7 +2055,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.06983779033830596,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 40521297,
+    "zne_shots": 7478868,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2065,25 +2065,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 43,
-      "physical_qubits": 77658,
-      "runtime_s": 1.213062336,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 31,
-      "physical_qubits": 40362,
-      "runtime_s": 0.874533312,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 1009188,
+      "runtime_s": 1.910061792,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 10,
@@ -2097,7 +2097,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.06983779033830596,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 40521297,
+    "zne_shots": 7478868,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2107,25 +2107,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 43,
-      "physical_qubits": 77658,
-      "runtime_s": 1.213062336,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 31,
-      "physical_qubits": 40362,
-      "runtime_s": 0.874533312,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 1009188,
+      "runtime_s": 1.910061792,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 10,
@@ -2139,7 +2139,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.06983779033830596,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 40521297,
+    "zne_shots": 7478868,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2149,25 +2149,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 43,
-      "physical_qubits": 77658,
-      "runtime_s": 1.213062336,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 31,
-      "physical_qubits": 40362,
-      "runtime_s": 0.874533312,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 1009188,
+      "runtime_s": 1.910061792,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 10,
@@ -2181,9 +2181,9 @@
     "regime": "GAP",
     "qubits": null,
     "ftqc_qubits": null,
-    "qem_reliability": 0.04072849200069564,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 200601966,
+    "qem_reliability": 0.04072483265643623,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 20684364,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2193,25 +2193,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 29,
-      "physical_qubits": 48778,
-      "runtime_s": 0.015902208,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 25578,
-      "runtime_s": 0.011515392,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 35,
+      "physical_qubits": 100450,
+      "runtime_s": 0.018811656,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 18,
@@ -2223,9 +2223,9 @@
     "regime": "GAP",
     "qubits": null,
     "ftqc_qubits": null,
-    "qem_reliability": 0.04072849200069564,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 200601966,
+    "qem_reliability": 0.04072483265643623,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 20684364,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2235,25 +2235,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 29,
-      "physical_qubits": 48778,
-      "runtime_s": 0.015902208,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 25578,
-      "runtime_s": 0.011515392,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 35,
+      "physical_qubits": 100450,
+      "runtime_s": 0.018811656,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 18,
@@ -2262,40 +2262,40 @@
     "t_synth": 112
    },
    "1000000": {
-    "regime": "PARTIAL_QEC (d=49)",
-    "qubits": 139258,
+    "regime": "GAP",
+    "qubits": null,
     "ftqc_qubits": null,
-    "qem_reliability": 0.04072849200069564,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 200601966,
+    "qem_reliability": 0.04072483265643623,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": 20684364,
     "partial_qec": {
-     "feasible": true,
-     "code_distance": 49,
-     "cost_qubits": 139258,
-     "reliability": 0.5019626646191747,
-     "factory_protocol": "15-to-1"
+     "feasible": false,
+     "code_distance": null,
+     "cost_qubits": null,
+     "reliability": null,
+     "factory_protocol": null
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 29,
-      "physical_qubits": 48778,
-      "runtime_s": 0.015902208,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 21,
-      "physical_qubits": 25578,
-      "runtime_s": 0.011515392,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 35,
+      "physical_qubits": 100450,
+      "runtime_s": 0.018811656,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 18,
@@ -2311,7 +2311,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.00034340681621367996,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 329267973873546,
+    "zne_shots": 254741039628,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2321,25 +2321,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 39,
-      "physical_qubits": 85176,
-      "runtime_s": 0.537125472,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 29,
-      "physical_qubits": 47096,
-      "runtime_s": 0.399400992,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 47,
+      "physical_qubits": 176720,
+      "runtime_s": 0.630303288,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 17,
@@ -2353,7 +2353,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.00034340681621367996,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 329267973873546,
+    "zne_shots": 254741039628,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2363,25 +2363,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 39,
-      "physical_qubits": 85176,
-      "runtime_s": 0.537125472,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 29,
-      "physical_qubits": 47096,
-      "runtime_s": 0.399400992,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 47,
+      "physical_qubits": 176720,
+      "runtime_s": 0.630303288,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 17,
@@ -2395,7 +2395,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.00034340681621367996,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 329267973873546,
+    "zne_shots": 254741039628,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2405,25 +2405,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 39,
-      "physical_qubits": 85176,
-      "runtime_s": 0.537125472,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 29,
-      "physical_qubits": 47096,
-      "runtime_s": 0.399400992,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 47,
+      "physical_qubits": 176720,
+      "runtime_s": 0.630303288,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 17,
@@ -2439,7 +2439,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.29551034111769875,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 665331,
+    "zne_shots": 432207,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2449,25 +2449,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 49,
-      "physical_qubits": 129654,
-      "runtime_s": 1.59776064,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 35,
-      "physical_qubits": 66150,
-      "runtime_s": 1.1412576,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 1056006,
+      "runtime_s": 2.207712888,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 16,
@@ -2481,7 +2481,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.29551034111769875,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 665331,
+    "zne_shots": 432207,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2491,25 +2491,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 49,
-      "physical_qubits": 129654,
-      "runtime_s": 1.59776064,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 35,
-      "physical_qubits": 66150,
-      "runtime_s": 1.1412576,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 1056006,
+      "runtime_s": 2.207712888,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 16,
@@ -2523,7 +2523,7 @@
     "ftqc_qubits": null,
     "qem_reliability": 0.29551034111769875,
     "qem_metric": "calibrated_mirror_return_fraction",
-    "zne_shots": 665331,
+    "zne_shots": 432207,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2533,25 +2533,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 49,
-      "physical_qubits": 129654,
-      "runtime_s": 1.59776064,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
       "feasible": true,
-      "code_distance": 35,
-      "physical_qubits": 66150,
-      "runtime_s": 1.1412576,
-      "p_over_p_th": 0.3778632695956148
+      "code_distance": 51,
+      "physical_qubits": 1056006,
+      "runtime_s": 2.207712888,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 16,
@@ -2565,9 +2565,9 @@
     "regime": "GAP",
     "qubits": null,
     "ftqc_qubits": null,
-    "qem_reliability": 0.0009652964045159437,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 14827334331252,
+    "qem_reliability": 0.0,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": null,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2577,25 +2577,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 47,
-      "physical_qubits": 848256,
-      "runtime_s": 20.345889408,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
-      "feasible": true,
-      "code_distance": 33,
-      "physical_qubits": 418176,
-      "runtime_s": 14.285411712,
-      "p_over_p_th": 0.3778632695956148
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 16,
@@ -2607,9 +2607,9 @@
     "regime": "GAP",
     "qubits": null,
     "ftqc_qubits": null,
-    "qem_reliability": 0.0009652964045159437,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 14827334331252,
+    "qem_reliability": 0.0,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": null,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2619,25 +2619,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 47,
-      "physical_qubits": 848256,
-      "runtime_s": 20.345889408,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
-      "feasible": true,
-      "code_distance": 33,
-      "physical_qubits": 418176,
-      "runtime_s": 14.285411712,
-      "p_over_p_th": 0.3778632695956148
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 16,
@@ -2649,9 +2649,9 @@
     "regime": "GAP",
     "qubits": null,
     "ftqc_qubits": null,
-    "qem_reliability": 0.0009652964045159437,
-    "qem_metric": "ideal_output_support_hit_fraction",
-    "zne_shots": 14827334331252,
+    "qem_reliability": 0.0,
+    "qem_metric": "output_distribution_quality",
+    "zne_shots": null,
     "partial_qec": {
      "feasible": false,
      "code_distance": null,
@@ -2661,25 +2661,25 @@
     },
     "band": {
      "sd6": {
-      "feasible": true,
-      "code_distance": 47,
-      "physical_qubits": 848256,
-      "runtime_s": 20.345889408,
-      "p_over_p_th": 0.49034819714011685
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
       "feasible": false,
       "code_distance": null,
       "physical_qubits": null,
       "runtime_s": null,
-      "p_over_p_th": 0.7916188858638188
+      "p_over_p_th": 0.9895236073297735
      },
      "toy": {
-      "feasible": true,
-      "code_distance": 33,
-      "physical_qubits": 418176,
-      "runtime_s": 14.285411712,
-      "p_over_p_th": 0.3778632695956148
+      "feasible": false,
+      "code_distance": null,
+      "physical_qubits": null,
+      "runtime_s": null,
+      "p_over_p_th": 0.4723290869945185
      }
     },
     "n": 16,
@@ -2765,6 +2765,58 @@
     "full": {
      "d": 25,
      "qubits": 33750
+    }
+   }
+  },
+  {
+   "label": "+ waiting and routing",
+   "tcount": 66313,
+   "toy": {
+    "partial": {
+     "d": 15,
+     "qubits": 17100,
+     "reliability": 0.9121255028876332
+    },
+    "full": {
+     "d": 19,
+     "qubits": 27436
+    }
+   },
+   "si1000": {
+    "partial": {
+     "d": 23,
+     "qubits": 40204,
+     "reliability": 0.838363243128113
+    },
+    "full": {
+     "d": 29,
+     "qubits": 63916
+    }
+   }
+  },
+  {
+   "label": "+ error rate convention",
+   "tcount": 66313,
+   "toy": {
+    "partial": {
+     "d": 15,
+     "qubits": 17100,
+     "reliability": 0.5822013914905035
+    },
+    "full": {
+     "d": 21,
+     "qubits": 33516
+    }
+   },
+   "si1000": {
+    "partial": {
+     "d": 27,
+     "qubits": 55404,
+     "reliability": 0.7807230060260205
+    },
+    "full": {
+     "d": 35,
+     "qubits": 93100
     }
    }
   }
@@ -3033,220 +3085,220 @@
    0.004
   ],
   "partial": [
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   4374,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   6534,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   45414,
-   45414,
-   45414,
-   45414,
-   45414,
-   45414,
-   51894,
-   51894,
-   51894,
-   51894,
-   51894,
-   58806,
-   58806,
-   58806,
-   58806,
-   66150,
-   66150,
-   66150,
-   66150,
-   73926,
-   73926,
-   73926,
-   73926,
-   82134,
-   82134,
-   82134,
-   90774,
-   90774,
-   90774,
-   99846,
-   99846,
-   109350,
-   109350,
-   109350,
-   119286,
-   119286,
-   129654,
-   129654,
-   140454,
-   140454,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   12844,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   17100,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   73036,
+   73036,
+   73036,
+   73036,
+   73036,
+   73036,
+   82764,
+   82764,
+   82764,
+   82764,
+   82764,
+   82764,
+   93100,
+   93100,
+   93100,
+   93100,
+   93100,
+   104044,
+   104044,
+   104044,
+   104044,
+   115596,
+   115596,
+   115596,
+   115596,
+   127756,
+   127756,
+   127756,
+   127756,
+   140524,
+   140524,
+   140524,
+   153900,
+   153900,
+   153900,
+   167884,
+   167884,
+   167884,
+   182476,
+   182476,
+   182476,
+   197676,
+   197676,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null,
    null,
    null,
@@ -3295,203 +3347,203 @@
    null
   ],
   "full": [
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   9126,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   12150,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   15606,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   19494,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   23814,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   28566,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   33750,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   39366,
-   45414,
-   45414,
-   45414,
-   45414,
-   45414,
-   45414,
-   51894,
-   51894,
-   51894,
-   51894,
-   51894,
-   51894,
-   58806,
-   58806,
-   58806,
-   58806,
-   66150,
-   66150,
-   66150,
-   73926,
-   73926,
-   73926,
-   82134,
-   90774,
-   418176,
-   470400,
-   470400,
-   470400,
-   470400,
-   470400,
-   470400,
-   525696,
-   525696,
-   525696,
-   525696,
-   584064,
-   584064,
-   584064,
-   584064,
-   584064,
-   645504,
-   645504,
-   645504,
-   645504,
-   710016,
-   710016,
-   710016,
-   777600,
-   777600,
-   777600,
-   777600,
-   848256,
-   848256,
-   848256,
-   921984,
-   921984,
-   998784,
-   998784,
-   998784,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   21964,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   27436,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   33516,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   40204,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   47500,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   55404,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   63916,
+   73036,
+   73036,
+   73036,
+   73036,
+   73036,
+   73036,
+   73036,
+   73036,
+   82764,
+   82764,
+   82764,
+   82764,
+   82764,
+   82764,
+   93100,
+   93100,
+   93100,
+   93100,
+   93100,
+   93100,
+   104044,
+   104044,
+   104044,
+   104044,
+   104044,
+   115596,
+   115596,
+   115596,
+   127756,
+   127756,
+   127756,
+   127756,
+   140524,
+   140524,
+   153900,
+   167884,
+   182476,
+   822150,
+   822150,
+   822150,
+   896854,
+   896854,
+   896854,
+   896854,
+   974806,
+   974806,
+   974806,
+   974806,
+   1056006,
+   1056006,
+   1056006,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
    null,
    null,
    null,
@@ -3559,12 +3611,12 @@
  },
  "largest_p": {
   "partial": {
-   "any": 0.0025375,
-   "20000": 0.0012044921875
+   "any": 0.001785302734375,
+   "20000": 0.00047324218750000003
   },
   "full": {
-   "any": 0.0021375976562500003,
-   "20000": 0.0007607910156249999
+   "any": 0.0013958740234374998,
+   "20000": 0.00027043457031250003
   }
  },
  "stairs": {
@@ -3896,281 +3948,281 @@
    0.0,
    0.0,
    0.0,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   1.0990922893772337e-64,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   2.7999694098573397e-08,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.12801480314049235,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.7828785457722347,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9695232758600542,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9943145916909134,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9972835432904907,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976347084339758,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.9976761830185419,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681080517192,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681658845054,
-   0.997681727125606,
-   0.997681727125606
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   3.591626693122333e-73,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   2.0197799352780038e-11,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.02628784438467796,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.5822013914905035,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9196996537108849,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9839112581735852,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766,
+   0.9937614702772766
   ]
  },
  "validation": [
@@ -5129,6 +5181,448 @@
    "ratio_stderr": 0.045450048497093956
   }
  ],
+ "large_distance": [
+  {
+   "model": "sd6",
+   "d": 13,
+   "p": 0.005,
+   "fails": 940,
+   "shots": 100000,
+   "predicted_p_L": 0.010542792189662165,
+   "ratio": 0.8916044090499345,
+   "ratio_stderr": 0.02908092930407484
+  },
+  {
+   "model": "sd6",
+   "d": 13,
+   "p": 0.004,
+   "fails": 213,
+   "shots": 100000,
+   "predicted_p_L": 0.00221098377261344,
+   "ratio": 0.9633720637769697,
+   "ratio_stderr": 0.06600916614632285
+  },
+  {
+   "model": "sd6",
+   "d": 13,
+   "p": 0.003,
+   "fails": 112,
+   "shots": 300000,
+   "predicted_p_L": 0.0002951307074405269,
+   "ratio": 1.2649762424622162,
+   "ratio_stderr": 0.119529019712856
+  },
+  {
+   "model": "sd6",
+   "d": 15,
+   "p": 0.005,
+   "fails": 761,
+   "shots": 100000,
+   "predicted_p_L": 0.008077561160974604,
+   "ratio": 0.9421160481911857,
+   "ratio_stderr": 0.034151680065940854
+  },
+  {
+   "model": "sd6",
+   "d": 15,
+   "p": 0.004,
+   "fails": 147,
+   "shots": 100000,
+   "predicted_p_L": 0.0013551898835088179,
+   "ratio": 1.0847188411663162,
+   "ratio_stderr": 0.08946610213463307
+  },
+  {
+   "model": "sd6",
+   "d": 15,
+   "p": 0.003,
+   "fails": 51,
+   "shots": 400000,
+   "predicted_p_L": 0.0001356720096695153,
+   "ratio": 0.9397664286876742,
+   "ratio_stderr": 0.13159362137294792
+  },
+  {
+   "model": "sd6",
+   "d": 17,
+   "p": 0.005,
+   "fails": 537,
+   "shots": 100000,
+   "predicted_p_L": 0.006188777425895198,
+   "ratio": 0.8676996489695599,
+   "ratio_stderr": 0.03744400365014089
+  },
+  {
+   "model": "sd6",
+   "d": 17,
+   "p": 0.004,
+   "fails": 160,
+   "shots": 200000,
+   "predicted_p_L": 0.0008306436452013423,
+   "ratio": 0.9631085539769411,
+   "ratio_stderr": 0.07614041661395882
+  },
+  {
+   "model": "sd6",
+   "d": 17,
+   "p": 0.003,
+   "fails": 26,
+   "shots": 400000,
+   "predicted_p_L": 6.236861750983437e-05,
+   "ratio": 1.0421908099814896,
+   "ratio_stderr": 0.2043904337301033
+  },
+  {
+   "model": "sd6",
+   "d": 21,
+   "p": 0.005,
+   "fails": 292,
+   "shots": 100000,
+   "predicted_p_L": 0.0036329053383814553,
+   "ratio": 0.8037644056260845,
+   "ratio_stderr": 0.04703675405494648
+  },
+  {
+   "model": "sd6",
+   "d": 21,
+   "p": 0.004,
+   "fails": 98,
+   "shots": 400000,
+   "predicted_p_L": 0.00031206419235624354,
+   "ratio": 0.7850948811208529,
+   "ratio_stderr": 0.0793065591879145
+  },
+  {
+   "model": "sd6",
+   "d": 21,
+   "p": 0.003,
+   "fails": 4,
+   "shots": 400000,
+   "predicted_p_L": 1.3180073614914766e-05,
+   "ratio": 0.7587211037033854,
+   "ratio_stderr": 0.3793605518516927
+  },
+  {
+   "model": "si1000",
+   "d": 13,
+   "p": 0.003,
+   "fails": 626,
+   "shots": 100000,
+   "predicted_p_L": 0.00729787602398957,
+   "ratio": 0.8577838235977338,
+   "ratio_stderr": 0.03428393675659591
+  },
+  {
+   "model": "si1000",
+   "d": 13,
+   "p": 0.0025,
+   "fails": 182,
+   "shots": 100000,
+   "predicted_p_L": 0.0020367032620819928,
+   "ratio": 0.8936009647961821,
+   "ratio_stderr": 0.06623811045228707
+  },
+  {
+   "model": "si1000",
+   "d": 13,
+   "p": 0.002,
+   "fails": 121,
+   "shots": 300000,
+   "predicted_p_L": 0.0004271276319481776,
+   "ratio": 0.9442922985190263,
+   "ratio_stderr": 0.08584475441082057
+  },
+  {
+   "model": "si1000",
+   "d": 13,
+   "p": 0.0015,
+   "fails": 23,
+   "shots": 400000,
+   "predicted_p_L": 5.7014656437418515e-05,
+   "ratio": 1.0085126104919042,
+   "ratio_stderr": 0.21028941604589027
+  },
+  {
+   "model": "si1000",
+   "d": 15,
+   "p": 0.003,
+   "fails": 495,
+   "shots": 100000,
+   "predicted_p_L": 0.005416065456827718,
+   "ratio": 0.9139475952529015,
+   "ratio_stderr": 0.041078889534541134
+  },
+  {
+   "model": "si1000",
+   "d": 15,
+   "p": 0.0025,
+   "fails": 111,
+   "shots": 100000,
+   "predicted_p_L": 0.0012596037243473065,
+   "ratio": 0.8812295315934962,
+   "ratio_stderr": 0.08364260560051962
+  },
+  {
+   "model": "si1000",
+   "d": 15,
+   "p": 0.002,
+   "fails": 66,
+   "shots": 400000,
+   "predicted_p_L": 0.00021132643757779227,
+   "ratio": 0.780782574538319,
+   "ratio_stderr": 0.09610769123060367
+  },
+  {
+   "model": "si1000",
+   "d": 15,
+   "p": 0.0015,
+   "fails": 3,
+   "shots": 400000,
+   "predicted_p_L": 2.1156505690733275e-05,
+   "ratio": 0.35450088543142844,
+   "ratio_stderr": 0.2046711816317959
+  },
+  {
+   "model": "si1000",
+   "d": 17,
+   "p": 0.003,
+   "fails": 350,
+   "shots": 100000,
+   "predicted_p_L": 0.0040194934712807565,
+   "ratio": 0.8707564833747007,
+   "ratio_stderr": 0.04654389183000356
+  },
+  {
+   "model": "si1000",
+   "d": 17,
+   "p": 0.0025,
+   "fails": 141,
+   "shots": 200000,
+   "predicted_p_L": 0.0007790047632013526,
+   "ratio": 0.9050008848505278,
+   "ratio_stderr": 0.07621482337437714
+  },
+  {
+   "model": "si1000",
+   "d": 17,
+   "p": 0.002,
+   "fails": 42,
+   "shots": 400000,
+   "predicted_p_L": 0.0001045562494180636,
+   "ratio": 1.0042441325545457,
+   "ratio_stderr": 0.15495823383294147
+  },
+  {
+   "model": "si1000",
+   "d": 17,
+   "p": 0.0015,
+   "fails": 2,
+   "shots": 400000,
+   "predicted_p_L": 7.850573186095227e-06,
+   "ratio": 0.636896170696924,
+   "ratio_stderr": 0.45035360121153983
+  },
+  {
+   "model": "si1000",
+   "d": 21,
+   "p": 0.003,
+   "fails": 174,
+   "shots": 100000,
+   "predicted_p_L": 0.0022138397134398506,
+   "ratio": 0.7859647604281155,
+   "ratio_stderr": 0.05958383472025159
+  },
+  {
+   "model": "si1000",
+   "d": 21,
+   "p": 0.0025,
+   "fails": 77,
+   "shots": 400000,
+   "predicted_p_L": 0.000297956227786493,
+   "ratio": 0.6460680531166478,
+   "ratio_stderr": 0.07362628776532919
+  },
+  {
+   "model": "si1000",
+   "d": 21,
+   "p": 0.002,
+   "fails": 1,
+   "shots": 400000,
+   "predicted_p_L": 2.5594245079650292e-05,
+   "ratio": 0.0976782082151633,
+   "ratio_stderr": 0.0976782082151633
+  },
+  {
+   "model": "si1000",
+   "d": 21,
+   "p": 0.0015,
+   "fails": 0,
+   "shots": 400000,
+   "predicted_p_L": 1.080976422578052e-06,
+   "ratio": 0.0,
+   "ratio_stderr": 2.3127238927539953
+  },
+  {
+   "model": "toy",
+   "d": 13,
+   "p": 0.006,
+   "fails": 354,
+   "shots": 100000,
+   "predicted_p_L": 0.0037768438977115407,
+   "ratio": 0.9372905250717276,
+   "ratio_stderr": 0.04981642935686875
+  },
+  {
+   "model": "toy",
+   "d": 13,
+   "p": 0.005,
+   "fails": 186,
+   "shots": 200000,
+   "predicted_p_L": 0.0010540478163177088,
+   "ratio": 0.8823129137053128,
+   "ratio_stderr": 0.06469432167048418
+  },
+  {
+   "model": "toy",
+   "d": 13,
+   "p": 0.004,
+   "fails": 72,
+   "shots": 400000,
+   "predicted_p_L": 0.00022104984860863157,
+   "ratio": 0.8142959659686976,
+   "ratio_stderr": 0.09596569990488601
+  },
+  {
+   "model": "toy",
+   "d": 13,
+   "p": 0.003,
+   "fails": 10,
+   "shots": 400000,
+   "predicted_p_L": 2.9506592950871412e-05,
+   "ratio": 0.8472682712512791,
+   "ratio_stderr": 0.2679297526347403
+  },
+  {
+   "model": "toy",
+   "d": 15,
+   "p": 0.006,
+   "fails": 221,
+   "shots": 100000,
+   "predicted_p_L": 0.002675869844890366,
+   "ratio": 0.825899661831477,
+   "ratio_stderr": 0.05555602330847893
+  },
+  {
+   "model": "toy",
+   "d": 15,
+   "p": 0.005,
+   "fails": 155,
+   "shots": 300000,
+   "predicted_p_L": 0.0006223218034123866,
+   "ratio": 0.8302242727695229,
+   "ratio_stderr": 0.06668521832125013
+  },
+  {
+   "model": "toy",
+   "d": 15,
+   "p": 0.004,
+   "fails": 36,
+   "shots": 400000,
+   "predicted_p_L": 0.00010440827317359147,
+   "ratio": 0.8620006563116319,
+   "ratio_stderr": 0.14366677605193864
+  },
+  {
+   "model": "toy",
+   "d": 15,
+   "p": 0.003,
+   "fails": 5,
+   "shots": 400000,
+   "predicted_p_L": 1.0452616581602992e-05,
+   "ratio": 1.195872813511641,
+   "ratio_stderr": 0.5348105806911916
+  },
+  {
+   "model": "toy",
+   "d": 17,
+   "p": 0.006,
+   "fails": 151,
+   "shots": 100000,
+   "predicted_p_L": 0.0018958367411298456,
+   "ratio": 0.7964820847918045,
+   "ratio_stderr": 0.06481679282215626
+  },
+  {
+   "model": "toy",
+   "d": 17,
+   "p": 0.005,
+   "fails": 113,
+   "shots": 400000,
+   "predicted_p_L": 0.00036742586152819346,
+   "ratio": 0.7688625912858426,
+   "ratio_stderr": 0.07232850845420807
+  },
+  {
+   "model": "toy",
+   "d": 17,
+   "p": 0.004,
+   "fails": 17,
+   "shots": 400000,
+   "predicted_p_L": 4.9315064342756734e-05,
+   "ratio": 0.8618056280857777,
+   "ratio_stderr": 0.20901856666761356
+  },
+  {
+   "model": "toy",
+   "d": 17,
+   "p": 0.003,
+   "fails": 2,
+   "shots": 400000,
+   "predicted_p_L": 3.7028061350192296e-06,
+   "ratio": 1.3503272430907416,
+   "ratio_stderr": 0.954825550410399
+  },
+  {
+   "model": "toy",
+   "d": 21,
+   "p": 0.006,
+   "fails": 132,
+   "shots": 200000,
+   "predicted_p_L": 0.0009516403236034252,
+   "ratio": 0.6935393379516358,
+   "ratio_stderr": 0.06036485113184366
+  },
+  {
+   "model": "toy",
+   "d": 21,
+   "p": 0.005,
+   "fails": 33,
+   "shots": 400000,
+   "predicted_p_L": 0.0001280793543042105,
+   "ratio": 0.6441319168743489,
+   "ratio_stderr": 0.11212897421573707
+  },
+  {
+   "model": "toy",
+   "d": 21,
+   "p": 0.004,
+   "fails": 1,
+   "shots": 400000,
+   "predicted_p_L": 1.1001932760587619e-05,
+   "ratio": 0.2272328012179629,
+   "ratio_stderr": 0.2272328012179629
+  },
+  {
+   "model": "toy",
+   "d": 21,
+   "p": 0.003,
+   "fails": 0,
+   "shots": 400000,
+   "predicted_p_L": 4.6466812675948497e-07,
+   "ratio": 0.0,
+   "ratio_stderr": 5.380183955018751
+  }
+ ],
  "nighthawk": {
   "d": [
    3,
@@ -5182,67 +5676,67 @@
     0.0,
     0.0,
     0.0,
-    2.461311424795525e-209,
-    2.7665979823102723e-83,
-    2.1111121420967025e-33,
-    1.166836695260068e-13,
-    7.604030798315548e-06,
-    0.00941619891691889,
-    0.1577763499855977,
-    0.4814792551509701,
-    0.7487920674182164,
-    0.8918072413940046,
-    0.9556894475395354,
-    0.9822209656286104,
-    0.992924730823142,
-    0.9971935331919511,
-    0.9988882306754986,
-    0.9995598032955537,
-    0.9998257427920663,
-    0.9999310237779544,
-    0.9999726979554664,
-    0.9999891934945335,
-    0.9999957226170968,
-    0.9999983070437728,
-    0.9999993298613343,
-    0.9999997347244541,
-    0.9999998950441695,
-    0.9999999584181714,
-    0.999999983508623,
-    0.9999999935212447,
-    0.9999999974084979,
-    0.99999999893984,
-    0.9999999996466133,
-    0.9999999998822044,
-    0.9999999998822044,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.46600016e-315,
+    3.5320253127829157e-156,
+    1.2147003848946355e-77,
+    8.732099512160177e-39,
+    1.4650743549944593e-19,
+    4.759005164417457e-10,
+    2.4183425141321936e-05,
+    0.005150708911096805,
+    0.07308783423405496,
+    0.2715187402166081,
+    0.5197465591763938,
+    0.7166554363142352,
+    0.8401154272386651,
+    0.9088488363004718,
+    0.944907083079113,
+    0.9632728426846119,
+    0.9724910870998995,
+    0.9770844909987798,
+    0.983506057121603,
+    0.9918051373513747,
+    0.9959370596282365,
+    0.9979877533386345,
+    0.9990039168728396,
+    0.9995070411791687,
+    0.9997560769498046,
+    0.9998793014700453,
+    0.9999402841695181,
+    0.9999704535012176,
+    0.9999853767996192,
+    0.9999927692280614,
+    0.9999964192597575,
+    0.999998221179051,
+    0.9999991221399155,
+    0.9999995610698614
    ],
    "deltakit_median": [
     0.0,
     0.0,
     0.0,
-    2.8214448868113174e-59,
-    9.293051336695769e-11,
-    0.02177204601261479,
-    0.538436912772357,
-    0.9063186210760733,
-    0.9847056898365834,
-    0.9976146642070045,
-    0.9996333709699954,
-    0.9999441225322446,
-    0.9999915393703341,
-    0.9999987260419264,
-    0.9999998090534299,
-    0.9999999714934771,
-    0.9999999957593602,
-    0.9999999994110222,
-    0.9999999998822044,
+    0.0,
+    8.263142527597493e-271,
+    1.758998975258247e-45,
+    5.670398994037946e-08,
+    0.0694805233483203,
+    0.6482372542547131,
+    0.9204783648663621,
+    0.971960853409723,
+    0.9891010574081295,
+    0.9983421040343484,
+    0.9997501874982947,
+    0.9999625530216378,
+    0.9999944094305296,
+    0.9999991683430586,
+    0.9999998844920501,
+    0.9999999768984089,
     1.0,
     1.0,
     1.0,
@@ -5281,39 +5775,39 @@
     0.0,
     0.0,
     0.0,
-    1.528255557602892e-271,
-    1.0489440020922712e-170,
-    5.1703677775931936e-107,
-    5.603813230465286e-67,
-    6.491694249258204e-42,
-    2.828375352999331e-26,
-    1.5234777366388923e-16,
-    1.674098622832147e-10,
-    9.253571583111147e-07,
-    0.00019093515839666188,
-    0.005130735833588056,
-    0.03905013604990328,
-    0.1363219490673146,
-    0.2942047291600243,
-    0.472086646901153,
-    0.6311905217647474,
-    0.7543489778305588,
-    0.8414822281135755,
-    0.8997818980030816,
-    0.9374628222550678,
-    0.9612995948112012,
-    0.9761780564271444,
-    0.9853871606779586,
-    0.9910568223777322,
-    0.9945353592337346,
-    0.9966646756616507,
-    0.9979660406960964,
-    0.998760489575436,
-    0.9992450639043226,
-    0.9995404279336413,
-    0.9997203587790421,
-    0.9998299145099082,
-    0.9998965901591517
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    6.294441657188973e-264,
+    3.5841923551028034e-163,
+    7.359612500458978e-101,
+    2.217951992423992e-62,
+    1.191084315930635e-38,
+    4.9309168068922606e-24,
+    4.864652514353788e-15,
+    1.6444794404148506e-09,
+    4.091712637620029e-06,
+    0.0004965553967349905,
+    0.009419212168810621,
+    0.057178198442322206,
+    0.17254010408524603,
+    0.33920627588541985,
+    0.5129081167954961,
+    0.660423742814453,
+    0.7707303130851014,
+    0.846971011571384,
+    0.8971694676755912,
+    0.9292465696666997,
+    0.949368608764339,
+    0.9618473474728709,
+    0.9695308605381622,
+    0.9742404589177546,
+    0.9771188054085407,
+    0.9799229114985036
    ],
    "measured_ml_low": [
     0.0,
@@ -5329,37 +5823,37 @@
     0.0,
     0.0,
     0.0,
-    8.480380282312217e-266,
-    1.5252804898380973e-177,
-    2.4480950041166172e-118,
-    9.100912493297356e-79,
-    2.1061647792301635e-52,
-    6.962562039844926e-35,
-    2.871272820211992e-23,
-    1.3932451960678447e-15,
-    1.6645090351876442e-10,
-    3.7179568081242835e-07,
-    5.976864609017767e-05,
-    0.001690853659651892,
-    0.015215035122973168,
-    0.06439720150444236,
-    0.16595778732119046,
-    0.3087066864259207,
-    0.4635997932239026,
-    0.6050149690978562,
-    0.7201465434534037,
-    0.8070398542171191,
-    0.8694222564618392,
-    0.912754952110986,
-    0.9422071443491585,
-    0.9619390601669748,
-    0.9750330490602722,
-    0.9836668867706256,
-    0.9893353901809565,
-    0.9930461069054821,
-    0.9954702626212686,
-    0.9970516257643032,
-    0.9980821043310362
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.392505572655481e-264,
+    7.8206007533236345e-174,
+    1.9372477238583785e-114,
+    2.33175838289266e-75,
+    1.1364040553574893e-49,
+    8.405128333921349e-33,
+    9.837914589573282e-22,
+    1.7767210294513416e-14,
+    1.0090805992972033e-09,
+    1.3082687328491225e-06,
+    0.0001423822810181448,
+    0.0030576348874849562,
+    0.022694539037100878,
+    0.08406235917922622,
+    0.19765676451902336,
+    0.34533365033982155,
+    0.49695542350543714,
+    0.6300763476267637,
+    0.7354890742245074,
+    0.8134810800237358,
+    0.8686689685160547,
+    0.9065942359861805,
+    0.9321604353240263
    ],
    "measured_ml_high": [
     0.0,
@@ -5372,61 +5866,62 @@
     0.0,
     0.0,
     0.0,
-    1.2863310397273502e-202,
-    7.218062271086009e-119,
-    1.5071156590987816e-69,
-    1.1408094624496616e-40,
-    7.750659259859686e-24,
-    4.6007780870498946e-14,
-    2.0891497132897585e-08,
-    3.853488576594665e-05,
-    0.0029313130365594057,
-    0.03536770654135561,
-    0.1477012413353516,
-    0.3351045460109539,
-    0.535604658091172,
-    0.7003144403505316,
-    0.8162193111365265,
-    0.8907653023525236,
-    0.9362781355850806,
-    0.9632400674338604,
-    0.978934977461095,
-    0.9879778456177157,
-    0.9931562870191106,
-    0.9961107133922638,
-    0.9977923156335524,
-    0.9987479503306207,
-    0.9992904225924365,
-    0.9995981004024295,
-    0.999772488464297,
-    0.999871271059828,
-    0.9999271971073804,
-    0.9999588442593242,
-    0.9999767443659465,
-    0.9999868644687785,
-    0.9999925835018101,
-    0.9999958141438526
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.7062107041852068e-207,
+    1.430137480410813e-119,
+    6.321256233728384e-69,
+    8.277241110272922e-40,
+    4.2687332607075647e-23,
+    1.6179187730996182e-13,
+    4.9198274650217155e-08,
+    6.71358209314899e-05,
+    0.004145931800301517,
+    0.04359892560679239,
+    0.16676518270896942,
+    0.358130590419716,
+    0.5533672854613662,
+    0.7087967878123517,
+    0.8159144564387897,
+    0.8838408974450824,
+    0.924901452334843,
+    0.9490477768166046,
+    0.9630234726194894,
+    0.9710380158470826,
+    0.9756090372093316,
+    0.9782074892394895,
+    0.9858231207043844,
+    0.9919610218205269,
+    0.9954495301375577,
+    0.9974272106596456,
+    0.9985465579807933,
+    0.9991794218112788
    ]
   },
   "projection": {
    "qregime_si1000": {
     "ftqc": {
-     "feasible": true,
-     "codeDistance": 41,
-     "physicalQubits": 90774,
-     "physicalQubitsForFactories": 36982,
-     "factoryProtocol": "15-to-1",
-     "reason": null
+     "feasible": false,
+     "codeDistance": null,
+     "physicalQubits": null,
+     "physicalQubitsForFactories": null,
+     "factoryProtocol": null,
+     "dataBlock": null,
+     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
     },
-    "distance_needed": 35,
-    "data_qubits_at_distance_needed": 39200,
+    "distance_needed": 55,
+    "data_qubits_at_distance_needed": 163350,
     "best_within_budget": {
      "10000": {
       "realizable": true,
-      "code_distance": 13,
-      "cost_physical_qubits": 9126,
-      "reliability": 2.7404215742906747e-83,
-      "logical_reliability": 2.7404215742906747e-83,
+      "code_distance": 3,
+      "cost_physical_qubits": 684,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 1,
       "confidence_label": "low",
@@ -5434,21 +5929,21 @@
      },
      "100000": {
       "realizable": true,
-      "code_distance": 43,
-      "cost_physical_qubits": 99846,
-      "reliability": 0.9903658043553414,
-      "logical_reliability": 0.9903658043553414,
+      "code_distance": 35,
+      "cost_physical_qubits": 93100,
+      "reliability": 2.4183425141321936e-05,
+      "logical_reliability": 2.4183425141321936e-05,
       "synthesis_failure_bound": 0.0,
-      "confidence_quartile": 4,
-      "confidence_label": "high",
+      "confidence_quartile": 1,
+      "confidence_label": "low",
       "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
      },
      "1000000": {
       "realizable": true,
       "code_distance": 51,
-      "cost_physical_qubits": 998784,
-      "reliability": 0.9999957226170968,
-      "logical_reliability": 0.9999957226170968,
+      "cost_physical_qubits": 197676,
+      "reliability": 0.944907083079113,
+      "logical_reliability": 0.944907083079113,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 4,
       "confidence_label": "high",
@@ -5459,21 +5954,22 @@
    "deltakit_median": {
     "ftqc": {
      "feasible": true,
-     "codeDistance": 23,
-     "physicalQubits": 28566,
-     "physicalQubitsForFactories": 11638,
-     "factoryProtocol": "15-to-1",
+     "codeDistance": 27,
+     "physicalQubits": 295974,
+     "physicalQubitsForFactories": 256608,
+     "factoryProtocol": "225-to-1",
+     "dataBlock": "compact",
      "reason": null
     },
-    "distance_needed": 21,
-    "data_qubits_at_distance_needed": 14112,
+    "distance_needed": 23,
+    "data_qubits_at_distance_needed": 28566,
     "best_within_budget": {
      "10000": {
       "realizable": true,
-      "code_distance": 13,
-      "cost_physical_qubits": 9126,
-      "reliability": 0.02156604790103815,
-      "logical_reliability": 0.02156604790103815,
+      "code_distance": 11,
+      "cost_physical_qubits": 9196,
+      "reliability": 8.263142527597493e-271,
+      "logical_reliability": 8.263142527597493e-271,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 1,
       "confidence_label": "low",
@@ -5481,10 +5977,10 @@
      },
      "100000": {
       "realizable": true,
-      "code_distance": 41,
-      "cost_physical_qubits": 90774,
-      "reliability": 0.9905384128135094,
-      "logical_reliability": 0.9905384128135094,
+      "code_distance": 35,
+      "cost_physical_qubits": 93100,
+      "reliability": 0.9816035620590279,
+      "logical_reliability": 0.9816035620590279,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 4,
       "confidence_label": "high",
@@ -5493,7 +5989,7 @@
      "1000000": {
       "realizable": true,
       "code_distance": 41,
-      "cost_physical_qubits": 645504,
+      "cost_physical_qubits": 682486,
       "reliability": 1.0,
       "logical_reliability": 1.0,
       "synthesis_failure_bound": 0.0,
@@ -5510,15 +6006,16 @@
      "physicalQubits": null,
      "physicalQubitsForFactories": null,
      "factoryProtocol": null,
+     "dataBlock": null,
      "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
     },
-    "distance_needed": 71,
-    "data_qubits_at_distance_needed": 161312,
+    "distance_needed": 85,
+    "data_qubits_at_distance_needed": 390150,
     "best_within_budget": {
      "10000": {
       "realizable": true,
       "code_distance": 3,
-      "cost_physical_qubits": 486,
+      "cost_physical_qubits": 684,
       "reliability": 0.0,
       "logical_reliability": 0.0,
       "synthesis_failure_bound": 0.0,
@@ -5528,10 +6025,10 @@
      },
      "100000": {
       "realizable": true,
-      "code_distance": 43,
-      "cost_physical_qubits": 99846,
-      "reliability": 0.00018912860874852546,
-      "logical_reliability": 0.00018912860874852546,
+      "code_distance": 3,
+      "cost_physical_qubits": 684,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 1,
       "confidence_label": "low",
@@ -5540,12 +6037,12 @@
      "1000000": {
       "realizable": true,
       "code_distance": 51,
-      "cost_physical_qubits": 998784,
-      "reliability": 0.2942047291600243,
-      "logical_reliability": 0.2942047291600243,
+      "cost_physical_qubits": 197676,
+      "reliability": 4.864652514353788e-15,
+      "logical_reliability": 4.864652514353788e-15,
       "synthesis_failure_bound": 0.0,
-      "confidence_quartile": 2,
-      "confidence_label": "low-moderate",
+      "confidence_quartile": 1,
+      "confidence_label": "low",
       "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
      }
     }
@@ -5557,15 +6054,16 @@
      "physicalQubits": null,
      "physicalQubitsForFactories": null,
      "factoryProtocol": null,
+     "dataBlock": null,
      "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
     },
-    "distance_needed": 83,
-    "data_qubits_at_distance_needed": 220448,
+    "distance_needed": 97,
+    "data_qubits_at_distance_needed": 508086,
     "best_within_budget": {
      "10000": {
       "realizable": true,
       "code_distance": 3,
-      "cost_physical_qubits": 486,
+      "cost_physical_qubits": 684,
       "reliability": 0.0,
       "logical_reliability": 0.0,
       "synthesis_failure_bound": 0.0,
@@ -5575,10 +6073,10 @@
      },
      "100000": {
       "realizable": true,
-      "code_distance": 43,
-      "cost_physical_qubits": 99846,
-      "reliability": 1.3800628851730896e-15,
-      "logical_reliability": 1.3800628851730896e-15,
+      "code_distance": 3,
+      "cost_physical_qubits": 684,
+      "reliability": 0.0,
+      "logical_reliability": 0.0,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 1,
       "confidence_label": "low",
@@ -5587,9 +6085,9 @@
      "1000000": {
       "realizable": true,
       "code_distance": 51,
-      "cost_physical_qubits": 998784,
-      "reliability": 0.001690853659651892,
-      "logical_reliability": 0.001690853659651892,
+      "cost_physical_qubits": 197676,
+      "reliability": 2.33175838289266e-75,
+      "logical_reliability": 2.33175838289266e-75,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 1,
       "confidence_label": "low",
@@ -5604,15 +6102,16 @@
      "physicalQubits": null,
      "physicalQubitsForFactories": null,
      "factoryProtocol": null,
+     "dataBlock": null,
      "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
     },
-    "distance_needed": 63,
-    "data_qubits_at_distance_needed": 127008,
+    "distance_needed": 75,
+    "data_qubits_at_distance_needed": 303750,
     "best_within_budget": {
      "10000": {
       "realizable": true,
       "code_distance": 3,
-      "cost_physical_qubits": 486,
+      "cost_physical_qubits": 684,
       "reliability": 0.0,
       "logical_reliability": 0.0,
       "synthesis_failure_bound": 0.0,
@@ -5622,10 +6121,10 @@
      },
      "100000": {
       "realizable": true,
-      "code_distance": 43,
-      "cost_physical_qubits": 99846,
-      "reliability": 0.14630375316290428,
-      "logical_reliability": 0.14630375316290428,
+      "code_distance": 35,
+      "cost_physical_qubits": 93100,
+      "reliability": 1.7062107041852068e-207,
+      "logical_reliability": 1.7062107041852068e-207,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 1,
       "confidence_label": "low",
@@ -5634,12 +6133,12 @@
      "1000000": {
       "realizable": true,
       "code_distance": 51,
-      "cost_physical_qubits": 998784,
-      "reliability": 0.8162193111365265,
-      "logical_reliability": 0.8162193111365265,
+      "cost_physical_qubits": 197676,
+      "reliability": 0.004145931800301517,
+      "logical_reliability": 0.004145931800301517,
       "synthesis_failure_bound": 0.0,
-      "confidence_quartile": 4,
-      "confidence_label": "high",
+      "confidence_quartile": 1,
+      "confidence_label": "low",
       "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
      }
     }
@@ -5669,8 +6168,8 @@
     "factoryProtocol": null,
     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
    },
-   "distance_needed_at_p_sim": 57,
-   "data_qubits_at_distance_needed": 103968
+   "distance_needed_at_p_sim": 69,
+   "data_qubits_at_distance_needed": 257094
   },
   "cultivation_instead_of_distillation": {
    "15-to-1": {
@@ -5678,16 +6177,18 @@
     "t_error": 3.5e-08,
     "success_from_T_errors_alone": 0.9976817362923587,
     "reliability_50pct": {
-     "d": 17,
-     "reliability": 0.6468369962298453,
-     "source_qubits": 6358,
-     "qubits": 15606
+     "d": 23,
+     "data_block": "compact",
+     "reliability": 0.838363243128113,
+     "source_qubits": 11638,
+     "qubits": 40204
     },
     "reliability_99pct": {
-     "d": 23,
-     "reliability": 0.9911580144960452,
-     "source_qubits": 11638,
-     "qubits": 28566
+     "d": 29,
+     "data_block": "compact",
+     "reliability": 0.995057367034346,
+     "source_qubits": 18502,
+     "qubits": 63916
     }
    },
    "225-to-1": {
@@ -5695,16 +6196,18 @@
     "t_error": 1.5006250000000003e-21,
     "success_from_T_errors_alone": 1.0,
     "reliability_50pct": {
-     "d": 17,
-     "reliability": 0.6483400193669552,
-     "source_qubits": 101728,
-     "qubits": 110976
+     "d": 25,
+     "data_block": "compact",
+     "reliability": 0.7308608118410951,
+     "source_qubits": 220000,
+     "qubits": 253750
     },
     "reliability_99pct": {
-     "d": 23,
-     "reliability": 0.9934611193539963,
-     "source_qubits": 186208,
-     "qubits": 203136
+     "d": 31,
+     "data_block": "compact",
+     "reliability": 0.9952646759382966,
+     "source_qubits": 338272,
+     "qubits": 390166
     }
    },
    "cultivation": {
@@ -5712,10 +6215,11 @@
     "t_error": 2.66e-06,
     "success_from_T_errors_alone": 0.838288626637155,
     "reliability_50pct": {
-     "d": 17,
-     "reliability": 0.5434960644290313,
-     "source_qubits": 578,
-     "qubits": 9826
+     "d": 21,
+     "data_block": "compact",
+     "reliability": 0.5520747414802769,
+     "source_qubits": 882,
+     "qubits": 24696
     },
     "reliability_99pct": null
    }

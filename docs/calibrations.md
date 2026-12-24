@@ -48,7 +48,7 @@ of p01 and p10):
 | `iqm_emerald` | 6.0e-4 | 5.5e-3 | 3.0e-2 (assumed) |
 | `quantinuum_h2_2` | 8.0e-5 | 1.4e-3 | 1.4e-3 |
 | `quantinuum_helios` | 2.5e-5 | 7.9e-4 | 4.8e-4 |
-| `ionq_forte` | 2.0e-4 | 4.6e-3 | 5.0e-3 |
+| `ionq_forte` | 1.3e-4 | 3.7e-3 | 5.0e-3 |
 
 The `iqm_garnet` errors include relaxation during the gate (T2 is about
 10 us), as IQM's own fake-backend noise model does. They are higher than
@@ -120,12 +120,17 @@ during the gate already explains is not counted twice.
 4. **Noise.** Each gate is followed by depolarizing noise and relaxation
    during the gate. Readout flips are applied to the final distribution.
 5. **Metric.** The metric depends on the circuit's ideal output:
-   - **Output support** (the ideal output covers at most half of the
-     bitstrings, as for arithmetic, GHZ or mirror circuits): the probability
-     of landing in that support, which is qregime's success fraction.
+   - **Output distribution** (the ideal output covers at most half of the
+     bitstrings, as for arithmetic, GHZ or mirror circuits): 1 when the noisy
+     output distribution equals the ideal one, 0 when it is as far from it as
+     random bitstrings, or as the allowed bitstrings in random proportions
+     (`simulate.distribution_quality`). Global depolarizing noise of fidelity
+     F gives F. `output_support_probability` reports the chance of landing on
+     an allowed bitstring, which was the metric until 0.2.0: it stays high
+     when noise only shuffles the outcomes inside a large support.
    - **Mirror estimate** (broader outputs, as for VQE ansatze, QAOA or a
-     QFT on a superposition): there the support metric cannot see errors,
-     because almost every bitstring "succeeds". qregime simulates the
+     QFT on a superposition): there the output distribution says little about
+     the noise. qregime simulates the
      compiled circuit followed by its inverse on the device, which ideally
      returns to |0...0>. With F_mirror the probability of getting there
      (no readout error), the reliability is sqrt(F_mirror) times the
@@ -141,17 +146,17 @@ during the gate already explains is not counted twice.
    run slightly pessimistic: 0.000 to 0.005 below the exact result on the
    validation circuits below.
 
-How good the mirror estimate is, on the 6-qubit mirror circuits (where both
-metrics can be computed): sqrt(F_mirror) vs the direct success fraction,
+How good the mirror estimate is, on the 6-qubit mirror circuits of
+`examples/zne_calibrated.py` (where both metrics can be computed): sqrt(F_mirror) vs the direct success fraction,
 readout excluded:
 
 | Calibration | 10 CX | 40 CX | 80 CX |
 |---|---|---|---|
-| `ibm_boston` | 0.984 vs 0.984 | 0.934 vs 0.934 | 0.863 vs 0.862 |
-| `iqm_garnet` | 0.905 vs 0.905 | 0.666 vs 0.660 | 0.395 vs 0.378 |
-| `quantinuum_helios` | 0.991 vs 0.991 | 0.967 vs 0.967 | 0.913 vs 0.913 |
-| `ionq_forte` | 0.944 vs 0.944 | 0.789 vs 0.787 | 0.592 vs 0.587 |
-| `google_willow` | 0.963 vs 0.973 | 0.858 vs 0.887 | 0.673 vs 0.748 |
+| `ibm_boston` | 0.985 vs 0.985 | 0.931 vs 0.931 | 0.866 vs 0.866 |
+| `iqm_garnet` | 0.926 vs 0.926 | 0.638 vs 0.632 | 0.415 vs 0.399 |
+| `quantinuum_helios` | 0.995 vs 0.995 | 0.961 vs 0.961 | 0.921 vs 0.920 |
+| `ionq_forte` | 0.949 vs 0.949 | 0.777 vs 0.776 | 0.604 vs 0.599 |
+| `google_willow` | 0.966 vs 0.975 | 0.860 vs 0.887 | 0.711 vs 0.771 |
 
 With incoherent noise it agrees to within 0.02. With Willow's coherent fSim
 errors, the inverse does not undo them: they add up coherently over both
@@ -195,7 +200,7 @@ qregime.decide_regime("circuit.qasm")                         # profile's own ca
 qregime.decide_regime("circuit.qasm", calibration="quantinuum_h2_2")
 qregime.decide_regime("circuit.qasm", calibration="my_device.json")
 calibration.success_fraction("circuit.qasm", "ibm_boston")    # just the simulation
-# -> metric ("output_support" or "mirror"), engine, success_fraction, ...
+# -> metric ("output_distribution" or "mirror"), engine, success_fraction, ...
 ```
 
 ```bash

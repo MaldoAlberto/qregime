@@ -60,7 +60,7 @@ from typing import Optional
 from . import calibration as _calibration
 from .synthesis import synthesized_tcount
 from .advisor import profile_circuit, recommend_techniques
-from .resources import estimate_open_ftqc_with_factories
+from .resources import estimate_open_ftqc_with_factories, stim_error_rate
 
 
 def circuit_interaction_graph(qasm_path: str):
@@ -98,9 +98,17 @@ class HardwareProfile:
     # modelo de ruido de circuito con el que se ajusto el umbral del surface
     # code para esta arquitectura (ver resources.NOISE_MODELS)
     noise_model: str = "sd6"
+    # what p_2q measures: "average" gate infidelity or "process"
+    # (entanglement) infidelity; see resources.stim_error_rate
+    error_metric: str = "average"
     # vendor-neutral device calibration (qregime.calibration) used for the
     # exact calibrated QEM simulation; None when no calibration is published
     calibration: Optional[str] = None
+
+    @property
+    def p_depolarizing(self) -> float:
+        """``p_2q`` as the threshold fits and the noise simulation use it."""
+        return stim_error_rate(self.p_2q, self.error_metric)
 
     def __post_init__(self):
         if self.connectivity == "limited" and self.max_hw_degree is None:
@@ -165,7 +173,8 @@ HARDWARE_PROFILES = {
         p_2q=0.0046, connectivity="all_to_all",
         source="Chen et al., arXiv:2308.05071: IonQ Forte, 30 all-to-all qubits, "
                "median two-qubit DRB error 46.4e-4",
-        noise_model="toy", calibration="ionq_forte"),
+        noise_model="toy", error_metric="process",
+        calibration="ionq_forte"),
     "trapped_ion_ionq_oxford": HardwareProfile(
         name="Trapped-ion IonQ/Oxford Ionics",
         p_2q=0.0001, connectivity="all_to_all",
@@ -241,6 +250,10 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
     no exige el bitstring EXACTO, exige caer en el conjunto de resultados
     validos.
 
+    ``success_fraction_measured`` es ``simulate.distribution_quality`` (1 =
+    distribucion ideal, 0 = bitstrings al azar); ``None`` si la salida ideal
+    es uniforme. ``support_probability`` es la fraccion en el soporte.
+
     LIMITACION DECLARADA (a proposito, no oculta): el modelo de ruido usado
     aqui es un canal depolarizing generico de 2 qubits, con probabilidad
     p_2q tomada DIRECTAMENTE del HardwareProfile -- no es una calibracion
@@ -262,45 +275,54 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
     circ = _circuit.load(qasm_path)
     ideal_probs = np.abs(_sim.statevector(circ)) ** 2
     support = ideal_probs > 1e-9
-    ideal_support = set(np.nonzero(support)[0].tolist())
 
-    # engine: exact density matrix (small), Qiskit Aer if installed, else
-    # numpy trajectories; None tells the caller to use the analytic proxy
+    # depolarizing parameter with this device's process infidelity: the
+    # uniform Pauli draw includes the identity, 1 time in 16
+    lam = min(1.0, hw.p_depolarizing * 16 / 15)
+
+    # engine: exact density matrix (small), else numpy trajectories, else
+    # Qiskit Aer if installed (its finite shots can only lower the quality);
+    # None tells the caller to use the analytic proxy
     total = successes = None
     if circ.num_qubits <= MAX_QUBITS_FOR_DENSITY_MATRIX:
-        success_fraction = _sim.depolarizing_success(circ, support, hw.p_2q)
+        noisy = _sim.depolarizing_probabilities(circ, lam)
         engine = "exact density matrix"
     else:
-        # Aer attaches noise by gate name and would run any other multi-qubit
-        # gate without noise: those circuits use trajectories
-        aer = (_aer_success(qasm_path, hw, shots, seed, ideal_support)
-               if all(len(inst.qubits) < 2 or inst.name in _sim.DEPOLARIZED_GATES
-                      for inst in circ.gates()) else None)
-        if aer is not None:
-            success_fraction, successes, total = aer
-            engine = "qiskit-aer"
-        else:
-            traj = _sim.depolarizing_trajectories(circ, support, hw.p_2q, shots, seed)
-            if traj is None:
-                return None
-            success_fraction, _ = traj
-            total = shots
+        total = shots
+        traj = _sim.depolarizing_trajectories(circ, support, lam, shots, seed,
+                                              return_distribution=True, ideal_probs=ideal_probs)
+        if traj is not None:
+            noisy = traj[2]
             engine = "numpy trajectories"
+        else:
+            # Aer attaches noise by gate name and would run any other
+            # multi-qubit gate without noise
+            noisy = (_aer_distribution(qasm_path, lam, shots, seed, 2 ** circ.num_qubits)
+                     if all(len(inst.qubits) < 2 or inst.name in _sim.DEPOLARIZED_GATES
+                            for inst in circ.gates()) else None)
+            if noisy is None:
+                return None
+            engine = "qiskit-aer"
+            successes = int(round(noisy[support].sum() * shots))
+    uniform = np.abs(ideal_probs - 1 / len(ideal_probs)).sum() <= 1e-9
+    success_fraction = None if uniform else _sim.distribution_quality(noisy, ideal_probs)
 
     result = {
         "hardware": hw.name,
         "p_2q": hw.p_2q,
         "engine": engine,
         "shots": total,
-        "ideal_support_size": len(ideal_support),
+        "ideal_support_size": int(support.sum()),
         "successes": successes,
         "success_fraction_measured": success_fraction,
+        "support_probability": float(noisy[support].sum()),
         "noise_model": "depolarizing generico de 2 qubits, magnitud p_2q del "
                         "HardwareProfile -- ver limitacion declarada en docstring",
     }
     if verbose:
+        shown = "sin informacion" if success_fraction is None else f"{success_fraction*100:.2f}%"
         print(f"  [simulacion ruidosa, {engine}] {hw.name}: exito = "
-              f"{success_fraction*100:.2f}% (soporte ideal de {len(ideal_support)} bitstrings)")
+              f"{shown} (soporte ideal de {int(support.sum())} bitstrings)")
     return result
 
 
@@ -308,9 +330,10 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
 MAX_QUBITS_FOR_DENSITY_MATRIX = 10
 
 
-def _aer_success(qasm_path, hw, shots, seed, ideal_support):
-    """Shot-sampled success fraction with Qiskit Aer (optional accelerator).
+def _aer_distribution(qasm_path, lam, shots, seed, size):
+    """Shot-sampled output distribution with Qiskit Aer (optional accelerator).
     None if Aer is not installed or cannot run the circuit as written."""
+    import numpy as np
     try:
         from qiskit import QuantumCircuit
         from qiskit_aer import AerSimulator
@@ -322,15 +345,15 @@ def _aer_success(qasm_path, hw, shots, seed, ideal_support):
         qc.measure_all()
         noise_model = NoiseModel()
         noise_model.add_all_qubit_quantum_error(
-            depolarizing_error(hw.p_2q, 2), ["cx", "cz", "ecr", "rzz", "cp"])
+            depolarizing_error(lam, 2), ["cx", "cz", "ecr", "rzz", "cp"])
         sim = AerSimulator(method="statevector", noise_model=noise_model)
         counts = sim.run(qc, shots=shots, seed_simulator=seed).result().get_counts()
     except Exception:
         return None
-    total = sum(counts.values())
-    successes = sum(c for bitstring, c in counts.items()
-                    if int(bitstring.replace(" ", ""), 2) in ideal_support)
-    return (successes / total if total else 0.0), successes, total
+    probs = np.zeros(size)
+    for bitstring, c in counts.items():
+        probs[int(bitstring.replace(" ", ""), 2)] += c
+    return probs / probs.sum()
 
 
 def validate_expectations_across_architectures(qasm_path: str = "shor_like_sequential.qasm",
@@ -379,9 +402,9 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
                  if hw.calibration else None)
     timing = {} if gate_time is None else {"two_qubit_gate_time_s": gate_time}
     est_no_reuse = estimate_open_ftqc_with_factories(
-        profile["num_qubits"], synthesis["tcount"], hw.p_2q, noise_model=hw.noise_model, **timing)
+        profile["num_qubits"], synthesis["tcount"], hw.p_depolarizing, noise_model=hw.noise_model, **timing)
     est_with_reuse = estimate_open_ftqc_with_factories(
-        profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_2q,
+        profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_depolarizing,
         noise_model=hw.noise_model, **timing)
     if gate_time is None:       # unknown for this device: do not report the generic one
         for estimate in (est_no_reuse, est_with_reuse):

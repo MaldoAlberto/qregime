@@ -78,15 +78,15 @@ def main():
                 for label, t in (("regime_pyzx", formula["pyzx_tcount"]),
                                  ("regime_synth", formula["tcount"])):
                     regimes[label] = decide_regime_formal(
-                        path, tcount=t, num_qubits=prof["num_qubits"], p_phys=p.p_2q,
+                        path, tcount=t, num_qubits=prof["num_qubits"], p_phys=p.p_depolarizing,
                         qem_success_fraction=qem, physical_qubit_budget=budget,
                         verbose=False, profile=prof, noise_model=p.noise_model,
                         circuit=circuit)["chosen_regime"]
                 per_budget[budget] = regimes
             e_old = api.estimate_ftqc(prof["num_qubits"], max(formula["pyzx_tcount"], 1),
-                                      p.p_2q, noise_model=p.noise_model)
+                                      p.p_depolarizing, noise_model=p.noise_model)
             e_new = api.estimate_ftqc(prof["num_qubits"], max(formula["tcount"], 1),
-                                      p.p_2q, noise_model=p.noise_model)
+                                      p.p_depolarizing, noise_model=p.noise_model)
             keep = ("feasible", "codeDistance", "physicalQubits", "runtime_s", "numFactories")
             row["profiles"][hw] = {
                 "p_2q": p.p_2q, "noise_model": p.noise_model,

@@ -35,6 +35,7 @@ import json
 import os
 import sys
 import time
+from unittest import mock
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -79,12 +80,12 @@ P_CULTIVATION_SIM = 1e-3
 LEAKAGE_SCAN = (0.0, 1e-4, 3e-4, 1e-3, 2.3e-3)
 
 
-def distance_needed(tcount: int, p: float) -> int | None:
-    """Smallest odd distance whose logical errors alone fit the 1% budget."""
+def distance_needed(tcount: int, p: float) -> dict | None:
+    """Cheapest layout whose logical errors alone fit the 1% budget."""
     fit = resources._load_fit("si1000")
-    target = ERROR_BUDGET / (N_LOGICAL * tcount)
-    return next((d for d in range(3, D_SEARCH + 1, 2)
-                 if resources.logical_failure_rate(d, p, fit) <= target), None)
+    return min((r for r in resources.code_points(N_LOGICAL, tcount, p, fit, D_SEARCH)
+                if r["failure_bound"] - r["distillation_error_total"] <= ERROR_BUDGET),
+               key=lambda r: r["cost_qubits"], default=None)
 
 
 def t_state_analysis(tcount: int) -> dict:
@@ -97,7 +98,7 @@ def t_state_analysis(tcount: int) -> dict:
     distilled = 35 * T_ERROR_MEASURED ** 3
     ftqc = qregime.estimate_ftqc(N_LOGICAL, tcount, P_SIM, error_budget=ERROR_BUDGET,
                                  noise_model="si1000")
-    d = distance_needed(tcount, P_SIM)
+    needed_layout = distance_needed(tcount, P_SIM)
     return {
         "t_error_needed_for_1pct_budget": needed,
         "gap_factor_vs_measured": T_ERROR_MEASURED / needed,
@@ -111,42 +112,50 @@ def t_state_analysis(tcount: int) -> dict:
         "qregime_ftqc_at_p_sim_si1000": {
             k: ftqc.get(k) for k in ("feasible", "codeDistance", "physicalQubits",
                                      "physicalQubitsForFactories", "factoryProtocol", "reason")},
-        "distance_needed_at_p_sim": d,
+        "distance_needed_at_p_sim": needed_layout["d"] if needed_layout else None,
         "data_qubits_at_distance_needed":
-            N_LOGICAL * resources.physical_qubits_per_logical(d) if d else None,
+            needed_layout["data_qubits"] if needed_layout else None,
     }
 
 
-def cultivation_instead_of_distillation(tcount: int) -> dict:
-    """Cheapest partial QEC at p = 1e-3 (SI1000) with each source of T states.
+class Cultivation:
+    """A cultivation patch in place of a factory: one tile. The time per state
+    is the paper's cost per accepted state (qubit-rounds, retries included) on
+    one patch at its final distance of 15."""
+    name, tiles = "cultivation", 1
 
-    One source of each kind. A cultivation patch is charged one logical patch
-    of the same distance (2 d^2 qubits, as a Litinski tile). Waiting errors in
-    that patch and the time per state are not modeled.
-    """
+    def __init__(self, point):
+        self.point = point
+
+    def output_error(self, _p):
+        return self.point["error"]
+
+    def cycles_per_state(self, _p):
+        return self.point["qubit_rounds"] / (resources.physical_qubits_per_logical(15) * 15)
+
+
+def cultivation_instead_of_distillation(tcount: int) -> dict:
+    """Cheapest partial QEC at p = 1e-3 (SI1000) with each source of T states,
+    one source at a time, under the package's own schedule and layouts."""
     fit = resources._load_fit("si1000")
-    point = CULTIVATION_POINTS["simulated_si1000_f3"]
-    sources = {p.name: (p.tiles, p.output_error(P_CULTIVATION_SIM))
-               for p in resources.DISTILLATION_PROTOCOLS}
-    sources["cultivation"] = (1, point["error"])
+    sources = (*resources.DISTILLATION_PROTOCOLS,
+               Cultivation(CULTIVATION_POINTS["simulated_si1000_f3"]))
     out = {}
-    for name, (tiles, t_error) in sources.items():
-        t_success = (1 - t_error) ** tcount
-        row = {"tiles": tiles, "t_error": t_error, "success_from_T_errors_alone": t_success}
+    for source in sources:
+        t_error = source.output_error(P_CULTIVATION_SIM)
+        row = {"tiles": source.tiles, "t_error": t_error,
+               "success_from_T_errors_alone": (1 - t_error) ** tcount}
+        with mock.patch.object(resources, "DISTILLATION_PROTOCOLS", (source,)):
+            points = list(resources.code_points(N_LOGICAL, tcount, P_CULTIVATION_SIM, fit))
         for goal, target in (("reliability_50pct", RELIABILITY_TARGET),
                              ("reliability_99pct", 1 - ERROR_BUDGET)):
-            row[goal] = None
-            for d in range(3, 52, 2):
-                p_logical = resources.logical_failure_rate(d, P_CULTIVATION_SIM, fit)
-                reliability = t_success * (1 - p_logical) ** (N_LOGICAL * tcount)
-                if reliability >= target:
-                    source_qubits = tiles * 2 * d * d
-                    row[goal] = {
-                        "d": d, "reliability": reliability, "source_qubits": source_qubits,
-                        "qubits": N_LOGICAL * resources.physical_qubits_per_logical(d)
-                        + source_qubits}
-                    break
-        out[name] = row
+            best = min((r for r in points if r["reliability"] >= target),
+                       key=lambda r: r["cost_qubits"], default=None)
+            row[goal] = best and {
+                "d": best["d"], "data_block": best["data_block"],
+                "reliability": best["reliability"], "source_qubits": best["factory_qubits"],
+                "qubits": best["cost_qubits"]}
+        out[source.name] = row
     return out
 
 

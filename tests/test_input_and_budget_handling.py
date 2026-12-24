@@ -1,6 +1,7 @@
 """Budget applies to QEM, runtimes are not invented, bad input is reported."""
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import qregime
@@ -36,12 +37,14 @@ def test_cli_reports_bad_input_without_a_traceback(extra, capsys):
     assert capsys.readouterr().err.startswith("qregime: error: ")
 
 
-def test_analyze_runtime_follows_the_device():
+def test_analyze_runtime_follows_the_device(tmp_path):
+    path = tmp_path / "t.qasm"  # one T gate: feasible at Forte's 0.46% error
+    path.write_text('OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[2];\nh q[0];\nt q[0];\ncx q[0],q[1];\n')
     def estimate(hardware):
-        return qregime.analyze(QFT10, hardware)["resource_estimate_declared_qubits"]
+        return qregime.analyze(str(path), hardware)["resource_estimate_declared_qubits"]
     assert estimate(H2)["feasible"] and estimate(H2)["runtime_s"] is None
     forte = estimate("trapped_ion_ionq_forte")
-    decided = qregime.decide_regime(QFT10, hardware="trapped_ion_ionq_forte",
+    decided = qregime.decide_regime(str(path), hardware="trapped_ion_ionq_forte",
                                     qem_success_fraction=0.9)
     assert decided["ftqc"]["two_qubit_gate_time_s"] == pytest.approx(9e-4)
     assert forte["cycle_time_s"] == pytest.approx(6 * 9e-4) and forte["runtime_s"] > 0
@@ -51,6 +54,9 @@ def test_analyze_runtime_follows_the_device():
 def test_aer_is_skipped_when_it_would_miss_noise(gate, uses_aer, tmp_path, monkeypatch):
     path = tmp_path / "c.qasm"
     path.write_text('OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[11];\nx q[0];\nx q[1];\n' + gate + "\n")
-    monkeypatch.setattr(tool, "_aer_success", lambda *a: (1.0, 5, 5))
+    ideal = np.zeros(2 ** 11)
+    ideal[1 if uses_aer else 7] = 1.0
+    monkeypatch.setattr("qregime.simulate.depolarizing_trajectories", lambda *a, **k: None)
+    monkeypatch.setattr(tool, "_aer_distribution", lambda *a: ideal)
     r = tool.simulate_expectation(str(path), qregime.HARDWARE_PROFILES[H2], shots=5, verbose=False)
-    assert (r["engine"] == "qiskit-aer") == uses_aer
+    assert (r is not None and r["engine"] == "qiskit-aer") == uses_aer

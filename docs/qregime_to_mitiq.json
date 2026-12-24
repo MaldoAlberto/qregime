@@ -10,265 +10,265 @@
    "layers": 1,
    "cx": 6,
    "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.9825,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.9806608820839464,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": true,
-   "raw_exact": 0.9856918289309416,
+   "raw_exact": 0.980963055801385,
    "zne": {
     "richardson": {
-     "mean": 0.9988149999999999,
-     "std": 0.018828682242791172,
-     "rms_error": 0.018865934909248473
+     "mean": 1.0023399999999998,
+     "std": 0.02488426008544372,
+     "rms_error": 0.024994039289398712
     },
     "exponential": {
-     "mean": 1.000154146102861,
-     "std": 0.0022779522245536844,
-     "rms_error": 0.0022831617021963958
+     "mean": 0.9995003294555366,
+     "std": 0.003329504007431241,
+     "rms_error": 0.003366788913565117
     }
    },
-   "raw_error": 0.01430817106905835
+   "raw_error": 0.019036944198615013
   },
   {
    "layers": 4,
    "cx": 20,
    "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.9545,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.9337928881069321,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": true,
-   "raw_exact": 0.9509112615118132,
+   "raw_exact": 0.9348273742302616,
    "zne": {
     "richardson": {
-     "mean": 1.0081,
-     "std": 0.030814574473777914,
-     "rms_error": 0.031861387289319414
+     "mean": 0.9974550000000001,
+     "std": 0.043085014506206436,
+     "rms_error": 0.043160114689375174
     },
     "exponential": {
-     "mean": 1.0012591376815072,
-     "std": 0.004094975046214722,
-     "rms_error": 0.004284185842153877
+     "mean": 0.9989792471296741,
+     "std": 0.0068765448374156785,
+     "rms_error": 0.00695189221171232
     }
    },
-   "raw_error": 0.049088738488186845
+   "raw_error": 0.06517262576973837
   },
   {
    "layers": 8,
    "cx": 40,
    "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.904,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.8631132652990436,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": true,
-   "raw_exact": 0.9028795776509015,
+   "raw_exact": 0.8652521205287496,
    "zne": {
     "richardson": {
-     "mean": 0.9985900000000001,
-     "std": 0.04158401014813264,
-     "rms_error": 0.04160790790222453
+     "mean": 0.9941399999999998,
+     "std": 0.0469235804260503,
+     "rms_error": 0.047288074606606806
     },
     "exponential": {
-     "mean": 0.9948639068601715,
-     "std": 0.007433544421037572,
-     "rms_error": 0.009035321543837394
+     "mean": 0.9964330871929153,
+     "std": 0.008821077033952929,
+     "rms_error": 0.0095149496589461
     }
    },
-   "raw_error": 0.09712042234909846
+   "raw_error": 0.13474787947125044
   },
   {
    "layers": 16,
    "cx": 80,
    "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.794,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.7473141268094086,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": true,
-   "raw_exact": 0.8067329770017276,
+   "raw_exact": 0.7512623435780159,
    "zne": {
     "richardson": {
-     "mean": 0.9909100000000004,
-     "std": 0.04977171787270365,
-     "rms_error": 0.050594979988137195
+     "mean": 0.9746950000000005,
+     "std": 0.048436571668523505,
+     "rms_error": 0.05464837143044611
     },
     "exponential": {
-     "mean": 0.9946671544243078,
-     "std": 0.010808703550317829,
-     "rms_error": 0.0120526890930129
+     "mean": 0.9987471471326854,
+     "std": 0.014573146732639779,
+     "rms_error": 0.014626901448980514
     }
    },
-   "raw_error": 0.19326702299827236
+   "raw_error": 0.2487376564219841
   },
   {
    "layers": 24,
    "cx": 120,
    "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.6925,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.6388774479570916,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": true,
-   "raw_exact": 0.715424674001397,
+   "raw_exact": 0.6445199878327618,
    "zne": {
     "richardson": {
-     "mean": 0.9829700000000005,
-     "std": 0.05539642678007329,
-     "rms_error": 0.05795502566645974
+     "mean": 0.9400400000000004,
+     "std": 0.05452449357857454,
+     "rms_error": 0.08104395103892686
     },
     "exponential": {
-     "mean": 0.9960647518988457,
-     "std": 0.010538633334175445,
-     "rms_error": 0.011249398658143133
+     "mean": 0.9871794058476038,
+     "std": 0.01257350915409919,
+     "rms_error": 0.017957192622141044
     }
    },
-   "raw_error": 0.284575325998603
+   "raw_error": 0.35548001216723824
   },
   {
    "layers": 32,
    "cx": 160,
    "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.615,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.5409712209741213,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": true,
-   "raw_exact": 0.6339219605952433,
+   "raw_exact": 0.5481435456464031,
    "zne": {
     "richardson": {
-     "mean": 0.9432900000000005,
-     "std": 0.04415495328952368,
-     "rms_error": 0.07187269300645374
+     "mean": 0.9073300000000005,
+     "std": 0.05047181490693605,
+     "rms_error": 0.1055231396424495
     },
     "exponential": {
-     "mean": 0.9947665102838068,
-     "std": 0.014073663558063401,
-     "rms_error": 0.01501523961031125
+     "mean": 0.9896449361489891,
+     "std": 0.01774726196933002,
+     "rms_error": 0.020547327192765006
     }
    },
-   "raw_error": 0.3660780394047567
+   "raw_error": 0.4518564543535969
   },
   {
    "layers": 40,
    "cx": 200,
-   "qregime_regime": "QEM",
-   "qregime_qem_reliability": 0.5455,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
-   "qregime_qem_meets_target": true,
-   "raw_exact": 0.5635510493210442,
+   "qregime_regime": "GAP",
+   "qregime_qem_reliability": 0.45790501062017586,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
+   "qregime_qem_meets_target": false,
+   "raw_exact": 0.46637524482922893,
    "zne": {
     "richardson": {
-     "mean": 0.9184350000000008,
-     "std": 0.040257375411221284,
-     "rms_error": 0.09095881210745826
+     "mean": 0.8539500000000008,
+     "std": 0.03291403196206753,
+     "rms_error": 0.1497128451402878
     },
     "exponential": {
-     "mean": 0.9935756969044643,
-     "std": 0.01713070913945761,
-     "rms_error": 0.01829570621441017
+     "mean": 0.98697482982981,
+     "std": 0.028289700700731616,
+     "rms_error": 0.031144216536933143
     }
    },
-   "raw_error": 0.43644895067895584
+   "raw_error": 0.5336247551707711
   },
   {
    "layers": 48,
    "cx": 240,
    "qregime_regime": "GAP",
-   "qregime_qem_reliability": 0.481,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.39393323276516734,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": false,
-   "raw_exact": 0.503624370304243,
+   "raw_exact": 0.40340302600319666,
    "zne": {
     "richardson": {
-     "mean": 0.8643450000000007,
-     "std": 0.028764500256392544,
-     "rms_error": 0.1386711054978644
+     "mean": 0.7690300000000008,
+     "std": 0.025780731176597863,
+     "rms_error": 0.23240436097457307
     },
     "exponential": {
-     "mean": 0.9985074753343497,
-     "std": 0.01940118709603239,
-     "rms_error": 0.019458512034912324
+     "mean": 0.9950221052735502,
+     "std": 0.022560040861262426,
+     "rms_error": 0.02310270286285669
     }
    },
-   "raw_error": 0.496375629695757
+   "raw_error": 0.5965969739968033
   },
   {
    "layers": 64,
    "cx": 320,
    "qregime_regime": "GAP",
-   "qregime_qem_reliability": 0.376,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.28602998630031273,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": false,
-   "raw_exact": 0.4023632602518475,
+   "raw_exact": 0.2971857677643376,
    "zne": {
     "richardson": {
-     "mean": 0.7819000000000007,
-     "std": 0.026757316756356606,
-     "rms_error": 0.21973521338192403
+     "mean": 0.6425750000000007,
+     "std": 0.017703922587946477,
+     "rms_error": 0.3578631854494109
     },
     "exponential": {
-     "mean": 0.9975996532314856,
-     "std": 0.01973664173555387,
-     "rms_error": 0.01988206960069111
+     "mean": 1.0007034204291112,
+     "std": 0.03540830688104674,
+     "rms_error": 0.03541529325704466
     }
    },
-   "raw_error": 0.5976367397481526
+   "raw_error": 0.7028142322356624
   },
   {
    "layers": 80,
    "cx": 400,
    "qregime_regime": "GAP",
-   "qregime_qem_reliability": 0.2955,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.20525913825227515,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": false,
-   "raw_exact": 0.3223745736022414,
+   "raw_exact": 0.21767696421703267,
    "zne": {
     "richardson": {
-     "mean": 0.6743550000000007,
-     "std": 0.02047751144548577,
-     "rms_error": 0.3262882077243974
+     "mean": 0.5087700000000007,
+     "std": 0.015744938869363737,
+     "rms_error": 0.49148226417643937
     },
     "exponential": {
-     "mean": 0.9967324222985277,
-     "std": 0.03219896183300546,
-     "rms_error": 0.03236433541969468
+     "mean": 0.9925617280685634,
+     "std": 0.07573639410320056,
+     "rms_error": 0.07610078370871953
     }
    },
-   "raw_error": 0.6776254263977586
+   "raw_error": 0.7823230357829674
   },
   {
    "layers": 96,
    "cx": 480,
    "qregime_regime": "GAP",
-   "qregime_qem_reliability": 0.2305,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.14970565732886365,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": false,
-   "raw_exact": 0.25400980918354615,
+   "raw_exact": 0.1629915064330333,
    "zne": {
     "richardson": {
-     "mean": 0.5671100000000007,
-     "std": 0.01762639781691088,
-     "rms_error": 0.4332487068647746
+     "mean": 0.3926650000000005,
+     "std": 0.01270866928517698,
+     "rms_error": 0.6074679518295589
     },
     "exponential": {
-     "mean": 1.0060871961048548,
-     "std": 0.05346779082609513,
-     "rms_error": 0.0538131825136
+     "mean": 1.000623748970694,
+     "std": 0.10884973061628098,
+     "rms_error": 0.10885151775705922
     }
    },
-   "raw_error": 0.7459901908164539
+   "raw_error": 0.8370084935669667
   },
   {
    "layers": 128,
    "cx": 640,
    "qregime_regime": "GAP",
-   "qregime_qem_reliability": 0.1405,
-   "qregime_qem_source": "noisy_simulation (2000 shots)",
+   "qregime_qem_reliability": 0.07958255295814898,
+   "qregime_qem_source": "noisy_simulation (exact density matrix)",
    "qregime_qem_meets_target": false,
-   "raw_exact": 0.16382617621503454,
+   "raw_exact": 0.09396407556806957,
    "zne": {
     "richardson": {
-     "mean": 0.3936950000000005,
-     "std": 0.00921680394713917,
-     "rms_error": 0.6063750510204056
+     "mean": 0.22959500000000035,
+     "std": 0.010286664911427832,
+     "rms_error": 0.7704736721653761
     },
     "exponential": {
-     "mean": 1.0024860650166936,
-     "std": 0.12898931716318845,
-     "rms_error": 0.12901327242378147
+     "mean": 1.0418116996571847,
+     "std": 0.4503346783804245,
+     "rms_error": 0.45227153434659473
     }
    },
-   "raw_error": 0.8361738237849654
+   "raw_error": 0.9060359244319305
   }
  ]
 }

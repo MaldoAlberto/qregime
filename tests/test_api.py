@@ -45,12 +45,12 @@ def test_decide_rejects_invalid_probability_inputs(kwargs):
 
 def test_ftqc_estimate_for_the_paper_flagship():
     # Flagship circuit of the paper: 16 logical qubits, T-count 3,930.
-    # Trapped-ion H2 (p=0.1%, ToyNoise fit): d=13. The paper has d=11 and 6,534
-    # qubits because it counted logical errors in one basis only.
+    # Trapped-ion noise at p=0.1%: d=15. The first paper has d=11 and 6,534
+    # qubits: one logical basis, no routing space, no waiting for T states.
     r = qregime.estimate_ftqc(16, 3930, 0.001, noise_model="toy")
     assert r["feasible"]
-    assert r["codeDistance"] == 13
-    assert r["physicalQubits"] == 9126
+    assert r["codeDistance"] == 15
+    assert r["physicalQubits"] == 17100
     # Superconducting (p=0.32%, SI1000 fit, p_th ~0.40%): too close to
     # threshold, no distance up to 51 meets the 1% error budget.
     r = qregime.estimate_ftqc(16, 3930, 0.0032, noise_model="si1000")
@@ -58,12 +58,12 @@ def test_ftqc_estimate_for_the_paper_flagship():
 
 
 def test_best_within_budget_for_the_paper_flagship():
-    # The paper's table has 0.597 here: one logical basis instead of both.
-    r = qregime.best_within_budget(16, 3930, 0.001, 3_000, noise_model="toy")
-    assert r["code_distance"] == 7
-    assert r["cost_physical_qubits"] == 2646
-    assert abs(r["reliability"] - 0.357) < 0.01
-    assert r["confidence_quartile"] == 2
+    # The first paper reaches 0.597 with 3,000 qubits; that budget now buys d=5.
+    r = qregime.best_within_budget(16, 3930, 0.001, 10_000, noise_model="toy")
+    assert r["code_distance"] == 11
+    assert r["cost_physical_qubits"] == 9196
+    assert abs(r["reliability"] - 0.683) < 0.01
+    assert r["confidence_quartile"] == 3
 
 
 def test_best_within_budget_deducts_synthesis_bound(monkeypatch):

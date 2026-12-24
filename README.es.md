@@ -24,8 +24,8 @@ hardware, y te dice:
 Con ruido superconductor realista (SI1000, umbral ajustado 0,40%), una tasa de
 error de 2 qubits de 0,32% está demasiado cerca del umbral: ningún código de
 superficie ayuda al circuito insignia. La QEC parcial empieza a servir por debajo
-de ~0,25%, la tolerancia a fallas completa por debajo de ~0,22%, y se vuelven
-asequibles (menos de 20.000 qubits) solo por debajo de ~0,12% y ~0,08%:
+de ~0,18%, la tolerancia a fallas completa por debajo de ~0,14%, y se vuelven
+asequibles (menos de 20.000 qubits) solo por debajo de ~0,05% y ~0,03%:
 
 ![Qubits físicos necesarios vs. tasa de error de 2 qubits](docs/error_rate_sweep.png)
 
@@ -33,8 +33,10 @@ En iones atrapados con 0,1% el mismo circuito sí está al alcance:
 
 ![Mejor confiabilidad alcanzable vs. presupuesto de qubits físicos](docs/budget_staircase.png)
 
-La QEC parcial llega a 78% de confiabilidad con 6.534 qubits físicos (d=11), el 54%
-del costo de la tolerancia a fallas completa (12.150 con d=15). Estas cifras cuentan
+La QEC parcial llega a 58% de confiabilidad con 17.100 qubits físicos (d=15), el 51%
+del costo de la tolerancia a fallas completa (33.516 con d=21). Ambas incluyen el
+espacio de ruteo y los errores que se acumulan mientras los datos esperan estados T;
+la versión 0.2.0 los omitía y daba 6.534 y 12.150. Estas cifras cuentan
 las compuertas T *después* de sintetizar en Clifford+T las 1.008 rotaciones de ángulo
 arbitrario del circuito (66.313 T con error total de síntesis 1e-3), no una T por
 rotación como el T-count de pyzx (3.930); ver `qregime.synthesis`. Las figuras del

@@ -2,6 +2,51 @@
 
 Changes for each qregime version are listed here.
 
+## 0.2.1 (unreleased)
+
+Corrects three errors in the model of 0.2.0, found in an audit of its
+mathematics. **Error-correction costs from 0.2.0 are too low; do not use them.**
+
+### Fixed
+
+- **Waiting and routing.** Logical errors were charged to bare patches for `d`
+  rounds per T gate, although one 15-to-1 factory needs `11 d` rounds per state
+  and the reported runtime already included them. All tiles, routing and
+  factories included, are now charged for the whole schedule (Litinski 2019,
+  Eq. 11), with the cheapest of Litinski's three data blocks. The time per
+  state includes discarded distillation attempts. Shor-like example at 0.1% on
+  trapped ions, with the next item: partial QEC 6,534 to 17,100 qubits, full
+  fault tolerance 12,150 to 33,516.
+- **Error-rate convention.** Published error rates are usually average gate
+  infidelities; the threshold fits use a depolarizing probability, 1.25 times
+  larger. Profiles now convert (`HardwareProfile.error_metric`,
+  `p_depolarizing`). IonQ Forte's published value is a process infidelity: its
+  profile is not scaled, and its calibration file is now stored as average
+  infidelity.
+- **Reliability without encoding.** For concentrated outputs the metric was the
+  chance of landing on an allowed bitstring, which noise inside a large support
+  does not lower: a scrambled 5-qubit circuit scored 0.99. It is now
+  `simulate.distribution_quality`. The old number is still reported as
+  `output_support_probability`.
+- ZNE shot estimates account for the success probability of random bitstrings.
+
+### Changed
+
+- `estimate_ftqc` and `best_within_budget` take `p_phys` as a depolarizing
+  probability. Multiply an average gate infidelity by 1.25, or use
+  `resources.stim_error_rate`.
+- Results gain `dataBlock`, `tile_cycles` and `failure_bound`. The metric name
+  `output_support` is now `output_distribution`, and
+  `ideal_output_support_hit_fraction` is `output_distribution_quality`.
+- `paper/v2`, the case studies, the figures and the READMEs use the corrected
+  model.
+
+### Added
+
+- `research/qec/validate_large_distance.py`: 44 simulated memories at distances
+  13 to 21, outside the fits. The fitted model is close, and pessimistic as the
+  distance grows.
+
 ## 0.2.0 (2026-12-23)
 
 ### Upgrading from 0.1.0

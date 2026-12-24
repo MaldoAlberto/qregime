@@ -41,7 +41,10 @@ def test_projection_reproduces_qregime_for_its_own_model():
     import qregime
     study = _load("ibm_nighthawk_2026_projection")
     ours = study.project(study.models()["qregime_si1000"], 66313)["ftqc"]
-    theirs = qregime.estimate_ftqc(16, 66313, study.P_2Q, noise_model="si1000")
+    theirs = qregime.estimate_ftqc(16, 66313, study.P_DEPOLARIZING, noise_model="si1000")
+    assert ours["feasible"] is theirs["feasible"] is False
+    ours = study.project(study.models()["qregime_si1000"], 3930)["ftqc"]
+    theirs = qregime.estimate_ftqc(16, 3930, study.P_DEPOLARIZING, noise_model="si1000")
     assert (ours["codeDistance"], ours["physicalQubits"]) == (
         theirs["codeDistance"], theirs["physicalQubits"])
 
