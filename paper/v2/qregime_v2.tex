@@ -74,7 +74,8 @@ the error rate (Section~\ref{sec:corrections});
 ``Partial QEC'' here means a small-distance surface code with distilled T
 states. It differs from partially fault-tolerant architectures that inject
 analog rotations without distillation~\cite{akahoshi2023}, which we do not
-model.
+model. Section~\ref{sec:related} compares our approach with studies that already
+weigh some or all of these options against each other.
 
 \section{Cost model and decision rule}
 \label{sec:model}
@@ -333,6 +334,47 @@ cultivation patch then lowers the cost of partial QEC from \DistQubits{} to
 This comparison takes $p$ as in the simulations, uses the
 published cost per accepted state as the time per state, and ignores its variation.
 
+\section{Related work}
+\label{sec:related}
+
+\textbf{Mitigating logical errors.} Suzuki et al.~\cite{suzuki2022} apply
+probabilistic error cancellation to the logical errors of a surface code. The
+code then only has to bring the expected number of logical errors to about one,
+instead of the $10^{-3}$ they allow without mitigation. They estimate 80\% fewer
+physical qubits for $10^4$ logical operations and 45\% fewer for $10^{10}$, paid
+for with more samples. Our partial QEC accepts a similar residual error, since a
+50\% success probability corresponds to about 0.7 expected errors, but it does
+not mitigate it: we count the runs that fail.
+
+\textbf{Mitigation against fault tolerance.} FLASQ~\cite{huggins2025} estimates
+the space and time of a circuit on a two-dimensional surface-code processor,
+including routing and cultivated T states. Its authors compare the runtime of
+one error-corrected simulation of an $11\times11$ Ising model with that of many
+unencoded ones in parallel, with error cancellation in both cases. The faster
+option changes with the error rate, the number of qubits and the depth, and they
+describe their error models as idealized. FLASQ models parallel gates and
+cultivation, which our decision rule does not. We take unencoded reliability
+from a simulation with the calibration of the device.
+
+\textbf{Partial against full fault tolerance.} Chung et al.~\cite{chung2026}
+compare analog rotations without distillation with full fault tolerance on
+superconducting hardware. They find the partial scheme most effective for about
+$10^5$ to $10^6$ small rotations. Beyond that, the cost of mitigating rotation
+errors makes it impractical, and below it cultivation needs smaller factories.
+Veroni et al.~\cite{veroni2026} study the same family of schemes on neutral
+atoms and are the closest to our question, because they compare partial fault
+tolerance, full fault tolerance and unencoded execution. For Fermi--Hubbard
+dynamics at $p=10^{-3}$, the partial scheme reaches the largest lattices at
+distances 5 and 7 and loses that advantage from distance 9.
+
+\textbf{What this paper adds.} Comparing these options is therefore not new. The
+studies above answer the question for chosen applications or architectures, and in
+more physical detail than we do. We offer an open tool
+that applies one rule to a given circuit, device profile and qubit budget, and
+that can answer that no option is enough. The numbers are not directly
+comparable: their partial schemes avoid distillation or mitigate the remaining
+errors, while ours distills and accepts failed runs.
+
 \section{Limitations}
 
 \begin{itemize}\setlength{\itemsep}{1pt}
@@ -413,5 +455,15 @@ superconducting quantum processor,'' arXiv:2512.13908.
 \bibitem{erickson2026} C.~Erickson et al., ``Quantum computing at the MegaQuOp
 scale: lattice surgery resource estimates for a condensed matter application,''
 arXiv:2611.41716.
+\bibitem{suzuki2022} Y.~Suzuki, S.~Endo, K.~Fujii, Y.~Tokunaga, ``Quantum error
+mitigation as a universal error-minimization technique: applications from NISQ
+to FTQC eras,'' PRX Quantum 3, 010345 (2022), arXiv:2010.03887.
+\bibitem{huggins2025} W.~J.~Huggins et al., ``The FLuid Allocation of Surface
+code Qubits (FLASQ) cost model for early fault-tolerant quantum algorithms,''
+arXiv:2511.08508.
+\bibitem{chung2026} M.-Z.~Chung et al., ``Partially Fault-Tolerant Quantum
+Computation for Megaquop Applications,'' arXiv:2603.13093.
+\bibitem{veroni2026} S.~Veroni, A.~Deger, A.~J.~Daley, ``End-to-End Optimization
+of Partial Fault Tolerance in Neutral-Atom Arrays,'' arXiv:2610.26471.
 \end{thebibliography}
 \end{document}
