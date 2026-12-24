@@ -11,13 +11,13 @@ paper on three devices, qdk 1.35.0 and qualtran 0.7.0. Script:
 |---|---|---|---|---|
 | Quantinuum H2 (0.125%) | 1.44 (1.33-2.01) | 0.75 (0.62-0.82) | 5.01 (3.41-6.92) | 0.78 (0.62-0.82) |
 | IBM Heron (0.16%) | 0.40 (0.08-0.50) | 0.20 (0.04-0.23) | 1.38 (0.17-1.91) | 0.21 (0.19-0.24) |
-| IBM (0.5%) | qregime finds none | qregime finds none | qregime finds none | qregime finds none |
+| IBM (0.4%) | qregime finds none | qregime finds none | qregime finds none | qregime finds none |
 
 - **Low error (ions):** qregime lies between the two Qualtran models and below Azure.
 - **Superconducting devices:** the noise constants explain most of the gap. With
   Azure's constants our own layout falls to about a fifth of its cost.
-- **IBM at 0.5%:** the SI1000 threshold is below this rate, so qregime finds no
-  code. Azure (threshold 1%) finds one for every circuit.
+- **IBM at 0.4%:** the SI1000 threshold is 0.404%, so errors barely fall with
+  distance and qregime finds no code up to d = 51. Azure (threshold 1%) finds one for every circuit.
 
 ## Decisions
 
@@ -46,5 +46,5 @@ threshold on that device, not in general.
 - Azure and qregime charge the logical error per tile and d rounds, Qualtran per
   tile and round. The factories and the routing also differ.
 - Distances stop at 50 in Azure and 51 elsewhere. The 15-to-1 grid for Qualtran
-  stops at dX = 35, so its missing answers at 0.5% may come from the grid.
+  stops at dX = 35, so its missing answers at 0.4% may come from the grid.
 - Agreement between tools is not validation: all of them are models.
