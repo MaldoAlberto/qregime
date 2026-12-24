@@ -2,6 +2,13 @@
 
 Changes for each qregime version are listed here.
 
+## 0.2.2 (unreleased)
+
+Packaging only; the model and its results are those of 0.2.1.
+
+- GitHub releases are published to PyPI (`.github/workflows/publish.yml`).
+- README links are absolute, so they work on the PyPI page.
+
 ## 0.2.1 (2026-12-23)
 
 Corrects three errors in the model of 0.2.0, found in an audit of its

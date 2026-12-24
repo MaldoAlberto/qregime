@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qregime"
-version = "0.2.1"
+version = "0.2.2"
 description = "QEM, QEC or FTQC? A validated decision layer that tells you which error-handling regime a quantum circuit needs."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-authors = [{ name = "Alberto Maldonado", email = "alberto.maldo1312@gmail.com" }]
+authors = [{ name = "Alberto Maldonado" }]
 keywords = ["quantum computing", "error mitigation", "quantum error correction",
             "fault tolerance", "ZX-calculus", "resource estimation", "qiskit"]
 classifiers = [
