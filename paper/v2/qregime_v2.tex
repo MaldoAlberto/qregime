@@ -367,9 +367,26 @@ tolerance, full fault tolerance and unencoded execution. For Fermi--Hubbard
 dynamics at $p=10^{-3}$, the partial scheme reaches the largest lattices at
 distances 5 and 7 and loses that advantage from distance 9.
 
+\textbf{General tools.} AutoQuREO~\cite{oza2026} is the closest tool we found. The
+user describes the layers of a system, including mitigation or correction, and
+it searches their settings for the best trade-offs. Its case studies compare
+runs with and without zero-noise extrapolation, and encoded with unencoded
+gates, but not mitigation with correction on the same circuit. Partial fault
+tolerance is left as an extension. It is more general than our tool, which fixes
+the options and the rule so that a circuit, a device and a budget are enough.
+
+\textbf{Uncertain inputs.} Nasir and Ahmad~\cite{nasir2026} pass measured error
+rates of superconducting devices through five surface-code cost models. The
+median qubit count for RSA-2048 rises 4.6 times above the usual estimate at
+$10^{-3}$, or 2.9 times without their correction for optimistic reporting, and
+the models differ by a factor of two. At those rates two standard estimators, with
+default settings, give no answer for most of the inputs. Our tool shares this
+limit: it searches distances up to 51, so finding no option can mean that a
+larger code is needed. Section~\ref{sec:hardware} shows such a case.
+
 \textbf{What this paper adds.} Comparing these options is therefore not new. The
-studies above answer the question for chosen applications or architectures, and in
-more physical detail than we do. We offer an open tool
+application studies above answer the question in more physical detail than we do,
+and AutoQuREO covers more design choices. We offer an open tool
 that applies one rule to a given circuit, device profile and qubit budget, and
 that can answer that no option is enough. The numbers are not directly
 comparable: their partial schemes avoid distillation or mitigate the remaining
@@ -465,5 +482,10 @@ arXiv:2511.08508.
 Computation for Megaquop Applications,'' arXiv:2603.13093.
 \bibitem{veroni2026} S.~Veroni, A.~Deger, A.~J.~Daley, ``End-to-End Optimization
 of Partial Fault Tolerance in Neutral-Atom Arrays,'' arXiv:2610.26471.
+\bibitem{oza2026} H.~Oza, A.~Sarkar et al., ``AutoQuREO: A Framework for
+Automated Quantum Resource Estimation and Optimization,'' arXiv:2608.12936.
+\bibitem{nasir2026} F.~Nasir, S.~J.~Ahmad, ``Standard estimators cannot represent
+fault-tolerant workloads at measured error rates: evaluated, evidence-based
+uncertainty for quantum resource estimation,'' arXiv:2610.10490.
 \end{thebibliography}
 \end{document}
