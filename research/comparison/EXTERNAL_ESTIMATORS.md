@@ -3,7 +3,7 @@
 Same logical counts, physical error rate and failure budget for every tool; each
 returns its answer with the fewest physical qubits. Seven circuits of the new
 paper on three devices, qdk 1.35.0 and qualtran 0.7.0. Script:
-`external_estimators.py` (about 25 s). Data: `external_estimators_results.json`.
+`external_estimators.py` (under a minute). Data: `external_estimators_results.json`.
 
 ## Full fault tolerance, ratio to qregime (median and range over 7 circuits)
 
