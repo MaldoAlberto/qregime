@@ -360,7 +360,6 @@ def draw(res):
     ax.plot(n["d"], c["qregime_si1000"], color=ORANGE, lw=1.6, label="SI1000 fit")
     ax.plot(n["d"], c["deltakit_median"], color=AQUA, lw=1.6, label="Median calibration")
     ax.axvline(D_MAX, color=MUTED, lw=0.8, ls=(0, (4, 3)))
-    ax.text(D_MAX + 1, 0.93, "largest $d$\nsearched", fontsize=7, color=MUTED, ha="left", va="center")
     ax.set(xlim=(3, 89), ylim=(0, 1.04), xlabel="Code distance", ylabel="Success, logical errors only")
     ax.legend(loc="lower center", bbox_to_anchor=(0.46, 1.0), fontsize=6.5, ncol=2,
               columnspacing=1, handlelength=1.4)

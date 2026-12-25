@@ -11,7 +11,9 @@ HARVARD_DIR   folder with the d3_*_memory_*.npz and d5_*_memory.npz files of
               Zenodo.zip, doi.org/10.5281/zenodo.15685795
 
 Writes decoder_effect_2026_results.json. The best Harvard decoder combines
-neural networks and is not rerun here: its published values are used.
+neural networks and is not rerun here: its published values are used. The three
+Willow decoders are published values too (arXiv:2408.13687; the uncorrelated
+matching one is from arXiv:2610.03869, on the same public dataset).
 """
 from __future__ import annotations
 
@@ -79,24 +81,33 @@ def harvard(folder):
             "neural_hybrid_with_loss (published)": {3: 1.33e-2, 5: 6.2e-3}}
 
 
+#: Lambda and logical error per round at d = 7.
+WILLOW = {"matching (published)": (1.56, 5.62e-3),
+          "ensembled matching synthesis (published)": (2.04, 1.71e-3),
+          "neural network (published)": (2.14, 1.43e-3)}
+
+
 def main(sycamore_zip, harvard_dir):
     with open(os.path.join(HERE, "benchmark_counts.json")) as f:
         circuits = [c for c in json.load(f)["circuits"].values() if c["t"]]
     out = {}
-    for chip, decoders in (("google_sycamore", sycamore(sycamore_zip)),
-                           ("harvard_atoms", harvard(harvard_dir))):
+    recomputed = {chip: {k: (e[3] / e[5], e[5]) for k, e in rows.items()}
+                  for chip, rows in (("google_sycamore", sycamore(sycamore_zip)),
+                                     ("harvard_atoms", harvard(harvard_dir)))}
+    for chip, d, decoders in (("google_sycamore", 5, recomputed["google_sycamore"]),
+                              ("harvard_atoms", 5, recomputed["harvard_atoms"]),
+                              ("google_willow", 7, WILLOW)):
         p = study.CHIPS[chip][0]
         out[chip] = {}
-        for decoder, error in decoders.items():
-            lam = error[3] / error[5]
-            fit = _load_fit(MeasuredMemory(lam, error[5], 5))
+        for decoder, (lam, error) in decoders.items():
+            fit = _load_fit(MeasuredMemory(lam, error, d))
             costs = [study.qec_costs(c, p, fit) for c in circuits]
-            row = {"error_per_round": error, "lambda": lam, "decisions": {
+            row = {"distance": d, "error_per_round": error, "lambda": lam, "decisions": {
                 b: dict(collections.Counter(study.decide(c, p, k, b)
                                             for c, k in zip(circuits, costs)))
                 for b in study.BUDGETS}}
             out[chip][decoder] = row
-            print(f"{chip:16s}{decoder:38s}d3 {error[3]:.3%} d5 {error[5]:.3%} "
+            print(f"{chip:16s}{decoder:42s}d={d} {error:.3%} "
                   f"Lambda {lam:.2f}  {row['decisions'][1_000_000]}")
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)

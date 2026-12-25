@@ -8,9 +8,9 @@ import pytest
 PAPER = os.path.join(os.path.dirname(__file__), "..", "paper", "v2")
 
 
-def _script():
+def _script(name="make_results"):
     spec = importlib.util.spec_from_file_location(
-        "make_results", os.path.join(PAPER, "make_results.py"))
+        name, os.path.join(PAPER, name + ".py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -51,3 +51,21 @@ def test_generated_files_match_results(name, tmp_path, monkeypatch):
     script.write_tables(results)
     with open(os.path.join(PAPER, name)) as f:
         assert (tmp_path / name).read_text() == f.read()
+
+
+@pytest.mark.parametrize("name", ["numbers_decisions.tex", "table_tools.tex", "table_lambda.tex",
+                                  "table_flips.tex", "table_decoder.tex"])
+def test_decision_files_match_the_studies(name, tmp_path, monkeypatch):
+    script = _script("make_decisions")
+    monkeypatch.setattr(script, "HERE", str(tmp_path))
+    script.write(script.load())
+    with open(os.path.join(PAPER, name)) as f:
+        assert (tmp_path / name).read_text() == f.read()
+
+
+def test_best_decoder_counts_in_the_abstract():
+    decoders = _script("make_decisions").load()["decoder"]
+    solved = {chip: [r["decisions"]["1000000"].get("PARTIAL_QEC", 0) for r in rows.values()]
+              for chip, rows in decoders.items()}
+    assert (min(solved["google_willow"]), max(solved["google_willow"])) == (0, 24)
+    assert (min(solved["harvard_atoms"]), max(solved["harvard_atoms"])) == (0, 29)

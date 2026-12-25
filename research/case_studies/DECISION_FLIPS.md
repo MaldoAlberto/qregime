@@ -37,13 +37,17 @@ Circuits that unencoded execution cannot solve, budget of 1,000,000 qubits:
 
 ## The decoder alone can change the decision
 
-Recomputed from the open raw data of each experiment, budget of 1,000,000 qubits:
+Budget of 1,000,000 qubits. Sycamore and the first two rows of the atoms are
+recomputed from open raw data; the other rows use published values:
 
 | Experiment | Decoder | Lambda | Partial QEC | GAP |
 |---|---|---|---|---|
 | Harvard atoms | most likely error | 1.24 | 0 | 46 |
 | Harvard atoms | most likely error, with atom loss | 1.68 | 2 | 44 |
 | Harvard atoms | neural hybrid, with atom loss (published values) | 2.15 | 29 | 17 |
+| Google Willow | uncorrelated matching (published, arXiv:2610.03869) | 1.56 | 0 | 38 |
+| Google Willow | ensembled matching synthesis (published, arXiv:2408.13687) | 2.04 | 19 | 19 |
+| Google Willow | neural network (published, arXiv:2408.13687) | 2.14 | 24 | 14 |
 | Google Sycamore | matching, correlated matching, belief matching, tensor network | 0.92, 0.97, 1.02, 1.04 | 0 | 46 |
 
 The atoms' runs and hardware are the same in the three rows. The recomputed
