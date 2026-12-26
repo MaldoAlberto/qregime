@@ -62,6 +62,25 @@ r = qregime.decide_regime("mi_circuito.qasm", hardware="superconductor_ibm",
 print(r["regime"], r["cost_physical_qubits"])
 ```
 
+Si en tu dispositivo se midió una memoria de código de superficie, pásala. El
+error de dos qubits por sí solo no predice bien la supresión de errores: en
+cinco procesadores publicados, ningún umbral único funciona
+([detalles, en inglés](research/case_studies/PUBLISHED_LAMBDA.md)).
+
+```python
+memoria = qregime.MeasuredMemory(suppression=2.14,               # Lambda, por cada 2 de distancia
+                                 logical_error_per_round=1.43e-3,  # en una base
+                                 distance=7)                     # a esta distancia
+qregime.decide_regime("mi_circuito.qasm", hardware="superconductor_ibm",
+                      physical_qubit_budget=1_000_000, measured_memory=memoria)
+```
+
+En la terminal: `--suppression 2.14 --logical-error 1.43e-3 --logical-error-distance 7`.
+
+El resultado extrapola la supresión medida a distancias mayores y supone que
+ambas bases lógicas fallan por igual. No incluye la incertidumbre de la medición:
+repítelo en los dos extremos del intervalo.
+
 El [tutorial actualizado](tutorial/qregime_tutorial_v2.ipynb) (en inglés)
 recorre cada paso con circuitos reales y usa el T-count posterior a la síntesis.
 
@@ -97,10 +116,11 @@ corregido. El modelo actual, su validación y sus límites están en
 ## Por qué es código abierto
 
 1. **Decisiones tan caras tienen que poder auditarse.** Elegir un régimen
-   define cuánto hardware construir, alquilar o esperar. La mayoría de los
-   estimadores de recursos son servicios cerrados o atados al hardware de un
-   solo fabricante. Acá cada umbral, fórmula y supuesto está en el código, con
-   su fuente, y se puede cuestionar.
+   define cuánto hardware construir, alquilar o esperar. Existen otros
+   estimadores abiertos, como el de Azure y Qualtran, y
+   [nos comparamos con ellos](research/comparison/EXTERNAL_ESTIMATORS.md). Acá
+   cada umbral, fórmula y supuesto está en el código, con su fuente, y se puede
+   cuestionar.
 2. **El resultado principal solo es creíble si cualquiera puede repetirlo.**
    Este proyecto retractó sus propios números más de una vez tras validarlos
    con más rigor. Esa disciplina no vale nada si nadie más puede repetir las
