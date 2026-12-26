@@ -13,6 +13,16 @@ Changes for each qregime version are listed here.
   distance. It replaces the fitted noise model. In the CLI: `--suppression`,
   `--logical-error` and `--logical-error-distance`.
 
+### Changed
+
+- **English only.** The recommendation `reason` strings, printed messages, code
+  comments and docstrings of the package are now in English, and the Spanish
+  README is gone.
+- Internal names changed with them: `advisor.recommend_techniques` uses the keys
+  of the public `recommend` (`recommended`, `reason`), `regime` returns
+  `PARTIAL_QEC` and `GAP`, and `resources.uncertainty_band` uses `optimistic` and
+  `pessimistic`. Names returned by the public API did not change.
+
 ### Fixed
 
 - The CLI's "best reachable within budget" line used the average gate infidelity

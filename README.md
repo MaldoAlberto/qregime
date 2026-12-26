@@ -7,8 +7,6 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](paper/v2/qregime_v2.pdf)
 
-*[Leer en español](README.es.md)*
-
 Before you run a quantum circuit, someone has to decide how errors will be
 handled: **mitigate** them on raw physical qubits (QEM), **correct** them with a
 small code (partial QEC), or pay for **full fault tolerance** (FTQC). That choice
@@ -218,7 +216,6 @@ correction up to September 2026. Its QEC costs predate the corrected model.
 Contributions of any size are welcome, from a typo to a new hardware profile.
 Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
 
-- translate the recommendation `reason` strings and code comments (currently Spanish) to English;
 - add a hardware profile for a device you know, with its published source;
 - a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the first paper's discussion);
 - validate partial QEC beyond single-patch memories: lattice surgery, factories, correlated errors;

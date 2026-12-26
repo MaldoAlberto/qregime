@@ -1,29 +1,26 @@
 """
-Estimador de recursos FTQC 100% propio y auditable -- SIN llamar a Azure QRE
-ni a ningun estimador de NVIDIA/cuQuantum. Cada constante usada viene de:
+FTQC resource estimator, fully our own and auditable -- it does NOT call
+Azure QRE or any NVIDIA/cuQuantum estimator. Every constant comes from:
 
-  (a) la formula publicada del umbral de codigos de superficie (Fowler et
-      al. 2012): p_L(d) = A * (p_fisico/p_th)^((d+1)/2) -- la FORMA es
-      publica, pero A y p_th se ajustaron a NUESTROS 27 puntos medidos con
-      Stim+PyMatching (ver fit_own_threshold_model.py), no se copiaron de
-      ningun paper ni de ningun vendor.
-  (b) el conteo EXACTO de qubits fisicos por qubit logico que nuestra
-      PROPIA simulacion ya usa (extraido empiricamente de
+  (a) the published threshold formula of surface codes (Fowler et al. 2012):
+      p_L(d) = A * (p_phys/p_th)^((d+1)/2) -- the FORM is public, but A and
+      p_th were fitted to OUR 27 points measured with Stim+PyMatching (see
+      fit_own_threshold_model.py), not copied from any paper or vendor.
+  (b) the EXACT count of physical qubits per logical qubit that our OWN
+      simulation already uses (extracted empirically from
       stim.Circuit.generated("surface_code:rotated_memory_z", distance=d)):
       num_qubits(d) = 2*d^2 + 3*d - 1.
-  (c) un modelo de tiempo de ejecucion simplificado y declarado como tal:
-      cada compuerta T se asume consumida secuencialmente en d ciclos del
-      codigo (regla de bolsillo estandar en la literatura de lattice
-      surgery), sin optimizar el paralelismo de fabricas de estados magicos
-      (a diferencia de Litinski 2019, que si lo optimiza) -- esto da una
-      cota SUPERIOR (mas lenta) del tiempo real, declarada como tal, nunca
-      presentada como una prediccion mas precisa que Azure QRE.
+  (c) a simplified runtime model, declared as such: each T gate is assumed to
+      be consumed sequentially in d code cycles (the standard rule of thumb
+      in the lattice-surgery literature), without optimizing the parallelism
+      of magic-state factories (unlike Litinski 2019, which does) -- this
+      gives an UPPER (slower) bound on the real time, declared as such and
+      never presented as a more accurate prediction than Azure QRE.
 
-Proposito: tener un segundo estimador, completamente independiente e
-inspeccionable, para cruzar contra Azure QRE (pipeline_v2.py) y contra la
-medicion Monte Carlo real (qec_surface_code_experiment.py) -- si los tres
-coinciden en orden de magnitud, la confianza no depende de creer en ningun
-vendor.
+Purpose: to have a second, fully independent and inspectable estimator to
+cross-check against Azure QRE (pipeline_v2.py) and against the actual Monte
+Carlo measurement (qec_surface_code_experiment.py) -- if the three agree in
+order of magnitude, confidence does not depend on trusting any vendor.
 """
 from dataclasses import dataclass
 import functools
@@ -34,15 +31,15 @@ import os
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
-# Modelos de ruido con ajuste propio (research/qec/fit_threshold_deltakit.py):
-#   "sd6"    depolarizante estandar de circuito (todo falla con prob. p,
-#            incluido cada qubit en reposo en cada tick)
-#   "si1000" inspirado en superconductores (2q p, 1q/idle p/10, medicion 5p, reset 2p)
-#   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, medicion p): iones atrapados
+# Noise models with our own fit (research/qec/fit_threshold_deltakit.py):
+#   "sd6"    standard circuit-level depolarizing (everything fails with prob. p,
+#            including every idle qubit in every tick)
+#   "si1000" superconducting-inspired (2q p, 1q/idle p/10, measurement 5p, reset 2p)
+#   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, measurement p): trapped ions
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
 DEFAULT_TWO_QUBIT_GATE_TIME_S = 50e-9
-GATE_STEPS_PER_QEC_CYCLE = 6  # pasos por ronda de estabilizadores (estandar)
+GATE_STEPS_PER_QEC_CYCLE = 6  # steps per stabilizer round (standard)
 
 
 def _finite_real(name, value):
@@ -138,12 +135,12 @@ def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
     if isinstance(noise_model, MeasuredMemory):
         return {"noise_model": "measured", "measured": noise_model}
     if noise_model not in NOISE_MODELS:
-        raise ValueError(f"modelo de ruido desconocido {noise_model!r}; opciones: {NOISE_MODELS}")
+        raise ValueError(f"unknown noise model {noise_model!r}; options: {NOISE_MODELS}")
     path = os.path.join(_DATA_DIR, f"threshold_fit_{noise_model}.json")
     if not os.path.exists(path):
         raise RuntimeError(
-            f"{os.path.basename(path)} no existe -- correr primero "
-            "research/qec/fit_threshold_deltakit.py para generar A y p_th.")
+            f"{os.path.basename(path)} does not exist -- first run "
+            "research/qec/fit_threshold_deltakit.py to generate A and p_th.")
     with open(path) as fh:
         return json.load(fh)
 
@@ -187,46 +184,44 @@ def logical_failure_rate(d: int, p_phys: float, fit: dict) -> float:
 
 def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
                         d_max: int = 51) -> int:
-    """Menor distancia IMPAR d>=3 tal que la tasa de error logico predicha
-    (por NUESTRO modelo ajustado) sea <= el objetivo. Si p_phys >= p_th,
-    ningun d ayuda (por encima del umbral, mas distancia empeora, no
-    mejora) -- se reporta explicitamente como infactible, no se fuerza un
-    numero."""
+    """Smallest ODD distance d>=3 whose logical error rate, as predicted by
+    OUR fitted model, is <= the target. If p_phys >= p_th no d helps (above
+    threshold, more distance makes it worse, not better) -- this is reported
+    explicitly as infeasible instead of forcing a number."""
     if p_phys >= fit["p_th"]:
-        return None  # por encima del umbral: FTQC no es viable con este p_fisico
+        return None  # above threshold: FTQC is not viable at this p_phys
     d = 3
     while d <= d_max:
         if logical_failure_rate(d, p_phys, fit) <= p_logical_target:
             return d
         d += 2
-    return None  # no se alcanzo el objetivo ni con d_max
+    return None  # the target was not reached even at d_max
 
 
 def litinski_15to1_factory_qubits(d: int) -> int:
     """
-    Costo de UNA fabrica de destilacion de magic states 15-a-1, tomado
-    LITERALMENTE de Litinski 2019 ("A Game of Surface Codes: Large-Scale
-    Quantum Computing with Lattice Surgery", arXiv:1808.02892), NO
-    reajustado ni reestimado por nosotros -- a diferencia de
-    physical_qubits_per_logical(), que si viene de nuestra propia
-    simulacion Stim.
+    Cost of ONE 15-to-1 magic-state distillation factory, taken LITERALLY
+    from Litinski 2019 ("A Game of Surface Codes: Large-Scale Quantum
+    Computing with Lattice Surgery", arXiv:1808.02892), NOT refitted or
+    re-estimated by us -- unlike physical_qubits_per_logical(), which does
+    come from our own Stim simulation.
 
-    Citas textuales del paper (verificadas via fetch directo del PDF,
-    Fig. 17c y Seccion 4.1):
+    Verbatim quotes from the paper (checked by fetching the PDF directly,
+    Fig. 17c and Section 4.1):
       - "the 15-to-1 protocol of Fig. 15 is implemented in 11*Delta using
         11 tiles"
-      - "each tile corresponds to d^2 physical data qubits" en general,
-        pero el ejemplo numerico concreto de la Seccion 4.1 usa
-        2*d^2 qubits por tile (routing/ancilla incluidos) y confirma:
+      - "each tile corresponds to d^2 physical data qubits" in general, but
+        the concrete numerical example of Section 4.1 uses 2*d^2 qubits per
+        tile (routing/ancilla included) and confirms:
         d=13 -> "11 tiles x 2d^2 = 11 x 338 = 3,718 physical data qubits"
-        (11*2*13**2 = 3718, verificado aritmeticamente).
+        (11*2*13**2 = 3718, checked arithmetically).
 
-    Por lo tanto: qubits_por_fabrica(d) = 11 * 2 * d^2 = 22*d^2.
+    Therefore: qubits_per_factory(d) = 11 * 2 * d^2 = 22*d^2.
 
-    NOTA: esto NO es un ajuste propio (a diferencia del resto de este
-    modulo) -- es la formula del paper, citada, no derivada de nuestros
-    datos. Se usa aqui solo para dar una PRIMERA cota (no optimizada) del
-    costo de fabricas, ausente hasta ahora en este estimador.
+    NOTE: this is NOT our own fit (unlike the rest of this module) -- it is
+    the paper's formula, cited, not derived from our data. It is used here
+    only to give a FIRST (non-optimized) bound on the factory cost, which was
+    missing from this estimator until now.
     """
     return 11 * 2 * d * d
 
@@ -345,9 +340,9 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
         if measured:
             return {"feasible": False, "fit_used": fit, "reason": NO_SUPPRESSION}
         return {"feasible": False, "fit_used": fit,
-                "reason": (f"p_fisico ({p_phys*100:.3f}%) esta en o por encima del "
-                           f"umbral ajustado ({fit['p_th']*100:.3f}%) -- ningun codigo "
-                           f"de superficie de este tipo ayuda a esta tasa de error fisico")}
+                "reason": (f"p_phys ({p_phys*100:.3f}%) is at or above the "
+                           f"fitted surface-code threshold ({fit['p_th']*100:.3f}%): "
+                           f"no code of this type helps at this error rate")}
     points = list(code_points(num_logical_qubits, tcount, p_phys, fit,
                               num_factories=num_factories, rounds_per_tgate=rounds_per_tgate,
                               with_factories=with_factories))
@@ -361,7 +356,8 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
         return {"feasible": False, "fit_used": fit,
                 "reason": ("no code distance up to 51 meets the logical error budget "
                            "with the measured error suppression") if measured else
-                          "no se alcanzo el objetivo de error logico ni con d=51"}
+                          ("no code distance up to d=51 meets the logical error budget "
+                           "(p_2q is too close to the fitted threshold)")}
     d = best["d"]
     cycle_time_s = GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s
     rounds = math.ceil(best["code_cycles"] * d)
@@ -459,9 +455,9 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
                   qubitsPerFactory_litinski2019=factory_qubits // used if used else 0,
                   physicalQubitsForFactories=factory_qubits)
     if verbose:
-        print(f"  [con fabricas {protocol}] d={result['codeDistance']}  "
-              f"qubits_datos={result['physicalQubitsForData']:,}  "
-              f"qubits_fabricas({used}x)={factory_qubits:,}  "
+        print(f"  [with factories {protocol}] d={result['codeDistance']}  "
+              f"data_qubits={result['physicalQubitsForData']:,}  "
+              f"factory_qubits({used}x)={factory_qubits:,}  "
               f"TOTAL={result['physicalQubits']:,}")
     return result
 
@@ -470,11 +466,11 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
                       error_budget: float = 1e-2, n_sigma: float = 1.0,
                       noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
     """
-    Repite la estimacion con p_th +/- n_sigma * p_th_stderr (la incertidumbre
-    REAL del ajuste a nuestros propios datos, no un numero inventado) para
-    dar un rango de runtime/qubits, no un solo numero puntual -- esto es lo
-    que permite despues distinguir una ventaja de hardware real de una
-    diferencia que podria explicarse por la incertidumbre del propio ajuste.
+    Repeat the estimate with p_th +/- n_sigma * p_th_stderr (the ACTUAL
+    uncertainty of the fit to our own data, not an invented number) to give a
+    range of runtime/qubits instead of a single point value -- this is what
+    later allows a real hardware advantage to be told apart from a difference
+    that the uncertainty of the fit itself could explain.
     """
     (num_logical_qubits, tcount, p_phys, error_budget, _, _) = _estimator_inputs(
         num_logical_qubits, tcount, p_phys, error_budget, 50e-9)
@@ -490,9 +486,9 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
         raise ValueError("uncertainty_band needs a fitted noise model, not a measured memory")
     fit = _load_fit(noise_model)
     band = {}
-    # p_th mas alto = umbral mas holgado = menor d = optimista (antes las
-    # etiquetas estaban invertidas)
-    for label, p_th_shift in [("central", 0.0), ("optimista", +n_sigma), ("pesimista", -n_sigma)]:
+    # higher p_th = looser threshold = smaller d = optimistic (the labels
+    # used to be swapped)
+    for label, p_th_shift in [("central", 0.0), ("optimistic", +n_sigma), ("pessimistic", -n_sigma)]:
         shifted = dict(fit, p_th=fit["p_th"] + p_th_shift * fit["p_th_stderr"])
         best = None
         if p_phys < shifted["p_th"]:
@@ -509,21 +505,21 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
 
 if __name__ == "__main__":
     fit = _load_fit()
-    print(f"Modelo ajustado: A={fit['A']:.4f}  p_th={fit['p_th']*100:.3f}% +/- {fit['p_th_stderr']*100:.3f}pp\n")
+    print(f"Fitted model: A={fit['A']:.4f}  p_th={fit['p_th']*100:.3f}% +/- {fit['p_th_stderr']*100:.3f}pp\n")
 
-    casos = [
-        ("QFT10 (ejemplo ilustrativo)", 10, 168, 1e-3),
-        ("Sumador8 (ejemplo ilustrativo)", 9, 60, 1e-3),
+    cases = [
+        ("QFT10 (illustrative example)", 10, 168, 1e-3),
+        ("Adder8 (illustrative example)", 9, 60, 1e-3),
     ]
-    for label, nq, tc, p in casos:
-        print(f"{label}: n_qubits_logicos={nq}, tcount={tc}, p_fisico={p}")
+    for label, nq, tc, p in cases:
+        print(f"{label}: logical_qubits={nq}, tcount={tc}, p_phys={p}")
         r = estimate_open_ftqc(nq, tc, p, verbose=True)
         if r["feasible"]:
             band = uncertainty_band(nq, tc, p)
-            print(f"    banda de incertidumbre (+/-1 sigma en p_th del ajuste):")
+            print(f"    uncertainty band (+/-1 sigma in the fitted p_th):")
             for k, v in band.items():
                 if v.get("feasible"):
                     print(f"      {k:10s}: d={v['codeDistance']}  qubits={v['physicalQubits']:,}  runtime={v['runtime_s']:.3e}s")
                 else:
-                    print(f"      {k:10s}: infactible")
+                    print(f"      {k:10s}: infeasible")
         print()

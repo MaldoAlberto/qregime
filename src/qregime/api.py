@@ -2,10 +2,9 @@
 Public, English-language API of qregime.
 
 The research code underneath (``advisor``, ``resources``, ``regime``, ...)
-was written during an exploratory research project and its inline
-documentation is in Spanish. This module is the stable, documented entry
-point: it wraps those functions, translates their output keys to English,
-and makes the known limitations explicit instead of hiding them.
+was written during an exploratory research project. This module is the stable,
+documented entry point: it wraps those functions and makes the known
+limitations explicit instead of hiding them.
 
 Typical use::
 
@@ -57,17 +56,6 @@ MAX_QUBITS_FOR_SIMULATION = 20
 # analytic proxy is used instead (see decide_regime).
 MAX_INFORMATIVE_SUPPORT_FRACTION = 0.5
 
-_RECOMMENDATION_NAMES = {
-    "teletransportacion_RZZ": "rzz_gate_teleportation",
-    "zx_calculus": "zx_calculus_tcount_reduction",
-    "and_gate_descomputo_medicion": "measurement_based_uncomputation",
-    "qcp_medicion_intermedia_general": "bounded_qcp_mid_circuit_measurement",
-    "posible_atajo_clasico_bond_dimension": "possible_classical_shortcut",
-}
-
-
-
-
 @contextlib.contextmanager
 def _gate_only_qasm(qasm_path: str):
     """Yield a path to a measurement-free copy of ``qasm_path``.
@@ -103,18 +91,6 @@ def _has_relative_include(text: str) -> bool:
     stay resolvable next to the stripped copy."""
     import re
     return any(name != "qelib1.inc" for name in re.findall(r'include\s+"([^"]+)"', text))
-
-
-def _english_ftqc_reason(reason):
-    """The estimator's infeasibility reasons are in Spanish (research code)."""
-    if reason is None:
-        return None
-    if "d=51" in reason:
-        return ("no code distance up to d=51 meets the logical error budget "
-                "(p_2q is too close to the fitted threshold)")
-    if "umbral" in reason:
-        return "p_2q is at or above the fitted surface-code threshold"
-    return reason
 
 
 def _probability_parameter(name: str, value: float) -> float:
@@ -159,20 +135,10 @@ def recommend(qasm_path: str, circuit_profile: Optional[dict] = None) -> dict:
     "WARNING" means low confidence: verify before relying on it.
     Pass a ``circuit_profile`` you already computed with :func:`profile` to
     avoid recomputing it (this was the cause of a 4x slowdown, fixed in v0.1).
-
-    Note: the ``reason`` strings are currently in Spanish (the language the
-    research was done in); translating them is an open, welcome contribution.
     """
     with _gate_only_qasm(qasm_path) as path:
         _, recs = recommend_techniques(path, profile=circuit_profile)
-    out = {}
-    for key, value in recs.items():
-        rec = value.get("recomendada")
-        out[_RECOMMENDATION_NAMES.get(key, key)] = {
-            "recommended": "WARNING" if rec == "ADVERTENCIA" else rec,
-            "reason": value.get("razon"),
-        }
-    return out
+    return recs
 
 
 def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
@@ -203,8 +169,6 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
         error_budget=error_budget, two_qubit_gate_time_s=two_qubit_gate_time_s,
         rounds_per_tgate=rounds_per_tgate, num_factories=num_factories,
         verbose=False, noise_model=noise_model)
-    if not r["feasible"]:
-        r = dict(r, reason=_english_ftqc_reason(r["reason"]))
     return r
 
 
@@ -508,19 +472,10 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         synthesis_failure_bound=synthesis_failure_bound)
 
     regime = raw["chosen_regime"]
-    if regime.startswith("QEC_PARCIAL"):
-        regime = regime.replace("QEC_PARCIAL", "PARTIAL_QEC")
-    elif regime.startswith("BRECHA"):
+    if regime.startswith("GAP"):
         regime = "GAP"
 
-    gap = None
-    if raw["gap_report"] is not None:
-        gap = {
-            "qem_reliability_shortfall": raw["gap_report"]["gap_de_confiabilidad_QEM"],
-            "qem_qubit_overrun": raw["gap_report"]["gap_de_qubits_QEM"],
-            "ftqc_qubit_overrun": raw["gap_report"]["gap_de_qubits_FTQC"],
-            "best_partial_qec_attempt": raw["gap_report"]["qec_parcial_mejor_intento"],
-        }
+    gap = raw["gap_report"]
 
     partial = raw["partial_qec"]
     partial_ok = bool(partial.get("feasible"))
@@ -560,7 +515,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "ftqc": {"cost_qubits": raw["cost_ftqc_qubits"],
                  "fits_budget": raw["ftqc_feasible_in_budget"],
                  "meets_target": raw["ftqc_meets_target"],
-                 "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"]),
+                 "infeasible_reason": raw["ftqc_infeasible_reason"],
                  "factory_protocol": ftqc.get("factoryProtocol"),
                  "runtime_s": runtime_s,
                  "two_qubit_gate_time_s": two_qubit_gate_time_s},

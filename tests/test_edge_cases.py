@@ -106,7 +106,7 @@ def test_ftqc_not_chosen_when_target_exceeds_design_reliability(circuit):
 def test_uncertainty_band_optimistic_never_costs_more():
     # near the sd6 limit, so the +/- sigma shift changes d (43/43/45)
     band = uncertainty_band(16, 3930, p_phys=0.0036)
-    opt, mid, pes = (band[k]["codeDistance"] for k in ("optimista", "central", "pesimista"))
+    opt, mid, pes = (band[k]["codeDistance"] for k in ("optimistic", "central", "pessimistic"))
     assert opt <= mid <= pes and opt < pes
 
 
@@ -148,7 +148,7 @@ def test_synthesis_error_is_reserved_from_qec_budgets(monkeypatch):
 
     assert calls["ftqc_error_budget"] == pytest.approx(8e-3)
     assert calls["partial_target"] == pytest.approx(0.502)
-    attempt = result["gap_report"]["qec_parcial_mejor_intento"]
+    attempt = result["gap_report"]["best_partial_qec_attempt"]
     assert attempt["logical_reliability"] == pytest.approx(0.4)
     assert attempt["reliability"] == pytest.approx(0.398)
 
