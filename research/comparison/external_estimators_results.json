@@ -1,0 +1,2281 @@
+{
+ "versions": {
+  "qdk": "1.35.0",
+  "qualtran": "0.7.0"
+ },
+ "targets": {
+  "full": 0.008,
+  "partial": 0.6891551592904078
+ },
+ "rows": {
+  "trapped_ion_quantinuum_h2/vqe_ansatz": {
+   "n": 8,
+   "t": 2379,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.9479359082494052,
+   "paper_full": 15028,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 15028,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure": {
+     "qubits": 20930,
+     "d": 15,
+     "factory_qubits": 9680
+    },
+    "qualtran_gf": {
+     "qubits": 87960,
+     "d": 19,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 9298,
+     "d": 15,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 11700,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure_ourfit": {
+     "qubits": 27970,
+     "d": 17,
+     "factory_qubits": 13520
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 6292,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure": {
+     "qubits": 9970,
+     "d": 11,
+     "factory_qubits": 3920
+    },
+    "qualtran_gf": {
+     "qubits": 61336,
+     "d": 13,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 4450,
+     "d": 11,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 4212,
+     "d": 9,
+     "factory_qubits": 1782
+    },
+    "azure_ourfit": {
+     "qubits": 14930,
+     "d": 13,
+     "factory_qubits": 6480
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "trapped_ion_quantinuum_h2/grover": {
+   "n": 5,
+   "t": 4456,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.694236470335127,
+   "paper_full": 12716,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 12716,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure": {
+     "qubits": 17780,
+     "d": 15,
+     "factory_qubits": 9680
+    },
+    "qualtran_gf": {
+     "qubits": 88016,
+     "d": 17,
+     "factory_qubits": 83392
+    },
+    "qualtran_lit": {
+     "qubits": 8398,
+     "d": 15,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 9900,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure_ourfit": {
+     "qubits": 28404,
+     "d": 17,
+     "factory_qubits": 18000
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 7436,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure": {
+     "qubits": 8276,
+     "d": 11,
+     "factory_qubits": 3920
+    },
+    "qualtran_gf": {
+     "qubits": 59984,
+     "d": 13,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 3482,
+     "d": 11,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 5324,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 12564,
+     "d": 13,
+     "factory_qubits": 6480
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "trapped_ion_quantinuum_h2/qft10": {
+   "n": 10,
+   "t": 5762,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.7891474631971754,
+   "paper_full": 16762,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 16762,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure": {
+     "qubits": 27020,
+     "d": 15,
+     "factory_qubits": 13520
+    },
+    "qualtran_gf": {
+     "qubits": 94222,
+     "d": 19,
+     "factory_qubits": 83392
+    },
+    "qualtran_lit": {
+     "qubits": 12568,
+     "d": 17,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 13050,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure_ourfit": {
+     "qubits": 39660,
+     "d": 19,
+     "factory_qubits": 18000
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 9802,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure": {
+     "qubits": 11180,
+     "d": 11,
+     "factory_qubits": 3920
+    },
+    "qualtran_gf": {
+     "qubits": 62350,
+     "d": 13,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 6616,
+     "d": 13,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 7018,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 16620,
+     "d": 13,
+     "factory_qubits": 6480
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "trapped_ion_quantinuum_h2/adder8": {
+   "n": 18,
+   "t": 112,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.8502604962671854,
+   "paper_full": 13858,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 13858,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure": {
+     "qubits": 23042,
+     "d": 13,
+     "factory_qubits": 6480
+    },
+    "qualtran_gf": {
+     "qubits": 69430,
+     "d": 15,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 10672,
+     "d": 13,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 9922,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 31730,
+     "d": 15,
+     "factory_qubits": 9680
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 6642,
+     "d": 9,
+     "factory_qubits": 1782
+    },
+    "azure": {
+     "qubits": 4900,
+     "d": 7,
+     "factory_qubits": 98
+    },
+    "qualtran_gf": {
+     "qubits": 45382,
+     "d": 11,
+     "factory_qubits": 38848
+    },
+    "qualtran_lit": {
+     "qubits": 5184,
+     "d": 9,
+     "factory_qubits": 810
+    },
+    "qregime_azfit": {
+     "qubits": 4018,
+     "d": 7,
+     "factory_qubits": 1078
+    },
+    "azure_ourfit": {
+     "qubits": 4900,
+     "d": 7,
+     "factory_qubits": 98
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "trapped_ion_quantinuum_h2/qaoa_farm": {
+   "n": 17,
+   "t": 2813,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.8016141695135849,
+   "paper_full": 23120,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 23120,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure": {
+     "qubits": 30830,
+     "d": 15,
+     "factory_qubits": 9680
+    },
+    "qualtran_gf": {
+     "qubits": 98420,
+     "d": 17,
+     "factory_qubits": 83392
+    },
+    "qualtran_lit": {
+     "qubits": 18926,
+     "d": 17,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 18000,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure_ourfit": {
+     "qubits": 40686,
+     "d": 17,
+     "factory_qubits": 13520
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 13520,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure": {
+     "qubits": 15294,
+     "d": 11,
+     "factory_qubits": 3920
+    },
+    "qualtran_gf": {
+     "qubits": 66068,
+     "d": 13,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 9774,
+     "d": 11,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 9680,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 22366,
+     "d": 13,
+     "factory_qubits": 6480
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "trapped_ion_quantinuum_h2/kicked_ising_analog_16q": {
+   "n": 16,
+   "t": 6660,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.8603724195484074,
+   "paper_full": 27436,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 27436,
+     "d": 19,
+     "factory_qubits": 7942
+    },
+    "azure": {
+     "qubits": 39530,
+     "d": 17,
+     "factory_qubits": 13520
+    },
+    "qualtran_gf": {
+     "qubits": 100720,
+     "d": 19,
+     "factory_qubits": 83392
+    },
+    "qualtran_lit": {
+     "qubits": 17770,
+     "d": 17,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 17100,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure_ourfit": {
+     "qubits": 50490,
+     "d": 19,
+     "factory_qubits": 18000
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 12844,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure": {
+     "qubits": 20934,
+     "d": 11,
+     "factory_qubits": 10044
+    },
+    "qualtran_gf": {
+     "qubits": 68080,
+     "d": 15,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 9658,
+     "d": 13,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 9196,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 25254,
+     "d": 13,
+     "factory_qubits": 10044
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "trapped_ion_quantinuum_h2/shor_like_sequential": {
+   "n": 16,
+   "t": 66313,
+   "p": 0.00125,
+   "noise_model": "toy",
+   "qem_reliability": 0.0010119593264121818,
+   "paper_full": 33516,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "PARTIAL_QEC (d=15)",
+    "1000000": "PARTIAL_QEC (d=15)"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 33516,
+     "d": 21,
+     "factory_qubits": 9702
+    },
+    "azure": {
+     "qubits": 67490,
+     "d": 19,
+     "factory_qubits": 35000
+    },
+    "qualtran_gf": {
+     "qubits": 114288,
+     "d": 21,
+     "factory_qubits": 93120
+    },
+    "qualtran_lit": {
+     "qubits": 26554,
+     "d": 21,
+     "factory_qubits": 5386
+    },
+    "qregime_azfit": {
+     "qubits": 27436,
+     "d": 19,
+     "factory_qubits": 7942
+    },
+    "azure_ourfit": {
+     "qubits": 74970,
+     "d": 21,
+     "factory_qubits": 35280
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 17100,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure": {
+     "qubits": 29930,
+     "d": 15,
+     "factory_qubits": 9680
+    },
+    "qualtran_gf": {
+     "qubits": 78832,
+     "d": 17,
+     "factory_qubits": 64960
+    },
+    "qualtran_lit": {
+     "qubits": 14698,
+     "d": 15,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 12844,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure_ourfit": {
+     "qubits": 39530,
+     "d": 17,
+     "factory_qubits": 13520
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    }
+   }
+  },
+  "superconductor_ibm_heron/vqe_ansatz": {
+   "n": 8,
+   "t": 2379,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 0.9389450873544415,
+   "paper_full": 63700,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 63700,
+     "d": 35,
+     "factory_qubits": 26950
+    },
+    "azure": {
+     "qubits": 27970,
+     "d": 17,
+     "factory_qubits": 13520
+    },
+    "qualtran_gf": {
+     "qubits": 118168,
+     "d": 19,
+     "factory_qubits": 109504
+    },
+    "qualtran_lit": {
+     "qubits": 12562,
+     "d": 19,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 15028,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure_ourfit": {
+     "qubits": 135730,
+     "d": 37,
+     "factory_qubits": 67280
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 32500,
+     "d": 25,
+     "factory_qubits": 13750
+    },
+    "azure": {
+     "qubits": 14930,
+     "d": 13,
+     "factory_qubits": 6480
+    },
+    "qualtran_gf": {
+     "qubits": 84696,
+     "d": 15,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 5602,
+     "d": 13,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 6292,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 65330,
+     "d": 27,
+     "factory_qubits": 28880
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "superconductor_ibm_heron/grover": {
+   "n": 5,
+   "t": 4456,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 0.3780504876957147,
+   "paper_full": 60236,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "PARTIAL_QEC (d=27)",
+    "1000000": "PARTIAL_QEC (d=27)"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 60236,
+     "d": 37,
+     "factory_qubits": 30118
+    },
+    "azure": {
+     "qubits": 23924,
+     "d": 17,
+     "factory_qubits": 13520
+    },
+    "qualtran_gf": {
+     "qubits": 115280,
+     "d": 19,
+     "factory_qubits": 109504
+    },
+    "qualtran_lit": {
+     "qubits": 10954,
+     "d": 21,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 12716,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure_ourfit": {
+     "qubits": 126164,
+     "d": 37,
+     "factory_qubits": 76880
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 32076,
+     "d": 27,
+     "factory_qubits": 16038
+    },
+    "azure": {
+     "qubits": 12564,
+     "d": 13,
+     "factory_qubits": 6480
+    },
+    "qualtran_gf": {
+     "qubits": 82896,
+     "d": 15,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 4926,
+     "d": 13,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 5324,
+     "d": 11,
+     "factory_qubits": 2662
+    },
+    "azure_ourfit": {
+     "qubits": 61524,
+     "d": 27,
+     "factory_qubits": 35280
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    }
+   }
+  },
+  "superconductor_ibm_heron/qft10": {
+   "n": 10,
+   "t": 5762,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 0.3551531323659947,
+   "paper_full": 79402,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "PARTIAL_QEC (d=27)",
+    "1000000": "PARTIAL_QEC (d=27)"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 79402,
+     "d": 37,
+     "factory_qubits": 30118
+    },
+    "azure": {
+     "qubits": 39660,
+     "d": 19,
+     "factory_qubits": 18000
+    },
+    "qualtran_gf": {
+     "qubits": 122734,
+     "d": 21,
+     "factory_qubits": 109504
+    },
+    "qualtran_lit": {
+     "qubits": 16216,
+     "d": 19,
+     "factory_qubits": 5386
+    },
+    "qregime_azfit": {
+     "qubits": 16762,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure_ourfit": {
+     "qubits": 168140,
+     "d": 39,
+     "factory_qubits": 76880
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 42282,
+     "d": 27,
+     "factory_qubits": 16038
+    },
+    "azure": {
+     "qubits": 16620,
+     "d": 13,
+     "factory_qubits": 6480
+    },
+    "qualtran_gf": {
+     "qubits": 86046,
+     "d": 15,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 8296,
+     "d": 15,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 9802,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure_ourfit": {
+     "qubits": 85740,
+     "d": 29,
+     "factory_qubits": 35280
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    }
+   }
+  },
+  "superconductor_ibm_heron/adder8": {
+   "n": 18,
+   "t": 112,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 0.096610684486932,
+   "paper_full": 68962,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "PARTIAL_QEC (d=19)",
+    "1000000": "PARTIAL_QEC (d=19)"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 68962,
+     "d": 29,
+     "factory_qubits": 18502
+    },
+    "azure": {
+     "qubits": 26606,
+     "d": 13,
+     "factory_qubits": 10044
+    },
+    "qualtran_gf": {
+     "qubits": 94902,
+     "d": 17,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 16048,
+     "d": 15,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 13858,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure_ourfit": {
+     "qubits": 136498,
+     "d": 31,
+     "factory_qubits": 42320
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 29602,
+     "d": 19,
+     "factory_qubits": 7942
+    },
+    "azure": {
+     "qubits": 4900,
+     "d": 7,
+     "factory_qubits": 98
+    },
+    "qualtran_gf": {
+     "qubits": 63814,
+     "d": 11,
+     "factory_qubits": 57280
+    },
+    "qualtran_lit": {
+     "qubits": 7344,
+     "d": 11,
+     "factory_qubits": 810
+    },
+    "qregime_azfit": {
+     "qubits": 6642,
+     "d": 9,
+     "factory_qubits": 1782
+    },
+    "azure_ourfit": {
+     "qubits": 28900,
+     "d": 17,
+     "factory_qubits": 578
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "PARTIAL_QEC",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    }
+   }
+  },
+  "superconductor_ibm_heron/qaoa_farm": {
+   "n": 17,
+   "t": 2813,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 0.17465789656473146,
+   "paper_full": 109520,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "PARTIAL_QEC (d=27)",
+    "1000000": "PARTIAL_QEC (d=27)"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 109520,
+     "d": 37,
+     "factory_qubits": 30118
+    },
+    "azure": {
+     "qubits": 40686,
+     "d": 17,
+     "factory_qubits": 13520
+    },
+    "qualtran_gf": {
+     "qubits": 132436,
+     "d": 21,
+     "factory_qubits": 109504
+    },
+    "qualtran_lit": {
+     "qubits": 24158,
+     "d": 19,
+     "factory_qubits": 5386
+    },
+    "qregime_azfit": {
+     "qubits": 23120,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure_ourfit": {
+     "qubits": 210254,
+     "d": 39,
+     "factory_qubits": 67280
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 58320,
+     "d": 27,
+     "factory_qubits": 16038
+    },
+    "azure": {
+     "qubits": 22366,
+     "d": 13,
+     "factory_qubits": 6480
+    },
+    "qualtran_gf": {
+     "qubits": 90996,
+     "d": 15,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 13246,
+     "d": 15,
+     "factory_qubits": 1546
+    },
+    "qregime_azfit": {
+     "qubits": 13520,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure_ourfit": {
+     "qubits": 107934,
+     "d": 29,
+     "factory_qubits": 28880
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    }
+   }
+  },
+  "superconductor_ibm_heron/kicked_ising_analog_16q": {
+   "n": 16,
+   "t": 6660,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 0.7077051823148545,
+   "paper_full": 115596,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 115596,
+     "d": 39,
+     "factory_qubits": 33462
+    },
+    "azure": {
+     "qubits": 50490,
+     "d": 19,
+     "factory_qubits": 18000
+    },
+    "qualtran_gf": {
+     "qubits": 134896,
+     "d": 23,
+     "factory_qubits": 109504
+    },
+    "qualtran_lit": {
+     "qubits": 26554,
+     "d": 21,
+     "factory_qubits": 5386
+    },
+    "qregime_azfit": {
+     "qubits": 21964,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure_ourfit": {
+     "qubits": 228170,
+     "d": 41,
+     "factory_qubits": 76880
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 63916,
+     "d": 29,
+     "factory_qubits": 18502
+    },
+    "azure": {
+     "qubits": 21690,
+     "d": 13,
+     "factory_qubits": 6480
+    },
+    "qualtran_gf": {
+     "qubits": 93168,
+     "d": 17,
+     "factory_qubits": 79296
+    },
+    "qualtran_lit": {
+     "qubits": 14698,
+     "d": 15,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 12844,
+     "d": 13,
+     "factory_qubits": 3718
+    },
+    "azure_ourfit": {
+     "qubits": 121770,
+     "d": 31,
+     "factory_qubits": 35280
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "superconductor_ibm_heron/shor_like_sequential": {
+   "n": 16,
+   "t": 66313,
+   "p": 0.001625,
+   "noise_model": "si1000",
+   "qem_reliability": 9.553325464251028e-05,
+   "paper_full": 896854,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "PARTIAL_QEC (d=33)",
+    "1000000": "PARTIAL_QEC (d=33)"
+   },
+   "full": {
+    "qregime": {
+     "qubits": 896854,
+     "d": 47,
+     "factory_qubits": 777568
+    },
+    "azure": {
+     "qubits": 74970,
+     "d": 21,
+     "factory_qubits": 35280
+    },
+    "qualtran_gf": {
+     "qubits": 150256,
+     "d": 25,
+     "factory_qubits": 120256
+    },
+    "qualtran_lit": {
+     "qubits": 34682,
+     "d": 23,
+     "factory_qubits": 9290
+    },
+    "qregime_azfit": {
+     "qubits": 214774,
+     "d": 23,
+     "factory_qubits": 186208
+    },
+    "azure_ourfit": {
+     "qubits": 390330,
+     "d": 45,
+     "factory_qubits": 208080
+    }
+   },
+   "partial": {
+    "qregime": {
+     "qubits": 82764,
+     "d": 33,
+     "factory_qubits": 23958
+    },
+    "azure": {
+     "qubits": 35690,
+     "d": 17,
+     "factory_qubits": 9680
+    },
+    "qualtran_gf": {
+     "qubits": 104560,
+     "d": 21,
+     "factory_qubits": 83392
+    },
+    "qualtran_lit": {
+     "qubits": 17770,
+     "d": 17,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 17100,
+     "d": 15,
+     "factory_qubits": 4950
+    },
+    "azure_ourfit": {
+     "qubits": 168570,
+     "d": 35,
+     "factory_qubits": 58320
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    }
+   }
+  },
+  "superconductor_ibm/vqe_ansatz": {
+   "n": 8,
+   "t": 2379,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.7652468216254085,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "QEM",
+    "100000": "QEM",
+    "1000000": "QEM"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 197010,
+     "d": 33,
+     "factory_qubits": 142560
+    },
+    "qualtran_gf": {
+     "qubits": 450904,
+     "d": 41,
+     "factory_qubits": 410560
+    },
+    "qualtran_lit": {
+     "qubits": 59890,
+     "d": 39,
+     "factory_qubits": 23386
+    },
+    "qregime_azfit": {
+     "qubits": 63700,
+     "d": 35,
+     "factory_qubits": 26950
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 44450,
+     "d": 23,
+     "factory_qubits": 18000
+    },
+    "qualtran_gf": {
+     "qubits": 309720,
+     "d": 31,
+     "factory_qubits": 286656
+    },
+    "qualtran_lit": {
+     "qubits": 29042,
+     "d": 27,
+     "factory_qubits": 11546
+    },
+    "qregime_azfit": {
+     "qubits": 27508,
+     "d": 23,
+     "factory_qubits": 11638
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_gf": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qualtran_lit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "qregime_azfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    },
+    "azure_ourfit": {
+     "10000": "QEM",
+     "100000": "QEM",
+     "1000000": "QEM"
+    }
+   }
+  },
+  "superconductor_ibm/grover": {
+   "n": 5,
+   "t": 4456,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.2004591345120272,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "GAP",
+    "1000000": "GAP"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 186660,
+     "d": 35,
+     "factory_qubits": 142560
+    },
+    "qualtran_gf": {
+     "qubits": 449872,
+     "d": 43,
+     "factory_qubits": 420288
+    },
+    "qualtran_lit": {
+     "qubits": 52970,
+     "d": 43,
+     "factory_qubits": 23386
+    },
+    "qregime_azfit": {
+     "qubits": 568854,
+     "d": 39,
+     "factory_qubits": 535392
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 45620,
+     "d": 25,
+     "factory_qubits": 23120
+    },
+    "qualtran_gf": {
+     "qubits": 309200,
+     "d": 31,
+     "factory_qubits": 293824
+    },
+    "qualtran_lit": {
+     "qubits": 24666,
+     "d": 31,
+     "factory_qubits": 9290
+    },
+    "qregime_azfit": {
+     "qubits": 23276,
+     "d": 23,
+     "factory_qubits": 11638
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    }
+   }
+  },
+  "superconductor_ibm/qft10": {
+   "n": 10,
+   "t": 5762,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.06983779033830596,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "GAP",
+    "1000000": "GAP"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 224700,
+     "d": 37,
+     "factory_qubits": 142560
+    },
+    "qualtran_gf": {
+     "qubits": 486558,
+     "d": 47,
+     "factory_qubits": 420288
+    },
+    "qualtran_lit": null,
+    "qregime_azfit": {
+     "qubits": 590148,
+     "d": 39,
+     "factory_qubits": 535392
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 60620,
+     "d": 25,
+     "factory_qubits": 23120
+    },
+    "qualtran_gf": {
+     "qubits": 330574,
+     "d": 35,
+     "factory_qubits": 293824
+    },
+    "qualtran_lit": {
+     "qubits": 40376,
+     "d": 31,
+     "factory_qubits": 11546
+    },
+    "qregime_azfit": {
+     "qubits": 36250,
+     "d": 25,
+     "factory_qubits": 13750
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    }
+   }
+  },
+  "superconductor_ibm/adder8": {
+   "n": 18,
+   "t": 112,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.04072483265643623,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "GAP",
+    "1000000": "GAP"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 111298,
+     "d": 29,
+     "factory_qubits": 28880
+    },
+    "qualtran_gf": {
+     "qubits": 383622,
+     "d": 37,
+     "factory_qubits": 309696
+    },
+    "qualtran_lit": {
+     "qubits": 70368,
+     "d": 33,
+     "factory_qubits": 11562
+    },
+    "qregime_azfit": {
+     "qubits": 59778,
+     "d": 27,
+     "factory_qubits": 16038
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 38042,
+     "d": 17,
+     "factory_qubits": 9720
+    },
+    "qualtran_gf": {
+     "qubits": 242566,
+     "d": 27,
+     "factory_qubits": 203200
+    },
+    "qualtran_lit": {
+     "qubits": 32464,
+     "d": 23,
+     "factory_qubits": 3898
+    },
+    "qregime_azfit": {
+     "qubits": 23698,
+     "d": 17,
+     "factory_qubits": 6358
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    }
+   }
+  },
+  "superconductor_ibm/qaoa_farm": {
+   "n": 17,
+   "t": 2813,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.00034340681621367996,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "GAP",
+    "1000000": "GAP"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 257710,
+     "d": 35,
+     "factory_qubits": 142560
+    },
+    "qualtran_gf": {
+     "qubits": 515860,
+     "d": 45,
+     "factory_qubits": 410560
+    },
+    "qualtran_lit": {
+     "qubits": 110798,
+     "d": 41,
+     "factory_qubits": 23386
+    },
+    "qregime_azfit": {
+     "qubits": 109520,
+     "d": 37,
+     "factory_qubits": 30118
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 81870,
+     "d": 25,
+     "factory_qubits": 23120
+    },
+    "qualtran_gf": {
+     "qubits": 350356,
+     "d": 35,
+     "factory_qubits": 286656
+    },
+    "qualtran_lit": {
+     "qubits": 55294,
+     "d": 29,
+     "factory_qubits": 11562
+    },
+    "qregime_azfit": {
+     "qubits": 42320,
+     "d": 23,
+     "factory_qubits": 11638
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    }
+   }
+  },
+  "superconductor_ibm/kicked_ising_analog_16q": {
+   "n": 16,
+   "t": 6660,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.29551034111769875,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "GAP",
+    "1000000": "GAP"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 265770,
+     "d": 37,
+     "factory_qubits": 142560
+    },
+    "qualtran_gf": {
+     "qubits": 536560,
+     "d": 47,
+     "factory_qubits": 430528
+    },
+    "qualtran_lit": null,
+    "qregime_azfit": {
+     "qubits": 617526,
+     "d": 39,
+     "factory_qubits": 535392
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 94490,
+     "d": 27,
+     "factory_qubits": 28880
+    },
+    "qualtran_gf": {
+     "qubits": 360304,
+     "d": 35,
+     "factory_qubits": 301504
+    },
+    "qualtran_lit": {
+     "qubits": 60138,
+     "d": 31,
+     "factory_qubits": 14010
+    },
+    "qregime_azfit": {
+     "qubits": 47500,
+     "d": 25,
+     "factory_qubits": 13750
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    }
+   }
+  },
+  "superconductor_ibm/shor_like_sequential": {
+   "n": 16,
+   "t": 66313,
+   "p": 0.004,
+   "noise_model": "si1000",
+   "qem_reliability": 0.0,
+   "paper_full": null,
+   "paper_regime": {
+    "10000": "GAP",
+    "100000": "GAP",
+    "1000000": "GAP"
+   },
+   "full": {
+    "qregime": null,
+    "azure": {
+     "qubits": 346410,
+     "d": 43,
+     "factory_qubits": 180000
+    },
+    "qualtran_gf": {
+     "qubits": 663024,
+     "d": 49,
+     "factory_qubits": 547776
+    },
+    "qualtran_lit": null,
+    "qregime_azfit": {
+     "qubits": 822150,
+     "d": 45,
+     "factory_qubits": 712800
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "partial": {
+    "qregime": null,
+    "azure": {
+     "qubits": 148010,
+     "d": 33,
+     "factory_qubits": 50000
+    },
+    "qualtran_gf": {
+     "qubits": 439024,
+     "d": 41,
+     "factory_qubits": 358336
+    },
+    "qualtran_lit": {
+     "qubits": 85722,
+     "d": 37,
+     "factory_qubits": 20010
+    },
+    "qregime_azfit": {
+     "qubits": 73036,
+     "d": 31,
+     "factory_qubits": 21142
+    },
+    "azure_ourfit": {
+     "qubits": null,
+     "reason": "Error estimating resources (Qdk.Qsc.Estimates.CodeParameterComputationFailed):"
+    }
+   },
+   "decisions": {
+    "qregime": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    },
+    "azure": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_gf": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qualtran_lit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "qregime_azfit": {
+     "10000": "GAP",
+     "100000": "PARTIAL_QEC",
+     "1000000": "PARTIAL_QEC"
+    },
+    "azure_ourfit": {
+     "10000": "GAP",
+     "100000": "GAP",
+     "1000000": "GAP"
+    }
+   }
+  }
+ },
+ "nighthawk_shor": {
+  "full": {
+   "qregime": null,
+   "azure": {
+    "qubits": 114570,
+    "d": 25,
+    "factory_qubits": 58320
+   },
+   "qualtran_gf": {
+    "qubits": 198000,
+    "d": 29,
+    "factory_qubits": 157632
+   },
+   "qualtran_lit": {
+    "qubits": 49146,
+    "d": 27,
+    "factory_qubits": 14154
+   },
+   "qregime_azfit": {
+    "qubits": 253750,
+    "d": 25,
+    "factory_qubits": 220000
+   },
+   "azure_ourfit": {
+    "qubits": 6328170,
+    "d": 51,
+    "factory_qubits": 6094080
+   }
+  },
+  "partial": {
+   "qregime": {
+    "qubits": 140524,
+    "d": 43,
+    "factory_qubits": 40678
+   },
+   "azure": {
+    "qubits": 46010,
+    "d": 19,
+    "factory_qubits": 13520
+   },
+   "qualtran_gf": {
+    "qubits": 134896,
+    "d": 23,
+    "factory_qubits": 109504
+   },
+   "qualtran_lit": {
+    "qubits": 26554,
+    "d": 21,
+    "factory_qubits": 5386
+   },
+   "qregime_azfit": {
+    "qubits": 21964,
+    "d": 17,
+    "factory_qubits": 6358
+   },
+   "azure_ourfit": {
+    "qubits": 280250,
+    "d": 45,
+    "factory_qubits": 98000
+   }
+  }
+ }
+}

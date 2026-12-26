@@ -2,6 +2,23 @@
 
 Changes for each qregime version are listed here.
 
+## Unreleased
+
+### Added
+
+- **Measured error suppression.** `decide_regime(..., measured_memory=...)`,
+  `estimate_ftqc(..., noise_model=...)` and `best_within_budget(...,
+  noise_model=...)` accept a `MeasuredMemory`: the suppression factor of a
+  surface-code memory measured on the device, with its logical error at one
+  distance. It replaces the fitted noise model. In the CLI: `--suppression`,
+  `--logical-error` and `--logical-error-distance`.
+
+### Fixed
+
+- The CLI's "best reachable within budget" line used the average gate infidelity
+  instead of the depolarizing probability, so it was too optimistic. The
+  decision itself was not affected.
+
 ## 0.2.1 (2026-12-23)
 
 Corrects three errors in the model of 0.2.0, found in an audit of its

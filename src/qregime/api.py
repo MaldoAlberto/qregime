@@ -20,6 +20,7 @@ import contextlib
 import math
 import os
 import tempfile
+from dataclasses import asdict
 from numbers import Integral
 from typing import Optional
 
@@ -38,6 +39,7 @@ from .resources import (
     DEFAULT_TWO_QUBIT_GATE_TIME_S,
     GATE_STEPS_PER_QEC_CYCLE,
     NOISE_MODELS,
+    MeasuredMemory,
     _finite_real,
     estimate_open_ftqc_with_factories,
 )
@@ -191,7 +193,8 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     says which) and data blocks (``dataBlock``). ``p_phys`` is the
     depolarizing probability of a two-qubit gate, i.e. its process infidelity:
     multiply an average gate infidelity by 1.25 (``resources.stim_error_rate``).
-    Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
+    ``noise_model`` can also be a :class:`MeasuredMemory`, the error suppression
+    measured on the device. Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
     hardware duration explicitly for a device-specific time estimate. T gates
     run one after another, at the pace of the slower of factory and data block.
     """
@@ -322,7 +325,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   use_calibration: bool = True, calibration=None,
                   synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
                   synthesis_method: str = "formula",
-                  two_qubit_gate_time_s: Optional[float] = None) -> dict:
+                  two_qubit_gate_time_s: Optional[float] = None,
+                  measured_memory: Optional[MeasuredMemory] = None) -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -371,6 +375,13 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     ``synthesis_error=None`` uses pyzx's count instead, one T gate per
     rotation, which undercounts any circuit with rotations.
 
+    ``measured_memory``, a :class:`MeasuredMemory`, replaces the profile's
+    fitted noise model by the error suppression of a surface-code memory
+    measured on the device. The two-qubit error alone does not predict that
+    suppression well (research/case_studies/PUBLISHED_LAMBDA.md). It still
+    sets the error of the injected magic states and the QEM simulation is
+    unchanged. ``report["ftqc_noise_band"]`` keeps the fitted models.
+
     ``report["ftqc"]["runtime_s"]`` uses ``two_qubit_gate_time_s`` if given,
     else the calibration's median two-qubit duration. It is ``None`` when
     neither exists (the Quantinuum calibrations count layers, not seconds).
@@ -390,6 +401,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     if hardware not in HARDWARE_PROFILES:
         raise ValueError(f"unknown hardware profile {hardware!r}; "
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
+    if measured_memory is not None and not isinstance(measured_memory, MeasuredMemory):
+        raise ValueError("measured_memory must be a qregime.MeasuredMemory")
     hw = HARDWARE_PROFILES[hardware]
     calibration = calibration if calibration is not None else hw.calibration
     if two_qubit_gate_time_s is not None:
@@ -406,7 +419,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                                 "reason": f"no calibration for profile {hardware!r}"})
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
                                 qem_success_fraction, shots, calibrated,
-                                synthesis_error, synthesis_method, two_qubit_gate_time_s)
+                                synthesis_error, synthesis_method, two_qubit_gate_time_s,
+                                measured_memory)
         if simulate_mitigation:
             report["qem"]["mitigation"]["simulated"] = (
                 simulate_zne(path, calibration) if calibration
@@ -418,7 +432,7 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
 def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                    qem_success_fraction, shots, calibrated=None,
                    synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula",
-                   two_qubit_gate_time_s=None):
+                   two_qubit_gate_time_s=None, measured_memory=None):
     prof, circuit = profile_circuit_and_parse(qasm_path)
     if synthesis_error is None:
         synthesis = {"tcount": prof["tcount"], "method": "none (pyzx count, one T per rotation)",
@@ -490,7 +504,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         p_phys=hw.p_depolarizing, qem_success_fraction=qem_success_fraction,
         reliability_target=reliability_target,
         physical_qubit_budget=physical_qubit_budget,
-        verbose=False, profile=prof, noise_model=hw.noise_model, circuit=circuit,
+        verbose=False, profile=prof, noise_model=measured_memory or hw.noise_model, circuit=circuit,
         synthesis_failure_bound=synthesis_failure_bound)
 
     regime = raw["chosen_regime"]
@@ -531,7 +545,8 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "hardware": hw.name,
         "p_2q": hw.p_2q,
         "p_2q_depolarizing": hw.p_depolarizing,
-        "noise_model": hw.noise_model,
+        "noise_model": "measured" if measured_memory else hw.noise_model,
+        "measured_memory": asdict(measured_memory) if measured_memory else None,
         "regime": regime,
         "cost_physical_qubits": raw["chosen_cost_qubits"],
         "qem": {"cost_qubits": raw["cost_qem_qubits"],
@@ -587,6 +602,6 @@ def analyze(qasm_path: str, hardware: str = "superconductor_ibm",
 
 __all__ = [
     "profile", "recommend", "estimate_ftqc", "best_within_budget",
-    "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile",
+    "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile", "MeasuredMemory",
     "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "estimate_ftqc_band", "estimate_zne_cost",
 ]

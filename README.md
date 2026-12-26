@@ -121,6 +121,22 @@ qregime.best_within_budget(16, 66_313, 0.001, 5_000, # best point under a hard b
 qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigated reliability
 ```
 
+If a surface-code memory was measured on your device, pass it. The two-qubit
+error alone does not predict error suppression well: on five published
+processors no single threshold fits
+([details](research/case_studies/PUBLISHED_LAMBDA.md)).
+
+```python
+memory = qregime.MeasuredMemory(suppression=2.14,               # Lambda, per distance step of 2
+                                logical_error_per_round=1.43e-3, distance=7)
+qregime.decide_regime("my_circuit.qasm", measured_memory=memory,
+                      physical_qubit_budget=1_000_000)
+```
+
+The result extrapolates the measured suppression to larger distances and
+assumes that both logical bases fail equally. It does not carry the
+uncertainty of the measurement: run it again at both ends of the interval.
+
 `qem.reliability_metric` identifies what the returned QEM fraction measures;
 for example, `output_distribution_quality` compares output distributions (1 =
 ideal, 0 = random bitstrings) and is not a task-specific success probability. FTQC runtime is a conservative serial
@@ -145,9 +161,9 @@ rerun, not from a vendor service.
 | Surface-code threshold fitted per noise model from our own simulations: 0.40% (SI1000, superconducting), 0.85% (cheap idles, trapped ion), 0.65% (SD6, native CX) | Deltakit rotated planar code + PyMatching, `research/qec/fit_threshold_deltakit.py`; cross-checked against Stim in `examples/deltakit_crosscheck.py` |
 | **Proposition 1 (corrected December 2026):** phase-gadget fusion, the step pyzx's `full_reduce` uses to lower T-count, removes nothing from one layer of $Z_aZ_b$ rotations on distinct pairs with non-Clifford angles (QAOA cost layers, Ising Trotter steps) | Fusion needs two gadgets on the same parity, and distinct pairs have distinct parities. `full_reduce` left the count unchanged on 24/24 QAOA instances, a circuit derived from IBM's 2023 utility experiment, and the random layers in `tests/test_proposition1.py`. The first paper omits the angle condition. This is not a limit on every method: with T angles on all pairs of 5 qubits, 10 T gates can be replaced by 5 |
 | **Proposition 3 (proved):** the best reliability reachable under a budget can never decrease as the budget grows, so the sweep above is provably optimal | Proof in both papers; checked numerically in `tests/test_proposition3.py` |
-| Partial QEC reaches the same reliability bar at ~54% of the qubits of full fault tolerance on the flagship circuit (trapped ion, 0.1%) | 6,534 vs 12,150 physical qubits, using the estimated synthesis-aware T-count (2,646 vs 6,534 with pyzx's count, as in the paper) |
+| Partial QEC reaches the same reliability bar at ~51% of the qubits of full fault tolerance on the flagship circuit (trapped ion, 0.1%) | 17,100 vs 33,516 physical qubits, with the synthesis-aware T-count and routing space (`paper/v2/make_results.py`) |
 | Synthesis-aware T-count: each arbitrary rotation costs its gridsynth T-count, `3.037 log2(1/eps) + 2.32`, not one T | Fit on pygridsynth, `research/synthesis/fit_gridsynth.py` (max residual 0.7 T, eps 1e-2 to 1e-12); within 0.6-3.9% of running gridsynth per angle on all 7 example circuits |
-| On superconducting noise at 0.32%, no surface code helps the flagship circuit; error correction needs p_2q below ~0.22-0.26% | `examples/error_rate_sweep.py` |
+| On superconducting noise at 0.32%, no surface code helps the flagship circuit; partial QEC needs p_2q below ~0.18% and full fault tolerance below ~0.14% | `examples/error_rate_sweep.py` |
 | Audit against theory and literature: 7 theory checks (closed-form distance, Lambda = p_th/p, monotonicity, Proposition 1, ...) and 7 literature checks (Fowler 2012, Gidney et al. 2021, Google Willow 2024, Litinski 2019) | `research/audit/literature_audit.py`: 14 PASS, 0 WARN, 0 FAIL |
 | The technique recommender generalizes to circuits larger than it was calibrated on: 73.7% accuracy vs a 57.9% baseline on 19 unseen circuits of up to 32 qubits | `research/decision-layer/large_scale_*` |
 | Cheap enough to run before dispatch: profiling + recommendations take 0.06-1 s on most reference circuits, 11.6 s on the heaviest | after fixing three scaling bugs found by our own stress test (44 s before) |
@@ -173,10 +189,11 @@ correction up to September 2026. Its QEC costs predate the corrected model.
 ## Why this is open source
 
 1. **Decisions this expensive should be auditable.** Choosing a regime decides
-   how much hardware to build, rent or wait for. Most resource estimators are
-   closed services or tied to one vendor's hardware. Here every threshold,
-   formula and assumption is in the code, with its source, and can be
-   challenged.
+   how much hardware to build, rent or wait for. Other open
+   estimators exist, such as Azure's and Qualtran, and we
+   [compare against them](research/comparison/EXTERNAL_ESTIMATORS.md). Here
+   every threshold, formula and assumption is in the code, with its source,
+   and can be challenged.
 2. **Our main result is only credible if you can rerun it.** This project
    retracted its own numbers more than once after stricter validation. That
    discipline means nothing unless anyone can repeat the checks, on the same
