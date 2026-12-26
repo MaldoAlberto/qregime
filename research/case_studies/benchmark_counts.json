@@ -1,0 +1,744 @@
+{
+ "source": "https://github.com/pnnl/QASMBench commit 357b942",
+ "circuits": {
+  "small/adder_n10": {
+   "n": 10,
+   "two_qubit": 65,
+   "t": 56,
+   "rotations": 0,
+   "exact_t": 56
+  },
+  "small/adder_n4": {
+   "n": 4,
+   "two_qubit": 10,
+   "t": 8,
+   "rotations": 0,
+   "exact_t": 8
+  },
+  "small/basis_change_n3": {
+   "n": 3,
+   "two_qubit": 10,
+   "t": 1015,
+   "rotations": 22,
+   "exact_t": 0
+  },
+  "small/basis_trotter_n4": {
+   "n": 4,
+   "two_qubit": 582,
+   "t": 19759,
+   "rotations": 336,
+   "exact_t": 246
+  },
+  "small/bell_n4": {
+   "n": 4,
+   "two_qubit": 7,
+   "t": 7,
+   "rotations": 0,
+   "exact_t": 7
+  },
+  "small/cat_state_n4": {
+   "n": 4,
+   "two_qubit": 3,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/deutsch_n2": {
+   "n": 2,
+   "two_qubit": 1,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/dnn_n2": {
+   "n": 2,
+   "two_qubit": 42,
+   "t": 4268,
+   "rotations": 82,
+   "exact_t": 12
+  },
+  "small/dnn_n8": {
+   "n": 8,
+   "two_qubit": 192,
+   "t": 20578,
+   "rotations": 352,
+   "exact_t": 64
+  },
+  "small/error_correctiond3_n5": {
+   "n": 5,
+   "two_qubit": 49,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/fredkin_n3": {
+   "n": 3,
+   "two_qubit": 8,
+   "t": 7,
+   "rotations": 0,
+   "exact_t": 7
+  },
+  "small/grover_n2": {
+   "n": 2,
+   "two_qubit": 2,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/hhl_n7": {
+   "n": 7,
+   "two_qubit": 196,
+   "t": 22613,
+   "rotations": 385,
+   "exact_t": 25
+  },
+  "small/hs4_n4": {
+   "n": 4,
+   "two_qubit": 4,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/ising_n10": {
+   "n": 10,
+   "two_qubit": 90,
+   "t": 14808,
+   "rotations": 260,
+   "exact_t": 0
+  },
+  "small/iswap_n2": {
+   "n": 2,
+   "two_qubit": 2,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/linearsolver_n3": {
+   "n": 3,
+   "two_qubit": 4,
+   "t": 72,
+   "rotations": 2,
+   "exact_t": 0
+  },
+  "small/lpn_n5": {
+   "n": 5,
+   "two_qubit": 2,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/qaoa_n3": {
+   "n": 3,
+   "two_qubit": 6,
+   "t": 243,
+   "rotations": 6,
+   "exact_t": 0
+  },
+  "small/qaoa_n6": {
+   "n": 6,
+   "two_qubit": 54,
+   "t": 6428,
+   "rotations": 120,
+   "exact_t": 0
+  },
+  "small/qec_en_n5": {
+   "n": 5,
+   "two_qubit": 10,
+   "t": 1,
+   "rotations": 0,
+   "exact_t": 1
+  },
+  "small/qft_n4": {
+   "n": 4,
+   "two_qubit": 12,
+   "t": 389,
+   "rotations": 9,
+   "exact_t": 9
+  },
+  "small/qpe_n9": {
+   "n": 9,
+   "two_qubit": 43,
+   "t": 1454,
+   "rotations": 30,
+   "exact_t": 29
+  },
+  "small/qrng_n4": {
+   "n": 4,
+   "two_qubit": 0,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "small/quantumwalks_n2": {
+   "n": 2,
+   "two_qubit": 3,
+   "t": 667,
+   "rotations": 15,
+   "exact_t": 0
+  },
+  "small/sat_n7": {
+   "n": 7,
+   "two_qubit": 60,
+   "t": 70,
+   "rotations": 0,
+   "exact_t": 70
+  },
+  "small/simon_n6": {
+   "n": 6,
+   "two_qubit": 14,
+   "t": 14,
+   "rotations": 0,
+   "exact_t": 14
+  },
+  "small/teleportation_n3": {
+   "n": 3,
+   "two_qubit": 2,
+   "t": 1,
+   "rotations": 0,
+   "exact_t": 1
+  },
+  "small/toffoli_n3": {
+   "n": 3,
+   "two_qubit": 6,
+   "t": 7,
+   "rotations": 0,
+   "exact_t": 7
+  },
+  "small/variational_n4": {
+   "n": 4,
+   "two_qubit": 16,
+   "t": 350,
+   "rotations": 8,
+   "exact_t": 16
+  },
+  "small/vqe_n4": {
+   "n": 4,
+   "two_qubit": 9,
+   "t": 1529,
+   "rotations": 32,
+   "exact_t": 0
+  },
+  "small/wstate_n3": {
+   "n": 3,
+   "two_qubit": 9,
+   "t": 42,
+   "rotations": 1,
+   "exact_t": 9
+  },
+  "medium/bigadder_n18": {
+   "n": 18,
+   "two_qubit": 130,
+   "t": 112,
+   "rotations": 0,
+   "exact_t": 112
+  },
+  "medium/bv_n14": {
+   "n": 14,
+   "two_qubit": 13,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "medium/bv_n19": {
+   "n": 19,
+   "two_qubit": 18,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "medium/cat_state_n22": {
+   "n": 22,
+   "two_qubit": 21,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "medium/dnn_n16": {
+   "n": 16,
+   "two_qubit": 384,
+   "t": 43294,
+   "rotations": 704,
+   "exact_t": 128
+  },
+  "medium/factor247_n15": {
+   "n": 15,
+   "two_qubit": 295961,
+   "t": 9316221,
+   "rotations": 108630,
+   "exact_t": 257320
+  },
+  "medium/gcm_n13": {
+   "n": 13,
+   "two_qubit": 762,
+   "t": 17541,
+   "rotations": 289,
+   "exact_t": 948
+  },
+  "medium/ghz_state_n23": {
+   "n": 23,
+   "two_qubit": 22,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "medium/ising_n26": {
+   "n": 26,
+   "two_qubit": 50,
+   "t": 5277,
+   "rotations": 100,
+   "exact_t": 0
+  },
+  "medium/knn_n25": {
+   "n": 25,
+   "two_qubit": 96,
+   "t": 1201,
+   "rotations": 24,
+   "exact_t": 84
+  },
+  "medium/multiplier_n15": {
+   "n": 15,
+   "two_qubit": 246,
+   "t": 252,
+   "rotations": 0,
+   "exact_t": 252
+  },
+  "medium/multiply_n13": {
+   "n": 13,
+   "two_qubit": 40,
+   "t": 42,
+   "rotations": 0,
+   "exact_t": 42
+  },
+  "medium/qec9xz_n17": {
+   "n": 17,
+   "two_qubit": 32,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "medium/qf21_n15": {
+   "n": 15,
+   "two_qubit": 115,
+   "t": 5790,
+   "rotations": 108,
+   "exact_t": 55
+  },
+  "medium/qft_n18": {
+   "n": 18,
+   "two_qubit": 306,
+   "t": 24093,
+   "rotations": 408,
+   "exact_t": 51
+  },
+  "medium/qram_n20": {
+   "n": 20,
+   "two_qubit": 136,
+   "t": 140,
+   "rotations": 0,
+   "exact_t": 140
+  },
+  "medium/swap_test_n25": {
+   "n": 25,
+   "two_qubit": 96,
+   "t": 1201,
+   "rotations": 24,
+   "exact_t": 84
+  },
+  "medium/wstate_n27": {
+   "n": 27,
+   "two_qubit": 52,
+   "t": 2489,
+   "rotations": 50,
+   "exact_t": 2
+  },
+  "large/QV_n100": {
+   "n": 100,
+   "two_qubit": 15000,
+   "t": 8302607,
+   "rotations": 99996,
+   "exact_t": 0
+  },
+  "large/QV_n32": {
+   "n": 32,
+   "two_qubit": 1536,
+   "t": 747979,
+   "rotations": 10240,
+   "exact_t": 0
+  },
+  "large/adder_n118": {
+   "n": 118,
+   "two_qubit": 845,
+   "t": 728,
+   "rotations": 0,
+   "exact_t": 728
+  },
+  "large/adder_n28": {
+   "n": 28,
+   "two_qubit": 195,
+   "t": 168,
+   "rotations": 0,
+   "exact_t": 168
+  },
+  "large/adder_n433": {
+   "n": 433,
+   "two_qubit": 3120,
+   "t": 2688,
+   "rotations": 0,
+   "exact_t": 2688
+  },
+  "large/adder_n64": {
+   "n": 64,
+   "two_qubit": 455,
+   "t": 392,
+   "rotations": 0,
+   "exact_t": 392
+  },
+  "large/bv_n140": {
+   "n": 140,
+   "two_qubit": 72,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/bv_n280": {
+   "n": 280,
+   "two_qubit": 152,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/bv_n30": {
+   "n": 30,
+   "two_qubit": 18,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/bv_n70": {
+   "n": 70,
+   "two_qubit": 36,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/cat_n130": {
+   "n": 130,
+   "two_qubit": 129,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/cat_n260": {
+   "n": 260,
+   "two_qubit": 259,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/cat_n35": {
+   "n": 35,
+   "two_qubit": 34,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/cat_n65": {
+   "n": 65,
+   "two_qubit": 64,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/dnn_n33": {
+   "n": 33,
+   "two_qubit": 248,
+   "t": 8529,
+   "rotations": 154,
+   "exact_t": 112
+  },
+  "large/dnn_n51": {
+   "n": 51,
+   "two_qubit": 392,
+   "t": 14003,
+   "rotations": 244,
+   "exact_t": 175
+  },
+  "large/ghz_n127": {
+   "n": 127,
+   "two_qubit": 126,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/ghz_n255": {
+   "n": 255,
+   "two_qubit": 254,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/ghz_n40": {
+   "n": 40,
+   "two_qubit": 39,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/ghz_n78": {
+   "n": 78,
+   "two_qubit": 77,
+   "t": 0,
+   "rotations": 0,
+   "exact_t": 0
+  },
+  "large/ising_n34": {
+   "n": 34,
+   "two_qubit": 66,
+   "t": 7126,
+   "rotations": 132,
+   "exact_t": 0
+  },
+  "large/ising_n42": {
+   "n": 42,
+   "two_qubit": 82,
+   "t": 9009,
+   "rotations": 164,
+   "exact_t": 0
+  },
+  "large/ising_n420": {
+   "n": 420,
+   "two_qubit": 838,
+   "t": 109133,
+   "rotations": 1676,
+   "exact_t": 0
+  },
+  "large/ising_n66": {
+   "n": 66,
+   "two_qubit": 130,
+   "t": 14808,
+   "rotations": 260,
+   "exact_t": 0
+  },
+  "large/ising_n98": {
+   "n": 98,
+   "two_qubit": 194,
+   "t": 22778,
+   "rotations": 388,
+   "exact_t": 0
+  },
+  "large/knn_n129": {
+   "n": 129,
+   "two_qubit": 512,
+   "t": 7341,
+   "rotations": 128,
+   "exact_t": 448
+  },
+  "large/knn_n31": {
+   "n": 31,
+   "two_qubit": 120,
+   "t": 1530,
+   "rotations": 30,
+   "exact_t": 105
+  },
+  "large/knn_n341": {
+   "n": 341,
+   "two_qubit": 1360,
+   "t": 20953,
+   "rotations": 340,
+   "exact_t": 1190
+  },
+  "large/knn_n41": {
+   "n": 41,
+   "two_qubit": 160,
+   "t": 2090,
+   "rotations": 40,
+   "exact_t": 140
+  },
+  "large/knn_n67": {
+   "n": 67,
+   "two_qubit": 264,
+   "t": 3594,
+   "rotations": 66,
+   "exact_t": 231
+  },
+  "large/multiplier_n350": {
+   "n": 350,
+   "two_qubit": 165200,
+   "t": 170030,
+   "rotations": 0,
+   "exact_t": 170030
+  },
+  "large/multiplier_n400": {
+   "n": 400,
+   "two_qubit": 216000,
+   "t": 222320,
+   "rotations": 0,
+   "exact_t": 222320
+  },
+  "large/multiplier_n45": {
+   "n": 45,
+   "two_qubit": 2574,
+   "t": 2646,
+   "rotations": 0,
+   "exact_t": 2646
+  },
+  "large/multiplier_n75": {
+   "n": 75,
+   "two_qubit": 7350,
+   "t": 7560,
+   "rotations": 0,
+   "exact_t": 7560
+  },
+  "large/qft_n160": {
+   "n": 160,
+   "two_qubit": 25440,
+   "t": 613886,
+   "rotations": 8493,
+   "exact_t": 477
+  },
+  "large/qft_n29": {
+   "n": 29,
+   "two_qubit": 812,
+   "t": 64686,
+   "rotations": 1026,
+   "exact_t": 84
+  },
+  "large/qft_n320": {
+   "n": 320,
+   "two_qubit": 102080,
+   "t": 1329348,
+   "rotations": 17613,
+   "exact_t": 957
+  },
+  "large/qft_n63": {
+   "n": 63,
+   "two_qubit": 3906,
+   "t": 200591,
+   "rotations": 2964,
+   "exact_t": 186
+  },
+  "large/qugan_n111": {
+   "n": 111,
+   "two_qubit": 872,
+   "t": 26076,
+   "rotations": 434,
+   "exact_t": 385
+  },
+  "large/qugan_n39": {
+   "n": 39,
+   "two_qubit": 296,
+   "t": 8079,
+   "rotations": 146,
+   "exact_t": 133
+  },
+  "large/qugan_n395": {
+   "n": 395,
+   "two_qubit": 3144,
+   "t": 103160,
+   "rotations": 1570,
+   "exact_t": 1379
+  },
+  "large/qugan_n71": {
+   "n": 71,
+   "two_qubit": 552,
+   "t": 15913,
+   "rotations": 274,
+   "exact_t": 245
+  },
+  "large/swap_test_n115": {
+   "n": 115,
+   "two_qubit": 456,
+   "t": 6480,
+   "rotations": 114,
+   "exact_t": 399
+  },
+  "large/swap_test_n361": {
+   "n": 361,
+   "two_qubit": 1440,
+   "t": 22276,
+   "rotations": 360,
+   "exact_t": 1260
+  },
+  "large/swap_test_n41": {
+   "n": 41,
+   "two_qubit": 160,
+   "t": 2090,
+   "rotations": 40,
+   "exact_t": 140
+  },
+  "large/swap_test_n83": {
+   "n": 83,
+   "two_qubit": 328,
+   "t": 4543,
+   "rotations": 82,
+   "exact_t": 287
+  },
+  "large/wstate_n118": {
+   "n": 118,
+   "two_qubit": 234,
+   "t": 13099,
+   "rotations": 232,
+   "exact_t": 2
+  },
+  "large/wstate_n36": {
+   "n": 36,
+   "two_qubit": 70,
+   "t": 3476,
+   "rotations": 68,
+   "exact_t": 2
+  },
+  "large/wstate_n380": {
+   "n": 380,
+   "two_qubit": 758,
+   "t": 46592,
+   "rotations": 756,
+   "exact_t": 2
+  },
+  "large/wstate_n76": {
+   "n": 76,
+   "two_qubit": 150,
+   "t": 8066,
+   "rotations": 148,
+   "exact_t": 2
+  }
+ },
+ "excluded": {
+  "small/bb84_n8": "ValueError: bb84_n8.qasm: mid-circuit measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "small/hhl_n10": "ValueError: hhl_n10.qasm: hhl_n10.qasm:186801: unknown quantum register 'q'",
+  "small/inverseqft_n4": "ValueError: inverseqft_n4.qasm: mid-circuit if found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "small/ipea_n2": "ValueError: ipea_n2.qasm: mid-circuit if/measure/reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "small/pea_n5": "TypeError: Invalid specification: u1 (-3*pi/8) t",
+  "small/qec_sm_n5": "ValueError: qec_sm_n5.qasm: mid-circuit if found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "small/shor_n5": "ValueError: shor_n5.qasm: mid-circuit if/measure/reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "small/vqe_uccsd_n4": "ValueError: vqe_uccsd_n4.qasm: vqe_uccsd_n4.qasm:225: unknown quantum register 'q'",
+  "small/vqe_uccsd_n6": "ValueError: vqe_uccsd_n6.qasm: vqe_uccsd_n6.qasm:2286: unknown quantum register 'q'",
+  "small/vqe_uccsd_n8": "ValueError: vqe_uccsd_n8.qasm: vqe_uccsd_n8.qasm:10813: unknown quantum register 'q'",
+  "medium/bwt_n21": "ValueError: bwt_n21.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "medium/cc_n12": "ValueError: cc_n12.qasm: mid-circuit if/measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "medium/hhl_n14": "file larger than 20 MB",
+  "medium/sat_n11": "ValueError: sat_n11.qasm: sat_n11.qasm:3: expected an OPENQASM 2.0 version declaration",
+  "medium/seca_n11": "ValueError: seca_n11.qasm: mid-circuit measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "medium/square_root_n18": "ValueError: square_root_n18.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "medium/vqe_n24": "file larger than 20 MB",
+  "large/QAOA_3SAT_N10000_p1": "ValueError: random_QAOA_angles_k3_N10000_p1.qasm: random_QAOA_angles_k3_N10000_p1.qasm:147961: gate 'rzz' applied to the same qubit twice",
+  "large/QAOA_3SAT_N1000_p1": "ValueError: random_QAOA_angles_k3_N1000_p1.qasm: random_QAOA_angles_k3_N1000_p1.qasm:1400: gate 'cx' applied to the same qubit twice",
+  "large/QAOA_3SAT_N100_p100": "ValueError: random_QAOA_angles_k3_N100_p100.qasm: random_QAOA_angles_k3_N100_p100.qasm:338: gate 'cx' applied to the same qubit twice",
+  "large/QAOA_3SAT_N100_p1000": "0 OpenQASM 2 files",
+  "large/QV_n1000": "0 OpenQASM 2 files",
+  "large/bwt_n177": "file larger than 20 MB",
+  "large/bwt_n37": "ValueError: bwt_n37.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/bwt_n57": "ValueError: bwt_n57.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/bwt_n97": "ValueError: bwt_n97.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/cc_n151": "ValueError: cc_n151.qasm: mid-circuit if/measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/cc_n301": "ValueError: cc_n301.qasm: mid-circuit if/measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/cc_n32": "ValueError: cc_n32.qasm: mid-circuit if/measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/cc_n64": "ValueError: cc_n64.qasm: mid-circuit if/measure found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/quantum_telecloning_N1_M1000_LNN": "0 OpenQASM 2 files",
+  "large/quantum_telecloning_N1_M1000_all_to_all": "0 OpenQASM 2 files",
+  "large/quantum_telecloning_N1_M100_LNN": "0 OpenQASM 2 files",
+  "large/quantum_telecloning_N1_M100_all_to_all": "0 OpenQASM 2 files",
+  "large/square_root_n45": "ValueError: square_root_n45.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/square_root_n60": "ValueError: square_root_n60.qasm: mid-circuit reset found. Dynamic circuits are not supported yet; only final measurements are accepted.",
+  "large/vqe_uccsd_n28": "ValueError: vqe_uccsd_n28.qasm: vqe_uccsd_n28.qasm:400971: unknown classical register 'c'"
+ }
+}

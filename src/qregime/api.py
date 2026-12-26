@@ -2,10 +2,9 @@
 Public, English-language API of qregime.
 
 The research code underneath (``advisor``, ``resources``, ``regime``, ...)
-was written during an exploratory research project and its inline
-documentation is in Spanish. This module is the stable, documented entry
-point: it wraps those functions, translates their output keys to English,
-and makes the known limitations explicit instead of hiding them.
+was written during an exploratory research project. This module is the stable,
+documented entry point: it wraps those functions and makes the known
+limitations explicit instead of hiding them.
 
 Typical use::
 
@@ -20,6 +19,7 @@ import contextlib
 import math
 import os
 import tempfile
+from dataclasses import asdict
 from numbers import Integral
 from typing import Optional
 
@@ -38,6 +38,7 @@ from .resources import (
     DEFAULT_TWO_QUBIT_GATE_TIME_S,
     GATE_STEPS_PER_QEC_CYCLE,
     NOISE_MODELS,
+    MeasuredMemory,
     _finite_real,
     estimate_open_ftqc_with_factories,
 )
@@ -54,17 +55,6 @@ MAX_QUBITS_FOR_SIMULATION = 20
 # distribution is concentrated. Above this fraction of all bitstrings, the
 # analytic proxy is used instead (see decide_regime).
 MAX_INFORMATIVE_SUPPORT_FRACTION = 0.5
-
-_RECOMMENDATION_NAMES = {
-    "teletransportacion_RZZ": "rzz_gate_teleportation",
-    "zx_calculus": "zx_calculus_tcount_reduction",
-    "and_gate_descomputo_medicion": "measurement_based_uncomputation",
-    "qcp_medicion_intermedia_general": "bounded_qcp_mid_circuit_measurement",
-    "posible_atajo_clasico_bond_dimension": "possible_classical_shortcut",
-}
-
-
-
 
 @contextlib.contextmanager
 def _gate_only_qasm(qasm_path: str):
@@ -101,18 +91,6 @@ def _has_relative_include(text: str) -> bool:
     stay resolvable next to the stripped copy."""
     import re
     return any(name != "qelib1.inc" for name in re.findall(r'include\s+"([^"]+)"', text))
-
-
-def _english_ftqc_reason(reason):
-    """The estimator's infeasibility reasons are in Spanish (research code)."""
-    if reason is None:
-        return None
-    if "d=51" in reason:
-        return ("no code distance up to d=51 meets the logical error budget "
-                "(p_2q is too close to the fitted threshold)")
-    if "umbral" in reason:
-        return "p_2q is at or above the fitted surface-code threshold"
-    return reason
 
 
 def _probability_parameter(name: str, value: float) -> float:
@@ -157,20 +135,10 @@ def recommend(qasm_path: str, circuit_profile: Optional[dict] = None) -> dict:
     "WARNING" means low confidence: verify before relying on it.
     Pass a ``circuit_profile`` you already computed with :func:`profile` to
     avoid recomputing it (this was the cause of a 4x slowdown, fixed in v0.1).
-
-    Note: the ``reason`` strings are currently in Spanish (the language the
-    research was done in); translating them is an open, welcome contribution.
     """
     with _gate_only_qasm(qasm_path) as path:
         _, recs = recommend_techniques(path, profile=circuit_profile)
-    out = {}
-    for key, value in recs.items():
-        rec = value.get("recomendada")
-        out[_RECOMMENDATION_NAMES.get(key, key)] = {
-            "recommended": "WARNING" if rec == "ADVERTENCIA" else rec,
-            "reason": value.get("razon"),
-        }
-    return out
+    return recs
 
 
 def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
@@ -191,7 +159,8 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     says which) and data blocks (``dataBlock``). ``p_phys`` is the
     depolarizing probability of a two-qubit gate, i.e. its process infidelity:
     multiply an average gate infidelity by 1.25 (``resources.stim_error_rate``).
-    Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
+    ``noise_model`` can also be a :class:`MeasuredMemory`, the error suppression
+    measured on the device. Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
     hardware duration explicitly for a device-specific time estimate. T gates
     run one after another, at the pace of the slower of factory and data block.
     """
@@ -200,8 +169,6 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
         error_budget=error_budget, two_qubit_gate_time_s=two_qubit_gate_time_s,
         rounds_per_tgate=rounds_per_tgate, num_factories=num_factories,
         verbose=False, noise_model=noise_model)
-    if not r["feasible"]:
-        r = dict(r, reason=_english_ftqc_reason(r["reason"]))
     return r
 
 
@@ -322,7 +289,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   use_calibration: bool = True, calibration=None,
                   synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
                   synthesis_method: str = "formula",
-                  two_qubit_gate_time_s: Optional[float] = None) -> dict:
+                  two_qubit_gate_time_s: Optional[float] = None,
+                  measured_memory: Optional[MeasuredMemory] = None) -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -371,6 +339,13 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     ``synthesis_error=None`` uses pyzx's count instead, one T gate per
     rotation, which undercounts any circuit with rotations.
 
+    ``measured_memory``, a :class:`MeasuredMemory`, replaces the profile's
+    fitted noise model by the error suppression of a surface-code memory
+    measured on the device. The two-qubit error alone does not predict that
+    suppression well (research/case_studies/PUBLISHED_LAMBDA.md). It still
+    sets the error of the injected magic states and the QEM simulation is
+    unchanged. ``report["ftqc_noise_band"]`` keeps the fitted models.
+
     ``report["ftqc"]["runtime_s"]`` uses ``two_qubit_gate_time_s`` if given,
     else the calibration's median two-qubit duration. It is ``None`` when
     neither exists (the Quantinuum calibrations count layers, not seconds).
@@ -390,6 +365,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     if hardware not in HARDWARE_PROFILES:
         raise ValueError(f"unknown hardware profile {hardware!r}; "
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
+    if measured_memory is not None and not isinstance(measured_memory, MeasuredMemory):
+        raise ValueError("measured_memory must be a qregime.MeasuredMemory")
     hw = HARDWARE_PROFILES[hardware]
     calibration = calibration if calibration is not None else hw.calibration
     if two_qubit_gate_time_s is not None:
@@ -406,7 +383,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                                 "reason": f"no calibration for profile {hardware!r}"})
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
                                 qem_success_fraction, shots, calibrated,
-                                synthesis_error, synthesis_method, two_qubit_gate_time_s)
+                                synthesis_error, synthesis_method, two_qubit_gate_time_s,
+                                measured_memory)
         if simulate_mitigation:
             report["qem"]["mitigation"]["simulated"] = (
                 simulate_zne(path, calibration) if calibration
@@ -418,7 +396,7 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
 def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                    qem_success_fraction, shots, calibrated=None,
                    synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula",
-                   two_qubit_gate_time_s=None):
+                   two_qubit_gate_time_s=None, measured_memory=None):
     prof, circuit = profile_circuit_and_parse(qasm_path)
     if synthesis_error is None:
         synthesis = {"tcount": prof["tcount"], "method": "none (pyzx count, one T per rotation)",
@@ -490,23 +468,14 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         p_phys=hw.p_depolarizing, qem_success_fraction=qem_success_fraction,
         reliability_target=reliability_target,
         physical_qubit_budget=physical_qubit_budget,
-        verbose=False, profile=prof, noise_model=hw.noise_model, circuit=circuit,
+        verbose=False, profile=prof, noise_model=measured_memory or hw.noise_model, circuit=circuit,
         synthesis_failure_bound=synthesis_failure_bound)
 
     regime = raw["chosen_regime"]
-    if regime.startswith("QEC_PARCIAL"):
-        regime = regime.replace("QEC_PARCIAL", "PARTIAL_QEC")
-    elif regime.startswith("BRECHA"):
+    if regime.startswith("GAP"):
         regime = "GAP"
 
-    gap = None
-    if raw["gap_report"] is not None:
-        gap = {
-            "qem_reliability_shortfall": raw["gap_report"]["gap_de_confiabilidad_QEM"],
-            "qem_qubit_overrun": raw["gap_report"]["gap_de_qubits_QEM"],
-            "ftqc_qubit_overrun": raw["gap_report"]["gap_de_qubits_FTQC"],
-            "best_partial_qec_attempt": raw["gap_report"]["qec_parcial_mejor_intento"],
-        }
+    gap = raw["gap_report"]
 
     partial = raw["partial_qec"]
     partial_ok = bool(partial.get("feasible"))
@@ -531,7 +500,8 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "hardware": hw.name,
         "p_2q": hw.p_2q,
         "p_2q_depolarizing": hw.p_depolarizing,
-        "noise_model": hw.noise_model,
+        "noise_model": "measured" if measured_memory else hw.noise_model,
+        "measured_memory": asdict(measured_memory) if measured_memory else None,
         "regime": regime,
         "cost_physical_qubits": raw["chosen_cost_qubits"],
         "qem": {"cost_qubits": raw["cost_qem_qubits"],
@@ -545,7 +515,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "ftqc": {"cost_qubits": raw["cost_ftqc_qubits"],
                  "fits_budget": raw["ftqc_feasible_in_budget"],
                  "meets_target": raw["ftqc_meets_target"],
-                 "infeasible_reason": _english_ftqc_reason(raw["ftqc_infeasible_reason"]),
+                 "infeasible_reason": raw["ftqc_infeasible_reason"],
                  "factory_protocol": ftqc.get("factoryProtocol"),
                  "runtime_s": runtime_s,
                  "two_qubit_gate_time_s": two_qubit_gate_time_s},
@@ -587,6 +557,6 @@ def analyze(qasm_path: str, hardware: str = "superconductor_ibm",
 
 __all__ = [
     "profile", "recommend", "estimate_ftqc", "best_within_budget",
-    "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile",
+    "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile", "MeasuredMemory",
     "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "estimate_ftqc_band", "estimate_zne_cost",
 ]

@@ -1,20 +1,18 @@
-# Comparativas de validacion externa
+# External validation comparisons
 
-Los dos scripts de esta carpeta NO son parte del nucleo del proyecto y
-NO son dependencias de `qasm_tool.py` (verificado por imports reales,
-ver la seccion "Dependencies and vendor independence" del paper y del
-README principal). Existen exclusivamente para responder una pregunta
-con codigo ejecutado: **¿coincide nuestro pipeline propio, vendor-independiente,
-con lo que reportan herramientas de vendors externos?**
+The two scripts in this folder are NOT part of the core of the project and are
+NOT dependencies of `qasm_tool.py` (checked through the actual imports, see the
+"Dependencies and vendor independence" section of the paper and of the main
+README). They exist only to answer one question with executed code: **does our
+own vendor-independent pipeline agree with what external vendor tools report?**
 
-| Script | Vendor comparado | Pregunta que responde | Resultado |
+| Script | Vendor compared | Question it answers | Result |
 |---|---|---|---|
-| `pipeline_v2_azure_qre_comparative.py` | Microsoft (Azure Quantum Resource Estimator, `qdk.estimator`) | ¿Coincide el estimador FTQC propio (`open_resource_estimator.py`) en orden de magnitud con el de Azure? | Si, cruzados en `cross_validate_three_way.py`; y se encontro que el modelo de Azure se rompe (da resultados invertidos) al intentar modelar reuso de qubits -- por eso existe un estimador propio ademas de este |
-| `cudaq_reuse_comparative.py` | NVIDIA (CUDA-Q Logical) | ¿CUDA-Q hace reuso temporal automatico de qubits logicos? | No, verificado directamente: `logical_qubits_peak` reporta 6 en vez de 3 en un circuito de dos fases sin solapamiento, con y sin medicion explicita |
+| `pipeline_v2_azure_qre_comparative.py` | Microsoft (Azure Quantum Resource Estimator, `qdk.estimator`) | Does our own FTQC estimator (`open_resource_estimator.py`) agree in order of magnitude with Azure's? | Yes, cross-checked in `cross_validate_three_way.py`; it was also found that Azure's model breaks (gives inverted results) when one tries to model qubit reuse -- which is why our own estimator exists alongside it |
+| `cudaq_reuse_comparative.py` | NVIDIA (CUDA-Q Logical) | Does CUDA-Q automatically reuse logical qubits in time? | No, checked directly: `logical_qubits_peak` reports 6 instead of 3 on a two-phase circuit without overlap, with and without explicit measurement |
 
-**Requieren instalar el paquete del vendor correspondiente** (`qdk` /
-Azure Quantum Development Kit, o `cudaq` de NVIDIA) para poder
-ejecutarse -- eso es exactamente lo que los hace comparativas de
-validacion y no parte del nucleo: el nucleo (`qasm_tool.py` y los
-modulos que orquesta) sigue funcionando identico si estos dos paquetes
-no estan instalados en absoluto.
+**They require the corresponding vendor's package to be installed** (`qdk` /
+Azure Quantum Development Kit, or NVIDIA's `cudaq`) in order to run -- that is
+exactly what makes them validation comparisons and not part of the core: the
+core (`qasm_tool.py` and the modules it orchestrates) keeps working identically
+if these two packages are not installed at all.

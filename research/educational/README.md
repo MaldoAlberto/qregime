@@ -1,15 +1,16 @@
-# Material educativo y visual
+# Educational and visual material
 
-> **Version historica.** `paper.pdf` / `paper.tex` es el borrador original en
-> espanol y ya no se actualiza: algunas cifras fueron corregidas despues
-> (por ejemplo, el 82.9% de precision LOFO retractado). La version vigente y
-> citable es [`paper/paper_en.pdf`](../../paper/paper_en.pdf).
+> **Historical version.** `paper.pdf` / `paper.tex` is the original draft,
+> written in Spanish and later translated to English. It is no longer updated:
+> some figures were corrected afterwards (for example, the retracted 82.9% LOFO
+> accuracy). The current, citable version is
+> [`paper/paper_en.pdf`](../../paper/paper_en.pdf).
 
-- **`paper.pdf` / `paper.tex`**: white paper de dos columnas con metodologia,
-  resultados de las 7 tecnicas, y discusion (borrador historico, ver nota
-  arriba).
-- **`pipeline_diagram.html`**: diagrama interactivo (SVG) del pipeline
-  completo -- perfilado -> banco de 7 tecnicas -> decide_regime QEM/FTQC ->
-  regimen final -- con una caja de pie de pagina listando la disciplina de
-  verificacion aplicada durante el proyecto (leave-one-family-out, chequeo
-  de equivalencia unitaria, etc). Abrir en cualquier navegador.
+- **`paper.pdf` / `paper.tex`**: two-column white paper with methodology,
+  results of the 7 techniques, and discussion (historical draft, see the note
+  above).
+- **`pipeline_diagram.html`**: interactive diagram (SVG) of the complete
+  pipeline -- profiling -> bank of 7 techniques -> decide_regime QEM/FTQC ->
+  final regime -- with a footer box listing the verification discipline applied
+  during the project (leave-one-family-out, unitary equivalence check, etc.).
+  Open it in any browser.

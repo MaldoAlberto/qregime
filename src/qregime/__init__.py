@@ -17,6 +17,7 @@ from .api import (
     HardwareProfile,
     analyze,
     best_within_budget,
+    MeasuredMemory,
     decide_regime,
     estimate_ftqc,
     estimate_ftqc_band,
@@ -31,7 +32,7 @@ __version__ = "0.2.1"
 __all__ = [
     "profile", "recommend", "estimate_ftqc", "estimate_ftqc_band", "estimate_zne_cost",
     "best_within_budget",
-    "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile",
+    "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile", "MeasuredMemory",
     "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "safe_qasm2_dumps", "to_plain_decimal_qasm",
     "__version__",
 ]

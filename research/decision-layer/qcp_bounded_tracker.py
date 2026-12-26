@@ -1,40 +1,36 @@
 """
-Version acotada (no el framework completo) de "Quantum Constant Propagation"
-(QCP), la tecnica publicada por Chen, Fulginiti, Mendl (ICCS 2025,
-"Optimization Framework for Reducing Mid-circuit Measurements and Resets")
-para detectar, recorriendo el DAG del circuito en orden, en que puntos el
-estado de un qubit (o de un grupo pequeno de qubits entrelazados) sigue
-siendo CONOCIDO en tiempo de "compilacion" -- lo cual habilita reemplazar
-mediciones/resets, o (la direccion que nos interesa aqui) insertar una
-medicion en vez de seguir aplicando compuertas, siempre que el resultado
-de esa medicion ya este determinado o acotado.
+Bounded version (not the full framework) of "Quantum Constant Propagation"
+(QCP), the technique published by Chen, Fulginiti, Mendl (ICCS 2025,
+"Optimization Framework for Reducing Mid-circuit Measurements and Resets") to
+detect, by walking the circuit DAG in order, at which points the state of a
+qubit (or of a small group of entangled qubits) is still KNOWN at "compile"
+time -- which makes it possible to replace measurements/resets, or (the
+direction of interest here) to insert a measurement instead of applying more
+gates, as long as the result of that measurement is already determined or
+bounded.
 
-Lo que se implementa (una version simplificada, no el algoritmo completo
-del paper):
-  - Se mantiene una particion de los qubits en grupos (union-find), igual
-    que la "union-table" que describe el paper.
-  - Cada grupo de tamano <= n_pcm se simula EXACTO con un vector de estado
-    denso (cualquier compuerta, no solo Clifford -- a diferencia de un
-    tracker de estabilizadores puro, esto SI puede seguir T-gates dentro
-    de un grupo pequeno).
-  - Cuando una compuerta de 2 qubits fusiona dos grupos y el grupo
-    resultante excede n_pcm, se marca TODO el grupo como desconocido
-    (throw-away, equivalente al simbolo "T-arriba" (top) del paper) y deja
-    de simularse -- el mismo criterio de "abandonar el rastreo" que usa
-    QCP para mantenerse polinomial, solo que aqui el limite de tamano es
-    el UNICO mecanismo de abandono (QCP real tiene ademas heuristicas
-    adicionales que no reproducimos).
+What is implemented (a simplified version, not the paper's full algorithm):
+  - A partition of the qubits into groups is kept (union-find), like the
+    "union-table" the paper describes.
+  - Each group of size <= n_pcm is simulated EXACTLY with a dense state vector
+    (any gate, not only Clifford -- unlike a pure stabilizer tracker, this CAN
+    follow T gates inside a small group).
+  - When a two-qubit gate merges two groups and the resulting group exceeds
+    n_pcm, the WHOLE group is marked unknown (throw-away, equivalent to the
+    paper's "top" symbol) and is no longer simulated -- the same "give up
+    tracking" criterion QCP uses to stay polynomial, except that here the size
+    limit is the ONLY give-up mechanism (the real QCP also has additional
+    heuristics that we do not reproduce).
 
-Leccion metodologica de esta misma sesion que se aplica aqui a proposito:
-probar un circuito aritmetico (sumador, QAOA) con la entrada trivial
-|0...0> da un resultado degenerado (todo se mantiene "conocido" todo el
-tiempo, porque un circuito reversible clasico sobre una entrada clasica
-nunca genera superposicion real) -- el mismo error que ya cometimos una
-vez con bond dimension en AQC-Tensor. Por eso aqui se aplica una capa de
-Hadamards sobre los registros de entrada ANTES de correr el circuito, para
-que la pregunta sea informativa (que tanto puede rastrearse un circuito
-aritmetico usado dentro de un algoritmo mas grande, donde sus entradas SI
-estan en superposicion -- el caso real de uso, p.ej. dentro de Shor).
+A methodological lesson applied here on purpose: testing an arithmetic circuit
+(adder, QAOA) with the trivial input |0...0> gives a degenerate result
+(everything stays "known" all the time, because a classical reversible circuit
+on a classical input never creates real superposition) -- the same mistake we
+already made once with bond dimension in AQC-Tensor. For that reason a layer
+of Hadamards is applied to the input registers BEFORE running the circuit, so
+that the question is informative (how far can an arithmetic circuit be tracked
+when used inside a larger algorithm, where its inputs ARE in superposition --
+the real use case, e.g. inside Shor).
 """
 
 import numpy as np
@@ -42,7 +38,7 @@ import pyzx as zx
 
 
 def gate_matrix(gate_type: str, phase=None, adjoint=False):
-    """Matriz unitaria de 1 qubit para los tipos de compuerta relevantes."""
+    """One-qubit unitary matrix for the relevant gate types."""
     if gate_type == "HAD":
         return np.array([[1, 1], [1, -1]]) / np.sqrt(2)
     if gate_type in ("XPhase", "NOT"):
@@ -53,40 +49,38 @@ def gate_matrix(gate_type: str, phase=None, adjoint=False):
         if adjoint:
             p = -p
         return np.array([[1, 0], [0, np.exp(1j * np.pi * p)]])
-    raise ValueError(f"tipo de compuerta no soportado: {gate_type}")
+    raise ValueError(f"unsupported gate type: {gate_type}")
 
 
 class UnionGroup:
-    """Grupo de qubits entrelazados rastreado como vector de estado denso.
+    """Group of entangled qubits tracked as a dense state vector.
 
-    BUG REAL ENCONTRADO Y CORREGIDO (esta sesion, tras el hallazgo de que
-    el pipeline no escala mas alla de ~20 qubits): el constructor asignaba
-    un vector de estado de tamano 2**len(qubits) SIN CONDICION, incluso
-    para un grupo que se va a marcar `known=False` de inmediato (el caso
-    "abandonar el rastreo" que es justamente el mecanismo que deberia
-    mantener esto barato). Un circuito con suficiente entrelazamiento real
-    (cualquier circuito no trivial de mas de un puñado de qubits) fusiona
-    grupos "desconocidos" repetidamente via `_merge`, y cada fusion volvia
-    a alocar un arreglo de `complex128` de tamano EXPONENCIAL en el numero
-    de qubits acumulados -- para un grupo de 22 qubits eso son 2**22 * 16
-    bytes = 64 MB de una sola vez, y crece a cientos de GB mucho antes de
-    llegar a 30-32 qubits -- exactamente el rango de circuitos que colgo
-    el pipeline en la prueba de generalizacion a gran escala. El estado
-    denso NUNCA se lee ni se escribe para un grupo con `known=False`
-    (`apply_1q`/`apply_2q`/`is_deterministic` retornan temprano antes de
-    tocar `self.state`), asi que no hay ninguna razon para reservarlo.
+    BUG FOUND AND FIXED (after finding that the pipeline did not scale beyond
+    ~20 qubits): the constructor allocated a state vector of size
+    2**len(qubits) UNCONDITIONALLY, even for a group about to be marked
+    `known=False` (the "give up tracking" case, which is precisely the
+    mechanism that should keep this cheap). A circuit with enough real
+    entanglement (any non-trivial circuit with more than a handful of qubits)
+    repeatedly merges "unknown" groups through `_merge`, and each merge
+    allocated again a `complex128` array of EXPONENTIAL size in the number of
+    accumulated qubits -- for a group of 22 qubits that is 2**22 * 16 bytes =
+    64 MB at once, and it grows to hundreds of GB around 34 qubits -- which is
+    why circuits of that range hung the pipeline in the large-scale
+    generalization test. The dense state is NEVER read or written for a group
+    with `known=False` (`apply_1q`/`apply_2q`/`is_deterministic` return early
+    before touching `self.state`), so there is no reason to allocate it.
     """
     def __init__(self, qubits, known=True):
-        self.qubits = list(qubits)  # orden fijo -> posicion en el tensor
+        self.qubits = list(qubits)  # fixed order -> position in the tensor
         self.known = known
         if known:
             dim = 2 ** len(self.qubits)
             self.state = np.zeros(dim, dtype=complex)
             self.state[0] = 1.0  # |0...0>
         else:
-            # sin estado -- se evita la asignacion exponencial para grupos
-            # ya descartados, que es la mayoria de los grupos grandes en
-            # cualquier circuito con entrelazamiento real
+            # no state -- this avoids the exponential allocation for groups
+            # already given up on, which are most of the large groups in any
+            # circuit with real entanglement
             self.state = None
 
     def index_of(self, q):
@@ -108,8 +102,8 @@ class UnionGroup:
         ci, ti = self.index_of(control), self.index_of(target)
         n = len(self.qubits)
         state = self.state.reshape([2] * n)
-        # construir el operador completo es caro para n grande, pero n_pcm
-        # es pequeno por diseno (esa es la garantia de costo acotado)
+        # building the full operator is expensive for large n, but n_pcm is
+        # small by design (that is the guarantee of bounded cost)
         out = state.copy()
         idx = [slice(None)] * n
         if kind == "cnot":
@@ -123,7 +117,7 @@ class UnionGroup:
         self.state = out.reshape(-1)
 
     def is_deterministic(self):
-        """True si el grupo esta en un unico estado computacional (prob=1)."""
+        """True if the group is in a single computational state (prob=1)."""
         if not self.known:
             return False
         probs = np.abs(self.state) ** 2
@@ -141,14 +135,14 @@ class BoundedQCPTracker:
             return ga
         merged_qubits = ga.qubits + [q for q in gb.qubits if q not in ga.qubits]
         if not (ga.known and gb.known) or len(merged_qubits) > self.n_pcm:
-            # CORREGIDO: known=False desde la construccion -- no se reserva
-            # el vector de estado de tamano 2**len(merged_qubits) que de
-            # todas formas nunca se iba a usar (ver docstring de UnionGroup)
+            # FIXED: known=False from construction -- the state vector of size
+            # 2**len(merged_qubits), which was never going to be used anyway,
+            # is not allocated (see the UnionGroup docstring)
             new_group = UnionGroup(merged_qubits, known=False)
         else:
             new_group = UnionGroup(merged_qubits, known=True)
-            # producto tensorial de los dos estados conocidos, en el orden
-            # merged_qubits (ga primero, luego los nuevos de gb)
+            # tensor product of the two known states, in the order of
+            # merged_qubits (ga first, then the new ones from gb)
             new_group.state = np.kron(ga.state, gb.state)
         for q in merged_qubits:
             self.groups[q] = new_group
@@ -156,15 +150,15 @@ class BoundedQCPTracker:
 
     def _classical_control_value(self, q):
         """
-        Si q esta en un grupo SINGLETON y su estado es exactamente |0> o |1>
-        (control clasico determinista), devuelve 0 o 1. Si no (superposicion,
-        entrelazado, o desconocido), devuelve None -- este es el caso central
-        de "constant propagation": una compuerta de 2 qubits con un control
-        clasico NO entrelaza, y no hace falta fusionar los grupos para
-        seguir rastreandola (justo lo que permite a QCP, y a nuestra version
-        acotada, no inflar grupos innecesariamente con CNOTs de control
-        clasico -- que es exactamente el patron de un circuito reversible
-        aritmetico operando sobre bits clasicos).
+        If q is in a SINGLETON group and its state is exactly |0> or |1>
+        (deterministic classical control), return 0 or 1. Otherwise
+        (superposition, entangled or unknown), return None -- this is the
+        central case of "constant propagation": a two-qubit gate with a
+        classical control does NOT entangle, and the groups need not be merged
+        to keep tracking it (which is what lets QCP, and our bounded version,
+        avoid inflating groups needlessly with classically controlled CNOTs --
+        exactly the pattern of a reversible arithmetic circuit operating on
+        classical bits).
         """
         g = self.groups[q]
         if not g.known or len(g.qubits) != 1:
@@ -186,8 +180,8 @@ class BoundedQCPTracker:
             a, b = qubits
             kind = "cz" if gate_type in ("CZ",) else "cnot"
 
-            # atajo de propagacion de constantes: control clasico determinista
-            # -> no fusionar grupos, solo propagar el efecto clasico/de fase
+            # constant-propagation shortcut: deterministic classical control
+            # -> do not merge groups, only propagate the classical/phase effect
             ctrl_val = self._classical_control_value(a)
             if ctrl_val is not None:
                 if ctrl_val == 1:
@@ -208,8 +202,8 @@ class BoundedQCPTracker:
             if g.known:
                 g.apply_2q(a, b, kind=kind)
         else:
-            # gates de 3+ qubits (Toffoli ya decompuesto no deberian aparecer
-            # aqui, pero por seguridad: marcar desconocido)
+            # gates on 3+ qubits (already decomposed Toffolis should not show
+            # up here, but to be safe: mark as unknown)
             for q in qubits:
                 self.groups[q].known = False
 
@@ -247,33 +241,30 @@ def gate_qubits(gate):
 
 
 def run_tracker(qasm_path, n_pcm=4, superpose_inputs=True, circuit=None):
-    """BUG REAL ENCONTRADO Y CORREGIDO (esta sesion): esta funcion siempre
-    volvia a parsear el archivo QASM desde cero con
-    `zx.Circuit.from_qasm_file`, incluso cuando el llamador
-    (`technique_advisor.profile_circuit`) YA habia parseado el mismo
-    archivo unas lineas antes. Para el circuito insignia de este proyecto
-    (miles de compuertas), el parser de pyzx (basado en una gramatica
-    `lark`, re-invocada por cada expresion de fase) es el costo dominante
-    de todo el pipeline -- pagarlo DOS VECES por la misma llamada a
-    `profile_circuit()` era puro desperdicio. Ahora se acepta un circuito
-    ya parseado opcionalmente; si no se da uno, se preserva el
-    comportamiento anterior (parsear desde `qasm_path`) para no romper
-    a quien llame a `run_tracker()` de forma independiente."""
+    """BUG FOUND AND FIXED: this function always parsed the QASM file from
+    scratch with `zx.Circuit.from_qasm_file`, even when the caller
+    (`technique_advisor.profile_circuit`) had ALREADY parsed the same file a
+    few lines earlier. For this project's flagship circuit (thousands of
+    gates), the pyzx parser (based on a `lark` grammar, invoked again for each
+    phase expression) is the dominant cost of the whole pipeline -- paying it
+    TWICE for the same `profile_circuit()` call was pure waste. An already
+    parsed circuit is now accepted optionally; if none is given, the previous
+    behavior (parsing from `qasm_path`) is kept so as not to break whoever
+    calls `run_tracker()` on its own."""
     if circuit is None:
         circuit = zx.Circuit.from_qasm_file(qasm_path).to_basic_gates()
     n = circuit.qubits
     tracker = BoundedQCPTracker(n, n_pcm=n_pcm)
 
     if superpose_inputs:
-        # aplicar H seguido de S (preparar |+i>) a todos los qubits de
-        # entrada ANTES del circuito real -- NO solo H, porque varios de
-        # estos circuitos (QAOA) ya empiezan con su propia capa de H, y
-        # una H extra se cancelaria exactamente (H*H=identidad), reproduciendo
-        # el mismo caso degenerado de entrada clasica que ya nos dio un
-        # resultado no informativo con bond dimension en AQC-Tensor. H+S
-        # prepara un estado de un qubit que ninguna H posterior devuelve
-        # trivialmente a |0>, así que la superposicion de entrada es
-        # genuina sea cual sea la primera compuerta del circuito real.
+        # apply H followed by S (preparing |+i>) to every input qubit BEFORE
+        # the real circuit -- NOT just H, because several of these circuits
+        # (QAOA) already start with their own H layer, and an extra H would
+        # cancel exactly (H*H=identity), reproducing the same degenerate case
+        # of classical input that already gave an uninformative result with
+        # bond dimension in AQC-Tensor. H+S prepares a one-qubit state that no
+        # later H returns trivially to |0>, so the input superposition is
+        # genuine whatever the first gate of the real circuit is.
         for q in range(n):
             tracker.apply_gate("HAD", [q])
             tracker.apply_gate("S", [q])
@@ -297,7 +288,7 @@ if __name__ == "__main__":
 
     circuits = {
         "QFT10": "qft10.qasm",
-        "Sumador8": "adder8.qasm",
+        "Adder8": "adder8.qasm",
         "QAOA/farm": "qaoa_farm.qasm",
     }
 

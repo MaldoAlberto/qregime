@@ -1,26 +1,24 @@
 """
-RQAOA (Recursive QAOA, Bravyi et al. 2019) -- prueba de la idea propuesta
-por el usuario (Parte 8.2 del reporte): que los qubits con mas
-interacciones (mayor grado en el grafo del problema) serian los "qubits de
-control" naturales, con mayor probabilidad de mantener una correlacion
-Z_iZ_j fija/determinista, y por tanto los candidatos correctos para fijar
-primero en la reduccion recursiva.
+RQAOA (Recursive QAOA, Bravyi et al. 2019) -- a test of the idea in Part 8.2 of
+the report: that the qubits with more interactions (higher degree in the
+problem graph) would be the natural "control qubits", more likely to keep a
+fixed/deterministic Z_iZ_j correlation, and therefore the right candidates to
+fix first in the recursive reduction.
 
-NOTA DE REPRODUCIBILIDAD: la corrida original de esta sesion uso el paquete
-`openqaoa-core` (Entropica Labs), que no es instalable en el entorno actual
-(su rango de versiones compatibles requiere Python <3.11). Este script
-reproduce la MISMA medicion fisica -- <Z_i Z_j> tras un circuito QAOA de 1
-capa sobre el grafo real de QOBLIB (farm.gph), vía statevector exacto de
-Qiskit -- sin la capa de envoltura de OpenQAOA. El mecanismo que se prueba
-(RQAOA: fijar la arista con mayor |<Z_iZ_j>| primero) es el mismo; lo que
-cambia es la libreria que ejecuta el circuito, no la cantidad fisica medida.
+REPRODUCIBILITY NOTE: the original run used the `openqaoa-core` package
+(Entropica Labs), which cannot be installed in the current environment (its
+compatible version range requires Python <3.11). This script reproduces the
+SAME physical measurement -- <Z_i Z_j> after a 1-layer QAOA circuit on the real
+QOBLIB graph (farm.gph), through Qiskit's exact statevector -- without the
+OpenQAOA wrapper layer. The mechanism under test (RQAOA: fix the edge with the
+largest |<Z_iZ_j>| first) is the same; what changes is the library that runs the
+circuit, not the physical quantity measured.
 
-Resultado ya reportado (con OpenQAOA real): r = -0.95 entre la suma de
-grados de una arista y |<Z_iZ_j>| -- es decir, EXACTAMENTE LO OPUESTO de la
-hipotesis (las aristas de bajo grado son las mas confiables, no las de alto
-grado). Este script se deja para que quien reproduzca el trabajo pueda
-verificar el mismo signo y magnitud del efecto con una ruta de calculo
-independiente.
+Result already reported (with the real OpenQAOA): r = -0.95 between the sum of
+degrees of an edge and |<Z_iZ_j>| -- that is, EXACTLY THE OPPOSITE of the
+hypothesis (low-degree edges are the most reliable, not high-degree ones). This
+script is kept so that whoever reproduces the work can check the same sign and
+magnitude of the effect through an independent calculation route.
 """
 
 import numpy as np
@@ -74,14 +72,14 @@ def run_experiment():
     zz_abs = np.array([r[1] for r in rows])
     r = np.corrcoef(deg_sums, zz_abs)[0, 1]
 
-    print(f"{'suma de grados':>15s}  {'|<Z_iZ_j>|':>12s}")
+    print(f"{'sum of degrees':>15s}  {'|<Z_iZ_j>|':>12s}")
     for d, z in zip(deg_sums, zz_abs):
         print(f"{d:15d}  {z:12.4f}")
-    print(f"\ncorrelacion de Pearson (suma de grados vs |<Z_iZ_j>|): r = {r:.2f}")
+    print(f"\nPearson correlation (sum of degrees vs |<Z_iZ_j>|): r = {r:.2f}")
     if r < 0:
-        print("-> confirma el hallazgo original: aristas de BAJO grado son "
-              "mas confiables, lo opuesto de la hipotesis de 'qubit de "
-              "control = mas conexiones'.")
+        print("-> confirms the original finding: LOW-degree edges are "
+              "more reliable, the opposite of the hypothesis of a 'qubit of "
+              "control = more connections'.")
     return r
 
 

@@ -165,7 +165,8 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
         "synthesis": {"rotations": 1, "exact_t": 0, "tcount": 20,
                       "count_kind": "estimated", "epsilon_per_rotation": 1e-3,
                       "outcome_error_bound": 0.2},
-        "hardware": "test hardware", "p_2q": 0.001, "noise_model": "toy",
+        "hardware": "test hardware", "p_2q": 0.001,
+        "p_2q_depolarizing": 0.00125, "noise_model": "toy",
         "physical_qubit_budget": 100, "reliability_target": 0.9,
         "qem": {"cost_qubits": 2, "reliability": 0.4,
                 "reliability_source": "test", "mitigation": {
@@ -191,7 +192,8 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
     args = types.SimpleNamespace(
         qasm="unused.qasm", hardware="test", budget=100, target=0.9,
         zne=False, no_calibration=True, calibration=None,
-        synthesis_error=1e-3, synthesis_method="formula", json=False)
+        synthesis_error=1e-3, synthesis_method="formula", json=False,
+        suppression=None, logical_error=None, logical_error_distance=None)
 
     assert cli._cmd_decide(args) == 0
     assert captured["synthesis_failure_bound"] == pytest.approx(0.2)

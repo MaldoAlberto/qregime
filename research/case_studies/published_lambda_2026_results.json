@@ -1,0 +1,253 @@
+{
+ "rounds": 10,
+ "devices": {
+  "google_sycamore_2022": {
+   "p": 0.00605,
+   "p_from": "CZ Pauli error 6.05e-3 (Table I)",
+   "lambda": 1.0391214824982842,
+   "lambda_from": "3.028% / 2.914% per cycle",
+   "distances": [
+    3,
+    5
+   ],
+   "decoder": "tensor network",
+   "source": "arXiv:2207.06431",
+   "threshold_1pct": 1.6528925619834711,
+   "fit_si1000": 0.6681568988308614,
+   "sim_si1000": 1.0627354841221004,
+   "sim_si1000_points": {
+    "3": {
+     "fails": 4916,
+     "shots": 20000,
+     "error_per_round": 0.032705619365945515
+    },
+    "5": {
+     "fails": 4702,
+     "shots": 20000,
+     "error_per_round": 0.030774938688494846
+    }
+   },
+   "sim_toy": 1.7720106687193735,
+   "sim_toy_points": {
+    "3": {
+     "fails": 4141,
+     "shots": 80000,
+     "error_per_round": 0.0054344941400002456
+    },
+    "5": {
+     "fails": 4177,
+     "shots": 140000,
+     "error_per_round": 0.0030668518175049897
+    }
+   }
+  },
+  "google_willow_2024": {
+   "p": 0.004125,
+   "p_from": "mean CZ average error 0.33% (Willow spec sheet, chip 1)",
+   "lambda": 2.14,
+   "lambda_err": 0.02,
+   "distances": [
+    3,
+    5,
+    7
+   ],
+   "decoder": "neural network",
+   "source": "arXiv:2408.13687",
+   "note": "uncorrelated matching gives 1.56 on the same data (arXiv:2610.03869)",
+   "threshold_1pct": 2.4242424242424243,
+   "fit_si1000": 0.9799634516185965,
+   "sim_si1000": 1.3542965759587882,
+   "sim_si1000_points": {
+    "3": {
+     "fails": 5762,
+     "shots": 40000,
+     "error_per_round": 0.016705443433345235
+    },
+    "5": {
+     "fails": 4345,
+     "shots": 40000,
+     "error_per_round": 0.012098321756340957
+    },
+    "7": {
+     "fails": 5038,
+     "shots": 60000,
+     "error_per_round": 0.009108155724431077
+    }
+   },
+   "sim_toy": 2.6729080630612967,
+   "sim_toy_points": {
+    "3": {
+     "fails": 4045,
+     "shots": 160000,
+     "error_per_round": 0.0025875600935452714
+    },
+    "5": {
+     "fails": 4168,
+     "shots": 400000,
+     "error_per_round": 0.0010519028326535507
+    },
+    "7": {
+     "fails": 1444,
+     "shots": 400000,
+     "error_per_round": 0.00036217828046331
+    }
+   },
+   "shor_like": {
+    "si1000": null,
+    "measured": {
+     "full": {
+      "d": 67,
+      "cost_qubits": 1822534
+     },
+     "partial": {
+      "d": 49,
+      "cost_qubits": 182476
+     }
+    }
+   }
+  },
+  "ustc_zuchongzhi_2025": {
+   "p": 0.0067875,
+   "p_from": "average two-qubit error 0.543%, taken as average infidelity",
+   "lambda": 1.4,
+   "lambda_err": 0.06,
+   "distances": [
+    3,
+    5,
+    7
+   ],
+   "decoder": "see source",
+   "source": "PRL 135, 260601",
+   "threshold_1pct": 1.4732965009208103,
+   "fit_si1000": 0.5955578987737328,
+   "sim_si1000": 1.0062029410425768,
+   "sim_si1000_points": {
+    "3": {
+     "fails": 5792,
+     "shots": 20000,
+     "error_per_round": 0.04145962960416372
+    },
+    "5": {
+     "fails": 5749,
+     "shots": 20000,
+     "error_per_round": 0.04099320491374542
+    },
+    "7": {
+     "fails": 5745,
+     "shots": 20000,
+     "error_per_round": 0.040950032713916173
+    }
+   },
+   "sim_toy": 1.6598083729390214,
+   "sim_toy_points": {
+    "3": {
+     "fails": 5107,
+     "shots": 80000,
+     "error_per_round": 0.0067832282894800255
+    },
+    "5": {
+     "fails": 4111,
+     "shots": 100000,
+     "error_per_round": 0.004271527886590909
+    },
+    "7": {
+     "fails": 4335,
+     "shots": 180000,
+     "error_per_round": 0.0024621841505150788
+    }
+   },
+   "shor_like": {
+    "si1000": null,
+    "measured": {
+     "full": null,
+     "partial": {
+      "d": 129,
+      "cost_qubits": 6756246
+     }
+    }
+   }
+  },
+  "harvard_atoms_2025": {
+   "p": 0.00625,
+   "p_from": "CZ fidelity up to 99.5%, 99.3% at short gate spacing",
+   "lambda": 2.14,
+   "lambda_err": 0.13,
+   "distances": [
+    3,
+    5
+   ],
+   "decoder": "machine learning with atom-loss data",
+   "source": "arXiv:2506.20661",
+   "note": "most-likely-error decoding without loss data gives 1.24(5)",
+   "threshold_1pct": 1.5999999999999999,
+   "fit_si1000": 0.6467758780682737,
+   "sim_si1000": 1.0131181135943816,
+   "sim_si1000_points": {
+    "3": {
+     "fails": 5074,
+     "shots": 20000,
+     "error_per_round": 0.034178590574976464
+    },
+    "5": {
+     "fails": 5027,
+     "shots": 20000,
+     "error_per_round": 0.03373603740408537
+    }
+   },
+   "sim_toy": 1.7643496259150158,
+   "sim_toy_points": {
+    "3": {
+     "fails": 4500,
+     "shots": 80000,
+     "error_per_round": 0.0059318699996778745
+    },
+    "5": {
+     "fails": 4567,
+     "shots": 140000,
+     "error_per_round": 0.0033620717303133874
+    }
+   }
+  },
+  "ibm_nighthawk_2026": {
+   "p": 0.002,
+   "p_from": "median CZ error 0.16%",
+   "lambda": 1.7629520696831211,
+   "lambda_from": "geometric mean of 1.68 (Z) and 1.85 (X)",
+   "distances": [
+    3,
+    5
+   ],
+   "decoder": "maximum likelihood",
+   "source": "arXiv:2610.23840",
+   "note": "distances 3 and 6 in one direction, the other fixed at 3",
+   "threshold_1pct": 5.0,
+   "fit_si1000": 2.0211746189633555,
+   "sim_si1000": 2.6342854451061535,
+   "sim_si1000_points": {
+    "3": {
+     "fails": 4196,
+     "shots": 100000,
+     "error_per_round": 0.004363428089047439
+    },
+    "5": {
+     "fails": 4243,
+     "shots": 260000,
+     "error_per_round": 0.0016563991184606053
+    }
+   },
+   "sim_toy": 4.856369693515919,
+   "sim_toy_points": {
+    "3": {
+     "fails": 2538,
+     "shots": 400000,
+     "error_per_round": 0.0006381527034066692
+    },
+    "5": {
+     "fails": 525,
+     "shots": 400000,
+     "error_per_round": 0.0001314052973064861
+    }
+   }
+  }
+ }
+}

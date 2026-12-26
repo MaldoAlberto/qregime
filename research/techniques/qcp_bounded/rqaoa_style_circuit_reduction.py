@@ -1,25 +1,23 @@
 """
-Extension de qcp_bounded_tracker.py (Parte 8 idea del usuario): en vez de
-que un grupo que excede el presupuesto (n_pcm) se marque simplemente como
-"desconocido" y se abandone su rastreo, hacer lo que RQAOA hace con un
-problema de optimizacion -- FIJAR la variable (aqui: el qubit) mas
-confiable dentro del grupo (la de mayor |P(0)-P(1)|, el analogo directo de
-"mayor |<Z_i>|" en RQAOA), proyectar el grupo sobre ese resultado, reducir
-su tamano en 1, y REINTENTAR encajarlo en el presupuesto -- contando
-cuantas de estas "rondas de fijacion" hicieron falta en total, como el
-numero de rondas recursivas de RQAOA.
+Extension of qcp_bounded_tracker.py (Part 8 of the report): instead of simply
+marking a group that exceeds the budget (n_pcm) as "unknown" and giving up
+tracking it, do what RQAOA does with an optimization problem -- FIX the most
+reliable variable (here: the qubit) in the group (the one with the largest
+|P(0)-P(1)|, the direct analogue of "largest |<Z_i>|" in RQAOA), project the
+group onto that result, reduce its size by 1, and RETRY fitting it in the
+budget -- counting how many of these "fixing rounds" were needed in total, like
+the number of recursive rounds of RQAOA.
 
-Esto convierte "abandonar el rastreo" (una decision binaria: cabe o no
-cabe) en "cuantos bloques temporales de medicion/fijacion hacen falta"
-(una cantidad continua, medible, y comparable entre familias de circuito
--- la pregunta literal que planteo el usuario).
+This turns "give up tracking" (a binary decision: it fits or it does not) into
+"how many temporal measurement/fixing blocks are needed" (a continuous,
+measurable quantity that can be compared between circuit families).
 
-Limitacion declarada: fijar un qubit a su valor mas probable, cuando el
-grupo NO es determinista, introduce error real (la proyeccion no es exacta
-si hay superposicion genuina) -- esto es exactamente lo que RQAOA tambien
-acepta (fija por REDONDEO del signo, no porque el problema sea
-determinista). Se reporta tanto el numero de rondas como el error de
-fidelidad acumulado por las fijaciones, para no esconder ese costo.
+Declared limitation: fixing a qubit to its most likely value, when the group is
+NOT deterministic, introduces a real error (the projection is not exact if
+there is genuine superposition) -- this is exactly what RQAOA also accepts (it
+fixes by ROUNDING the sign, not because the problem is deterministic). Both the
+number of rounds and the fidelity error accumulated by the fixings are
+reported, so as not to hide that cost.
 """
 
 import warnings
@@ -35,8 +33,8 @@ class RQAOAStyleTracker:
     def __init__(self, num_qubits, n_pcm=4):
         self.n_pcm = n_pcm
         self.groups = {q: UnionGroup([q]) for q in range(num_qubits)}
-        self.rounds = 0             # cuantas fijaciones RQAOA-style ocurrieron
-        self.fidelity_loss_log = [] # que tan "de golpe" fue cada fijacion
+        self.rounds = 0             # how many RQAOA-style fixings happened
+        self.fidelity_loss_log = [] # how "abrupt" each fixing was
 
     def _marginal_prob0(self, group: UnionGroup, q):
         if not group.known:
@@ -51,21 +49,20 @@ class RQAOAStyleTracker:
 
     def _fix_most_confident_qubit(self, group: UnionGroup, protected=()):
         """
-        Encuentra el qubit del grupo con marginal MAS cercana a 0 o 1,
-        lo proyecta a ese resultado (fijandolo, al estilo RQAOA: redondear
-        el signo mas probable), y devuelve un NUEVO grupo mas pequeno (sin
-        ese qubit) mas el registro de cuanta "perdida de fidelidad" implico
-        (0.0 si el qubit ya era determinista de verdad -- fijacion gratis).
+        Finds the qubit of the group whose marginal is CLOSEST to 0 or 1, projects it
+        onto that result (fixing it, RQAOA style: rounding to the most likely sign),
+        and returns a NEW, smaller group (without that qubit) plus a record of how much
+        "fidelity loss" it implied (0.0 if the qubit was already truly deterministic --
+        a free fixing).
 
-        IMPORTANTE (bug corregido): el qubit fijado no desaparece del
-        sistema -- se convierte en su PROPIO grupo singleton determinista
-        (con el valor fijado), y self.groups debe apuntar ahi, no quedar
-        colgando hacia el grupo viejo (eso causaba un ValueError real al
-        intentar aplicar una compuerta sobre ese qubit despues).
+        IMPORTANT (bug fixed): the fixed qubit does not disappear from the system -- it
+        becomes its OWN deterministic singleton group (with the fixed value), and
+        self.groups must point there instead of dangling to the old group (that caused
+        a real ValueError when a gate was later applied to that qubit).
         """
         candidates = [q for q in group.qubits if q not in protected]
         if len(candidates) == 0 or not group.known:
-            return group, 0.0  # no hay ningun qubit "de sobra" que fijar sin tocar a/b
+            return group, 0.0  # there is no "spare" qubit to fix without touching a/b
 
         best_q, best_conf, best_p0 = None, -1.0, 0.5
         for q in candidates:
@@ -87,7 +84,7 @@ class RQAOAStyleTracker:
         if norm > 1e-12:
             projected = projected / norm
 
-        # el qubit fijado se vuelve su propio grupo singleton determinista
+        # the fixed qubit becomes its own deterministic singleton group
         fixed_group = UnionGroup([best_q])
         fixed_group.state = np.array([1.0, 0.0]) if outcome == 0 else np.array([0.0, 1.0])
         fixed_group.known = True
@@ -111,17 +108,17 @@ class RQAOAStyleTracker:
             return ga
         merged_qubits = ga.qubits + [q for q in gb.qubits if q not in ga.qubits]
 
-        # mientras el grupo combinado exceda el presupuesto, fijar (RQAOA-
-        # style) el qubit mas confiable del grupo MAS GRANDE de los dos
-        # (nunca a o b -- los necesitamos intactos para aplicar la
-        # compuerta de 2 qubits al final), y reintentar
+        # while the combined group exceeds the budget, fix (RQAOA style) the
+        # most reliable qubit of the LARGER of the two groups (never a or b --
+        # we need them intact to apply the two-qubit gate at the end), and
+        # retry
         stalled = False
         while len(merged_qubits) > self.n_pcm and not stalled:
             bigger = ga if len(ga.qubits) >= len(gb.qubits) else gb
             protected = {a, b}
             candidates = [q for q in bigger.qubits if q not in protected]
             if len(candidates) == 0:
-                stalled = True  # el grupo grande ya es solo {a} o {b} -- no hay margen
+                stalled = True  # the large group is already only {a} or {b} -- there is no margin
                 break
             new_bigger, _ = self._fix_most_confident_qubit(bigger, protected=protected)
             if bigger is ga:
@@ -178,24 +175,24 @@ def run_rqaoa_style(qasm_path, n_pcm=4, superpose_inputs=True):
     avg_fid_loss = np.mean(tracker.fidelity_loss_log) if tracker.fidelity_loss_log else 0.0
     return {
         "num_qubits": n,
-        "rondas_rqaoa_style": tracker.rounds,
-        "perdida_fidelidad_promedio_por_ronda": avg_fid_loss,
+        "rqaoa_style_rounds": tracker.rounds,
+        "mean_fidelity_loss_per_round": avg_fid_loss,
         "perdida_fidelidad_total_aprox": sum(tracker.fidelity_loss_log),
     }
 
 
 if __name__ == "__main__":
-    circuitos = {
+    circuits = {
         "QFT10": "qft10.qasm",
-        "Sumador8": "adder8.qasm",
+        "Adder8": "adder8.qasm",
         "QAOA/farm": "qaoa_farm.qasm",
         "random8": "random_circuit8.qasm",
     }
     for n_pcm in [4, 6, 8]:
         print(f"\n=== n_pcm = {n_pcm} ===")
-        for name, path in circuitos.items():
+        for name, path in circuits.items():
             r = run_rqaoa_style(path, n_pcm=n_pcm)
             print(f"  {name:12s} n_qubits={r['num_qubits']:3d}  "
-                  f"rondas_RQAOA-style={r['rondas_rqaoa_style']:3d}  "
-                  f"perdida_fidelidad_prom/ronda={r['perdida_fidelidad_promedio_por_ronda']:.4f}  "
+                  f"rondas_RQAOA-style={r['rqaoa_style_rounds']:3d}  "
+                  f"mean_fidelity_loss/round={r['mean_fidelity_loss_per_round']:.4f}  "
                   f"perdida_total_aprox={r['perdida_fidelidad_total_aprox']:.3f}")

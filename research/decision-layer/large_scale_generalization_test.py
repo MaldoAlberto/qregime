@@ -1,18 +1,17 @@
 """
-large_scale_generalization_test.py -- responde directamente la primera
-peticion de mejora: "amplia el analisis a circuitos de mayor tamano y mas
-variados, para reforzar la generalidad de las conclusiones."
+large_scale_generalization_test.py -- directly answers the first request for
+improvement: "extend the analysis to larger and more varied circuits, to
+strengthen the generality of the conclusions."
 
-DISENO (importante, por que esto es mas fuerte que solo agregar mas filas
-al dataset de 98 instancias): en vez de mezclar circuitos nuevos y grandes
-dentro del mismo pool de entrenamiento/LOFO ya usado, se genera un
-conjunto SEPARADO, nunca visto por ninguna regla ni modelo de este
-proyecto, con las MISMAS 9 familias pero a escala mayor (hasta 32 qubits,
-vs. el maximo de 20 del dataset original) -- una prueba de GENERALIZACION
-real (held-out por tamano), no solo mas datos para la misma validacion
-cruzada. Reutiliza exactamente los mismos generadores de circuito
-(build_circuit_dataset.py, build_circuit_dataset_v2.py) y la misma
-medicion de ground truth (ZX-calculus full_reduce() real, no asumido).
+DESIGN (important: why this is stronger than just adding more rows to the
+dataset of 98 instances): instead of mixing new, large circuits into the same
+training/LOFO pool already used, a SEPARATE set is generated, never seen by
+any rule or model of this project, with the SAME 9 families but at a larger
+scale (up to 32 qubits, vs. the maximum of 20 in the original dataset) -- a
+real GENERALIZATION test (held out by size), not just more data for the same
+cross-validation. It reuses exactly the same circuit generators
+(build_circuit_dataset.py, build_circuit_dataset_v2.py) and the same
+ground-truth measurement (the real ZX-calculus full_reduce(), not assumed).
 """
 import warnings
 warnings.filterwarnings("ignore")
@@ -35,10 +34,10 @@ REAL_BASIS = ["cz", "rz", "sx", "x"]
 
 def to_real_basis_pyzx(qc):
     normalized = transpile(qc, basis_gates=REAL_BASIS, optimization_level=1, seed_transpiler=0)
-    # BUG REAL CORREGIDO (esta sesion): qasm2.dumps() escribe angulos muy
-    # pequenos en notacion cientifica, que el parser de pyzx no reconoce
-    # (ver qasm_safe_export.py) -- esto era lo que tumbaba QFT_n16/20/24
-    # en esta misma prueba.
+    # BUG FIXED: qasm2.dumps() writes very small angles in scientific
+    # notation, which the pyzx parser does not recognize (see
+    # qasm_safe_export.py) -- this was what broke QFT_n16/20/24 in this very
+    # test.
     return zx.Circuit.from_qasm(safe_qasm2_dumps(normalized))
 
 
@@ -108,9 +107,9 @@ def build_qaoa(n, density):
     return qc
 
 
-# familias y tamanos MAYORES que cualquier instancia del dataset original
-# de 98 (maximo previo: 20 qubits, familia GHZ) -- deliberadamente
-# empujando hasta 32 qubits en varias familias.
+# families and sizes LARGER than any instance of the original dataset of 98
+# (previous maximum: 20 qubits, GHZ family) -- deliberately pushing up to 32
+# qubits in several families.
 LARGE_CIRCUITS = (
     [(f"QFT_n{n}", QFT(n).decompose(reps=3)) for n in [16, 20, 24]] +
     [(f"Adder_n{n}", CDKMRippleCarryAdder(n).decompose(reps=3)) for n in [10, 12]] +
@@ -138,11 +137,11 @@ def run():
                   f"tcount_frac={features['tcount_frac']:.3f} grado_max={features['max_degree']:5.1f} "
                   f"-> ZX gain={gain:6.1f}%  ({time.time()-t0:.1f}s)")
         except Exception as e:
-            print(f"{name}: SALTADO ({type(e).__name__}: {e})")
-    print(f"\nTotal: {len(rows)} circuitos grandes, {time.time()-t_start:.1f}s")
+            print(f"{name}: SKIPPED ({type(e).__name__}: {e})")
+    print(f"\nTotal: {len(rows)} large circuits, {time.time()-t_start:.1f}s")
     with open("circuit_dataset_large_scale_heldout.json", "w") as f:
         json.dump(rows, f, indent=2)
-    print("Escrito circuit_dataset_large_scale_heldout.json")
+    print("Wrote circuit_dataset_large_scale_heldout.json")
     return rows
 
 

@@ -1,30 +1,30 @@
 """
-Mapear el problema que codifica cada circuito QAOA de este proyecto a un
-modelo de Ising (MaxCut sobre el mismo grafo aleatorio ya usado en
-build_circuit_dataset.py) y buscar su estado fundamental (energia minima)
-de tres formas distintas, para comparar honestamente:
+Map the problem each QAOA circuit of this project encodes to an Ising model
+(MaxCut on the same random graph already used in build_circuit_dataset.py) and
+look for its ground state (minimum energy) in three different ways, for an
+honest comparison:
 
-  1. EXACTO (fuerza bruta, 2^n asignaciones -- factible para n<=16, que es
-     el rango real de este proyecto): el minimo verdadero, sin aproximacion.
-  2. Clasico aproximado (simulated annealing, un metodo de optimizacion
-     combinatoria clasico estandar, sin nada cuantico).
-  3. QAOA p=1 REAL, de dos formas:
-     a. Con los parametros FIJOS que ya se usaron al construir el dataset
-        (gamma=0.7, beta=0.4, sin optimizar) -- lo que el proyecto ya tenia.
-     b. Con los parametros OPTIMIZADOS de verdad (scipy.optimize sobre el
-        valor esperado real via Statevector) -- el mejor caso posible de
-        QAOA p=1 en estas instancias.
+  1. EXACT (brute force, 2^n assignments -- feasible for n<=16, which is the
+     real range of this project): the true minimum, without approximation.
+  2. Approximate classical (simulated annealing, a standard classical
+     combinatorial optimization method, nothing quantum).
+  3. REAL QAOA p=1, in two forms:
+     a. With the FIXED parameters already used when building the dataset
+        (gamma=0.7, beta=0.4, not optimized) -- what the project already had.
+     b. With actually OPTIMIZED parameters (scipy.optimize on the real
+        expectation value through Statevector) -- the best possible case of
+        QAOA p=1 on these instances.
 
-Por que esto importa para la capa de decision: conecta el "lattice +
-minima energia" que propuso el usuario con el problema que QAOA ya intenta
-resolver por diseno. Si el annealing clasico iguala o supera a QAOA
-optimizado en estas instancias (resultado esperado y bien documentado en
-la literatura para QAOA p=1 en grafos aleatorios pequenos), eso es una
-limitacion honesta que hay que reportar, no una razon para no reportarlo.
+Why this matters for the decision layer: it connects the "lattice + minimum
+energy" idea with the problem QAOA already tries to solve by design. If
+classical annealing equals or beats optimized QAOA on these instances (an
+expected and well-documented result in the literature for QAOA p=1 on small
+random graphs), that is an honest limitation to report, not a reason not to
+report it.
 
-Limitacion declarada: fuerza bruta y annealing son sobre las MISMAS
-instancias pequenas (n<=16) de este proyecto -- no se prueba en instancias
-grandes donde la ventaja cuantica (si existe) tipicamente se buscaria.
+Declared limitation: brute force and annealing run on the SAME small instances
+(n<=16) of this project -- large instances, where quantum advantage (if it
+exists) would typically be sought, are not tested.
 """
 
 import warnings
@@ -44,22 +44,22 @@ def build_graph(n, density):
 
 
 def cut_value(bitstring, edges):
-    """bitstring: tupla de 0/1. Cuenta cuantas aristas quedan CORTADAS
-    (extremos en particiones distintas) -- el objetivo real de MaxCut."""
+    """bitstring: tuple of 0/1. Counts how many edges are CUT (endpoints in
+    different partitions) -- the real MaxCut objective."""
     return sum(1 for (u, v) in edges if bitstring[u] != bitstring[v])
 
 
 def exact_ground_state_from_cutvals(cutvals):
-    """Fuerza bruta vectorizada: el maximo sobre las 2^n asignaciones ya
-    precomputadas -- exacto, sin aproximacion, solo mas rapido de calcular."""
+    """Vectorized brute force: the maximum over the 2^n already precomputed
+    assignments -- exact, without approximation, only faster to compute."""
     return int(np.max(cutvals))
 
 
 def simulated_annealing_maxcut(n, edges, iters=1500, restarts=4, seed=0):
-    """Metodo clasico estandar (sin nada cuantico): flips de un espin a la
-    vez, aceptando peores soluciones con probabilidad Boltzmann decreciente
-    (temperatura). Real, no un placeholder. Delta de corte calculado solo
-    sobre los vecinos del qubit volteado (O(grado), no O(|E|) por paso)."""
+    """Standard classical method (nothing quantum): one spin flip at a time,
+    accepting worse solutions with decreasing Boltzmann probability
+    (temperature). Real, not a placeholder. The cut delta is computed only over
+    the neighbors of the flipped qubit (O(degree), not O(|E|) per step)."""
     neighbors = {q: [] for q in range(n)}
     for (u, v) in edges:
         neighbors[u].append(v)
@@ -82,7 +82,7 @@ def simulated_annealing_maxcut(n, edges, iters=1500, restarts=4, seed=0):
                 current += delta
                 best = max(best, current)
             else:
-                state[i] ^= 1  # revertir
+                state[i] ^= 1  # undo
         best_overall = max(best_overall, best)
     return best_overall
 
@@ -100,10 +100,10 @@ def qaoa_p1_circuit(n, edges, gamma, beta):
 
 
 def precompute_cutvals(n, edges):
-    """Vectorizado con numpy (no loop de Python por estado): el valor de
-    corte de CADA uno de los 2^n strings clasicos, calculado una sola vez
-    por grafo -- esto es lo que hace la evaluacion de <C> barata despues,
-    sin cambiar el resultado (sigue siendo el mismo valor esperado exacto)."""
+    """Vectorized with numpy (no Python loop per state): the cut value of EACH
+    of the 2^n classical strings, computed once per graph -- this is what makes
+    the later evaluation of <C> cheap, without changing the result (it is still the
+    same exact expectation value)."""
     idx = np.arange(2 ** n)
     bits = ((idx[:, None] >> np.arange(n - 1, -1, -1)) & 1)  # shape (2^n, n)
     cutvals = np.zeros(2 ** n, dtype=np.int32)
@@ -113,9 +113,9 @@ def precompute_cutvals(n, edges):
 
 
 def expected_cut_value_fast(n, gamma, beta, edges, cutvals):
-    """Valor esperado REAL de la funcion de costo (MaxCut) bajo el estado
-    QAOA p=1, via Statevector exacto (no shots, sin ruido de muestreo),
-    vectorizado con el arreglo de cutvals precomputado."""
+    """ACTUAL expectation value of the cost function (MaxCut) under the QAOA
+    p=1 state, through an exact Statevector (no shots, no sampling noise),
+    vectorized with the precomputed cutvals array."""
     qc = qaoa_p1_circuit(n, edges, gamma, beta)
     probs = Statevector(qc).probabilities()
     return float(np.dot(probs, cutvals))
@@ -139,7 +139,7 @@ def run():
     configs = [(n, d) for n in [6, 8, 10, 12, 14, 16] for d in [0.2, 0.4, 0.6, 0.8]]
     rows = []
     print(f"{'n':>3s} {'dens':>5s} {'|E|':>4s} {'maxcut_exacto':>14s} {'annealing':>10s} "
-          f"{'QAOA_fijo(0.7,0.4)':>19s} {'QAOA_optimizado':>16s} {'ratio_opt/exacto':>17s}")
+          f"{'QAOA_fixed(0.7,0.4)':>19s} {'QAOA_optimized':>16s} {'ratio_opt/exact':>17s}")
     for n, density in configs:
         g = build_graph(n, density)
         edges = list(g.edges())
@@ -172,10 +172,10 @@ def run():
     avg_ratio_opt = np.mean([r["ratio_qaoa_optimized_over_exact"] for r in rows])
     avg_ratio_ann = np.mean([r["ratio_annealing_over_exact"] for r in rows])
     beats = sum(1 for r in rows if r["ratio_qaoa_optimized_over_exact"] > r["ratio_annealing_over_exact"])
-    print(f"\nN={n_ok} instancias")
-    print(f"Ratio promedio QAOA p=1 optimizado / optimo exacto: {avg_ratio_opt:.3f}")
-    print(f"Ratio promedio simulated annealing / optimo exacto: {avg_ratio_ann:.3f}")
-    print(f"QAOA p=1 optimizado supera a annealing clasico en {beats}/{n_ok} instancias")
+    print(f"\nN={n_ok} instances")
+    print(f"Average ratio optimized QAOA p=1 / exact optimum: {avg_ratio_opt:.3f}")
+    print(f"Average ratio simulated annealing / exact optimum: {avg_ratio_ann:.3f}")
+    print(f"Optimized QAOA p=1 beats classical annealing in {beats}/{n_ok} instances")
 
 
 if __name__ == "__main__":

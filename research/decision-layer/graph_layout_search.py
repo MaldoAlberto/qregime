@@ -1,35 +1,34 @@
 """
-Generalizacion de la estrategia del notebook de IBM QGSS 2025 (lab-2,
-Ejercicios 4 y 5: github.com/qiskit-community/qgss-2025/blob/main/solutions/
-lab-2/lab2-solution.ipynb) para elegir el MEJOR layout inicial:
+Generalization of the strategy of the IBM QGSS 2025 notebook (lab-2, Exercises
+4 and 5: github.com/qiskit-community/qgss-2025/blob/main/solutions/
+lab-2/lab2-solution.ipynb) for choosing the BEST initial layout:
 
-  Ejercicio 4 de ese notebook construye un grafo dirigido del backend con el
-  error de compuerta de 2 qubits como peso de cada arista, y busca TODOS los
-  caminos de qubits fisicos cuya conectividad reproduce exactamente la
-  conectividad requerida por el circuito (`logical_pair_list`) y cuyo error
-  acumulado esta por debajo de un umbral -- antes de siquiera transpilar.
-  Solo funciona alli porque su circuito de prueba (Max-cut de 5-7 nodos) es
-  disperso: su grafo de interaccion tiene grado maximo 2-3, que es compatible
-  con la conectividad heavy-hex real del hardware (grado maximo 3).
+  Exercise 4 of that notebook builds a directed graph of the backend with the
+  two-qubit gate error as the weight of each edge, and searches for ALL paths
+  of physical qubits whose connectivity reproduces exactly the connectivity
+  the circuit requires (`logical_pair_list`) and whose accumulated error is
+  below a threshold -- before transpiling at all. It only works there because
+  the test circuit (5-7 node Max-cut) is sparse: its interaction graph has
+  maximum degree 2-3, which is compatible with the real heavy-hex connectivity
+  of the hardware (maximum degree 3).
 
-Este modulo generaliza esa idea A CUALQUIER circuito real, y la usa como un
-TEST DE FACTIBILIDAD ESTRUCTURAL antes de gastar tiempo en cualquier busqueda
-de layout: si el grado maximo del grafo de interaccion LOGICO del circuito
-supera el grado maximo del mapa de acoplamiento FISICO del backend, entonces
-NINGUN layout -- sin importar que tan bien calibrado este -- puede evitar
-SWAPs adicionales, porque no existe ningun subgrafo isomorfo dentro del
-hardware. Esto explica, con una prueba estructural (no solo empirica), por
-que la busqueda conjunta layout+ruteo de `layout_noise_search.py` no puede
-mejorar mas alla de cierto punto en circuitos densos como el Shor-like: el
-problema no es la busqueda, es que el circuito no cabe.
+This module generalizes that idea TO ANY real circuit, and uses it as a
+STRUCTURAL FEASIBILITY TEST before spending time on any layout search: if the
+maximum degree of the circuit's LOGICAL interaction graph exceeds the maximum
+degree of the backend's PHYSICAL coupling map, then NO layout -- however well
+calibrated -- can avoid extra SWAPs, because no isomorphic subgraph exists in
+the hardware. This explains, with a structural (not only empirical) argument,
+why the joint layout+routing search of `layout_noise_search.py` cannot improve
+beyond a certain point on dense circuits such as the Shor-like one: the
+problem is not the search, it is that the circuit does not fit.
 
-Cuando el circuito SI es estructuralmente factible (grado maximo <= grado
-maximo del hardware), este modulo reproduce la estrategia real del notebook:
-construye el grafo de calibracion ponderado por error de compuerta de 2
-qubits y busca, via VF2 (isomorfismo de subgrafos, exacto, no heuristico),
-los subgrafos fisicos que reproducen la conectividad requerida, ordenados
-por error acumulado -- devolviendo layouts candidatos ya construidos con
-datos reales de calibracion, no con semillas aleatorias del transpilador.
+When the circuit IS structurally feasible (maximum degree <= maximum hardware
+degree), this module reproduces the notebook's actual strategy: it builds the
+calibration graph weighted by two-qubit gate error and searches, through VF2
+(subgraph isomorphism, exact, not heuristic), for the physical subgraphs that
+reproduce the required connectivity, sorted by accumulated error -- returning
+candidate layouts already built from real calibration data, not from random
+transpiler seeds.
 """
 import itertools
 import time
@@ -39,9 +38,9 @@ from qiskit import QuantumCircuit
 
 
 def circuit_interaction_graph(qasm_path: str) -> rx.PyGraph:
-    """Grafo NO dirigido de interaccion logica: un nodo por qubit del
-    circuito, una arista por cada par de qubits que comparte al menos una
-    compuerta de 2 qubits (peso = numero de veces que interactuan)."""
+    """UNdirected graph of logical interaction: one node per circuit qubit,
+    one edge for each pair of qubits that shares at least one two-qubit gate
+    (weight = number of times they interact)."""
     qc = QuantumCircuit.from_qasm_file(qasm_path)
     graph = rx.PyGraph()
     graph.add_nodes_from(range(qc.num_qubits))
@@ -57,9 +56,9 @@ def circuit_interaction_graph(qasm_path: str) -> rx.PyGraph:
 
 
 def calibration_graph(backend, two_qubit_gate: str = None) -> rx.PyGraph:
-    """Grafo NO dirigido del backend real: un nodo por qubit fisico, una
-    arista por cada enlace de acoplamiento, con el error de compuerta de 2
-    qubits medido/calibrado como peso."""
+    """UNdirected graph of the real backend: one node per physical qubit, one
+    edge per coupling link, with the measured/calibrated two-qubit gate error as
+    the weight."""
     if two_qubit_gate is None:
         basis = backend.configuration().basis_gates
         two_qubit_gate = "ecr" if "ecr" in basis else ("cz" if "cz" in basis else "cx")
@@ -82,12 +81,11 @@ def calibration_graph(backend, two_qubit_gate: str = None) -> rx.PyGraph:
 
 
 def structural_feasibility(qasm_path: str, backend, verbose: bool = True) -> dict:
-    """Test de factibilidad ESTRUCTURAL (no de calibracion): compara el
-    grado maximo requerido por el circuito contra el grado maximo que el
-    mapa de acoplamiento fisico puede ofrecer. Si el circuito pide mas
-    conexiones directas de las que CUALQUIER qubit fisico puede tener,
-    ningun layout puede evitar SWAPs -- es una limitación topológica del
-    circuito frente al hardware, no una limitación de la busqueda de layout."""
+    """STRUCTURAL (not calibration) feasibility test: compares the maximum
+    degree the circuit requires with the maximum degree the physical coupling map
+    can offer. If the circuit asks for more direct connections than ANY physical
+    qubit can have, no layout can avoid SWAPs -- it is a topological limitation of
+    the circuit against the hardware, not a limitation of the layout search."""
     interaction = circuit_interaction_graph(qasm_path)
     cal = calibration_graph(backend)
 
@@ -106,30 +104,30 @@ def structural_feasibility(qasm_path: str, backend, verbose: bool = True) -> dic
         "structurally_feasible_without_swaps": feasible,
     }
     if verbose:
-        veredicto = "FACTIBLE (podria existir un layout sin SWAPs)" if feasible else \
-            "ESTRUCTURALMENTE INFACTIBLE (ningun layout evita SWAPs)"
+        verdict = "FEASIBLE (a layout without SWAPs might exist)" if feasible else \
+            "STRUCTURALLY INFEASIBLE (no layout avoids SWAPs)"
         print(f"  {qasm_path}: grado_max_circuito={max_deg_circuit}  "
-              f"grado_max_hardware={max_deg_hw}  -> {veredicto}")
+              f"grado_max_hardware={max_deg_hw}  -> {verdict}")
     return result
 
 
 def find_layout_candidates_by_isomorphism(qasm_path: str, backend, max_candidates: int = 5,
                                             timeout_s: float = 20.0, verbose: bool = True):
-    """Reproduce el Ejercicio 4/5 del notebook de QGSS: busca, via VF2
-    (isomorfismo exacto de subgrafos), asignaciones de qubits fisicos cuya
-    conectividad reproduce EXACTAMENTE la conectividad requerida por el
-    circuito, y las ordena por error de calibracion acumulado -- SOLO
-    tiene sentido llamarlo si `structural_feasibility(...)` ya dio True,
-    porque si no, la busqueda VF2 devolvera cero resultados por construccion
-    (no hay ningun subgrafo isomorfo que buscar)."""
+    """Reproduces Exercise 4/5 of the QGSS notebook: searches, through VF2
+    (exact subgraph isomorphism), for assignments of physical qubits whose
+    connectivity reproduces EXACTLY the connectivity the circuit requires, and
+    sorts them by accumulated calibration error -- it ONLY makes sense to call it
+    if `structural_feasibility(...)` already returned True, because otherwise the
+    VF2 search returns zero results by construction (there is no isomorphic
+    subgraph to find)."""
     interaction = circuit_interaction_graph(qasm_path)
     cal = calibration_graph(backend)
 
     feas = structural_feasibility(qasm_path, backend, verbose=False)
     if not feas["structurally_feasible_without_swaps"]:
         if verbose:
-            print(f"  Factibilidad estructural: NO -- se omite la busqueda VF2 "
-                  f"(no puede haber ningun subgrafo isomorfo: grado_max_circuito="
+            print(f"  Structural feasibility: NO -- the VF2 search is skipped "
+                  f"(there cannot be any isomorphic subgraph: circuit_max_degree="
                   f"{feas['max_degree_circuit']} > grado_max_hardware="
                   f"{feas['max_degree_hardware']}).")
         return {"feasibility": feas, "candidates": []}
@@ -151,11 +149,11 @@ def find_layout_candidates_by_isomorphism(qasm_path: str, backend, max_candidate
     candidates.sort(key=lambda c: c["total_calibration_error"])
     candidates = candidates[:max_candidates]
     if verbose:
-        print(f"  Factibilidad estructural: SI -- VF2 encontro "
-              f"{len(candidates)} candidatos en {time.time()-t0:.1f}s "
-              f"(de un espacio de busqueda mucho mayor, cortado por timeout/limite).")
+        print(f"  Structural feasibility: YES -- VF2 found "
+              f"{len(candidates)} candidates in {time.time()-t0:.1f}s "
+              f"(out of a much larger search space, cut by timeout/limit).")
         for i, c in enumerate(candidates):
-            print(f"    candidato {i}: error_calibracion_acumulado={c['total_calibration_error']:.5f}")
+            print(f"    candidate {i}: accumulated_calibration_error={c['total_calibration_error']:.5f}")
     return {"feasibility": feas, "candidates": candidates}
 
 
@@ -163,8 +161,8 @@ if __name__ == "__main__":
     from qiskit_ibm_runtime.fake_provider import FakeTorino
 
     backend = FakeTorino()
-    print("Test de factibilidad estructural (grado del circuito vs. grado del hardware)"
-          " sobre todos los circuitos de referencia del proyecto:\n")
+    print("Structural feasibility test (circuit degree vs. hardware degree)"
+          " over all the reference circuits of the project:\n")
 
     circuits = [
         "adder8.qasm", "qft6.qasm", "qft10.qasm", "random_circuit8.qasm",
@@ -176,10 +174,10 @@ if __name__ == "__main__":
         try:
             results.append(structural_feasibility(path, backend, verbose=True))
         except Exception as e:
-            print(f"  {path}: no se pudo evaluar ({e})")
+            print(f"  {path}: could not be evaluated ({e})")
 
-    print("\nPara el/los circuito(s) estructuralmente factibles, se corre la busqueda VF2"
-          " (estrategia real del notebook QGSS lab-2):\n")
+    print("\nFor the structurally feasible circuit(s), the VF2 search is run"
+          " (the actual strategy of the QGSS lab-2 notebook):\n")
     for r in results:
         if r["structurally_feasible_without_swaps"] and r["num_qubits_circuit"] <= 10:
             print(f"-- {r['qasm_path']} --")

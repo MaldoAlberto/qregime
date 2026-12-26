@@ -19,7 +19,7 @@ keywords:
   - resource estimation
 preferred-citation:
   type: article
-  title: "Mitigate, Partially Correct, or Wait? An Open Cost Model for Choosing How to Run a Quantum Circuit"
+  title: "Gate Error Is Not Enough to Choose Between Mitigating, Partially Correcting and Waiting"
   authors:
     - family-names: "Maldonado"
       given-names: "Alberto"

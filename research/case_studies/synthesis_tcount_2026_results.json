@@ -621,7 +621,7 @@
           "regime_by_budget": {
             "10000": {
               "regime_pyzx": "QEC_PARCIAL (d=11)",
-              "regime_synth": "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
+              "regime_synth": "GAP (neither QEM, partial QEC nor FTQC meets the constraint)"
             },
             "100000": {
               "regime_pyzx": "QEC_PARCIAL (d=11)",
@@ -653,8 +653,8 @@
           },
           "regime_by_budget": {
             "10000": {
-              "regime_pyzx": "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)",
-              "regime_synth": "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
+              "regime_pyzx": "GAP (neither QEM, partial QEC nor FTQC meets the constraint)",
+              "regime_synth": "GAP (neither QEM, partial QEC nor FTQC meets the constraint)"
             },
             "100000": {
               "regime_pyzx": "QEC_PARCIAL (d=27)",

@@ -1,16 +1,16 @@
 """
-Reimplementacion limpia de spectral_sparsifiability (la version original de
-esta sesion se calculo en un script de una sola vez que no se guardo como
-modulo -- esta es una reconstruccion fiel del mismo metodo, verificada
-contra los valores ya publicados en circuit_dataset_with_spectral.json).
+Clean reimplementation of spectral_sparsifiability (the original version was
+computed in a one-off script that was not kept as a module -- this is a
+faithful reconstruction of the same method, checked against the values
+already published in circuit_dataset_with_spectral.json).
 
-Metodo (Spielman-Srivastava): la resistencia efectiva de cada arista
-(R_e = e^T L+ e, con L+ la pseudo-inversa de Moore-Penrose del Laplaciano
-del grafo) mide que tan "redundante" es esa arista -- una arista de baja
-resistencia efectiva esta en un vecindario denso y se puede quitar sin
-cambiar mucho el espectro del Laplaciano. spectral_sparsifiability es la
-maxima fraccion de aristas de baja resistencia que se pueden quitar
-mientras el grafo siga conexo y el espectro cambie menos de `tol` relativo.
+Method (Spielman-Srivastava): the effective resistance of each edge
+(R_e = e^T L+ e, with L+ the Moore-Penrose pseudo-inverse of the graph
+Laplacian) measures how "redundant" that edge is -- an edge with low
+effective resistance sits in a dense neighborhood and can be removed without
+changing the Laplacian spectrum much. spectral_sparsifiability is the largest
+fraction of low-resistance edges that can be removed while the graph stays
+connected and the spectrum changes by less than `tol`, relative.
 """
 
 import numpy as np
@@ -39,8 +39,8 @@ def _laplacian_eigs(G, nodelist):
 
 def spectral_sparsifiability(G: nx.Graph, tol: float = 0.20, max_frac: float = 0.9) -> float:
     if G.number_of_edges() == 0 or not nx.is_connected(G):
-        # si no es conexo de entrada, se toma la componente mas grande --
-        # decision declarada, no se inventa conectividad que no existe
+        # if the input is not connected, take the largest component -- a
+        # declared choice; no connectivity is invented
         if G.number_of_nodes() > 0 and not nx.is_connected(G):
             largest = max(nx.connected_components(G), key=len)
             G = G.subgraph(largest).copy()
@@ -50,9 +50,9 @@ def spectral_sparsifiability(G: nx.Graph, tol: float = 0.20, max_frac: float = 0
     nodes = list(G.nodes())
     base_eigs = _laplacian_eigs(G, nodes)
     resistances = effective_resistances(G)
-    # ordenar aristas de MENOR a MAYOR resistencia efectiva -- las
-    # candidatas a quitar primero son las de menor resistencia (mas
-    # redundantes)
+    # sort edges from LOWEST to HIGHEST effective resistance -- the first
+    # candidates for removal are those with the lowest resistance (the most
+    # redundant)
     ordered_edges = sorted(resistances.keys(), key=lambda e: resistances[e])
 
     max_removable = int(max_frac * G.number_of_edges())
@@ -67,11 +67,11 @@ def spectral_sparsifiability(G: nx.Graph, tol: float = 0.20, max_frac: float = 0
             Gc.add_edge(u, v)
             continue
         new_eigs = _laplacian_eigs(Gc, nodes)
-        # comparar espectros (excluyendo el autovalor 0 trivial) por NORMA
-        # relativa sobre todo el espectro, no por el cambio puntual maximo
-        # de un solo autovalor -- esto sigue mas de cerca la definicion real
-        # de Spielman-Srivastava (una cota sobre la forma cuadratica en
-        # TODO el espacio, no sobre un unico autovalor aislado)
+        # compare spectra (without the trivial 0 eigenvalue) by relative NORM
+        # over the whole spectrum, not by the largest change of a single
+        # eigenvalue -- this is closer to the actual Spielman-Srivastava
+        # definition (a bound on the quadratic form over the WHOLE space, not
+        # on one isolated eigenvalue)
         rel_diff = np.linalg.norm(new_eigs[1:] - base_eigs[1:]) / max(np.linalg.norm(base_eigs[1:]), 1e-9)
         if rel_diff > tol:
             Gc.add_edge(u, v)

@@ -82,45 +82,6 @@ Early, thoughtful replies matter more than reach.
 >
 > [link]
 
-## Publicación larga / LinkedIn (español)
-
-> Antes de correr un circuito cuántico hay que decidir cómo manejar los
-> errores: mitigarlos sobre los qubits físicos, corregirlos con un código
-> pequeño, o pagar la tolerancia a fallas completa. Es la diferencia entre 16
-> qubits físicos y 30.000, y casi siempre se decide a ojo.
->
-> Liberé como código abierto **qregime**, una herramienta que vuelve explícita
-> esa decisión: le das un circuito OpenQASM y un perfil de hardware, y te dice
-> qué técnicas de reducción vale la pena probar, cuánto costaría la tolerancia
-> a fallas completa, y cuál es el régimen más barato que cumple tu objetivo de
-> confiabilidad. Si ninguno lo cumple, te dice de qué tamaño es la brecha y
-> cuánto hardware haría falta para cerrarla.
->
-> Algunas cosas que aprendí en el camino:
-> - Un circuito tipo Shor, con meta de 50% de éxito. Con 0,32% de error de dos
->   qubits (una calibración anterior de IBM Heron), ningún código de superficie
->   ayuda en las distancias que probamos: el hardware primero tiene que llegar a
->   ~0,18%. Con 0,13% (una calibración de 2026), la corrección parcial necesita
->   unos 82.764 qubits físicos. Con 0,1% en iones atrapados llega a 58% con
->   17.100, el 51% del costo de la tolerancia a fallas completa.
-> - Los modelos pueden ser demasiado optimistas. Con la supresión de errores
->   medida en un procesador IBM Nighthawk, el mismo circuito casi nunca tiene
->   éxito, ni con el código más grande que probamos: menos de 1% en el extremo
->   favorable de la incertidumbre de esa medición. Un modelo de ruido estándar
->   predice 94%.
-> - En hardware con 99,99% de fidelidad, el mismo circuito cumple esa meta sin
->   corrección de errores.
-> - La fusión de gadgets de fase, el paso de ZX-calculus con que pyzx reduce el
->   T-count, no quita nada de una capa de costo tipo QAOA con ángulos no Clifford.
-> - Resultado negativo, honesto: ningún predictor estructural barato de "¿ayudará
->   ZX-calculus?" generaliza a familias de circuitos nuevas. Mi primera cifra
->   (82,9%) no sobrevivió una validación más estricta y la retracté.
->
-> Todo es reproducible: código, datos, tests, un tutorial ejecutado y el paper.
-> Contribuciones bienvenidas, sobre todo perfiles de hardware nuevos.
->
-> [link]
-
 ## Short thread (X / Bluesky / Mastodon)
 
 1. QEM, QEC or FTQC? The answer decides whether a circuit needs 16 physical
