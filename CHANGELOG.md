@@ -6,6 +6,9 @@ Changes for each qregime version are listed here.
 
 ### Added
 
+- `examples/use_cases.py`: five small problems checked against exact answers on
+  calibrated noise models, and four problems of useful size priced with the
+  surface-code estimator. The README now says what a `QEM` answer guarantees.
 - **Measured error suppression.** `decide_regime(..., measured_memory=...)`,
   `estimate_ftqc(..., noise_model=...)` and `best_within_budget(...,
   noise_model=...)` accept a `MeasuredMemory`: the suppression factor of a
