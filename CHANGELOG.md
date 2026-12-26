@@ -15,6 +15,9 @@ Changes for each qregime version are listed here.
 
 ### Changed
 
+- The research scripts, logs and figures under `research/` are now in English.
+  `README_research_log_es.md` is now `RESEARCH_LOG.md`, and
+  `research/make_figures.py` redraws the figures from the stored results.
 - **English only.** The recommendation `reason` strings, printed messages, code
   comments and docstrings of the package are now in English, and the Spanish
   README is gone.
