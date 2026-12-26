@@ -497,7 +497,7 @@ def print_report(qasm_path, label):
           f"candidate_ancillas={p['ancilla_candidates']}")
     for tech, r in recs.items():
         mark = "YES" if r["recommended"] else "NO"
-        print(f"  [{mark:>3s}] {tech:35s}  {r['razon']}")
+        print(f"  [{mark:>3s}] {tech:35s}  {r['reason']}")
 
 
 if __name__ == "__main__":

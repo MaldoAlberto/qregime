@@ -1,32 +1,31 @@
 """
-La otra mitad de la propuesta del usuario (lattice + minima energia):
-representar cada circuito como una RED TENSORIAL real (un tensor por
-compuerta, un indice por segmento de cable entre compuertas consecutivas
-sobre el mismo qubit) y usar un optimizador real de orden de contraccion
-(cotengra) para medir que tan barato es simular el circuito clasicamente.
+The other half of the "lattice + minimum energy" idea: represent each circuit
+as a real TENSOR NETWORK (one tensor per gate, one index per wire segment
+between consecutive gates on the same qubit) and use a real contraction-order
+optimizer (cotengra) to measure how cheap it is to simulate the circuit
+classically.
 
-Por que esto es literalmente "buscar la minima energia" sobre una
-estructura tipo lattice: encontrar el orden de contraccion optimo de una
-red tensorial es un problema NP-duro de particionado de hipergrafos, y
-cotengra lo resuelve por defecto con SIMULATED ANNEALING (el mismo
-algoritmo de optimizacion combinatoria que se uso en el experimento de
-Ising/MaxCut de este proyecto) -- aqui el "costo" que se minimiza es el
-numero de operaciones de punto flotante (flops) o el ancho de contraccion
-(el tamano del tensor intermedio mas grande, analogo directo al treewidth
-del grafo de interaccion).
+Why this is literally "looking for the minimum energy" on a lattice-like
+structure: finding the optimal contraction order of a tensor network is an
+NP-hard hypergraph-partitioning problem, and cotengra solves it by default with
+SIMULATED ANNEALING (the same combinatorial optimization algorithm used in this
+project's Ising/MaxCut experiment) -- here the "cost" being minimized is the
+number of floating-point operations (flops) or the contraction width (the size
+of the largest intermediate tensor, a direct analogue of the treewidth of the
+interaction graph).
 
-Hipotesis a probar: si un circuito es "tipo lattice" (grafo de interaccion
-disperso, poco denso -- lo que spectral_sparsifiability ya mide), deberia
-ser barato de contraer (ancho de contraccion bajo). Si eso se confirma,
-spectral_sparsifiability y el ancho de contraccion real deberian estar
-correlacionados -- lo cual seria evidencia de que ambos miden la MISMA
-propiedad estructural subyacente, solo por vias distintas (algebra
-espectral vs. optimizacion combinatoria de contraccion).
+Hypothesis to test: if a circuit is "lattice-like" (a sparse interaction graph
+of low density -- what spectral_sparsifiability already measures), it should be
+cheap to contract (low contraction width). If that is confirmed,
+spectral_sparsifiability and the real contraction width should be correlated --
+which would be evidence that both measure the SAME underlying structural
+property, only by different routes (spectral algebra vs. combinatorial
+optimization of the contraction).
 
-Limitacion declarada: el costo de contraccion depende del ORDEN en que
-cotengra decide contraer, que es un HEURISTICO (annealing con repeticiones
-acotadas), no el optimo global garantizado -- se reporta el mejor
-encontrado en `max_repeats` intentos, no el verdadero minimo NP-duro.
+Declared limitation: the contraction cost depends on the ORDER in which
+cotengra decides to contract, which is a HEURISTIC (annealing with a bounded
+number of repeats), not the guaranteed global optimum -- the best found in
+`max_repeats` attempts is reported, not the true NP-hard minimum.
 """
 
 import warnings
@@ -46,23 +45,22 @@ def to_real_basis(qc: QuantumCircuit):
 
 def circuit_to_tensor_network(qc: QuantumCircuit):
     """
-    Construye la estructura de indices de la red tensorial (SIN valores
-    numericos -- cotengra solo necesita la estructura de conexion para
-    buscar el orden de contraccion, no los tensores reales, exactamente
-    igual a como opt_einsum/cotengra se usan en produccion para PLANEAR
-    una contraccion antes de ejecutarla).
+    Builds the index structure of the tensor network (WITHOUT numerical values --
+    cotengra only needs the connection structure to search for the contraction
+    order, not the actual tensors, exactly as opt_einsum/cotengra are used in
+    production to PLAN a contraction before running it).
 
-    Cada compuerta de 1 o 2 qubits (post-transpile a REAL_BASIS, que solo
-    tiene compuertas de 1-2 qubits) se vuelve un tensor cuyos indices de
-    entrada son el "cable" actual de cada qubit que toca, y cuyos indices
-    de salida son cables NUEVOS (la compuerta re-etiqueta el cable).
+    Each 1- or 2-qubit gate (after transpiling to REAL_BASIS, which only has 1- and
+    2-qubit gates) becomes a tensor whose input indices are the current "wire" of
+    each qubit it touches, and whose output indices are NEW wires (the gate
+    relabels the wire).
 
-    Entrada y salida se FIJAN (|0...0> de entrada, un bitstring fijo de
-    salida) dandoles dimension 1 a esos indices de frontera -- esto mide
-    el costo de UNA amplitud de transicion, la metrica estandar usada en
-    la literatura de "quantum advantage"/supremacia para caracterizar que
-    tan dificil es simular clasicamente un circuito (Boixo et al. 2018,
-    y los benchmarks de Google Sycamore usan exactamente esta cantidad).
+    Input and output are FIXED (|0...0> as input, a fixed bitstring as output) by
+    giving those boundary indices dimension 1 -- this measures the cost of ONE
+    transition amplitude, the standard metric used in the "quantum
+    advantage"/supremacy literature to characterize how hard a circuit is to
+    simulate classically (Boixo et al. 2018, and the Google Sycamore benchmarks use
+    exactly this quantity).
     """
     n = qc.num_qubits
     counters = [0] * n
@@ -85,13 +83,12 @@ def circuit_to_tensor_network(qc: QuantumCircuit):
     for group in inputs:
         for idx in group:
             size_dict[idx] = 2
-    # fijar frontera (entrada |0...0>, salida a un bitstring fijo) a
-    # dimension 1 -- una amplitud de transicion especifica, no el estado
-    # completo
+    # fix the boundary (input |0...0>, output to a fixed bitstring) to
+    # dimension 1 -- one specific transition amplitude, not the full state
     for idx in initial_idx + final_idx:
         size_dict[idx] = 1
 
-    output = ()  # escalar: una sola amplitud
+    output = ()  # scalar: a single amplitude
     return inputs, output, size_dict
 
 
@@ -107,7 +104,7 @@ def measure_contraction_cost(qc: QuantumCircuit, max_repeats=24, seed=0):
         "num_qubits": real_qc.num_qubits,
         "num_tensors": len(inputs),
         "log2_flops": float(np.log2(max(tree.contraction_cost(), 1))),
-        "contraction_width": float(tree.contraction_width()),  # log2 del tensor intermedio mas grande
+        "contraction_width": float(tree.contraction_width()),  # log2 of the largest intermediate tensor
     }
 
 
@@ -118,9 +115,9 @@ def run():
     from build_circuit_dataset_v2 import generate_circuits as gen2
     import re
 
-    # una instancia representativa por familia, de tamano moderado y
-    # comparable (no las 98 -- esto es una prueba de concepto de la
-    # metrica, no un barrido exhaustivo; se declara asi)
+    # one representative instance per family, of moderate and comparable size
+    # (not all 98 -- this is a proof of concept of the metric, not an exhaustive
+    # sweep; it is declared as such)
     targets = {
         "QFT": "QFT_n8", "Adder": "Adder_n5",
         "QAOA": "QAOA_n8_d0.4", "Random": "Random_n8_depth16",
@@ -133,11 +130,11 @@ def run():
     circuits.update(dict(gen2()))
 
     rows = []
-    print(f"{'familia':14s} {'circuito':20s} {'qubits':>7s} {'tensores':>9s} "
+    print(f"{'family':14s} {'circuit':20s} {'qubits':>7s} {'tensores':>9s} "
           f"{'log2(flops)':>12s} {'ancho_contraccion':>18s}")
     for fam, name in targets.items():
         if name not in circuits:
-            print(f"{fam:14s} {name:20s}  SALTADO (no encontrado en el dataset)")
+            print(f"{fam:14s} {name:20s}  SKIPPED (not found in the dataset)")
             continue
         qc = circuits[name]
         try:
@@ -152,7 +149,7 @@ def run():
 
     with open("tensor_network_contraction_results.json", "w") as f:
         json.dump(rows, f, indent=2)
-    print(f"\n{len(rows)} circuitos analizados, guardados en tensor_network_contraction_results.json")
+    print(f"\n{len(rows)} circuits analyzed, saved in tensor_network_contraction_results.json")
     return rows
 
 

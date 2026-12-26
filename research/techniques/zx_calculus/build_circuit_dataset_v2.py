@@ -1,29 +1,29 @@
 """
-Version 2 del dataset (Parte 9 del reporte): en vez de solo mas VARIANTES
-de las 4 familias originales (QFT, Sumador, QAOA, aleatorio), se agregan
-FAMILIAS ESTRUCTURALMENTE DISTINTAS -- porque la prueba honesta
-(leave-one-family-out) con solo 4 familias mostro que ningun modelo puede
-generalizar a una estructura nunca vista con tan poca diversidad. Mas
-variantes de la MISMA familia no arreglan eso; mas familias si podrian.
+Version 2 of the dataset (Part 9 of the report): instead of only more VARIANTS
+of the 4 original families (QFT, adder, QAOA, random), STRUCTURALLY DIFFERENT
+FAMILIES are added -- because the honest test (leave-one-family-out) with only
+4 families showed that no model can generalize to a never-seen structure with
+so little diversity. More variants of the SAME family do not fix that; more
+families might.
 
-Familias nuevas anadidas (todas con mecanismo real, no inventado):
-  - GHZ: preparacion de estado GHZ (H + cadena de CX) -- casi todo
-    Clifford, T-count muy bajo por diseno; sirve de "negativo estructural"
-    limpio, distinto del resto.
-  - VQE_ansatz: TwoLocal (RY+RZ + CX de entrelazado lineal), tipico ansatz
-    variacional de VQE -- estructura de capas, distinta de QAOA (que tiene
-    RZZ sobre un grafo de un problema, no capas parametrizadas genericas).
-  - Grover: operador de Grover real (GroverOperator de Qiskit) sobre un
-    oracle diagonal simple -- trae Toffolis/T-gates por construccion,
-    estructura muy distinta de QFT o el sumador.
-  - Toffoli_chain: cadena de compuertas CCX (Toffoli) sobre qubits
-    consecutivos -- T-count muy alto y estructura de interaccion en
-    cadena corta (a diferencia del sumador, que tambien es cadena pero
-    con CX/CCX intercalados de forma especifica del algoritmo aritmetico).
-  - QPE: estimacion de fase cuantica (PhaseEstimation de Qiskit) con una
-    unitaria de fase simple -- estructura de control-fase repetida,
-    distinta de la QFT sola (tiene un registro de conteo + fases
-    controladas de la unitaria, no solo QFT).
+New families added (all with a real, not invented, mechanism):
+  - GHZ: GHZ state preparation (H + CX chain) -- almost all Clifford, very low
+    T-count by design; serves as a clean "structural negative", different from
+    the rest.
+  - VQE_ansatz: TwoLocal (RY+RZ + linear entangling CX), the typical variational
+    ansatz of VQE -- a layered structure, different from QAOA (which has RZZ on
+    the graph of a problem, not generic parameterized layers).
+  - Grover: a real Grover operator (Qiskit's GroverOperator) on a simple
+    diagonal oracle -- brings Toffolis/T gates by construction, a structure very
+    different from QFT or the adder.
+  - Toffoli_chain: a chain of CCX (Toffoli) gates on consecutive qubits -- very
+    high T-count and a short-chain interaction structure (unlike the adder,
+    which is also a chain but with CX/CCX interleaved in the specific way of the
+    arithmetic algorithm).
+  - QPE: quantum phase estimation (Qiskit's PhaseEstimation) with a simple phase
+    unitary -- a repeated controlled-phase structure, different from QFT alone
+    (it has a counting register + controlled phases of the unitary, not only a
+    QFT).
 """
 
 import warnings
@@ -85,16 +85,16 @@ def build_ghz(n):
 
 def build_vqe_ansatz(n, reps):
     ansatz = TwoLocal(n, ["ry", "rz"], "cx", entanglement="linear", reps=reps)
-    # parametros fijos (no en 0, para que las rotaciones sean genuinamente
-    # no triviales -- un ansatz sin parametrizar seria degenerado)
+    # fixed parameters (not 0, so that the rotations are genuinely non-trivial --
+    # an unparameterized ansatz would be degenerate)
     params = np.linspace(0.3, 2.1, ansatz.num_parameters)
     return ansatz.assign_parameters(params).decompose(reps=2)
 
 
 def build_grover(n_oracle_qubits):
     oracle = QuantumCircuit(n_oracle_qubits)
-    # oracle diagonal simple: marca el estado |11...1> con una fase -1
-    # (multi-controlled Z), sintetizado por Qiskit a Toffolis/T reales
+    # simple diagonal oracle: marks the state |11...1> with a -1 phase
+    # (multi-controlled Z), synthesized by Qiskit into real Toffolis/T gates
     oracle.h(n_oracle_qubits - 1)
     oracle.mcx(list(range(n_oracle_qubits - 1)), n_oracle_qubits - 1)
     oracle.h(n_oracle_qubits - 1)
@@ -152,11 +152,11 @@ def build_dataset():
                   f"tcount_frac={features['tcount_frac']:.3f} grado_max={features['max_degree']:.1f} "
                   f"-> ZX gain={gain:6.1f}%")
         except Exception as e:
-            print(f"{name}: SALTADO ({type(e).__name__}: {e})")
+            print(f"{name}: SKIPPED ({type(e).__name__}: {e})")
 
     with open("circuit_dataset_v2_new_families.json", "w") as f:
         json.dump(rows, f, indent=2)
-    print(f"\n{len(rows)} circuitos nuevos guardados en circuit_dataset_v2_new_families.json")
+    print(f"\n{len(rows)} new circuits saved in circuit_dataset_v2_new_families.json")
     return rows
 
 

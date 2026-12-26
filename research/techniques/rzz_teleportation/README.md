@@ -1,10 +1,10 @@
-# Teletransportacion de compuertas RZZ
+# RZZ gate teleportation
 
-Codigo: `case_study.py`. Mide el tiempo esperado a respuesta confiable en
-QEM (shot_time x 1/fidelidad^2) contra un backend real, usando tasas de
-error de 2 qubits reales del circuito transpileado.
+Code: `case_study.py`. Measures the expected time to a reliable answer under QEM
+(shot_time x 1/fidelity^2) against a real backend, using the real two-qubit error
+rates of the transpiled circuit.
 
-**Umbral calibrado con datos de esta sesion**: grado promedio del grafo de
-interaccion < 15 -> ayuda en 25/27 corridas probadas; el unico caso
-negativo real conocido (MANN-a9) tiene grado ~40. No es un umbral generico
-de la literatura, se declara asi.
+**Threshold calibrated with this project's data**: average degree of the
+interaction graph < 15 -> helps in 25/27 runs tried; the only known real negative
+case (MANN-a9) has degree ~40. It is not a generic threshold from the literature,
+and it is declared as such.

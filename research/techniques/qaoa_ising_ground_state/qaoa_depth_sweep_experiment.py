@@ -1,12 +1,12 @@
 """
-Extension de qaoa_ising_ground_state_experiment.py a profundidad p=1,2,3:
-¿el patron de "QAOA nunca supera al annealing clasico" (visto en p=1, 24/24
-instancias) se mantiene, o QAOA empieza a acercarse/superar al annealing
-clasico al aumentar la profundidad?
+Extension of qaoa_ising_ground_state_experiment.py to depth p=1,2,3: does the
+pattern "QAOA never beats classical annealing" (seen at p=1, 24/24 instances)
+hold, or does QAOA start to approach/beat classical annealing as depth
+increases?
 
-Se usa un subconjunto mas chico de grafos (9 en vez de 24) para mantener
-el costo de optimizacion acotado: mas profundidad = mas parametros (2p) =
-optimizacion mas cara sobre el mismo Statevector exacto.
+A smaller subset of graphs is used (9 instead of 24) to keep the optimization
+cost bounded: more depth = more parameters (2p) = a more expensive optimization
+on the same exact Statevector.
 """
 
 import warnings
@@ -25,7 +25,7 @@ from qaoa_ising_ground_state_experiment import (
 
 
 def qaoa_p_circuit(n, edges, params):
-    """params: lista de (gamma, beta), una por capa -- p = len(params)."""
+    """params: list of (gamma, beta), one per layer -- p = len(params)."""
     qc = QuantumCircuit(n)
     qc.h(range(n))
     for gamma, beta in params:
@@ -64,7 +64,7 @@ def run():
     depths = [1, 2, 3]
     rows = []
 
-    print(f"{'n':>3s} {'dens':>5s} {'p':>2s} {'exacto':>7s} {'annealing':>10s} "
+    print(f"{'n':>3s} {'dens':>5s} {'p':>2s} {'exact':>7s} {'annealing':>10s} "
           f"{'QAOA_opt':>10s} {'ratio_qaoa':>11s}")
     for n, density in configs:
         g = build_graph(n, density)
@@ -92,8 +92,8 @@ def run():
         sub = [r for r in rows if r["p"] == p]
         avg_ratio = np.mean([r["ratio_qaoa_over_exact"] for r in sub])
         beats = sum(1 for r in sub if r["ratio_qaoa_over_exact"] > r["ratio_annealing_over_exact"])
-        print(f"\np={p}: ratio promedio QAOA/exacto = {avg_ratio:.3f}, "
-              f"supera a annealing clasico en {beats}/{len(sub)} instancias")
+        print(f"\np={p}: average QAOA/exact ratio = {avg_ratio:.3f}, "
+              f"beats classical annealing in {beats}/{len(sub)} instances")
 
     return rows
 

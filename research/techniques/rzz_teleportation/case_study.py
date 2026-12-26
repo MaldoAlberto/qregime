@@ -1,35 +1,34 @@
 """
-Caso de estudio end-to-end, v2 -- con unidades de costo consistentes.
+End-to-end case study, v2 -- with consistent cost units.
 
-Para un circuito y un BACKEND REAL específico (con su mapa de calibración
-real, no un proxy genérico), responde en UNA SOLA unidad comparable
-(tiempo esperado, en segundos, hasta obtener una respuesta confiable):
+For a circuit and a specific REAL BACKEND (with its real calibration map, not a
+generic proxy), it answers in ONE comparable unit (expected time, in seconds,
+until a reliable answer is obtained):
 
-  1. ¿Cuál es la tasa de error real de 2 qubits que este circuito
-     experimentaría en este backend específico?
-  2. QEM: tiempo esperado = (tiempo real de un shot, calculado desde las
-     duraciones de compuerta reales del backend) x (repeticiones
-     necesarias, ~1/fidelidad²).
-  3. FTQC: tiempo esperado = runtime real que reporta Azure Quantum
-     Resource Estimator (qdk.estimator, corre local) para ejecutar el
-     circuito completo bajo tolerancia a fallos.
-  4. Comparar ambos números, en la misma unidad, más la restricción dura
-     de si el presupuesto de qubits alcanza para FTQC.
+  1. What is the real two-qubit error rate this circuit would experience on
+     this specific backend?
+  2. QEM: expected time = (real time of one shot, computed from the backend's
+     real gate durations) x (repetitions needed, ~1/fidelity²).
+  3. FTQC: expected time = the actual runtime the Azure Quantum Resource
+     Estimator (qdk.estimator, runs locally) reports for running the complete
+     circuit under fault tolerance.
+  4. Compare both numbers, in the same unit, plus the hard constraint of
+     whether the qubit budget is enough for FTQC.
 
-Esto reemplaza el intento anterior (case_study.py v1), donde mezclar un
-costo real (QEM, vía 1/fidelidad) con proxies ilustrativos (FTQC/Híbrido)
-producía una comparación inválida -- QEM "ganaba" siempre, no por ser
-mejor, sino por estar en otra escala. Ahora los dos lados de la
-comparación son números reales, en la misma unidad física.
+This replaces the earlier attempt (case_study.py v1), where mixing a real cost
+(QEM, through 1/fidelity) with illustrative proxies (FTQC/Hybrid) gave an
+invalid comparison -- QEM always "won", not because it was better but because
+it was on another scale. Now both sides of the comparison are real numbers, in
+the same physical unit.
 
-Advertencia de unidades que SÍ queda (honestidad, no ocultarla): la tasa
-de error por compuerta de 2 qubits que reporta el backend NO es
-exactamente la misma cantidad física que "p_phys por ciclo de QEC" que usa
-Azure QRE -- son cantidades del mismo orden de magnitud y se usan así de
-forma estándar en estimadores de recursos, pero no son idénticas por
-definición. El modelo de "1/fidelidad²" para QEM es una aproximación
-polinomial declarada, no una reproducción de ningún protocolo específico
-(ZNE/PEC pueden escalar peor en algunos regímenes).
+A unit caveat that DOES remain (honesty, not hiding it): the error rate per
+two-qubit gate reported by the backend is NOT exactly the same physical
+quantity as the "p_phys per QEC cycle" used by Azure QRE -- they are quantities
+of the same order of magnitude and are used this way as standard practice in
+resource estimators, but they are not identical by definition. The
+"1/fidelity²" model for QEM is a declared polynomial approximation, not a
+reproduction of any specific protocol (ZNE/PEC can scale worse in some
+regimes).
 """
 
 from qiskit import QuantumCircuit, transpile
@@ -41,19 +40,18 @@ from pipeline_v2 import estimate_with_azure_qre
 
 def real_two_qubit_error_rate(transpiled_circuit: QuantumCircuit, backend) -> tuple:
     """
-    Recorre las compuertas de 2 qubits REALES del circuito ya transpilado a
-    ESTE backend, y calcula:
-      - el promedio de la tasa de error de esas compuertas específicas
-      - la fidelidad esperada de primer orden: producto de (1 - error) de
-        cada compuerta de 2 qubits usada (aproximación estándar; ignora
-        errores de 1 qubit, de lectura y de decoherencia por tiempo, que
-        en un estimador de producción también se incluirían)
-      - el tiempo total de ejecución de UN shot del circuito (suma de
-        duraciones reales de cada compuerta de 2 qubits, del mapa de
-        calibración del backend) -- esto es lo que permite comparar el
-        costo de QEM contra el de FTQC en la MISMA unidad (tiempo), en
-        vez de mezclar un costo real con proxies ilustrativos sin unidad
-        común, que es lo que rompió la comparación en el intento anterior.
+    Goes through the REAL two-qubit gates of the circuit already transpiled to
+    THIS backend, and computes:
+      - the average error rate of those specific gates
+      - the first-order expected fidelity: product of (1 - error) of each two-qubit
+        gate used (standard approximation; it ignores one-qubit, readout and
+        time-decoherence errors, which a production estimator would also include)
+      - the total execution time of ONE shot of the circuit (sum of the real
+        durations of each two-qubit gate, from the backend's calibration map) --
+        this is what allows the cost of QEM to be compared with that of FTQC in the
+        SAME unit (time), instead of mixing a real cost with illustrative proxies
+        without a common unit, which is what broke the comparison in the earlier
+        attempt.
     """
     target = backend.target
     two_qubit_ops = [op for op in target.operation_names
@@ -79,18 +77,16 @@ def real_two_qubit_error_rate(transpiled_circuit: QuantumCircuit, backend) -> tu
 
 def qem_expected_time_to_reliable_answer(shot_time_s: float, expected_fidelity: float) -> float:
     """
-    Costo de QEM en la MISMA unidad que el runtime que reporta Azure QRE
-    para FTQC: tiempo esperado (segundos) hasta obtener una respuesta
-    confiable.
+    QEM cost in the SAME unit as the runtime Azure QRE reports for FTQC: expected
+    time (seconds) until a reliable answer is obtained.
 
-    shots_needed ~ 1 / fidelidad^2 -- aproximación estándar: la relación
-    señal-ruido de una estimación de valor esperado escala con la
-    fidelidad, y el error estándar de N repeticiones escala como 1/sqrt(N),
-    así que para que la señal supere el piso de ruido impuesto por una
-    fidelidad imperfecta se necesitan del orden de 1/fidelidad^2
-    repeticiones. Esta es una aproximación polinomial -- el overhead real
-    de protocolos específicos de QEM (ZNE, PEC) puede escalar peor
-    (exponencialmente en algunos regímenes); se declara así, no se oculta.
+    shots_needed ~ 1 / fidelity^2 -- standard approximation: the signal-to-noise
+    ratio of an expectation-value estimate scales with the fidelity, and the
+    standard error of N repetitions scales as 1/sqrt(N), so for the signal to
+    exceed the noise floor imposed by an imperfect fidelity about 1/fidelity^2
+    repetitions are needed. This is a polynomial approximation -- the real overhead
+    of specific QEM protocols (ZNE, PEC) can scale worse (exponentially in some
+    regimes); it is declared as such, not hidden.
     """
     if expected_fidelity <= 0:
         return float("inf")
@@ -102,70 +98,70 @@ def qem_expected_time_to_reliable_answer(shot_time_s: float, expected_fidelity: 
 
 
 def run_case_study(qasm_path: str, backend, budget_multiplier: int = 50, verbose: bool = True):
-    circuit = load_qasm_circuit(qasm_path)  # pyzx, para métricas T-count/profundidad
+    circuit = load_qasm_circuit(qasm_path)  # pyzx, for T-count/depth metrics
     qiskit_circuit = QuantumCircuit.from_qasm_file(qasm_path)
 
     normalized = circuit.to_basic_gates()
     metrics = resource_report(normalized)
 
-    # transpilar al backend real para conocer las compuertas de 2 qubits
-    # EXACTAS que este circuito usaría en este hardware específico
+    # transpile to the real backend to know the EXACT two-qubit gates this
+    # circuit would use on this specific hardware
     transpiled = transpile(qiskit_circuit, backend=backend, optimization_level=1, seed_transpiler=0)
     avg_error, expected_fidelity, num_2q_gates, shot_time_s = real_two_qubit_error_rate(transpiled, backend)
     qem_time_s = qem_expected_time_to_reliable_answer(shot_time_s, expected_fidelity)
 
     if verbose:
-        print(f"{'='*70}\nCaso de estudio: {qasm_path}  en  {backend.name}\n{'='*70}")
-        print(f"\nCalibración real del hardware:")
-        print(f"  compuertas de 2 qubits tras transpilar: {num_2q_gates}")
-        print(f"  tasa de error promedio (2q, real, de ESTE circuito en ESTE backend): {avg_error:.4%}")
-        print(f"  fidelidad esperada de primer orden (solo ruido de 2q): {expected_fidelity:.4%}")
-        print(f"  tiempo de un shot (solo compuertas 2q, real): {shot_time_s*1e9:.1f} ns")
-        print(f"  tiempo esperado de QEM hasta respuesta confiable: {qem_time_s:.3e} s")
+        print(f"{'='*70}\nCase study: {qasm_path}  on  {backend.name}\n{'='*70}")
+        print(f"\nReal hardware calibration:")
+        print(f"  two-qubit gates after transpiling: {num_2q_gates}")
+        print(f"  average error rate (2q, real, of THIS circuit on THIS backend): {avg_error:.4%}")
+        print(f"  first-order expected fidelity (2q noise only): {expected_fidelity:.4%}")
+        print(f"  time of one shot (2q gates only, real): {shot_time_s*1e9:.1f} ns")
+        print(f"  expected QEM time until a reliable answer: {qem_time_s:.3e} s")
 
-    # el presupuesto de qubits disponibles para QEC es el tamaño del propio
-    # backend multiplicado (asumiendo que en el futuro un dispositivo FTQC
-    # de la misma familia tendría más qubits físicos disponibles)
+    # the qubit budget available for QEC is the size of the backend itself
+    # multiplied (assuming that a future FTQC device of the same family would
+    # have more physical qubits available)
     physical_budget = backend.num_qubits * budget_multiplier
 
-    # --- comparación en UNA sola unidad real: tiempo esperado (segundos)
-    # hasta obtener una respuesta confiable. QEM: shot_time * 1/fidelidad^2
-    # (calculado arriba). FTQC: runtime real que reporta Azure QRE para
-    # ejecutar el circuito COMPLETO bajo tolerancia a fallos, con la
-    # ventaja de casi-cero probabilidad de fallo (a diferencia de QEM, que
-    # solo reduce el sesgo, no lo elimina).
+    # --- comparison in ONE real unit: expected time (seconds) until a
+    # reliable answer is obtained. QEM: shot_time * 1/fidelity^2 (computed
+    # above). FTQC: the actual runtime Azure QRE reports for running the
+    # COMPLETE circuit under fault tolerance, with the advantage of an almost
+    # zero failure probability (unlike QEM, which only reduces the bias, it
+    # does not remove it).
     reduced = zx_reduce(circuit)
     reduced_metrics = resource_report(reduced)
     azure_result = estimate_with_azure_qre(
         num_logical_qubits=reduced_metrics["num_qubits"],
         tcount=reduced_metrics["tcount"],
-        p_phys=max(avg_error, 1e-6),  # tasa de error REAL de este backend
+        p_phys=max(avg_error, 1e-6),  # REAL error rate of this backend
     )
     ftqc_qubits = azure_result["physicalCounts"]["physicalQubits"]
     ftqc_time_s = azure_result["physicalCounts"]["runtime"] / 1e9  # ns -> s
     ftqc_feasible = ftqc_qubits <= physical_budget
 
     if verbose:
-        print(f"\nPresupuesto de qubits considerado: {physical_budget} "
-              f"({backend.num_qubits} qubits del backend x {budget_multiplier})")
-        print(f"\n{'='*70}\nComparación en la MISMA unidad: tiempo esperado hasta respuesta confiable\n{'='*70}")
-        print(f"  QEM  : {qem_time_s:.3e} s  (shot real de {shot_time_s*1e9:.0f} ns x "
-              f"1/fidelidad² = {1/max(expected_fidelity,1e-9)**2:.2e} repeticiones)")
-        print(f"  FTQC : {ftqc_time_s:.3e} s  (runtime real de Azure QRE, "
-              f"requiere {ftqc_qubits:,} qubits físicos -- "
-              f"{'FACTIBLE' if ftqc_feasible else 'NO FACTIBLE'} con el presupuesto considerado)")
+        print(f"\nQubit budget considered: {physical_budget} "
+              f"({backend.num_qubits} backend qubits x {budget_multiplier})")
+        print(f"\n{'='*70}\nComparison in the SAME unit: expected time until a reliable answer\n{'='*70}")
+        print(f"  QEM  : {qem_time_s:.3e} s  (real shot of {shot_time_s*1e9:.0f} ns x "
+              f"1/fidelity² = {1/max(expected_fidelity,1e-9)**2:.2e} repetitions)")
+        print(f"  FTQC : {ftqc_time_s:.3e} s  (actual Azure QRE runtime, "
+              f"requires {ftqc_qubits:,} physical qubits -- "
+              f"{'FEASIBLE' if ftqc_feasible else 'NOT FEASIBLE'} with the budget considered)")
 
         if not ftqc_feasible:
             recommendation = "QEM"
-            reason = f"FTQC necesita {ftqc_qubits:,} qubits, solo hay {physical_budget:,} disponibles -- restricción dura."
+            reason = f"FTQC needs {ftqc_qubits:,} qubits, only {physical_budget:,} available -- a hard constraint."
         elif qem_time_s < ftqc_time_s:
             recommendation = "QEM"
-            reason = f"QEM es {ftqc_time_s/qem_time_s:.1f}x más rápido en tiempo esperado, y FTQC sí es factible en qubits."
+            reason = f"QEM is {ftqc_time_s/qem_time_s:.1f}x faster in expected time, and FTQC is feasible in qubits."
         else:
             recommendation = "FTQC"
-            reason = f"FTQC es {qem_time_s/ftqc_time_s:.1f}x más rápido en tiempo esperado hasta una respuesta confiable."
-        print(f"\n  Recomendación (unidades consistentes): {recommendation}")
-        print(f"  Razón: {reason}")
+            reason = f"FTQC is {qem_time_s/ftqc_time_s:.1f}x faster in expected time until a reliable answer."
+        print(f"\n  Recommendation (consistent units): {recommendation}")
+        print(f"  Reason: {reason}")
 
     result = {
         "qasm_path": qasm_path, "backend": backend.name,

@@ -1,1218 +1,1115 @@
-# Capa de decision: technique_advisor + pipeline_v2 (decide_regime)
+# Decision layer: technique_advisor + pipeline_v2 (decide_regime)
 
-- **`technique_advisor.py`**: perfila un circuito (grado del grafo de
-  interaccion, tcount_frac, ancillas candidatas, fraccion QCP rastreable,
-  spectral_sparsifiability) y recomienda SI/NO/ADVERTENCIA por tecnica.
-  Regla de ZX-calculus vigente (actualizada y corregida esta sesion):
-  filtro exacto tcount_frac==0 -> NO; patron QAOA (grado maximo alto +
-  dispersion espectral moderada-alta) -> ADVERTENCIA de baja confianza;
-  cualquier otro caso -> SI por defecto. Precision honesta (LOFO, 98
-  instancias): 70.4%, identica al baseline trivial -- ver
-  `../benchmarks/README.md` para la correccion completa (una version
-  anterior de este documento citaba 82.9%, que no se reprodujo).
-- **`pipeline_v2.py`**: decide QEM vs FTQC comparando tiempo real de QEM
-  (shot_time x 1/fidelidad^2, con tasas de error reales de un backend) vs
-  runtime + factibilidad de qubits de Azure QRE (FTQC). Ya usa calibracion
-  de hardware real -- no es una brecha pendiente. **Nuevo: ETAPA 0**, ver
-  `layout_noise_search.py` mas abajo.
-- **`ftqc_advisor.py` / `ftqc_resource_estimator.py`**: version anterior /
-  auxiliar, mantenida por referencia.
+- **`technique_advisor.py`**: profiles a circuit (interaction-graph degree,
+  tcount_frac, candidate ancillas, trackable QCP fraction,
+  spectral_sparsifiability) and recommends YES/NO/WARNING per technique.
+  Current ZX-calculus rule (updated and corrected): exact filter tcount_frac==0
+  -> NO; QAOA pattern (high maximum degree + moderate-to-high spectral
+  sparsity) -> low-confidence WARNING; any other case -> YES by default. Honest
+  accuracy (LOFO, 98 instances): 70.4%, identical to the trivial baseline --
+  see `../benchmarks/README.md` for the full correction (an earlier version of
+  this document quoted 82.9%, which was not reproduced).
+- **`pipeline_v2.py`**: decides QEM vs FTQC by comparing the real QEM time
+  (shot_time x 1/fidelity^2, with real error rates of a backend) with Azure
+  QRE's runtime + qubit feasibility (FTQC). It already uses real hardware
+  calibration -- it is not a pending gap. **New: STAGE 0**, see
+  `layout_noise_search.py` below.
+- **`ftqc_advisor.py` / `ftqc_resource_estimator.py`**: earlier / auxiliary
+  version, kept for reference.
 
-**Brecha declarada y ya resuelta en `../qec/`**: hasta ahora, todo lo de
-FTQC pasaba por Azure QRE como estimador de recursos, nunca por una
-simulacion real de un codigo de correccion de errores. Eso ahora existe en
-`../qec/qec_surface_code_experiment.py`, y ya esta conectado a
+**Gap declared and already resolved in `../qec/`**: until now, everything about
+FTQC went through Azure QRE as a resource estimator, never through an actual
+simulation of an error-correcting code. That now exists in
+`../qec/qec_surface_code_experiment.py`, and is already connected to
 `pipeline_v2.py` (`cross_validate_logical_error_rate`).
 
-## Nuevo: estimador FTQC 100% propio, sin depender de Azure QRE ni de NVIDIA
+## New: a fully own FTQC estimator, without depending on Azure QRE or NVIDIA
 
-Pregunta que motivo esto: ¿que podemos hacer para crear y evaluar tecnicas
-sin depender de las "expectativas" (estimaciones) de un vendor -- Azure QRE
-es un modelo analitico de caja semi-cerrada, no auditable en detalle?
+The question that motivated this: what can we do to create and evaluate
+techniques without depending on a vendor's "expectations" (estimates) -- Azure
+QRE is a semi-closed-box analytic model, not auditable in detail?
 
-- **`fit_own_threshold_model.py`**: ajusta el modelo ESTANDAR y publico de
-  umbral de codigos de superficie (Fowler et al. 2012, `p_L(d) = A *
-  (p_fisico/p_th)^((d+1)/2)`) directamente a nuestros propios 27 puntos
-  medidos con Stim+PyMatching (`../qec/qec_surface_code_results.json`) --
-  la FORMULA es publica, las CONSTANTES (A, p_th) son nuestras, no
-  copiadas de ningun paper ni de ningun vendor. Hallazgo honesto durante el
-  ajuste: un primer intento sobre los 27 puntos completos dio R^2=0.28
-  (malo) porque para p_fisico>=2% el error logico satura en ~0.50 sin
-  importar la distancia (regimen de "moneda al aire", fuera del alcance del
-  modelo). Restringiendo el ajuste a p_fisico<=1% (15 de 27 puntos, con
-  peso por el error estandar binomial de cada punto), el ajuste da
-  **p_th=0.740% +/- 0.009pp, A=0.0348, R^2=0.964** -- propio, reproducible,
-  con su propia incertidumbre declarada.
-- **`open_resource_estimator.py`**: usa ese ajuste + el conteo EXACTO de
-  qubits fisicos por qubit logico que nuestra propia simulacion de Stim ya
-  usa (formula empirica `2d^2+3d-1`, verificada contra
-  `stim.Circuit.generated(...).num_qubits` para d=3,5,7,9,11) + un modelo
-  de tiempo de ejecucion simplificado y declarado (compuertas T consumidas
-  secuencialmente, sin optimizar fabricas de estados magicos como si hace
-  Litinski 2019). Cero llamadas a Azure QRE o a ningun servicio externo.
-- **`cross_validate_three_way.py`**: compara, sobre los 4 circuitos de
-  referencia, TRES vias -- Azure QRE / nuestro estimador propio / medicion
-  Monte Carlo real a la distancia que cada uno eligio. **Hallazgo real,
-  reportado sin suavizar**: el runtime coincide razonablemente entre Azure
-  y el estimador propio (1.1x-2.1x en los 4 circuitos probados), pero el
-  conteo de QUBITS FISICOS difiere fuertemente (24x-46x, Azure siempre
-  mayor). La causa mas probable, declarada explicitamente: el estimador
-  propio NO modela fabricas de destilacion de estados magicos (que Azure
-  QRE si incluye), asi que subestima qubits de forma sistematica -- el
-  estimador propio sirve como chequeo de orden de magnitud de TIEMPO, no
-  como reemplazo del conteo de qubits de Azure, y la decision de
-  factibilidad de qubits en `evaluate_circuit.py` sigue viniendo de Azure
-  QRE por esta razon, declarada, no escondida.
-- **`evaluate_circuit.py`**: la herramienta de punta a punta -- alguien con
-  un circuito `.qasm` lo pasa por aqui y recibe (1) que tecnicas de
-  reduccion se recomiendan con su confianza honesta, (2) la decision QEM vs
-  FTQC con Azure QRE, (3) el cruce de tres vias del estimador propio como
-  chequeo independiente, y (4) un veredicto explicito de **"ventaja con
-  senal real" vs "dentro del ruido de estimacion"**, con una regla simple y
-  declarada: si la separacion QEM-vs-FTQC (>10x) es mayor que el desacuerdo
-  ya medido entre estimadores (tipicamente 1-3x en runtime), la conclusion
-  de regimen sobrevive a esa incertidumbre; si no, se marca honestamente
-  como ruido, no como hallazgo. Probado en los 4 circuitos de referencia
-  con `p_fisico` real medido de FakeTorino: en los 4 casos, Azure QRE
-  reporta que FTQC **no es factible en qubits** con un presupuesto de
-  `50 x qubits_del_backend` -- el veredicto en los 4 es "SIN VENTAJA FTQC
-  POSIBLE HOY", no por diferencia de tiempo sino por qubits fisicos
-  insuficientes con el hardware de referencia usado.
+- **`fit_own_threshold_model.py`**: fits the STANDARD, public threshold model
+  of surface codes (Fowler et al. 2012, `p_L(d) = A *
+  (p_physical/p_th)^((d+1)/2)`) directly to our own 27 points measured with
+  Stim+PyMatching (`../qec/qec_surface_code_results.json`) -- the FORMULA is
+  public, the CONSTANTS (A, p_th) are ours, not copied from any paper or
+  vendor. Honest finding during the fit: a first attempt on the full 27 points
+  gave R^2=0.28 (bad) because for p_physical>=2% the logical error saturates at
+  ~0.50 regardless of the distance (the "coin toss" regime, outside the scope
+  of the model). Restricting the fit to p_physical<=1% (15 of 27 points,
+  weighted by the binomial standard error of each point), the fit gives
+  **p_th=0.740% +/- 0.009pp, A=0.0348, R^2=0.964** -- our own, reproducible,
+  with its own uncertainty declared.
+- **`open_resource_estimator.py`**: uses that fit + the EXACT count of physical
+  qubits per logical qubit that our own Stim simulation already uses (empirical
+  formula `2d^2+3d-1`, checked against `stim.Circuit.generated(...).num_qubits`
+  for d=3,5,7,9,11) + a simplified, declared runtime model (T gates consumed
+  sequentially, without optimizing magic-state factories as Litinski 2019
+  does). Zero calls to Azure QRE or to any external service.
+- **`cross_validate_three_way.py`**: compares, on the 4 reference circuits,
+  THREE routes -- Azure QRE / our own estimator / actual Monte Carlo
+  measurement at the distance each one chose. **Real finding, reported without
+  softening**: the runtime agrees reasonably between Azure and our estimator
+  (1.1x-2.1x on the 4 circuits tried), but the PHYSICAL QUBIT count differs
+  strongly (24x-46x, Azure always larger). The most likely cause, declared
+  explicitly: our estimator does NOT model magic-state distillation factories
+  (which Azure QRE does include), so it systematically underestimates qubits --
+  our estimator serves as an order-of-magnitude check of TIME, not as a
+  replacement for Azure's qubit count, and the qubit-feasibility decision in
+  `evaluate_circuit.py` still comes from Azure QRE for this reason, declared,
+  not hidden.
+- **`evaluate_circuit.py`**: the end-to-end tool -- somebody with a `.qasm`
+  circuit passes it through here and gets (1) which reduction techniques are
+  recommended, with their honest confidence, (2) the QEM vs FTQC decision with
+  Azure QRE, (3) the three-way cross-check of our own estimator as an
+  independent check, and (4) an explicit verdict of **"advantage with a real
+  signal" vs "within estimation noise"**, with a simple, declared rule: if the
+  QEM-vs-FTQC separation (>10x) is larger than the disagreement already
+  measured between estimators (typically 1-3x in runtime), the regime
+  conclusion survives that uncertainty; if not, it is honestly marked as noise,
+  not as a finding. Tried on the 4 reference circuits with the real
+  `p_physical` measured on FakeTorino: in all 4 cases, Azure QRE reports that
+  FTQC **is not feasible in qubits** with a budget of `50 x backend_qubits` --
+  the verdict in all 4 is "NO FTQC ADVANTAGE POSSIBLE TODAY", not because of a
+  time difference but because of insufficient physical qubits with the
+  reference hardware used.
 
-## Nuevo: ¿en que punto SI se puede aplicar FTQC? (`ftqc_crossover_sweep.py`)
+## New: at what point CAN FTQC be applied? (`ftqc_crossover_sweep.py`)
 
-Los 4 circuitos de referencia (T-count 56-135) nunca ganan con FTQC, ni
-siquiera con hardware perfecto -- pero eso no responde la pregunta real,
-que es EN QUE PUNTO deja de ser asi. Se corrio un barrido de tres variables
-sobre los mismos 4 arquetipos reales, escalados (mismo tipo de circuito,
-T-count real x10/x100/x1000, proxy honesto de "una instancia mas grande
-del mismo algoritmo"): calidad de hardware (p_fisico de 1e-3 a 1e-6),
-presupuesto de qubits fisicos (1,000 a 1,000,000), y escala del problema.
+The 4 reference circuits (T-count 56-135) never win with FTQC, not even with
+perfect hardware -- but that does not answer the real question, which is AT
+WHAT POINT this stops being so. A three-variable sweep was run on the same 4
+real archetypes, scaled (same type of circuit, real T-count x10/x100/x1000, an
+honest proxy for "a larger instance of the same algorithm"): hardware quality
+(p_physical from 1e-3 to 1e-6), physical qubit budget (1,000 to 1,000,000), and
+problem scale.
 
-**Hallazgo principal, no intuitivo**: el cruce hacia una ventaja FTQC clara
-(factible + >10x mas rapido que QEM) aparece de forma consistente entre
-T-count ~1,000 y ~15,000 -- y en TODOS los arquetipos probados, ya ocurre
-al p_fisico de HOY (<=0.1%, el mismo que medimos en FakeTorino), no en una
-mejora de hardware hipotetica futura. Lo unico que falta en ese punto es
-presupuesto de qubits (tipicamente 75,000-260,000 qubits fisicos). Es decir:
-**a la calidad de hardware que ya existe, el cuello de botella para aplicar
-FTQC es de ESCALA DE INTEGRACION (numero de qubits fisicos), no de calidad
-de compuerta** -- una conclusion mas especifica y accionable que "depende
-del hardware". Verificado explicitamente en el caso limite: a la escala de
-nuestros circuitos reales de prueba, incluso con p_fisico=1e-6 y presupuesto
-de 1,000,000 de qubits, FTQC es factible pero **8x MAS LENTO** que QEM
-(QFT10: 1.74e-4s FTQC vs 2.08e-5s QEM) -- el overhead fijo de FTQC (rondas
-del codigo) simplemente no se amortiza en un circuito tan chico, sin
-importar que tan bueno sea el hardware.
+**Main, non-intuitive finding**: the crossing to a clear FTQC advantage
+(feasible + >10x faster than QEM) appears consistently between T-count ~1,000
+and ~15,000 -- and in ALL the archetypes tried it already happens at TODAY's
+p_physical (<=0.1%, the same one we measured on FakeTorino), not with a
+hypothetical future hardware improvement. The only thing missing at that point
+is qubit budget (typically 75,000-260,000 physical qubits). That is: **at the
+hardware quality that already exists, the bottleneck for applying FTQC is
+INTEGRATION SCALE (number of physical qubits), not gate quality** -- a more
+specific and actionable conclusion than "it depends on the hardware". Checked
+explicitly in the limiting case: at the scale of our real test circuits, even
+with p_physical=1e-6 and a budget of 1,000,000 qubits, FTQC is feasible but
+**8x SLOWER** than QEM (QFT10: 1.74e-4s FTQC vs 2.08e-5s QEM) -- the fixed
+overhead of FTQC (code rounds) is simply not amortized in such a small circuit,
+however good the hardware is.
 
-Ver `ftqc_crossover_heatmap.png`: mapa de calor infactible / factible-sin-
-ventaja / ventaja-clara, por arquetipo, escala del problema y presupuesto
-de qubits, con p_fisico fijo al valor real medido hoy.
+See `ftqc_crossover_heatmap.png`: a heatmap of infeasible /
+feasible-without-advantage / clear-advantage, by archetype, problem scale and
+qubit budget, with p_physical fixed at the real value measured today.
 
-## Nuevo: la eleccion de FAMILIA DE CODIGO tambien importa (`code_family_comparison.py`)
+## New: the choice of CODE FAMILY also matters (`code_family_comparison.py`)
 
-Todo lo anterior (Stim, Azure QRE, nuestro estimador propio) asume codigo
-de superficie -- la unica opcion realista para qubits superconductores de
-conectividad local, y una de solo dos que la libreria de Azure QRE ofrece
-(`surface_code`, `floquet_code`; verificado en el codigo -- no hay opcion
-Steane). Un paper real y reciente (Perlin et al., "Fault-tolerant execution
-of error-corrected quantum algorithms", arXiv:2603.04584, 2026) ejecuto
-QAOA de verdad (no simulado) en hardware de iones atrapados (Quantinuum
-H2/Helios) usando el codigo Steane [[7,1,3]], que si tiene conectividad
-todos-con-todos disponible en esa arquitectura: **12 qubits logicos con
-solo 97 qubits fisicos (8.1x)**, con una compuerta T logica de infidelidad
-medida 2.6(4)e-3.
+Everything above (Stim, Azure QRE, our own estimator) assumes the surface code
+-- the only realistic option for superconducting qubits with local
+connectivity, and one of only two the Azure QRE library offers (`surface_code`,
+`floquet_code`; checked in the code -- there is no Steane option). A real,
+recent paper (Perlin et al., "Fault-tolerant execution of error-corrected
+quantum algorithms", arXiv:2603.04584, 2026) ran QAOA for real (not simulated)
+on trapped-ion hardware (Quantinuum H2/Helios) using the Steane code [[7,1,3]],
+which does have all-to-all connectivity available on that architecture: **12
+logical qubits with only 97 physical qubits (8.1x)**, with a logical T gate of
+measured infidelity 2.6(4)e-3.
 
-Se comparo ese dato REAL contra lo que nuestro pipeline (codigo de
-superficie) estimaria para un circuito comparable (12 qubits logicos, con
-un T-count EXTRAPOLADO -- no reportado por ellos -- desde la razon
-T-count/compuertas-de-2q de nuestro propio circuito QAOA de referencia,
-declarado como extrapolacion, no como su dato real):
+That REAL figure was compared with what our pipeline (surface code) would
+estimate for a comparable circuit (12 logical qubits, with an EXTRAPOLATED
+T-count -- not reported by them -- from the T-count/two-qubit-gate ratio of our
+own reference QAOA circuit, declared as an extrapolation, not as their real
+figure):
 
-| p_fisico | Azure QRE (superficie) | Estimador propio (superficie) | Steane real (Quantinuum) |
+| p_physical | Azure QRE (surface) | Our estimator (surface) | Real Steane (Quantinuum) |
 | --- | --- | --- | --- |
 | 1e-3 | 79,750 qubits (d=11) | 2,256 qubits (d=9) | **97 qubits** |
 | 1e-4 | 14,750 qubits (d=5)  | 312 qubits (d=3)   | **97 qubits** |
 
-**Conclusion honesta**: incluso con nuestro estimador MAS CONSERVADOR
-(que subestima qubits al no modelar fabricas de destilacion), un circuito
-de este tamano necesitaria de 3x a 822x mas qubits fisicos bajo el
-supuesto de codigo de superficie que lo demostrado con Steane en iones
-atrapados. Esto NO dice que el codigo de superficie sea "peor" en
-general -- el Steane requiere conectividad que los qubits superconductores
-(donde Azure QRE y este pipeline asumen que se corre) no tienen -- dice que
-**la eleccion de FAMILIA DE CODIGO, no solo la tecnica de reduccion de
-circuitos, es una variable que este proyecto no habia explorado y que
-cambia sustancialmente las conclusiones del barrido de cruce FTQC**. Se
-declara aqui como una limitacion de alcance real (todo el proyecto asume
-codigos de superficie) y como una extension natural: construir el mismo
-tipo de estimador propio y auditable que ya se hizo para superficie, pero
-para codigos concatenados tipo Steane, en cuanto haya mas de un punto
-medido publicado para ajustar una curva real (hoy solo hay uno).
+**Honest conclusion**: even with our MOST CONSERVATIVE estimator (which
+underestimates qubits because it does not model distillation factories), a
+circuit of this size would need 3x to 822x more physical qubits under the
+surface-code assumption than what was demonstrated with Steane on trapped ions.
+This does NOT say the surface code is "worse" in general -- Steane requires
+connectivity that superconducting qubits (where Azure QRE and this pipeline
+assume it runs) do not have -- it says that **the choice of CODE FAMILY, not
+only the circuit-reduction technique, is a variable this project had not
+explored and that substantially changes the conclusions of the FTQC crossover
+sweep**. It is declared here as a real scope limitation (the whole project
+assumes surface codes) and as a natural extension: building the same kind of
+own, auditable estimator already made for the surface code, but for
+concatenated Steane-type codes, as soon as there is more than one published
+measured point to fit a real curve (today there is only one).
 
-## Nuevo: ETAPA 0 -- buscar el layout/ruteo de MENOR ruido antes de estimar (`layout_noise_search.py`)
+## New: STAGE 0 -- find the LOWEST-noise layout/routing before estimating (`layout_noise_search.py`)
 
-Probando un circuito real mas grande (16 qubits, T-count~3930, tipo Shor)
-se encontro que el error fisico efectivo depende MUCHO de que enlaces del
-backend termina usando el circuito despues de transpilar: en FakeTorino,
-la razon entre el peor y el mejor enlace calibrado de 2 qubits es de
-**669x** (0.15% a 100% de error, sobre 300 enlaces). Con la configuracion
-de transpilador que este pipeline usaba antes (una sola semilla,
-`optimization_level=1`), el mismo circuito daba p_fisico=0.517% -- muy
-cerca de nuestro umbral ajustado (0.740%), lo que dispara la distancia de
-codigo necesaria: **4,425,210 qubits fisicos** segun Azure QRE.
+Trying a larger real circuit (16 qubits, T-count~3930, Shor type), it was found
+that the effective physical error depends A LOT on which backend links the
+circuit ends up using after transpiling: on FakeTorino, the ratio between the
+worst and the best calibrated two-qubit link is **669x** (0.15% to 100% error,
+over 300 links). With the transpiler configuration this pipeline used before (a
+single seed, `optimization_level=1`), the same circuit gave p_physical=0.517%
+-- very close to our fitted threshold (0.740%), which blows up the code
+distance needed: **4,425,210 physical qubits** according to Azure QRE.
 
-**Primer intento, que fallo honestamente**: elegir a mano la region de 16
-qubits con menor error de enlace PROMEDIO (se probaron 40 regiones
-conectadas al azar, con una dispersion de 0.40% a 21.7% de error interno
-promedio) y forzarla como `initial_layout`. Resultado: **peor**, no mejor
-(2,071,530 qubits) -- una region bien calibrada en promedio puede tener
-una topologia que no encaja con el grafo de interaccion del circuito,
-forzando mas SWAPs, y esos SWAPs adicionales pesan mas que la ganancia de
-calibracion. La calibracion de una region NO predice el error real una
-vez que se rutea el circuito ahi.
+**First attempt, which honestly failed**: picking by hand the 16-qubit region
+with the lowest AVERAGE link error (40 random connected regions were tried,
+with a spread of 0.40% to 21.7% average internal error) and forcing it as
+`initial_layout`. Result: **worse**, not better (2,071,530 qubits) -- a region
+that is well calibrated on average can have a topology that does not match the
+circuit's interaction graph, forcing more SWAPs, and those extra SWAPs outweigh
+the calibration gain. The calibration of a region does NOT predict the real
+error once the circuit is routed there.
 
-**Lo que si funciona**: `layout_noise_search.py` prueba, con el
-transpilador REAL (`optimization_level=3`, que ya activa SabreLayout con
-refinamiento iterativo), N semillas distintas (20 por defecto, ~7 segundos
-de costo total) y mide el error fisico efectivo de CADA una con
-`real_two_qubit_error_rate` (la misma funcion que el resto del proyecto ya
-usa) -- quedandose con la mejor. Para el circuito de prueba, esto bajo el
-error fisico de 0.517% a 0.320%, y combinado con la reduccion real de
-T-count de ZX-calculus (39.2%, ver mas abajo), el resultado final fue
-**470,970 qubits fisicos -- una reduccion de 9.4x** sin ninguna tecnica de
-reduccion de circuito nueva, solo probando varias configuraciones reales
-de layout+ruteo y quedandose con la mejor medida.
+**What does work**: `layout_noise_search.py` tries, with the REAL transpiler
+(`optimization_level=3`, which already enables SabreLayout with iterative
+refinement), N different seeds (20 by default, ~7 seconds of total cost) and
+measures the effective physical error of EACH one with
+`real_two_qubit_error_rate` (the same function the rest of the project already
+uses) -- keeping the best. For the test circuit, this lowered the physical
+error from 0.517% to 0.320%, and combined with the real T-count reduction of
+ZX-calculus (39.2%, see below), the final result was **470,970 physical qubits
+-- a 9.4x reduction** without any new circuit-reduction technique, only by
+trying several real layout+routing configurations and keeping the best measured
+one.
 
-Ya integrado como **ETAPA 0** de `pipeline_v2.run_pipeline_v2()` (antes de
-perfilar el circuito) y en `evaluate_circuit.py` (reemplaza la
-transpilacion de una sola configuracion fija que se usaba antes para medir
-p_fisico, tanto para Azure QRE como para el estimador propio).
+Already integrated as **STAGE 0** of `pipeline_v2.run_pipeline_v2()` (before
+profiling the circuit) and in `evaluate_circuit.py` (it replaces the
+transpilation with a single fixed configuration used before to measure
+p_physical, both for Azure QRE and for our own estimator).
 
-## Nuevo: `technique_advisor` dio un falso positivo real (declarado, no corregido todavia)
+## New: `technique_advisor` gave a real false positive (declared, not fixed yet)
 
-Sobre el mismo circuito tipo Shor (grado maximo=10, dispersion
-espectral=0.082, ambos sobre el umbral de la regla), la regla de
-ZX-calculus emitio ADVERTENCIA de "patron similar a QAOA". Se corrio
-`full_reduce()` real para verificar (como la propia advertencia
-recomienda) -- **el T-count SI bajo, 39.2%** (3930->2388), muy lejos del
-0% que sugeria la advertencia. Es un falso positivo real de la heuristica
-de deteccion de patron QAOA (grado alto + dispersion espectral moderada
-tambien aparece en circuitos que no son QAOA), documentado aqui en vez de
-ajustar la regla sin mas evidencia -- se necesitan mas instancias de este
-tipo de circuito para saber si esto es un caso aislado o un patron.
+On the same Shor-type circuit (maximum degree=10, spectral sparsity=0.082, both
+above the rule's threshold), the ZX-calculus rule issued a "QAOA-like pattern"
+WARNING. The real `full_reduce()` was run to check (as the warning itself
+recommends) -- **the T-count DID drop, by 39.2%** (3930->2388), very far from
+the 0% the warning suggested. It is a real false positive of the QAOA-pattern
+detection heuristic (high degree + moderate spectral sparsity also appears in
+circuits that are not QAOA), documented here instead of adjusting the rule
+without more evidence -- more instances of this type of circuit are needed to
+know whether this is an isolated case or a pattern.
 
-## Nuevo: circuit cutting SI puede fallar por overflow numerico, no solo por overhead alto
+## New: circuit cutting CAN fail by numerical overflow, not only by high overhead
 
-Corriendo `find_cuts` sobre el mismo circuito tipo Shor (grado promedio
-9.1 sobre 16 qubits, bastante denso), el buscador de cortes literalmente
-desbordo un flotante calculando el overhead de muestreo (`OverflowError:
-cannot convert float infinity to integer`) -- consistente con lo ya visto
-en QAOA/dense (overhead de 10^17-10^44x), pero esta vez el overhead fue
-tan extremo que ni siquiera se pudo representar como numero. Se reporta
-como el mismo hallazgo cualitativo (circuitos densos no son separables)
-con una manifestacion tecnica distinta.
+Running `find_cuts` on the same Shor-type circuit (average degree 9.1 on 16
+qubits, fairly dense), the cut finder literally overflowed a float while
+computing the sampling overhead (`OverflowError: cannot convert float infinity
+to integer`) -- consistent with what was already seen in QAOA/dense (overhead
+of 10^17-10^44x), but this time the overhead was so extreme that it could not
+even be represented as a number. It is reported as the same qualitative finding
+(dense circuits are not separable) with a different technical manifestation.
 
-## Nuevo: se probo la estrategia de layout del notebook QGSS 2025 (lab-2) contra nuestros circuitos
+## New: the layout strategy of the QGSS 2025 notebook (lab-2) was tried on our circuits
 
-A raiz de revisar github.com/qiskit-community/qgss-2025 (lab-2, que busca layouts
-EXACTOS via isomorfismo de subgrafos + error de calibracion, antes de barrer
-semillas del transpilador), se implemento esa misma estrategia de forma
-generalizada en `graph_layout_search.py` y se probo contra los 9 circuitos de
-referencia del proyecto. Resultado honesto:
+After reviewing github.com/qiskit-community/qgss-2025 (lab-2, which searches
+for EXACT layouts through subgraph isomorphism + calibration error, before
+sweeping transpiler seeds), that same strategy was implemented in generalized
+form in `graph_layout_search.py` and tried on the project's 9 reference
+circuits. Honest result:
 
-- Esa estrategia SOLO es aplicable cuando el grado maximo del grafo de
-  interaccion del circuito es <= grado maximo del mapa de acoplamiento fisico
-  (3, en heavy-hex). De nuestros 9 circuitos, **8 de 9 son estructuralmente
-  infactibles** para esa estrategia -- incluyendo nuestro propio benchmark QAOA
-  (grado maximo 10). Esto demuestra, con una prueba estructural exacta (VF2),
-  por que la busqueda conjunta layout+ruteo (ETAPA 0) es necesaria: no es que
-  el layout este mal elegido, es que el circuito no cabe sin SWAPs sin importar
-  el layout.
-- En el unico circuito donde SI aplica (`vqe_ansatz.qasm`, grado 2), se corrio
-  la comparacion directa: los candidatos VF2 dieron avg_error=0.00349, contra
-  **0.00302 de nuestra busqueda de 20 semillas** -- la nuestra sigue ganando,
-  porque el ranking por error de calibracion acumulado no captura errores de
-  lectura ni de 1 qubit que si entran en la medicion real post-transpilacion.
+- That strategy is ONLY applicable when the maximum degree of the circuit's
+  interaction graph is <= the maximum degree of the physical coupling map (3,
+  on heavy-hex). Of our 9 circuits, **8 of 9 are structurally infeasible** for
+  that strategy -- including our own QAOA benchmark (maximum degree 10). This
+  shows, with an exact structural test (VF2), why the joint layout+routing
+  search (STAGE 0) is necessary: it is not that the layout is badly chosen, it
+  is that the circuit does not fit without SWAPs whatever the layout.
+- On the only circuit where it DOES apply (`vqe_ansatz.qasm`, degree 2), the
+  direct comparison was run: the VF2 candidates gave avg_error=0.00349, against
+  **0.00302 for our 20-seed search** -- ours still wins, because the ranking by
+  accumulated calibration error does not capture readout or one-qubit errors,
+  which do enter the real post-transpilation measurement.
 
-## Nuevo: se probo el stack de EM del mismo notebook (twirling/DD/ZNE via IBM Runtime) -- no se puede validar sin hardware real
+## New: the EM stack of the same notebook was tried (twirling/DD/ZNE through IBM Runtime) -- it cannot be validated without real hardware
 
-El notebook aplica `EstimatorOptions.resilience` (ZNE, TREX) y
-`options.twirling` de `qiskit_ibm_runtime` contra hardware real en la nube.
-Se probo llamar exactamente esas mismas opciones contra un FakeBackend local
-(sin token, sin nube) y Qiskit advierte explicitamente: *"Options ... have no
-effect in local testing mode"* -- el resultado devuelto es identico al caso
-sin mitigacion. Verificado directamente, no asumido.
+The notebook applies `EstimatorOptions.resilience` (ZNE, TREX) and
+`options.twirling` of `qiskit_ibm_runtime` against real hardware in the cloud.
+Calling exactly those same options against a local FakeBackend (no token, no
+cloud) was tried, and Qiskit warns explicitly: *"Options ... have no effect in
+local testing mode"* -- the returned result is identical to the case without
+mitigation. Checked directly, not assumed.
 
-Se implemento entonces una version 100% propia y local de dos de esas
-tecnicas en `manual_em_stack.py`: Pauli twirling (con la matriz de correccion
-calculada por conjugacion exacta del gate, no copiada de una tabla) y
-dynamical decoupling (con el pass real `PadDynamicalDecoupling` del
-transpilador de Qiskit, que corre localmente). Al correrlo sobre
-`grover.qasm` con ruido real derivado de FakeTorino:
+A fully own, local version of two of those techniques was then implemented in
+`manual_em_stack.py`: Pauli twirling (with the correction matrix computed by
+exact conjugation of the gate, not copied from a table) and dynamical
+decoupling (with the real pass `PadDynamicalDecoupling` of Qiskit's transpiler,
+which runs locally). Running it on `grover.qasm` with real noise derived from
+FakeTorino:
 
-- **El resultado SIN mitigacion fue el MEJOR de los tres** (TVD=0.4266 vs.
-  distribucion ideal). Dynamical decoupling lo empeoro (TVD=0.4711), y
-  twirling+DD lo empeoro mas (TVD=0.5077).
-- Causa raiz verificada (no es un bug): `NoiseModel.from_backend(...)` de
-  Qiskit Aer NO incluye ninguna instruccion `"delay"` en sus canales de
-  ruido -- el tiempo ocioso no tiene ningun error asociado en este modelo,
-  asi que DD (que existe para suprimir decoherencia durante tiempo ocioso)
-  no puede mostrar ningun beneficio en esta simulacion: cada pulso extra
-  solo suma su propio error de compuerta, sin ningun costo evitado.
-- Ademas, el ruido derivado de calibraciones ya es de Pauli/despolarizacion
-  por construccion (no coherente), asi que Pauli twirling -- que sirve para
-  convertir ruido coherente en estocastico -- no tiene nada que convertir
-  aqui.
+- **The result WITHOUT mitigation was the BEST of the three** (TVD=0.4266 vs.
+  the ideal distribution). Dynamical decoupling made it worse (TVD=0.4711), and
+  twirling+DD made it even worse (TVD=0.5077).
+- Root cause, checked (it is not a bug): Qiskit Aer's
+  `NoiseModel.from_backend(...)` does NOT include any `"delay"` instruction in
+  its noise channels -- idle time has no associated error in this model, so DD
+  (which exists to suppress decoherence during idle time) cannot show any
+  benefit in this simulation: each extra pulse only adds its own gate error,
+  without any avoided cost.
+- In addition, the noise derived from calibrations is already
+  Pauli/depolarizing by construction (not coherent), so Pauli twirling -- which
+  serves to turn coherent noise into stochastic noise -- has nothing to convert
+  here.
 
-**Conclusion honesta:** ni el stack de produccion de IBM Runtime ni nuestra
-propia reimplementacion local de DD/twirling pueden validarse sin hardware
-real -- ambos actuan sobre fisica (decoherencia temporal, ruido coherente)
-que ninguna simulacion basada en calibraciones de backend representa. La
-unica tecnica de este proyecto que SI se pudo validar honestamente de forma
-100% local fue la busqueda de layout/ruteo (ETAPA 0), porque el error de
-compuerta -- lo unico que el modelo de ruido simulado si penaliza -- es
-exactamente lo que esa busqueda optimiza.
+**Honest conclusion:** neither the IBM Runtime production stack nor our own
+local reimplementation of DD/twirling can be validated without real hardware --
+both act on physics (time decoherence, coherent noise) that no simulation based
+on backend calibrations represents. The only technique of this project that
+COULD be validated honestly in a fully local way was the layout/routing search
+(STAGE 0), because gate error -- the only thing the simulated noise model does
+penalize -- is exactly what that search optimizes.
 
-## Resuelto: el falso positivo de `technique_advisor` en el circuito Shor-like
+## Resolved: the `technique_advisor` false positive on the Shor-like circuit
 
-El hallazgo anterior (ADVERTENCIA QAOA-like disparada por
-`shor_like_sequential.qasm` pese a que `full_reduce()` real dio 39.2% de
-reduccion) se dejo abierto por falta de datos. Se investigo la causa raiz
-en vez de esperar mas instancias:
+The earlier finding (QAOA-like WARNING triggered by `shor_like_sequential.qasm`
+even though the real `full_reduce()` gave a 39.2% reduction) was left open for
+lack of data. The root cause was investigated instead of waiting for more
+instances:
 
-- La regla original (`max_degree>=4.5` y `spectral_sparsifiability>=0.08`)
-  solo mira la FORMA del grafo de interaccion -- nunca verifica el
-  mecanismo real que distingue a un operador de costo QAOA: que sus
-  compuertas de 2 qubits son rotaciones PARAMETRIZADAS
-  (`exp(-i*gamma*Z_aZ_b)`) con el MISMO angulo `gamma` repetido en todas
-  las aristas.
-- Verificado directamente: `shor_like_sequential.qasm` esta compuesto
-  UNICAMENTE de compuertas `u` (1 qubit) y `cx` (2 qubits, sin parametro)
-  -- cero compuertas parametrizadas. No puede tener la firma QAOA sin
-  importar que tan denso sea su grafo.
-- `qaoa_farm.qasm` y `qaoa_small_test.qasm`, en cambio, implementan su
-  operador de costo como `CX; RZ(2*gamma); CX` (la forma estandar de
-  `exp(-i*gamma*ZZ)`), con exactamente 1 angulo distinto repetido en el
-  100% de esas instancias de `rz`.
+- The original rule (`max_degree>=4.5` and `spectral_sparsifiability>=0.08`)
+  only looks at the SHAPE of the interaction graph -- it never checks the real
+  mechanism that distinguishes a QAOA cost operator: that its two-qubit gates
+  are PARAMETERIZED rotations (`exp(-i*gamma*Z_aZ_b)`) with the SAME angle
+  `gamma` repeated on every edge.
+- Checked directly: `shor_like_sequential.qasm` is made ONLY of `u` gates (1
+  qubit) and `cx` gates (2 qubits, no parameter) -- zero parameterized gates.
+  It cannot have the QAOA signature however dense its graph is.
+- `qaoa_farm.qasm` and `qaoa_small_test.qasm`, in contrast, implement their
+  cost operator as `CX; RZ(2*gamma); CX` (the standard form of
+  `exp(-i*gamma*ZZ)`), with exactly 1 distinct angle repeated in 100% of those
+  `rz` instances.
 
-Se agrego `_qaoa_repeated_angle_signature()` a `technique_advisor.py`
-como condicion adicional (AND, no reemplazo) de la regla existente.
-Resultado, verificado sobre los 9 circuitos de referencia: la ADVERTENCIA
-ahora dispara SOLO en los 2 circuitos QAOA reales (donde full_reduce()
-real sigue dando 0.0% de reduccion, confirmado de nuevo) y ya NO dispara
-en `shor_like_sequential.qasm` (el falso positivo). El resto de circuitos
-(adder8, qft6, qft10, random8, vqe_ansatz, grover) tampoco disparan,
-como antes.
+`_qaoa_repeated_angle_signature()` was added to `technique_advisor.py` as an
+additional condition (AND, not a replacement) of the existing rule. Result,
+checked on the 9 reference circuits: the WARNING now triggers ONLY on the 2
+real QAOA circuits (where the real full_reduce() still gives 0.0% reduction,
+confirmed again) and NO longer triggers on `shor_like_sequential.qasm` (the
+false positive). The rest of the circuits (adder8, qft6, qft10, random8,
+vqe_ansatz, grover) do not trigger either, as before.
 
-## Corregido de nuevo: el fix anterior tenia un falso negativo (QAOA con pesos de arista)
+## Fixed again: the previous fix had a false negative (QAOA with edge weights)
 
-Al probar el caso obvio que faltaba -- QAOA con MaxCut PONDERADO (cada arista
-usa `gamma * peso_arista`, un angulo distinto por arista; el caso real de
-aplicacion, no el juguete con un solo angulo compartido) -- se encontro que
-`_qaoa_repeated_angle_signature` (v1 del fix) fallaba: como cada arista tiene
-un angulo distinto, ningun angulo domina, la firma da False, la ADVERTENCIA
-no dispara -- pero `full_reduce()` real sigue dando **0.0%** de reduccion,
-igual que en el QAOA sin pesos. Verificado con un circuito de 17 qubits
-construido especificamente para esta prueba.
+When trying the obvious missing case -- QAOA with WEIGHTED MaxCut (each edge
+uses `gamma * edge_weight`, a different angle per edge; the real application
+case, not the toy with a single shared angle) -- it was found that
+`_qaoa_repeated_angle_signature` (v1 of the fix) failed: since each edge has a
+different angle, no angle dominates, the signature is False, the WARNING does
+not trigger -- but the real `full_reduce()` still gives **0.0%** reduction, as
+in unweighted QAOA. Checked with a 17-qubit circuit built specifically for this
+test.
 
-Se reemplazo la firma de "angulo unico repetido" (fragil ante pesos) por
-`_zz_cost_operator_motif_fraction`: en vez de mirar el VALOR del angulo, se
-busca el motivo ESTRUCTURAL invariante de un operador de costo diagonal en Z
--- el sandwich `CX(a,b); RZ(theta); CX(a,b)` que implementa
-`exp(-i*theta*Z_aZ_b)`, sin importar el valor de `theta`. Esto es
-angulo-agnostico por construccion: detecta QAOA con y sin pesos por igual, y
-sigue sin detectar nada en `shor_like_sequential.qasm` (que no tiene ninguna
-compuerta `rz`). Reverificado sobre los 9 circuitos + el caso ponderado: la
-ADVERTENCIA dispara en los 3 casos QAOA (con y sin pesos) y en ningun otro.
+The "single repeated angle" signature (fragile with weights) was replaced by
+`_zz_cost_operator_motif_fraction`: instead of looking at the VALUE of the
+angle, it looks for the invariant STRUCTURAL motif of a cost operator diagonal
+in Z -- the sandwich `CX(a,b); RZ(theta); CX(a,b)` that implements
+`exp(-i*theta*Z_aZ_b)`, whatever the value of `theta`. This is angle-agnostic
+by construction: it detects QAOA with and without weights alike, and still
+detects nothing in `shor_like_sequential.qasm` (which has no `rz` gate).
+Re-checked on the 9 circuits + the weighted case: the WARNING triggers on the 3
+QAOA cases (with and without weights) and on no other.
 
-Limitacion declarada del nuevo detector: es un escaneo de TRIPLETES
-CONTIGUOS en el flujo de instrucciones, no un analisis de conmutacion
-completo -- un circuito que un transpilador reordene (intercalando otras
-compuertas que conmutan entre el CX de apertura y cierre de la misma
-arista) podria evadir la deteccion. No se resuelve aqui; se declara como
-limite conocido, igual que el resto de heuristicas de este proyecto.
+Declared limitation of the new detector: it is a scan of CONTIGUOUS TRIPLETS in
+the instruction stream, not a full commutation analysis -- a circuit reordered
+by a transpiler (interleaving other commuting gates between the opening and
+closing CX of the same edge) could evade detection. It is not solved here; it
+is declared as a known limit, like the rest of the heuristics in this project.
 
-## Cross-validacion: el pass nativo `VF2PostLayout` de Qiskit no mejora nuestra busqueda
+## Cross-validation: Qiskit's native `VF2PostLayout` pass does not improve on our search
 
-Qiskit trae su propio pass de refinamiento post-ruteo, `VF2PostLayout`
-(isomorfismo de subgrafos aplicado DESPUES de rutear, buscando una asignacion
-fisica alternativa con mejor calibracion para la MISMA topologia ya usada).
-Se corrio directamente sobre el mejor resultado de nuestra busqueda de 10
-semillas para `shor_like_sequential.qasm`: devolvio
-`VF2PostLayoutStopReason.NO_BETTER_SOLUTION_FOUND` -- no encontro ningun
-mapeo alternativo mejor. Esto es una validacion cruzada util (no solo una
-prueba mas): confirma que nuestra busqueda por semillas ya converge a un
-punto que ni siquiera el pass oficial de Qiskit para este problema exacto
-puede superar, en vez de sugerir que nos faltaba una mejora facil y obvia
-que ya existia en la libreria.
+Qiskit ships its own post-routing refinement pass, `VF2PostLayout` (subgraph
+isomorphism applied AFTER routing, looking for an alternative physical
+assignment with better calibration for the SAME topology already used). It was
+run directly on the best result of our 10-seed search for
+`shor_like_sequential.qasm`: it returned
+`VF2PostLayoutStopReason.NO_BETTER_SOLUTION_FOUND` -- it found no better
+alternative mapping. This is a useful cross-validation (not just one more
+test): it confirms that our seed search already converges to a point that not
+even Qiskit's official pass for this exact problem can beat, instead of
+suggesting that we were missing an easy, obvious improvement that already
+existed in the library.
 
-## Generalizado (v3): de "patron QAOA" a "capa Hamiltoniana diagonal en Z" -- con fundamento teorico, no solo empirico
+## Generalized (v3): from "QAOA pattern" to "Hamiltonian layer diagonal in Z" -- with a theoretical basis, not only an empirical one
 
-Se generalizo `_zz_cost_operator_motif_fraction` mas alla de QAOA, apoyandose
-en la teoria de polinomios de fase detras de ZX-calculus (Kissinger & van de
-Wetering): el poder de `full_reduce()` para bajar T-count viene de fusionar
-spiders A TRAVES de bases no diagonales (aristas Hadamard). Si TODA la parte
-no-Clifford de un circuito ya es una unica capa diagonal en Z (una suma de
-terminos `exp(-i*theta*Z_aZ_b)` que ya conmutan y estan fusionados al maximo
-por construccion), no queda nada que fusionar -- esto es un resultado
-ESTRUCTURAL, no solo el patron empirico "QAOA da 0%" encontrado antes. Aplica
-igual a VQE de Ising, QUBO, y cualquier otro ansatz de una sola capa de costo
-diagonal + mezclador, no solo a QAOA.
+`_zz_cost_operator_motif_fraction` was generalized beyond QAOA, relying on the
+phase-polynomial theory behind ZX-calculus (Kissinger & van de Wetering): the
+power of `full_reduce()` to lower the T-count comes from fusing spiders ACROSS
+non-diagonal bases (Hadamard edges). If ALL the non-Clifford part of a circuit
+is already a single layer diagonal in Z (a sum of terms `exp(-i*theta*Z_aZ_b)`
+that already commute and are maximally fused by construction), there is nothing
+left to fuse -- this is a STRUCTURAL result, not only the empirical pattern
+"QAOA gives 0%" found earlier. It applies equally to Ising VQE, QUBO, and any
+other ansatz with a single diagonal-cost + mixer layer, not only to QAOA.
 
-Se agrego deteccion de la forma NATIVA de esa capa (compuertas `rzz`, `cp`,
-`crz`, `cu1` aplicadas directamente, sin la decomposicion `CX;RZ;CX`) ademas
-del sandwich ya detectado. Se construyo un VQE-Ising de prueba (17 qubits,
-`rzz` nativo, angulos distintos por arista, sin relacion con QAOA en su
-generador) especificamente para validar esta generalizacion:
+Detection of the NATIVE form of that layer was added (`rzz`, `cp`, `crz`, `cu1`
+gates applied directly, without the `CX;RZ;CX` decomposition) in addition to
+the sandwich already detected. A test Ising VQE was built (17 qubits, native
+`rzz`, different angles per edge, unrelated to QAOA in its generator)
+specifically to validate this generalization:
 
-- `full_reduce()` real: **0.0%** de reduccion -- confirma la prediccion
-  teorica antes de siquiera correr el detector.
-- El detector generalizado: `motif=1.00`, ADVERTENCIA dispara correctamente.
+- real `full_reduce()`: **0.0%** reduction -- confirms the theoretical
+  prediction before even running the detector.
+- The generalized detector: `motif=1.00`, the WARNING triggers correctly.
 
-Reverificado sobre los 9 circuitos de referencia + los 2 casos sinteticos
-(QAOA ponderado, VQE-Ising nativo): la ADVERTENCIA dispara en los 4 casos de
-capa diagonal (con y sin pesos, con y sin decomposicion) y en ningun otro.
-`grover.qasm` paso de motif=0.00 a motif=0.40 (su oraculo usa algunas
-compuertas de fase controladas nativamente) pero se queda bajo el umbral de
-0.8 -- no dispara advertencia, consistente con que Grover si se beneficia de
-sintesis/reduccion real (no es una capa diagonal completa, solo tiene
-ALGUNOS terminos diagonales dentro de una estructura mas rica).
+Re-checked on the 9 reference circuits + the 2 synthetic cases (weighted QAOA,
+native Ising VQE): the WARNING triggers on the 4 diagonal-layer cases (with and
+without weights, with and without decomposition) and on no other. `grover.qasm`
+went from motif=0.00 to motif=0.40 (its oracle uses some native
+controlled-phase gates) but stays below the 0.8 threshold -- it does not
+trigger a warning, consistent with the fact that Grover does benefit from real
+synthesis/reduction (it is not a full diagonal layer, it only has SOME diagonal
+terms inside a richer structure).
 
-## Nuevo experimento: la reduccion de circuito como VARIABLE DE DECISION explicita (no solo un paso previo)
+## New experiment: circuit reduction as an explicit DECISION VARIABLE (not only a preliminary step)
 
-No se encontro ningun trabajo publicado que formule la reduccion de
-circuitos (ZX-calculus, teletransportacion, etc.) como palanca de DECISION
-de regimen QEM-vs-FTQC -- la literatura de reduccion optimiza recursos por
-si misma, y los estimadores de recursos (Azure QRE) no incorporan reduccion
-de circuito antes de estimar. Se implemento `reduction_sensitivity_sweep.py`
-para responder la pregunta directamente: para `shor_like_sequential.qasm`
-(el unico circuito de este proyecto que hoy no cae claramente en ningun
-regimen), ¿CUANTA reduccion de T-count haria falta para cambiar el
-veredicto?
+No published work was found that formulates circuit reduction (ZX-calculus,
+teleportation, etc.) as a DECISION lever for the QEM-vs-FTQC regime -- the
+reduction literature optimizes resources for their own sake, and resource
+estimators (Azure QRE) do not include circuit reduction before estimating.
+`reduction_sensitivity_sweep.py` was implemented to answer the question
+directly: for `shor_like_sequential.qasm` (the only circuit in this project
+that does not clearly fall in any regime today), HOW MUCH T-count reduction
+would be needed to change the verdict?
 
-Resultado (barrido de 0% a 90% de reduccion hipotetica de T-count, con
-p_phys y num_qubits fijos en sus valores reales medidos):
+Result (sweep from 0% to 90% hypothetical T-count reduction, with p_phys and
+num_qubits fixed at their real measured values):
 
-**SIN CRUCE.** El veredicto se mantiene "SIN VENTAJA FTQC POSIBLE HOY" en
-TODO el rango, incluyendo una reduccion hipotetica del 90% (mucho mas
-agresiva que el 39.2% real medido con ZX-calculus). La razon, cuantificada:
-el conteo de qubits fisicos que exige Azure QRE para este circuito
-(706,250 sin reducir, 294,010 con 90% de reduccion hipotetica) esta
-dominado por el numero de qubits LOGICOS y la distancia de codigo que
-exige `p_phys` medido (0.32%) -- NO por el T-count. Reducir T-count baja el
-RUNTIME estimado (de 3.9e-2s a 3.4e-3s) pero apenas mueve el conteo de
-qubits necesario. Para que este circuito fuera factible al presupuesto
-usado (50x los qubits del backend = 6,650), haria falta un multiplicador
-de presupuesto de ~2,211x incluso con 90% de reduccion -- casi el mismo
-orden de magnitud que sin reducir (~5,310x). Es decir: **para este
-circuito, la reduccion de T-count no es la palanca que resuelve la
-factibilidad -- el cuello de botella es el numero de qubits fisicos
-disponibles, no la estructura del circuito.** Esto reconfirma, desde un
-angulo distinto y especifico a un circuito real (no un barrido de
-arquetipos escalados), el hallazgo de `ftqc_crossover_sweep.py`: escalar
-el presupuesto de qubits, no mejorar la calidad del circuito o del
-hardware, es la restriccion que de verdad importa aqui.
+**NO CROSSING.** The verdict stays "NO FTQC ADVANTAGE POSSIBLE TODAY" over the
+WHOLE range, including a hypothetical 90% reduction (much more aggressive than
+the real 39.2% measured with ZX-calculus). The reason, quantified: the physical
+qubit count Azure QRE demands for this circuit (706,250 unreduced, 294,010 with
+a hypothetical 90% reduction) is dominated by the number of LOGICAL qubits and
+the code distance the measured `p_phys` (0.32%) demands -- NOT by the T-count.
+Reducing the T-count lowers the estimated RUNTIME (from 3.9e-2s to 3.4e-3s) but
+barely moves the qubit count needed. For this circuit to be feasible at the
+budget used (50x the backend qubits = 6,650), a budget multiplier of ~2,211x
+would be needed even with a 90% reduction -- almost the same order of magnitude
+as unreduced (~5,310x). That is: **for this circuit, T-count reduction is not
+the lever that solves feasibility -- the bottleneck is the number of physical
+qubits available, not the structure of the circuit.** This reconfirms, from a
+different angle specific to a real circuit (not a sweep of scaled archetypes),
+the finding of `ftqc_crossover_sweep.py`: scaling the qubit budget, not
+improving the quality of the circuit or the hardware, is the constraint that
+really matters here.
 
-## Pregunta del usuario: "¿se pueden reusar qubits fisicos, apoyados por mediciones intermedias?"
+## Question: "can physical qubits be reused, supported by mid-circuit measurements?"
 
-Respuesta corta: la posibilidad existe y se puede MEDIR en nuestros propios
-circuitos -- pero el ahorro de qubits fisicos que promete NO se puede
-capturar correctamente con las herramientas de estimacion FTQC que este
-proyecto ya usa (Azure QRE). Se investigo directamente en vez de asumir.
+Short answer: the possibility exists and can be MEASURED in our own circuits --
+but the physical qubit saving it promises can NOT be captured correctly with
+the FTQC estimation tools this project already uses (Azure QRE). It was
+investigated directly instead of assumed.
 
-**Metrica nueva agregada:** `max_concurrent_qubits` (en `technique_advisor.py`,
-`profile_circuit`) -- en vez del proxy crudo anterior ("ancilla candidata"
-= ultimo uso antes de la mitad del circuito), se calcula el numero MINIMO
-de "ranuras" logicas simultaneas que el circuito realmente necesita
-(intervalos de actividad `[primer_uso, ultimo_uso]` por qubit, maximo de
-superposicion -- el problema clasico de asignacion de registros via
-coloreo de grafo de intervalos). Resultado sobre los 9 circuitos de
-referencia: la mayoria NO tiene margen (concurrentes == declarados), pero
-**`shor_like_sequential.qasm` si**: 16 qubits declarados, solo 11
-concurrentes en el peor momento (31% de margen), y `vqe_ansatz.qasm` aun
-mas (8 declarados, 3 concurrentes, 62% de margen).
+**New metric added:** `max_concurrent_qubits` (in `technique_advisor.py`,
+`profile_circuit`) -- instead of the earlier crude proxy ("candidate ancilla" =
+last use before the middle of the circuit), it computes the MINIMUM number of
+simultaneous logical "slots" the circuit really needs (activity intervals
+`[first_use, last_use]` per qubit, maximum overlap -- the classic
+register-allocation problem through interval-graph coloring). Result on the 9
+reference circuits: most have NO margin (concurrent == declared), but
+**`shor_like_sequential.qasm` does**: 16 declared qubits, only 11 concurrent at
+the worst moment (31% margin), and `vqe_ansatz.qasm` even more (8 declared, 3
+concurrent, 62% margin).
 
-**Pero al probar directamente si Azure QRE puede aprovechar esto (pasandole
-`numQubits=11` en vez de 16 para `shor_like_sequential.qasm`, T-count y
-p_phys fijos), el resultado fue CONTRAINTUITIVO:** el conteo de qubits
-fisicos totales EMPEORO (706,250 -> 1,242,274), no mejoro. Se investigo el
-desglose interno: `physicalQubitsForAlgorithm` SI bajo como se esperaria
-(56,250 -> 34,914), pero `physicalQubitsForTfactories` SUBIO fuertemente
-(650,000 -> 1,207,360), dominando el resultado neto.
+**But when directly testing whether Azure QRE can exploit this (passing it
+`numQubits=11` instead of 16 for `shor_like_sequential.qasm`, T-count and
+p_phys fixed), the result was COUNTERINTUITIVE:** the total physical qubit
+count got WORSE (706,250 -> 1,242,274), not better. The internal breakdown was
+investigated: `physicalQubitsForAlgorithm` DID drop as expected (56,250 ->
+34,914), but `physicalQubitsForTfactories` ROSE sharply (650,000 -> 1,207,360),
+dominating the net result.
 
-**Causa raiz:** el modelo `LogicalCounts` de Azure QRE NO tiene ningun
-concepto de reuso temporal de qubits via medicion+reset -- `numQubits` es
-un parametro ESTATICO que representa cuantos parches de codigo de
-superficie existen simultaneamente durante TODA la ejecucion. Al reducir
-ese numero manualmente sin cambiar nada mas, el optimizador conjunto de
-Azure (que balancea distancia de codigo, factorias de destilacion y
-presupuesto de error TOTAL entre todos los qubits) reoptimiza de forma no
-lineal y termina exigiendo factorias de destilacion mas caras para cumplir
-el mismo presupuesto de error con menos "espacio" logico disponible. Es
-decir: sustituir un `numQubits` mas chico a mano, para simular reuso, es
-un USO INVALIDO del modelo de Azure QRE, y produce un resultado
-literalmente al reves de lo esperado.
+**Root cause:** Azure QRE's `LogicalCounts` model has NO concept of qubit reuse
+in time through measurement+reset -- `numQubits` is a STATIC parameter that
+represents how many surface-code patches exist simultaneously during the WHOLE
+execution. When that number is reduced by hand without changing anything else,
+Azure's joint optimizer (which balances code distance, distillation factories
+and TOTAL error budget among all the qubits) re-optimizes non-linearly and ends
+up demanding more expensive distillation factories to meet the same error
+budget with less logical "space" available. That is: substituting a smaller
+`numQubits` by hand, to simulate reuse, is an INVALID USE of the Azure QRE
+model, and it produces a result that is literally the opposite of what is
+expected.
 
-**Conclusion honesta:** el reuso de qubits fisicos via medicion+reset es
-una tecnica real y establecida en la era NISQ (circuitos dinamicos), y nue
-stro circuito Shor-like SI tiene margen medible para ella (31%) -- pero
-ninguna herramienta de estimacion de recursos FTQC que este proyecto usa
-(Azure QRE, ni nuestro propio estimador) modela el reuso temporal de
-parches de superficie via lattice surgery. Cuantificar el beneficio real
-requeriria un modelo de estimacion distinto (o construir uno propio) que
-no existe en este proyecto todavia -- se declara como limitacion abierta,
-no como una mejora falsa.
+**Honest conclusion:** physical qubit reuse through measurement+reset is a
+real, established technique in the NISQ era (dynamic circuits), and our
+Shor-like circuit DOES have measurable margin for it (31%) -- but no FTQC
+resource-estimation tool this project uses (Azure QRE, or our own estimator)
+models reuse in time of surface-code patches through lattice surgery.
+Quantifying the real benefit would require a different estimation model (or
+building our own) that does not exist in this project yet -- it is declared as
+an open limitation, not as a false improvement.
 
-## Se busco la metrica y se probo directamente en CUDA-Q: el reuso temporal NO esta implementado en ninguna herramienta que revisamos
+## The metric was searched for and CUDA-Q was tested directly: reuse in time is NOT implemented in any tool we reviewed
 
-Pregunta del usuario: ¿la metrica de "maximo de qubits concurrentes" ya existe
-en el estado del arte, y la herramienta CUDA-Q (NVIDIA) hace ese reuso?
+Question: does the "maximum concurrent qubits" metric already exist in the
+state of the art, and does the CUDA-Q tool (NVIDIA) do that reuse?
 
-**Si existe la metrica** -- se llama `logical_qubits_peak` en
-`cudaq.logical` (el mismo modulo NVIDIA que ya usamos en `qft_cudaq.py`
-para comparar contra Azure QRE), asi que no la inventamos aislados: es un
-concepto reconocido.
+**The metric does exist** -- it is called `logical_qubits_peak` in
+`cudaq.logical` (the same NVIDIA module we already used in `qft_cudaq.py` to
+compare against Azure QRE), so we did not invent it in isolation: it is a
+recognized concept.
 
-**Pero se probo DIRECTAMENTE si CUDA-Q realiza el reuso, y NO lo hace por
-defecto.** Se construyo un kernel de prueba (6 qubits declarados, 3 activos
-en la primera mitad, otros 3 en la segunda mitad, SIN interaccion entre
-ambos grupos -- exactamente el patron que si tiene margen de reuso segun
-nuestra propia metrica):
-  - Sin ninguna anotacion especial: `logical_qubits_peak = 6` (no 3).
-  - Agregando medicion explicita (`mz`) sobre los 3 primeros qubits antes
-    de usar los otros 3: sigue dando `logical_qubits_peak = 6` -- la sola
-    medicion NO le indica al estimador que puede reusar el patch.
-  - CUDA-Q SI expone primitivas de mas bajo nivel (`allocate`, `discard`,
-    `reset`, `allocate_patch`) que sugieren que el reuso es posible en
-    principio, pero pertenecen a una API de construccion manual de
-    protocolos, DISTINTA de la API de kernel estandar (`@cudaq.kernel`)
-    que usamos en este proyecto -- `discard()` ni siquiera es una llamada
-    reconocida dentro de un kernel normal (error de compilacion real:
-    "unknown function call").
+**But whether CUDA-Q performs the reuse was tested DIRECTLY, and it does NOT by
+default.** A test kernel was built (6 declared qubits, 3 active in the first
+half, another 3 in the second half, with NO interaction between the two groups
+-- exactly the pattern that does have reuse margin according to our own
+metric):
+  - Without any special annotation: `logical_qubits_peak = 6` (not 3).
+  - Adding an explicit measurement (`mz`) on the first 3 qubits before using
+    the other 3: it still gives `logical_qubits_peak = 6` -- the measurement
+    alone does NOT tell the estimator that it can reuse the patch.
+  - CUDA-Q DOES expose lower-level primitives (`allocate`, `discard`, `reset`,
+    `allocate_patch`) that suggest reuse is possible in principle, but they
+    belong to an API for building protocols by hand, DIFFERENT from the
+    standard kernel API (`@cudaq.kernel`) we use in this project -- `discard()`
+    is not even a recognized call inside a normal kernel (real compilation
+    error: "unknown function call").
 
-**Se busco tambien en la literatura publicada (2025):** ni el paper
-"Space-Time Optimisations" (arXiv:2511.08848) ni "A Resource Allocating
-Compiler for Lattice Surgery" (arXiv:2506.04620) -- este ultimo,
-especificamente un compilador dedicado a manejar memoria de parches de
-codigo de superficie -- implementan reuso temporal de parches para qubits
-LOGICOS. Este segundo paper SI reusa memoria, pero solo para las fabricas
-de destilacion de magic states (`"Once a factory is complete a RESET
-operation indicates to the compiler that the unit of memory required by
-the factory may be deallocated for re-use"`) -- nunca para qubits logicos
-de proposito general.
+**The published literature (2025) was also searched:** neither the paper
+"Space-Time Optimisations" (arXiv:2511.08848) nor "A Resource Allocating
+Compiler for Lattice Surgery" (arXiv:2506.04620) -- the latter, specifically a
+compiler devoted to managing surface-code patch memory -- implements reuse in
+time of patches for LOGICAL qubits. This second paper DOES reuse memory, but
+only for the magic-state distillation factories (`"Once a factory is complete a
+RESET operation indicates to the compiler that the unit of memory required by
+the factory may be deallocated for re-use"`) -- never for general-purpose
+logical qubits.
 
-**Conclusion, ahora con mas confianza que antes:** no es que a este
-proyecto le falte implementar el reuso -- es que, hasta donde se pudo
-verificar (Azure QRE, CUDA-Q Logical, y un compilador de lattice surgery
-publicado en 2025), NINGUNA herramienta de estimacion de recursos FTQC
-disponible hoy modela el reuso temporal de parches para qubits logicos de
-proposito general. El margen que medimos (31% en Shor-like) es real y
-cuantificable con nuestra propia metrica, pero explotarlo requeriria
-construir una capa de estimacion que hoy no existe en ningun lado que
-hayamos podido revisar -- un gap genuino del estado del arte, no solo de
-este proyecto.
+**Conclusion, now with more confidence than before:** it is not that this
+project fails to implement reuse -- it is that, as far as could be checked
+(Azure QRE, CUDA-Q Logical, and a lattice-surgery compiler published in 2025),
+NO FTQC resource-estimation tool available today models reuse in time of
+patches for general-purpose logical qubits. The margin we measured (31% in
+Shor-like) is real and quantifiable with our own metric, but exploiting it
+would require building an estimation layer that does not exist today anywhere
+we have been able to review -- a genuine gap in the state of the art, not only
+in this project.
 
-## Se encontro COMO hacerlo: reuso de qubits implementado correctamente en NUESTRO PROPIO estimador
+## HOW to do it was found: qubit reuse implemented correctly in OUR OWN estimator
 
-Tras confirmar que ni Azure QRE ni CUDA-Q Logical ni la literatura de 2025
-modelan reuso temporal de qubits logicos, se investigo si HABIA una forma
-de implementarlo nosotros mismos -- y si.
+After confirming that neither Azure QRE nor CUDA-Q Logical nor the 2025
+literature model reuse in time of logical qubits, we investigated whether there
+WAS a way to implement it ourselves -- and there is.
 
-**La clave:** Azure QRE fallo (dio un resultado al reves) porque su
-formula es un OPTIMIZADOR CONJUNTO no lineal que reparte un presupuesto de
-error compartido entre qubits de datos y fabricas de destilacion --
-cambiar el numero de qubits reoptimiza TODO, incluidas las fabricas, de
-forma impredecible. Nuestro propio estimador (`open_resource_estimator.py`)
-NO tiene ese acoplamiento -- ya declaraba, desde antes, que NO modela
-fabricas de destilacion en absoluto. Eso significa que su formula
-(`qubits_fisicos_totales = num_qubits_logicos * qubits_fisicos_por_
-logico(d)`) es LINEAL y SEPARADA del calculo de runtime (que depende solo
-de T-count) -- sustituir `num_qubits_logicos` por `max_concurrent_qubits`
-(la metrica de la seccion anterior) es matematicamente valido aqui, sin
-ningun acoplamiento oculto que lo rompa.
+**The key:** Azure QRE failed (gave an inverted result) because its formula is
+a non-linear JOINT OPTIMIZER that splits a shared error budget between data
+qubits and distillation factories -- changing the number of qubits re-optimizes
+EVERYTHING, factories included, unpredictably. Our own estimator
+(`open_resource_estimator.py`) does NOT have that coupling -- it already
+declared, from before, that it does NOT model distillation factories at all.
+That means its formula (`total_physical_qubits = num_logical_qubits *
+physical_qubits_per_logical(d)`) is LINEAR and SEPARATE from the runtime
+calculation (which depends only on the T-count) -- replacing
+`num_logical_qubits` with `max_concurrent_qubits` (the metric of the previous
+section) is mathematically valid here, without any hidden coupling that breaks
+it.
 
-Verificado sobre `shor_like_sequential.qasm` (T-count=3930, p_phys=0.32%):
+Checked on `shor_like_sequential.qasm` (T-count=3930, p_phys=0.32%):
 
-| | qubits logicos | qubits fisicos | runtime |
+| | logical qubits | physical qubits | runtime |
 |---|---|---|---|
-| sin reuso (declarado) | 16 | 18,016 | 2.712e-02s |
-| CON reuso (max concurrentes) | 11 | 12,386 | 2.712e-02s (identico, correcto) |
+| without reuse (declared) | 16 | 18,016 | 2.712e-02s |
+| WITH reuse (max concurrent) | 11 | 12,386 | 2.712e-02s (identical, correct) |
 
-La reduccion (18,016 -> 12,386) es EXACTAMENTE proporcional a 11/16 =
-0.6875, como debe ser en una formula lineal -- y el runtime NO cambia
-(correcto: nuestro modelo de tiempo depende solo de T-count, no de
-concurrencia de qubits).
+The reduction (18,016 -> 12,386) is EXACTLY proportional to 11/16 = 0.6875, as
+it must be in a linear formula -- and the runtime does NOT change (correct: our
+time model depends only on the T-count, not on qubit concurrency).
 
-**Limitacion honesta de este resultado:** esto SOLO corrige la parte de
-qubits de DATOS del estimador -- la parte que nuestro estimador SI modela.
-No incluye el costo de fabricas de destilacion (que nuestro estimador
-declara no modelar desde el inicio), asi que el numero total sigue siendo
-un subconteo frente a Azure QRE (igual que antes, ahora por una razon
-adicional). Para tener un numero de reuso TOTALMENTE correcto (datos +
-fabricas), el siguiente paso natural seria implementar tambien el modelo
-de fabricas de destilacion de Litinski (2019) DENTRO de este mismo
-estimador propio -- asi ambas piezas (reuso de qubits de datos, costeo de
-fabricas) estarian en un modelo que controlamos y entendemos por completo,
-en vez de pelear con el optimizador conjunto de un vendor.
+**Honest limitation of this result:** this ONLY corrects the DATA qubit part of
+the estimator -- the part our estimator DOES model. It does not include the
+cost of distillation factories (which our estimator declares it does not model
+from the start), so the total is still an undercount relative to Azure QRE (as
+before, now for one more reason). To have a FULLY correct reuse number (data +
+factories), the natural next step would be to also implement Litinski's (2019)
+distillation-factory model INSIDE this same own estimator -- so that both
+pieces (data-qubit reuse, factory costing) would be in a model we control and
+fully understand, instead of fighting a vendor's joint optimizer.
 
-## Se implemento el modelo de fabricas de Litinski (2019) -- el ahorro de reuso se mantiene, pero se reduce
+## Litinski's (2019) factory model was implemented -- the reuse saving holds, but shrinks
 
-Siguiendo la seccion anterior (donde se propuso el modelo de fabricas de
-Litinski como el siguiente paso natural), se implemento en
-`open_resource_estimator.py` (`litinski_15to1_factory_qubits()` y
-`estimate_open_ftqc_with_factories()`).
+Following the previous section (where Litinski's factory model was proposed as
+the natural next step), it was implemented in `open_resource_estimator.py`
+(`litinski_15to1_factory_qubits()` and `estimate_open_ftqc_with_factories()`).
 
-**La formula NO se reajusto ni se re-derivo con nuestros datos** (a
-diferencia de `physical_qubits_per_logical(d)`, que si viene de nuestra
-propia simulacion Stim). Se tomo LITERALMENTE del paper de Litinski
-2019 ("A Game of Surface Codes: Large-Scale Quantum Computing with
-Lattice Surgery", arXiv:1808.02892), verificado via fetch directo del
-PDF:
+**The formula was NOT refitted or re-derived with our data** (unlike
+`physical_qubits_per_logical(d)`, which does come from our own Stim
+simulation). It was taken LITERALLY from Litinski's 2019 paper ("A Game of
+Surface Codes: Large-Scale Quantum Computing with Lattice Surgery",
+arXiv:1808.02892), checked by fetching the PDF directly:
 
 - "the 15-to-1 protocol of Fig. 15 is implemented in 11*Delta using 11 tiles"
-- Ejemplo numerico de la Seccion 4.1, d=13: "11 tiles x 2d^2 = 11 x 338 =
-  3,718 physical data qubits" (11 x 2 x 13^2 = 3718, verificado
-  aritmeticamente)
+- Numerical example of Section 4.1, d=13: "11 tiles x 2d^2 = 11 x 338 = 3,718
+  physical data qubits" (11 x 2 x 13^2 = 3718, checked arithmetically)
 
-=> `qubits_por_fabrica(d) = 11 * 2 * d^2 = 22*d^2`
+=> `qubits_per_factory(d) = 11 * 2 * d^2 = 22*d^2`
 
-### Resultado para shor_like_sequential.qasm (tcount=3930, p_fisico=0.0032, d=23)
+### Result for shor_like_sequential.qasm (tcount=3930, p_physical=0.0032, d=23)
 
-| | Solo qubits de datos (seccion anterior) | Con 1 fabrica 15-a-1 (nuevo) |
+| | Data qubits only (previous section) | With one 15-to-1 factory (new) |
 |---|---|---|
-| nq=16 (sin reuso) | 18,016 | 18,016 + 11,638 = **29,654** |
-| nq=11 (con reuso, max_concurrent_qubits) | 12,386 | 12,386 + 11,638 = **24,024** |
-| **Ahorro por reuso** | **31.25%** | **18.99%** |
+| nq=16 (without reuse) | 18,016 | 18,016 + 11,638 = **29,654** |
+| nq=11 (with reuse, max_concurrent_qubits) | 12,386 | 12,386 + 11,638 = **24,024** |
+| **Saving from reuse** | **31.25%** | **18.99%** |
 
-El ahorro por reuso de qubits **se mantiene positivo** -- a diferencia de
-la sustitucion en Azure QRE, que dio un resultado invertido/incorrecto
-(ver seccion anterior) -- pero se **reduce de 31.25% a 18.99%**, porque
-el costo de fabricas (11,638 qubits, fijo una vez fijado d) NO depende de
-`num_logical_qubits` en absoluto: es un costo constante que no se
-beneficia de la reduccion de qubits concurrentes, mientras que el costo
-de datos si se beneficia completamente (razon exacta 11/16 se mantiene
-en la columna de datos).
+The saving from qubit reuse **stays positive** -- unlike the substitution in
+Azure QRE, which gave an inverted/incorrect result (see the earlier section) --
+but it **shrinks from 31.25% to 18.99%**, because the factory cost (11,638
+qubits, fixed once d is fixed) does NOT depend on `num_logical_qubits` at all:
+it is a constant cost that does not benefit from the reduction in concurrent
+qubits, while the data cost benefits fully (the exact ratio 11/16 holds in the
+data column).
 
-**Limitaciones declaradas de este primer modelo de fabricas (no resueltas
-aqui):**
+**Declared limitations of this first factory model (not solved here):**
 
-1. **`num_factories=1` fijo por default.** Es la unica opcion consistente
-   con el modelo de tiempo ya declarado (consumo secuencial de
-   compuertas T, sin paralelizar fabricas). Usar mas de una fabrica sin
-   tambien corregir el modelo de tiempo (que no se hizo) dar
-   ia un numero de fabricas necesarias inconsistente con el runtime
-   reportado -- por eso se expone como perilla auditable, no como caso
-   recomendado.
-2. El modelo de tiempo NO cambia respecto a la version sin fabricas
-   (sigue siendo una cota superior declarada, no una optimizacion tipo
-   Litinski).
-3. No se modela reuso temporal de las fabricas mismas (solo de qubits de
-   datos) -- el paper "A Resource Allocating Compiler for Lattice
-   Surgery" (arXiv:2506.04620, ya citado en la seccion anterior) SI
-   modela liberacion/reuso de la memoria de fabricas tras completarse,
-   lo cual es un candidato natural para una segunda iteracion, no
-   implementado aqui.
+1. **`num_factories=1` fixed by default.** It is the only option consistent
+   with the time model already declared (sequential consumption of T gates,
+   without parallelizing factories). Using more than one factory without also
+   correcting the time model (which was not done) would give a number of
+   required factories inconsistent with the reported runtime -- that is why it
+   is exposed as an auditable knob, not as a recommended case.
+2. The time model does NOT change relative to the version without factories (it
+   is still a declared upper bound, not a Litinski-type optimization).
+3. Reuse in time of the factories themselves is not modeled (only of data
+   qubits) -- the paper "A Resource Allocating Compiler for Lattice Surgery"
+   (arXiv:2506.04620, already cited in the earlier section) DOES model
+   release/reuse of factory memory after completion, which is a natural
+   candidate for a second iteration, not implemented here.
 
-**Conclusion honesta:** el reuso de qubits sigue siendo una optimizacion
-real y cuantificable (no un artefacto de un modelo incompleto), pero su
-impacto relativo depende de que fraccion del costo total de un computo
-FTQC concreto es qubits de datos vs. fabricas -- y esa fraccion, en este
-caso, hace que el beneficio caiga de ~31% a ~19% al contarla de forma
-mas completa.
+**Honest conclusion:** qubit reuse is still a real, quantifiable optimization
+(not an artifact of an incomplete model), but its relative impact depends on
+what fraction of the total cost of a specific FTQC computation is data qubits
+vs. factories -- and that fraction, in this case, makes the benefit fall from
+~31% to ~19% when it is counted more completely.
 
-## Demostracion de bandera: ¿es este circuito realizable HOY, y donde ayudan realmente QEC y QEM?
+## Flagship demonstration: is this circuit achievable TODAY, and where do QEC and QEM really help?
 
-Se junto todo lo construido en una demostracion concreta sobre
-`shor_like_sequential.qasm` (el circuito mas dificil de este proyecto,
-estudiado en todas las secciones anteriores):
+Everything built was put together in a concrete demonstration on
+`shor_like_sequential.qasm` (the hardest circuit of this project, studied in
+all the previous sections):
 
-**El circuito, medido de dos formas reales:** Qiskit reporta profundidad
-6,301 (3,050 capas de compuertas de 2 qubits), 8,210 instrucciones tal
-como esta escrito; nuestro perfilador (que decompone a compuertas
-elementales de PyZX) reporta 28,618 compuertas elementales, 3,108
-compuertas de 2 qubits, T-count=3,930. Ambos conteos son mediciones reales
-del mismo circuito, no estimaciones en desacuerdo -- difieren porque
-cuentan cosas distintas (instrucciones tal cual vs. tras descomponer a un
-gate-set fijo).
+**The circuit, measured in two real ways:** Qiskit reports depth 6,301 (3,050
+layers of two-qubit gates), 8,210 instructions as written; our profiler (which
+decomposes into PyZX elementary gates) reports 28,618 elementary gates, 3,108
+two-qubit gates, T-count=3,930. Both counts are real measurements of the same
+circuit, not disagreeing estimates -- they differ because they count different
+things (instructions as is vs. after decomposing to a fixed gate set).
 
-**¿Es realizable HOY solo con QEM?** Con la tasa de error de 2 qubits ya
-usada en todo este proyecto (p=0.32%, calibracion real de IBM), la
-probabilidad de que UN SOLO shot de las 3,108 compuertas de 2 qubits salga
-sin ningun error es `(1-0.0032)^3108 ≈ 4.7e-5`. Este es el numero que
-importa para un algoritmo cuya correccion depende de un bitstring de
-salida limpio (no de un valor esperado). Por eso QEM (ZNE, twirling, TREX)
-es la herramienta equivocada para ESTE circuito especificamente: esas
-tecnicas reducen el SESGO de un valor esperado promediado sobre muchos
-shots ruidosos, no la probabilidad de error por shot -- ninguna cantidad
-de QEM convierte 4.7e-5 en algo usable. Es un desajuste estructural entre
-tecnica y problema, no una cuestion de grado.
+**Is it achievable TODAY with QEM alone?** With the two-qubit error rate
+already used throughout this project (p=0.32%, real IBM calibration), the
+probability that A SINGLE shot of the 3,108 two-qubit gates comes out without
+any error is `(1-0.0032)^3108 ≈ 4.7e-5`. This is the number that matters for an
+algorithm whose correctness depends on a clean output bitstring (not on an
+expectation value). That is why QEM (ZNE, twirling, TREX) is the wrong tool for
+THIS circuit specifically: those techniques reduce the BIAS of an expectation
+value averaged over many noisy shots, not the error probability per shot -- no
+amount of QEM turns 4.7e-5 into something usable. It is a structural mismatch
+between technique and problem, not a matter of degree.
 
-**Ancla de hardware real (marzo de 2026, posterior a nuestro corte de
-entrenamiento, citado de cobertura web contemporanea):** Quantinuum
-reporto en su procesador Helios 94 qubits logicos "detectados" (no
-corregidos) desde 98 fisicos (overhead ~1:1, codigo iceberg distancia 2),
-o 48 qubits logicos corregidos via un codigo concatenado [[80,48,4]]
-(overhead ~1.67:1). Ambos son overheads dramaticamente menores que el
-codigo de superficie que usamos en el resto de este proyecto (~1,126
-qubits fisicos por logico a d=23) -- pero su prueba mas profunda (64
-qubits logicos, 10 pasos de Trotter) ya vio caer la tasa de aceptacion
-(post-seleccion) a ~3.2%. Eso no es casualidad: los codigos de deteccion
-DESCARTAN un shot al primer error detectado (no lo corrigen), asi que la
-fraccion sobreviviente se encoge multiplicativamente con la profundidad.
-Nuestro circuito de bandera (profundidad 6,301, 3,930 compuertas T) esta
-dos o tres ordenes de magnitud mas alla de ese regimen ya exigido -- la
-lectura honesta es que el resultado real de Quantinuum, siendo
-extraordinario, apunta a una clase de circuito mas superficial que la
-estudiada aqui, y es evidencia EN CONTRA de usar codigos de deteccion
-para este circuito, no una demostracion de que ya es alcanzable.
+**Real hardware anchor (March 2026, cited from contemporary web coverage):**
+Quantinuum reported on its Helios processor 94 "detected" (not corrected)
+logical qubits from 98 physical ones (overhead ~1:1, distance-2 iceberg code),
+or 48 logical qubits corrected through a concatenated [[80,48,4]] code
+(overhead ~1.67:1). Both overheads are dramatically lower than the surface code
+we use in the rest of this project (~1,126 physical qubits per logical at d=23)
+-- but its deepest test (64 logical qubits, 10 Trotter steps) already saw the
+acceptance rate (post-selection) fall to ~3.2%. That is no coincidence:
+detection codes DISCARD a shot at the first detected error (they do not correct
+it), so the surviving fraction shrinks multiplicatively with depth. Our
+flagship circuit (depth 6,301, 3,930 T gates) is two or three orders of
+magnitude beyond that already demanding regime -- the honest reading is that
+Quantinuum's real result, extraordinary as it is, points to a shallower class
+of circuit than the one studied here, and is evidence AGAINST using detection
+codes for this circuit, not a demonstration that it is already within reach.
 
-**Lo que dice nuestro propio estimador (con fabricas incluidas), y su
-piso:**
+**What our own estimator says (factories included), and its floor:**
 
-| qubits logicos | d | qubits datos | qubits fabrica | TOTAL |
+| logical qubits | d | data qubits | factory qubits | TOTAL |
 |---|---|---|---|---|
 | 1 | 23 | 1,126 | 11,638 | 12,764 |
 | 4 | 23 | 4,504 | 11,638 | 16,142 |
 | 11 | 23 | 12,386 | 11,638 | 24,024 |
 | 16 | 23 | 18,016 | 11,638 | 29,654 |
 
-El total NO baja de ~12,764 qubits fisicos ni siquiera con 1 solo qubit
-logico hipotetico, porque el costo de fabrica (11,638 a d=23) esta fijado
-por p_fisico y el presupuesto de error, no por el numero de qubits.
+The total does NOT go below ~12,764 physical qubits even with a single
+hypothetical logical qubit, because the factory cost (11,638 at d=23) is set by
+p_physical and the error budget, not by the number of qubits.
 
-Reduciendo T-count en cambio (nq=16 fijo) si mueve el total, porque un
-T-count menor relaja el presupuesto de error por compuerta y permite una
-distancia menor:
+Reducing the T-count instead (nq=16 fixed) does move the total, because a
+smaller T-count relaxes the error budget per gate and allows a smaller
+distance:
 
-| reduccion T-count | T-count | d | TOTAL fisico |
+| T-count reduction | T-count | d | PHYSICAL TOTAL |
 |---|---|---|---|
 | 0% | 3,930 | 23 | 29,654 |
 | 70% | 1,179 | 19 | 20,390 |
 | 90% | 392 | 17 | 16,406 |
 | 99% | 39 | 11 | 7,046 |
 
-Incluso con 99% de reduccion hipotetica de T-count (mucho mas alla de lo
-que nuestras tecnicas reales de reduccion lograron en este circuito), el
-total (7,046 qubits fisicos) sigue superando el mayor conteo de qubits
-fisicos publicamente reportado para un solo dispositivo real, el
-procesador Condor de IBM (1,121 qubits), citado solo como referencia de
-orden de magnitud. **Este circuito, a este tamano, no es realizable en
-FTQC completo en ningun dispositivo real que exista hoy, bajo ninguna
-reduccion de T-count probada en este proyecto.**
+Even with a hypothetical 99% T-count reduction (far beyond what our real
+reduction techniques achieved on this circuit), the total (7,046 physical
+qubits) still exceeds the largest physical qubit count publicly reported for a
+single real device, IBM's Condor processor (1,121 qubits), cited only as an
+order-of-magnitude reference. **This circuit, at this size, is not achievable
+in full FTQC on any real device that exists today, under any T-count reduction
+tried in this project.**
 
-**Conclusion honesta sobre donde ayuda cada tecnica:** FTQC/QEC es la
-unica tecnica que alguna vez podria hacer confiable la salida de este
-circuito exacto, pero no es realizable hoy a este tamano, por un margen
-amplio, y los codigos de deteccion (el unico resultado real de qubits
-logicos disponible) son la familia equivocada para su profundidad. QEM
-por si solo tampoco arregla ese desajuste. Lo que nuestro propio
-`technique_advisor` SI recomienda para este circuito exacto, aplicado
-directamente sobre el: teletransportacion RZZ (recomendada), reduccion
-via calculo ZX (recomendada, con la tasa base honesta de 68% declarada,
-no inflada), y descomputo por medicion de sus 2 candidatos a ancilla
-(recomendada, pendiente de verificacion manual). Esas son las tecnicas
-que benefician a este circuito HOY, en hardware NISQ real o simulado,
-reduciendo el conteo de compuertas de 2 qubits y por tanto la
-probabilidad de error por shot calculada arriba -- no eliminan el piso de
-T-count/qubits que mantiene fuera de alcance al FTQC completo, pero son
-la palanca correcta y disponible hoy, mientras que QEC/FTQC sigue siendo
-una escala que este problema concreto aun no alcanza.
+**Honest conclusion on where each technique helps:** FTQC/QEC is the only
+technique that could ever make the output of this exact circuit reliable, but
+it is not achievable today at this size, by a wide margin, and detection codes
+(the only real logical-qubit result available) are the wrong family for its
+depth. QEM alone does not fix that mismatch either. What our own
+`technique_advisor` DOES recommend for this exact circuit, applied directly to
+it: RZZ teleportation (recommended), reduction through ZX-calculus
+(recommended, with the honest base rate of 68% declared, not inflated), and
+measurement-based uncomputation of its 2 candidate ancillas (recommended,
+pending manual verification). Those are the techniques that benefit this
+circuit TODAY, on real or simulated NISQ hardware, by reducing the two-qubit
+gate count and therefore the error probability per shot computed above -- they
+do not remove the T-count/qubit floor that keeps full FTQC out of reach, but
+they are the right lever, available today, while QEC/FTQC remains a scale this
+specific problem does not reach yet.
 
-## Hacia una sola herramienta: QASM como entrada unica, agnostica de hardware
+## Toward a single tool: QASM as the only input, hardware-agnostic
 
-Se integro todo lo construido en este proyecto en un unico punto de
-entrada, `qasm_tool.py`: un archivo QASM + un perfil de hardware minimo
--> un reporte consolidado (perfilado, tecnicas recomendadas, factibilidad
-estructural, estimacion de recursos FTQC con fabricas). Sin generar
-codigo especifico de ningun vendor en ningun punto del pipeline.
+Everything built in this project was integrated into a single entry point,
+`qasm_tool.py`: a QASM file + a minimal hardware profile -> a consolidated
+report (profiling, recommended techniques, structural feasibility, FTQC
+resource estimate with factories). No vendor-specific code is generated at any
+point of the pipeline.
 
-**El unico lugar donde entra hardware:** `HardwareProfile` -- nombre,
-`p_2q` (tasa de error de compuerta de 2 qubits), `connectivity`
-(`all_to_all` o `limited` con grado maximo declarado), y una fuente
-citada obligatoria. No es una afirmacion de diseno -- se verifica por
-firma de funcion: `profile_circuit()` y `recommend_techniques()` no
-reciben NINGUN parametro de hardware, y `estimate_open_ftqc_with_factories()`
-solo recibe el escalar `p_2q`.
+**The only place where hardware enters:** `HardwareProfile` -- name, `p_2q`
+(two-qubit gate error rate), `connectivity` (`all_to_all` or `limited` with a
+declared maximum degree), and a mandatory cited source. This is not a design
+claim -- it is checked by function signature: `profile_circuit()` and
+`recommend_techniques()` receive NO hardware parameter, and
+`estimate_open_ftqc_with_factories()` only receives the scalar `p_2q`.
 
-**Validado, no solo argumentado -- la MISMA herramienta sobre 3
-arquitecturas reales publicadas, sin cambiar una linea de codigo:**
+**Validated, not only argued -- the SAME tool on 3 real published
+architectures, without changing a line of code:**
 
-| arquitectura | p_2q | conectividad | d | qubits fisicos totales |
+| architecture | p_2q | connectivity | d | total physical qubits |
 |---|---|---|---|---|
-| Superconductor (IBM, calibracion real) | 0.32% | limitada (grado 3) | 23 | 29,654 |
-| Trapped-ion (Quantinuum H2, publicado) | 0.10% | all-to-all | 9 | 4,790 |
-| Trapped-ion (IonQ/Oxford Ionics, publicado, oct. 2025) | 0.01% | all-to-all | 5 | 1,574 |
+| Superconducting (IBM, real calibration) | 0.32% | limited (degree 3) | 23 | 29,654 |
+| Trapped-ion (Quantinuum H2, published) | 0.10% | all-to-all | 9 | 4,790 |
+| Trapped-ion (IonQ/Oxford Ionics, published, Oct. 2025) | 0.01% | all-to-all | 5 | 1,574 |
 
-La brecha entre filas la explica casi enteramente p_2q via la distancia
-de codigo requerida, y la factibilidad estructural (un hallazgo real e
-independiente para el caso superconductor) se vuelve trivialmente
-verdadera para conectividad all-to-all -- exactamente como predice el
-formalismo, no como un caso especial anadido despues.
+The gap between rows is explained almost entirely by p_2q through the code
+distance required, and structural feasibility (a real, independent finding for
+the superconducting case) becomes trivially true for all-to-all connectivity --
+exactly as the formalism predicts, not as a special case added later.
 
-**Lo que NO generaliza automaticamente (declarado, no ocultado):**
+**What does NOT generalize automatically (declared, not hidden):**
 
-1. Conectividad reconfigurable (atomos neutros con shuttling entre capas
-   del circuito) no es un mapa de acoplamiento estatico -- `structural_feasibility_generic`
-   solo distingue `limited` (estatico) de `all_to_all`, sin modelo para
-   conectividad que cambia a mitad del circuito.
-2. Computacion fotonica basada en medicion (MBQC) no se puede alimentar
-   honestamente por este pipeline: su costo de recursos se mide en
-   tamano de cluster-state y profundidad de medicion adaptativa, no en
-   conteo de compuertas sobre un registro fijo -- un QASM no representa
-   el mismo computo en ese modelo. Se declara NO SOPORTADO en vez de
-   reinterpretar silenciosamente un circuito de compuertas como uno
-   fotonico.
-3. El ajuste de umbral reusado (p_th=0.74%, de nuestra propia simulacion
-   Stim bajo un modelo de ruido depolarizing/Pauli) se aplica sin cambios
-   a los p_2q de trapped-ion arriba -- es el supuesto estandar en la
-   mayoria de la literatura de codigos de superficie, no una verificacion
-   de que los canales de error especificos de trapped-ion (fuga,
-   calentamiento del ion, crosstalk de puerta global) sean aproximadamente
-   Pauli -- una aproximacion honesta, no rederivada por canal.
+1. Reconfigurable connectivity (neutral atoms with shuttling between circuit
+   layers) is not a static coupling map -- `structural_feasibility_generic`
+   only distinguishes `limited` (static) from `all_to_all`, with no model for
+   connectivity that changes in the middle of the circuit.
+2. Measurement-based photonic computing (MBQC) cannot honestly be fed through
+   this pipeline: its resource cost is measured in cluster-state size and
+   adaptive-measurement depth, not in gate count on a fixed register -- a QASM
+   file does not represent the same computation in that model. It is declared
+   NOT SUPPORTED instead of silently reinterpreting a gate circuit as a
+   photonic one.
+3. The reused threshold fit (p_th=0.74%, from our own Stim simulation under a
+   depolarizing/Pauli noise model) is applied unchanged to the trapped-ion p_2q
+   values above -- it is the standard assumption in most of the surface-code
+   literature, not a check that the specific trapped-ion error channels
+   (leakage, ion heating, global-gate crosstalk) are approximately Pauli -- an
+   honest approximation, not re-derived per channel.
 
-## Mas alla de la estimacion analitica: que pasa si lo corres HOY (simulacion ruidosa real, no solo formula)
+## Beyond the analytic estimate: what happens if you run it TODAY (real noisy simulation, not only a formula)
 
-Se agrego `simulate_expectation()` a `qasm_tool.py`: en vez de solo
-calcular analiticamente cuantos qubits fisicos necesitaria FTQC completo,
-corre una simulacion RUIDOSA real (Qiskit Aer, metodo statevector con
-muestreo por trayectorias, canal depolarizing generico de 2 qubits
-parametrizado por p_2q de cada `HardwareProfile`) y mide que fraccion de
-los shots cae en el soporte ideal del circuito (64 bitstrings de
-probabilidad no nula sobre 2^16, calculados una sola vez con
-`Statevector` exacto) -- el mismo criterio de exito que usaria un
-circuito real tipo Shor (no exige el bitstring exacto, exige un resultado
-valido).
+`simulate_expectation()` was added to `qasm_tool.py`: instead of only computing
+analytically how many physical qubits full FTQC would need, it runs an actual
+NOISY simulation (Qiskit Aer, statevector method with trajectory sampling, a
+generic two-qubit depolarizing channel parameterized by the p_2q of each
+`HardwareProfile`) and measures what fraction of the shots falls in the ideal
+support of the circuit (64 bitstrings with non-zero probability out of 2^16,
+computed once with an exact `Statevector`) -- the same success criterion a real
+Shor-type circuit would use (it does not demand the exact bitstring, it demands
+a valid result).
 
-**Resultado, 150 shots por arquitectura, misma semilla, mismo codigo --
-solo cambio el HardwareProfile:**
+**Result, 150 shots per architecture, same seed, same code -- only the
+HardwareProfile changed:**
 
-| arquitectura | p_2q | exito medido (150 shots) |
+| architecture | p_2q | measured success (150 shots) |
 |---|---|---|
-| Superconductor (IBM) | 0.32% | 0/150 (0.0%) |
+| Superconducting (IBM) | 0.32% | 0/150 (0.0%) |
 | Trapped-ion (Quantinuum H2) | 0.10% | 15/150 (10.0%) |
 | Trapped-ion (IonQ/Oxford Ionics) | 0.01% | 125/150 (83.3%) |
 
-Esto es consistente con, y mas contundente que, la estimacion analitica
-de "cero errores" calculada antes (4.7e-5 a la tasa de error
-superconductora): cero exitos en 150 shots es exactamente lo que predice
-esa estimacion, y los dos perfiles trapped-ion de bajo error muestran el
-mismo cruce cualitativo ya encontrado en la comparacion analitica de
-recursos -- ahora DEMOSTRADO por ejecucion real, no solo estimado.
+This is consistent with, and more conclusive than, the analytic "zero errors"
+estimate computed earlier (4.7e-5 at the superconducting error rate): zero
+successes in 150 shots is exactly what that estimate predicts, and the two
+low-error trapped-ion profiles show the same qualitative crossover already
+found in the analytic resource comparison -- now DEMONSTRATED by actual
+execution, not only estimated.
 
-**Limitacion declarada:** el modelo de ruido es un canal depolarizing
-generico de 2 qubits parametrizado solo por p_2q -- sin error de lectura,
-sin error de 1 qubit, sin decoherencia T1/T2 dependiente del tiempo de
-compuerta, sin correlaciones espaciales. Se uso deliberadamente el MISMO
-modelo simplificado para las 3 arquitecturas (en vez de mezclar la
-calibracion completa que si existe para el caso superconductor en otras
-partes de este proyecto, via `AerSimulator.from_backend`, con dos
-aproximaciones para trapped-ion) para que la comparacion aisle el efecto
-de p_2q, no el de tener modelos de ruido de distinta fidelidad.
+**Declared limitation:** the noise model is a generic two-qubit depolarizing
+channel parameterized only by p_2q -- without readout error, one-qubit error,
+gate-time-dependent T1/T2 decoherence or spatial correlations. The SAME
+simplified model was deliberately used for the 3 architectures (instead of
+mixing the full calibration that does exist for the superconducting case
+elsewhere in this project, through `AerSimulator.from_backend`, with two
+approximations for trapped-ion) so that the comparison isolates the effect of
+p_2q, not that of having noise models of different fidelity.
 
-## Dependencias e independencia de vendor
+## Dependencies and vendor independence
 
-El nucleo de la herramienta (`qasm_tool.py`, `technique_advisor.py`,
-`open_resource_estimator.py`, `graph_layout_search.py`) depende
-UNICAMENTE de librerias de codigo abierto que corren localmente, sin
-cuenta ni API key de ningun vendor:
+The core of the tool (`qasm_tool.py`, `technique_advisor.py`,
+`open_resource_estimator.py`, `graph_layout_search.py`) depends ONLY on
+open-source libraries that run locally, without an account or API key from any
+vendor:
 
-| Libreria | Licencia | Para que | Requiere nube/cuenta |
+| Library | License | What for | Needs cloud/account |
 |---|---|---|---|
-| Qiskit (core) | Apache 2.0 | Parsear QASM, profundidad, conteo de compuertas | No |
-| Qiskit Aer | Apache 2.0 | Simulacion ruidosa (capa de expectativa) | No |
-| `qiskit_ibm_runtime.fake_provider` | Apache 2.0 | Snapshot ESTATICO de calibracion real (FakeTorino) | No -- es un archivo empaquetado, no una conexion |
-| PyZX | MIT | Calculo ZX, reduccion de circuito | No |
-| Stim + PyMatching | BSD / MIT | Nuestra propia simulacion de codigo de superficie | No |
-| rustworkx | Apache 2.0 | Grafos de interaccion, VF2 | No |
-| NumPy | BSD | Algebra lineal | No |
+| Qiskit (core) | Apache 2.0 | Parsing QASM, depth, gate count | No |
+| Qiskit Aer | Apache 2.0 | Noisy simulation (expectation layer) | No |
+| `qiskit_ibm_runtime.fake_provider` | Apache 2.0 | STATIC snapshot of real calibration (FakeTorino) | No -- it is a packaged file, not a connection |
+| PyZX | MIT | ZX-calculus, circuit reduction | No |
+| Stim + PyMatching | BSD / MIT | Our own surface-code simulation | No |
+| rustworkx | Apache 2.0 | Interaction graphs, VF2 | No |
+| NumPy | BSD | Linear algebra | No |
 
-Verificado por imports reales (no por afirmacion): ninguno de esos 4
-modulos del nucleo importa `qdk.estimator` (Azure QRE) ni `cudaq`
-(NVIDIA CUDA-Q). Esos dos SI se tocaron en este proyecto -- pero en vez
-de eliminarlos, se organizaron explicitamente como lo que son: **comparativas
-de validacion externa**, aisladas en su propia carpeta,
-[`validation-comparatives/`](validation-comparatives/README.md), separadas
-del nucleo vendor-independiente:
+Checked through the actual imports (not by assertion): none of those 4 core
+modules imports `qdk.estimator` (Azure QRE) or `cudaq` (NVIDIA CUDA-Q). Those
+two WERE touched in this project -- but instead of removing them, they were
+explicitly organized as what they are: **external validation comparisons**,
+isolated in their own folder,
+[`validation-comparatives/`](validation-comparatives/README.md), separate from
+the vendor-independent core:
 
-- **`validation-comparatives/pipeline_v2_azure_qre_comparative.py`**
-  (antes `pipeline_v2.py`) -- usa Azure QRE (`qdk.estimator`) para
-  cruzar contra nuestro propio estimador. Ese cruce (documentado en
-  `cross_validate_three_way.py` y en la seccion sobre reuso de qubits)
-  fue lo que nos llevo a construir `open_resource_estimator.py`: un
-  estimador propio que no depende de que Azure siga disponible,
-  gratuito, o con la misma API -- y que ademas corrige un caso donde el
-  modelo de Azure se rompe (reuso de qubits, resultado invertido).
-- **`validation-comparatives/cudaq_reuse_comparative.py`** -- prueba
-  directamente si CUDA-Q Logical (NVIDIA) hace reuso temporal automatico
-  de qubits (resultado: no). Consolida y reemplaza los scripts sueltos
-  de la sesion original (`test_cudaq_reuse.py`, `test_cudaq_reuse3.py`),
-  ahora en un solo archivo, verificado de nuevo antes de moverlo, con su
-  proposito de "comparativa externa" declarado en el docstring en vez de
-  implicito.
+- **`validation-comparatives/pipeline_v2_azure_qre_comparative.py`** (formerly
+  `pipeline_v2.py`) -- uses Azure QRE (`qdk.estimator`) to cross-check our own
+  estimator. That cross-check (documented in `cross_validate_three_way.py` and
+  in the section on qubit reuse) was what led us to build
+  `open_resource_estimator.py`: an estimator of our own that does not depend on
+  Azure staying available, free, or with the same API -- and that also corrects
+  a case where Azure's model breaks (qubit reuse, inverted result).
+- **`validation-comparatives/cudaq_reuse_comparative.py`** -- tests directly
+  whether CUDA-Q Logical (NVIDIA) automatically reuses qubits in time (result:
+  no). It consolidates and replaces the loose scripts of the original session
+  (`test_cudaq_reuse.py`, `test_cudaq_reuse3.py`), now in a single file,
+  checked again before moving it, with its purpose as an "external comparison"
+  declared in the docstring instead of implicit.
 
-Ambos scripts REQUIEREN instalar el paquete del vendor correspondiente
-para poder ejecutarse -- eso es, precisamente, lo que los hace
-comparativas de validacion y no parte del nucleo. Si se borran
-`qdk.estimator` y `cudaq` del entorno, `qasm_tool.py` (y todo lo que
-esta fuera de `validation-comparatives/`) sigue funcionando exactamente
-igual: perfilado, recomendaciones, estimacion FTQC con fabricas, y
-simulacion de expectativa, todo intacto.
+Both scripts REQUIRE the corresponding vendor's package to be installed in
+order to run -- that is precisely what makes them validation comparisons and
+not part of the core. If `qdk.estimator` and `cudaq` are removed from the
+environment, `qasm_tool.py` (and everything outside `validation-comparatives/`)
+keeps working exactly the same: profiling, recommendations, FTQC estimate with
+factories, and expectation simulation, all intact.
 
-## Se probo el pipeline contra el experimento de "utilidad cuantica" de IBM (Kim et al. 2023, Nature)
+## The pipeline was tried against IBM's "quantum utility" experiment (Kim et al. 2023, Nature)
 
 [Kim et al. 2023](https://www.nature.com/articles/s41586-023-06096-3),
-"Evidence for the utility of quantum computing before fault tolerance",
-corrio 127 qubits reales (heavy-hex, la MISMA familia de dispositivo que
-`FakeTorino` usado en todo este proyecto), hasta 60 capas de compuertas
-de 2 qubits (2,880 CNOTs), simulando la evolucion de Trotter de un
-modelo de Ising 2D con campo transverso, mitigado con Zero-Noise
-Extrapolation (ZNE) -- QEM, no QEC.
+"Evidence for the utility of quantum computing before fault tolerance", ran 127
+real qubits (heavy-hex, the SAME device family as the `FakeTorino` used
+throughout this project), up to 60 layers of two-qubit gates (2,880 CNOTs),
+simulating the Trotter evolution of a 2D transverse-field Ising model,
+mitigated with Zero-Noise Extrapolation (ZNE) -- QEM, not QEC.
 
-No podiamos reproducir su circuito exacto a 127 qubits (el punto del
-paper es que esa escala esta mas alla de simulacion clasica exacta), asi
-que construimos un analogo honesto a menor escala: un parche real de 16
-qubits del MISMO mapa de acoplamiento heavy-hex de IBM, extraido
-programaticamente de `FakeTorino` (BFS desde un nodo de grado 3, no
-dibujado a mano), coloreado en 3 capas (coincide con las "3 capas de CNOT
-por paso de Trotter" del paper real) via `networkx`, con la misma
-estructura Rx(2*theta_h)/Rzz(2*theta_J) a un angulo generico NO-Clifford
+We could not reproduce their exact 127-qubit circuit (the point of the paper is
+that this scale is beyond exact classical simulation), so we built an honest
+analogue at a smaller scale: a real 16-qubit patch of the SAME IBM heavy-hex
+coupling map, extracted programmatically from `FakeTorino` (BFS from a degree-3
+node, not drawn by hand), colored in 3 layers (matching the "3 CNOT layers per
+Trotter step" of the real paper) with `networkx`, with the same
+Rx(2*theta_h)/Rzz(2*theta_J) structure at a generic NON-Clifford angle
 (theta_J=0.35).
 
-**Un falso negativo real, encontrado al probar contra este circuito:**
-el circuito dio `zz_cost_operator_motif_fraction=1.0` y, verificado
-directamente con `full_reduce()`, exactamente 0% de reduccion real de
-T-count -- consistente con los demas circuitos de operador de costo
-diagonal de este proyecto. Pero `recommend_techniques()` seguia
-devolviendo `zx_calculus: recomendada` SIN advertencia, porque la
-condicion de activacion del patron QAOA (heredada de cuando el detector
-solo buscaba grafos densos de grado alto) exigia `grado_maximo >= 4.5`,
-y este circuito tiene grado 3 (limitado por la conectividad heavy-hex
-misma). Es un falso negativo real, encontrado probando contra un
-circuito publicado real, no solo sinteticos. Se elimino esa condicion de
-grado/dispersion, dejando solo `motif_fraction >= 0.8` (ya suficiente
-por si sola), y se re-valido contra TODOS los circuitos ya probados en
-este proyecto: los dos circuitos estilo-IBM y todos los casos QAOA/Ising
-anteriores ahora advierten correctamente, y ninguno de los 6 circuitos
-de referencia no-diagonales (adder, Grover, QFT, aleatorio, Shor-like,
-VQE-ansatz) volvio a dar falso positivo.
+**A real false negative, found by testing against this circuit:** the circuit
+gave `zz_cost_operator_motif_fraction=1.0` and, checked directly with
+`full_reduce()`, exactly 0% actual T-count reduction -- consistent with the
+other diagonal cost-operator circuits in this project. But
+`recommend_techniques()` still returned `zx_calculus: recommended` WITHOUT a
+warning, because the trigger condition of the QAOA pattern (inherited from when
+the detector only looked for dense, high-degree graphs) required `max_degree >=
+4.5`, and this circuit has degree 3 (limited by the heavy-hex connectivity
+itself). It is a real false negative, found by testing against a real published
+circuit, not only synthetic ones. That degree/sparsity condition was removed,
+leaving only `motif_fraction >= 0.8` (already sufficient by itself), and it was
+re-validated against ALL the circuits already tried in this project: the two
+IBM-style circuits and all the earlier QAOA/Ising cases now warn correctly, and
+none of the 6 non-diagonal reference circuits (adder, Grover, QFT, random,
+Shor-like, VQE ansatz) gave a false positive again.
 
-**Factibilidad estructural -- el contraste que este circuito deberia
-mostrar:** corrido por `qasm_tool.py` contra el mismo mapa de
-acoplamiento heavy-hex del que se extrajo, el circuito es (esperado, pero
-ahora verificado) `feasible=True` -- a diferencia del circuito de
-bandera Shor-like de este mismo proyecto, que no lo es. No es
-casualidad: el circuito de IBM se diseño deliberadamente para calzar con
-la conectividad heavy-hex.
+**Structural feasibility -- the contrast this circuit should show:** run
+through `qasm_tool.py` against the same heavy-hex coupling map it was extracted
+from, the circuit is (expected, but now checked) `feasible=True` -- unlike this
+project's own flagship Shor-like circuit, which is not. This is no coincidence:
+IBM's circuit was deliberately designed to match the heavy-hex connectivity.
 
-**Lo que costaria este circuito exacto en FTQC completo:** el mismo
-analogo de 16 qubits (T-count=465 a 15 pasos de Trotter) da, en el
-perfil superconductor (p_2q=0.32%): distancia de codigo d=15, **12,854
-qubits fisicos** (con costo de fabrica de Litinski incluido). Un
-contraste util: el mismo computo que IBM corrio con 127 qubits ruidosos +
-ZNE necesitaria mas de 12,000 qubits fisicos en FTQC completo con solo
-16 qubits logicos -- reforzando, desde una familia de circuito
-completamente distinta, la tesis central de ese paper: QEM y FTQC ocupan
-regimenes de recursos genuinamente distintos.
+**What this exact circuit would cost in full FTQC:** the same 16-qubit analogue
+(T-count=465 at 15 Trotter steps) gives, on the superconducting profile
+(p_2q=0.32%): code distance d=15, **12,854 physical qubits** (Litinski factory
+cost included). A useful contrast: the same computation IBM ran with 127 noisy
+qubits + ZNE would need more than 12,000 physical qubits in full FTQC with only
+16 logical qubits -- reinforcing, from a completely different circuit family,
+the central thesis of that paper: QEM and FTQC occupy genuinely different
+resource regimes.
 
-**Reproduciendo el mecanismo de ZNE mismo, a pequeña escala:** la
-metrica de "exito = cae en el soporte ideal" (seccion de demostracion de
-bandera) es inutil aqui: el soporte ideal de este circuito cubre 99.8%
-de los 2^16 estados base, asi que CUALQUIER resultado ruidoso "tiene
-exito" por ese criterio -- un hallazgo honesto en si mismo (esa metrica
-se diseño para circuitos dispersos tipo Shor, no para simulacion densa).
-En su lugar, medimos un observable local real, `<Z4 Z5>`, con p_2q
-escalado por ganancias {1, 1.5, 2, 3} (analogo simplificado y declarado
-de gate-folding) y extrapolamos linealmente a ruido cero:
+**Reproducing the ZNE mechanism itself, at a small scale:** the "success =
+falls in the ideal support" metric (flagship demonstration section) is useless
+here: the ideal support of this circuit covers 99.8% of the 2^16 basis states,
+so ANY noisy result "succeeds" by that criterion -- an honest finding in itself
+(that metric was designed for sparse Shor-type circuits, not for dense
+simulation). Instead, we measured a real local observable, `<Z4 Z5>`, with p_2q
+scaled by gains {1, 1.5, 2, 3} (a simplified, declared analogue of gate
+folding) and extrapolated linearly to zero noise:
 
-- Profundidad superficial (4 pasos de Trotter, 120 compuertas de 2 qubits):
-  el sesgo por ruido fue menor que el ruido estadistico de 1,500 shots --
-  sin beneficio visible, un resultado nulo honesto, no escondido.
-- Profundidad igualada a la escala real del paper (60 capas de 2 qubits,
-  15 pasos de Trotter): ideal=0.3312, crudo sin mitigar=0.2520
-  (error=0.0792), ZNE lineal extrapolado=0.2854 (error=0.0458) -- una
-  reduccion real de ~42% del error, el mismo mecanismo que reporta el
-  paper, reproducido a una escala que podemos verificar contra
-  simulacion exacta.
+- Shallow depth (4 Trotter steps, 120 two-qubit gates): the noise bias was
+  smaller than the statistical noise of 1,500 shots -- no visible benefit, an
+  honest null result, not hidden.
+- Depth matched to the real scale of the paper (60 two-qubit layers, 15 Trotter
+  steps): ideal=0.3312, raw unmitigated=0.2520 (error=0.0792), linear
+  extrapolated ZNE=0.2854 (error=0.0458) -- a real reduction of ~42% of the
+  error, the same mechanism the paper reports, reproduced at a scale we can
+  check against exact simulation.
 
-**El contrapeso honesto que esta comparacion no estaria completa sin
-mencionar:** el marco de "utilidad cuantica" de Kim et al. fue
-directamente cuestionado por [Tindall et al. 2023](https://arxiv.org/abs/2306.14887)
-(PRX Quantum 2024), que reportan un metodo clasico de redes tensoriales
-(belief propagation explotando la estructura tipo-arbol del enrejado
-heavy-hex) "significativamente mas preciso" que el resultado cuantico
-mitigado, para los mismos observables. No lo citamos para litigar esa
-disputa, sino porque la etica de este proyecto es reportar el resultado
-negativo junto al positivo: la leccion es metodologica -- tamaño de
-circuito y entrelazamiento por si solos no garantizan intratabilidad
-clasica, y cualquier herramienta de estimacion de recursos (incluida la
-nuestra) que solo razone sobre conteo de qubits, profundidad o T-count,
-sin buscar estructura explotable (correlaciones tipo-arbol, bond
-dimension bajo), puede ser ciega exactamente a este tipo de atajo
-clasico.
+**The honest counterweight without which this comparison would not be
+complete:** the "quantum utility" framing of Kim et al. was directly challenged
+by [Tindall et al. 2023](https://arxiv.org/abs/2306.14887) (PRX Quantum 2024),
+who report a classical tensor-network method (belief propagation exploiting the
+tree-like structure of the heavy-hex lattice) "significantly more accurate"
+than the mitigated quantum result, for the same observables. We do not cite it
+to litigate that dispute, but because the ethic of this project is to report
+the negative result next to the positive one: the lesson is methodological --
+circuit size and entanglement alone do not guarantee classical intractability,
+and any resource-estimation tool (including ours) that only reasons about qubit
+count, depth or T-count, without looking for exploitable structure (tree-like
+correlations, low bond dimension), can be blind to exactly this kind of
+classical shortcut.
 
-## Cerrando el circulo: el punto debil de Tindall convertido en metrica rutinaria del pipeline
+## Closing the loop: Tindall's weak point turned into a routine metric of the pipeline
 
-El hallazgo de Tindall no es solo un contrapeso sobre un paper --
-es evidencia de un hueco estructural en TODA herramienta de estimacion de
-recursos probada en este proyecto, incluida la nuestra: tanto Azure QRE
-como `open_resource_estimator.py` razonan solo sobre qubits, profundidad
-y T-count, y ninguno pregunta jamas si el circuito tiene estructura
-explotable (correlaciones tipo-arbol, bond dimension bajo) que haria
-irrelevante todo el costo de QEC/FTQC estimado, porque un metodo clasico
-de redes tensoriales resuelve el mismo problema mas barato. No nos
-quedamos en citar el hueco: construimos la version mas barata y honesta
-de esa pregunta que se puede calcular con lo que ya tenemos instalado (sin
-agregar ninguna libreria nueva de redes tensoriales), y la integramos al
-pipeline como metrica rutinaria y reusable, no como script aislado.
+Tindall's finding is not only a counterweight about one paper -- it is evidence
+of a structural hole in EVERY resource-estimation tool tried in this project,
+including ours: both Azure QRE and `open_resource_estimator.py` reason only
+about qubits, depth and T-count, and neither ever asks whether the circuit has
+exploitable structure (tree-like correlations, low bond dimension) that would
+make all the estimated QEC/FTQC cost irrelevant, because a classical
+tensor-network method solves the same problem more cheaply. We did not stop at
+citing the hole: we built the cheapest honest version of that question that can
+be computed with what we already have installed (without adding any new
+tensor-network library), and integrated it into the pipeline as a routine,
+reusable metric, not as an isolated script.
 
-**Metodo**: para circuitos dentro de un presupuesto practico de
-simulacion exacta (<=24 qubits), se calcula la entropia de entrelazamiento
-de von Neumann (en bits) del ESTADO FINAL del circuito, sobre la
-biparticion mas simple posible (primera mitad de qubits vs segunda mitad,
-segun el orden del registro QASM), reportada como fraccion del maximo
-teorico para ese corte (`min(n_a, n_b)` bits). Esto ya es un campo,
-`final_state_entanglement_fraction`, dentro de `profile_circuit()`
-(`technique_advisor.py`), y `recommend_techniques()` emite una nueva
-bandera de confianza baja, `posible_atajo_clasico_bond_dimension`, cuando
-esa fraccion cae debajo de 50% -- un punto medio declarado, no calibrado
-contra un dataset etiquetado. Por encima de ese punto medio, la bandera
-reporta el circuito como consistente con "ley de volumen" (dificil de
-comprimir via redes tensoriales de bond dimension acotada), aunque
-tampoco esto es una prueba formal. Se degrada con gracia (devuelve `None`,
-sin senal) para circuitos de mas de 24 qubits, donde el statevector exacto
-deja de ser practico.
+**Method**: for circuits within a practical budget of exact simulation (<=24
+qubits), the von Neumann entanglement entropy (in bits) of the FINAL STATE of
+the circuit is computed, on the simplest possible bipartition (first half of
+the qubits vs second half, in QASM register order), reported as a fraction of
+the theoretical maximum for that cut (`min(n_a, n_b)` bits). This is already a
+field, `final_state_entanglement_fraction`, inside `profile_circuit()`
+(`technique_advisor.py`), and `recommend_techniques()` emits a new
+low-confidence flag, `possible_classical_shortcut`, when that fraction falls
+below 50% -- a declared midpoint, not calibrated against a labeled dataset.
+Above that midpoint, the flag reports the circuit as consistent with a "volume
+law" (hard to compress with tensor networks of bounded bond dimension),
+although this is not a formal proof either. It degrades gracefully (returns
+`None`, no signal) for circuits with more than 24 qubits, where the exact
+statevector stops being practical.
 
-**Resultados sobre los once circuitos de referencia del proyecto:**
+**Results on the project's eleven reference circuits:**
 
-| Circuito | Entropia final (% del maximo) | Lectura |
+| Circuit | Final entropy (% of the maximum) | Reading |
 |---|---:|---|
-| `kicked_ising_analog_16q_deep` | 59.5% | mas cerca de ley de volumen |
-| `qaoa_farm` | 63.4% | mas cerca de ley de volumen |
-| `qaoa_small_test` | 57.0% | mas cerca de ley de volumen |
-| `random_circuit8` | 54.2% | mas cerca de ley de volumen |
-| `kicked_ising_analog_16q` (superficial) | 41.7% | por debajo del punto medio -- marcado |
-| `vqe_ansatz` | 39.5% | por debajo del punto medio -- marcado |
-| `shor_like_sequential` (nuestro circuito insignia) | 29.2% | por debajo del punto medio -- marcado |
-| `grover` | 28.8% | por debajo del punto medio -- marcado |
-| `adder8` | ~0% (precision de maquina) | cero exacto -- mecanismo distinto |
-| `qft10`, `qft6` | ~0% (precision de maquina) | cero exacto -- mecanismo distinto |
+| `kicked_ising_analog_16q_deep` | 59.5% | closer to a volume law |
+| `qaoa_farm` | 63.4% | closer to a volume law |
+| `qaoa_small_test` | 57.0% | closer to a volume law |
+| `random_circuit8` | 54.2% | closer to a volume law |
+| `kicked_ising_analog_16q` (shallow) | 41.7% | below the midpoint -- flagged |
+| `vqe_ansatz` | 39.5% | below the midpoint -- flagged |
+| `shor_like_sequential` (our flagship circuit) | 29.2% | below the midpoint -- flagged |
+| `grover` | 28.8% | below the midpoint -- flagged |
+| `adder8` | ~0% (machine precision) | exact zero -- a different mechanism |
+| `qft10`, `qft6` | ~0% (machine precision) | exact zero -- a different mechanism |
 
-**La complicacion honesta que no se esconde:** la linea mas importante de
-esa tabla es la nuestra: `shor_like_sequential.qasm`, el circuito que este
-proyecto usa repetidamente como su ejemplo insignia de carga de trabajo
-genuinamente dificil y relevante para FTQC, cae en apenas 29.2% del
-entrelazamiento bipartito maximo -- exactamente en la misma zona de baja
-entropia que esta misma metrica marca como posible atajo clasico, la
-misma zona que Tindall et al. exploto contra el circuito de Kim et al.
-No tenemos, en este proyecto, la herramienta para probar o descartar que
-`shor_like_sequential.qasm` admite una solucion barata de redes
-tensoriales; la afirmacion honesta es mas estrecha y, creemos, mas util:
-**no podemos descartarlo actualmente**, y tampoco puede hacerlo ninguna
-herramienta que razone solo sobre conteo de compuertas. Eso es exactamente
-el hallazgo que se buscaba con este ejercicio: una complicacion sobre
-nuestro propio circuito insignia, reportada con el mismo peso que un
-resultado favorable.
+**The honest complication that is not hidden:** the most important line of that
+table is ours: `shor_like_sequential.qasm`, the circuit this project repeatedly
+uses as its flagship example of a genuinely hard, FTQC-relevant workload, lands
+at only 29.2% of the maximum bipartite entanglement -- exactly in the same
+low-entropy zone this very metric flags as a possible classical shortcut, the
+same zone Tindall et al. exploited against the circuit of Kim et al. We do not
+have, in this project, the tool to prove or rule out that
+`shor_like_sequential.qasm` admits a cheap tensor-network solution; the honest
+claim is narrower and, we believe, more useful: **we cannot currently rule it
+out**, and neither can any tool that reasons only about gate counts. That is
+exactly the finding this exercise was after: a complication about our own
+flagship circuit, reported with the same weight as a favorable result.
 
-**Los dos casos de cero exacto son un mecanismo distinto, verificado
-directamente:** `adder8.qasm` y `qft10.qasm`/`qft6.qasm` muestran entropia
-a precision de maquina (1e-14 a 1e-16), no solo baja -- y verificar por
-que importa, porque es un mecanismo mas trivial que la compresion de
-redes tensoriales de Tindall sobre un estado genuinamente entrelazado.
-Para `adder8.qasm` se confirmo directamente que SI hay compuertas que
-cruzan la biparticion elegida (81 de 273), descartando la explicacion
-trivial de "las dos mitades nunca interactuan"; su conjunto de compuertas
-(`tdg, h, cx, t`) es un circuito clasico-reversible descompuesto en
-Toffolis, que actua sobre una entrada de estado de base computacional y
-permanece en un estado de base computacional durante toda su ejecucion --
-por lo que carga entropia de entrelazamiento cero por construccion,
-independientemente de la profundidad o el numero de compuertas. Para
-`qft10.qasm`/`qft6.qasm` (conjunto de compuertas `cx, u`), el cero exacto
-refleja el caso especial conocido de que la Transformada de Fourier
-Cuantica aplicada a una entrada todo-ceros produce un estado producto
-exacto. Ambos son circuitos honestamente clasicos-simulables, pero por
-una razon que esta metrica sola no puede distinguir de la compresibilidad
-tipo Tindall -- otra limitacion declarada, no escondida: una lectura de 0%
-o cercana a 0% en esta metrica significa "muy probablemente barato de
-simular clasicamente", pero por si sola no dice si es porque el estado
-factoriza trivialmente (como aqui) o porque comprime bien en una red
-tensorial de bond dimension baja (como en Tindall et al.). Distinguir
-esos dos casos requeriria inspeccionar la estructura real del estado, no
-solo su entropia.
+**The two exact-zero cases are a different mechanism, checked directly:**
+`adder8.qasm` and `qft10.qasm`/`qft6.qasm` show entropy at machine precision
+(1e-14 to 1e-16), not just low -- and checking why matters, because it is a
+more trivial mechanism than Tindall's tensor-network compression of a genuinely
+entangled state. For `adder8.qasm` it was confirmed directly that there ARE
+gates crossing the chosen bipartition (81 of 273), ruling out the trivial
+explanation that "the two halves never interact"; its gate set (`tdg, h, cx,
+t`) is a classical-reversible circuit decomposed into Toffolis, which acts on a
+computational-basis input state and stays in a computational-basis state
+throughout its execution -- so it carries zero entanglement entropy by
+construction, regardless of the depth or number of gates. For
+`qft10.qasm`/`qft6.qasm` (gate set `cx, u`), the exact zero reflects the known
+special case that the Quantum Fourier Transform applied to an all-zeros input
+produces an exact product state. Both are honestly classically simulable
+circuits, but for a reason this metric alone cannot distinguish from
+Tindall-type compressibility -- another declared, not hidden, limitation: a
+reading of 0% or close to 0% in this metric means "very probably cheap to
+simulate classically", but by itself it does not say whether it is because the
+state factorizes trivially (as here) or because it compresses well into a
+tensor network of low bond dimension (as in Tindall et al.). Telling those two
+cases apart would require inspecting the real structure of the state, not only
+its entropy.
 
-## Sintesis: que podemos decir ahora, con la comparacion contra un resultado externo real
+## Synthesis: what we can say now, with the comparison against a real external result
 
-Probar este pipeline contra un benchmark real, externo y revisado por
-pares -- el experimento de "utilidad cuantica" de Kim et al. 2023 en
-Nature, no solo nuestras propias familias sinteticas de circuitos --
-cambia lo que podemos afirmar honestamente, en cinco puntos concretos:
+Testing this pipeline against a real, external, peer-reviewed benchmark -- the
+"quantum utility" experiment of Kim et al. 2023 in Nature, not only our own
+synthetic circuit families -- changes what we can honestly claim, in five
+concrete points:
 
-1. **La arquitectura agnostica de hardware, QASM-como-entrada, se sostiene
-   contra una familia de circuitos real que no disenamos nosotros.** Un
-   subgrafo de 16 qubits extraido directamente del mapa de acoplamiento
-   real de un dispositivo (`FakeTorino`), no dibujado a mano, corrio a
-   traves del mismo `qasm_tool.py` sin modificar usado para nuestros
-   circuitos sinteticos, en los tres perfiles de hardware, sin codigo
-   especifico por circuito.
-2. **Esa misma familia de circuitos real expuso y corrigio un falso
-   negativo genuino** en `recommend_techniques()` (la condicion
-   `qaoa_like_pattern` con compuerta de grado), porque nuestro conjunto de
-   prueba sintetico nunca incluyo un circuito disperso (grado maximo 3) de
-   costo diagonal -- la correccion generaliza el detector mas alla de
-   grafos densos tipo-QAOA a cualquier capa Hamiltoniana diagonal unica.
-3. **Nuestra propia estimacion de costo FTQC sobre este circuito
-   (12,854 qubits fisicos) cuantifica exactamente por que IBM lo corrio
-   como experimento NISQ+QEM en vez de esperar a tolerancia a fallas** --
-   la decision QEM-vs-FTQC en la que se basa todo este proyecto no es
-   hipotetica para este circuito, es la decision que IBM realmente tomo.
-4. **El mecanismo de ZNE en si mismo es reproducible y cuantificable a
-   una escala que podemos verificar completamente contra simulacion
-   exacta**, no solo citable del paper: un resultado nulo genuino a
-   profundidad superficial (el sesgo de ruido por debajo del piso de
-   ruido estadistico) y una reduccion genuina de ~42% del error a
-   profundidad igualada a la escala del paper.
-5. **El contrapeso de Tindall et al. es el hallazgo mas consecuente de
-   esta comparacion**: muestra que tamaño de circuito y entrelazamiento
-   medido por si solos no establecen intratabilidad clasica, y que este
-   punto ciego es compartido por toda herramienta de estimacion de
-   recursos probada en este proyecto, incluida la nuestra. No lo tratamos
-   como una razon para descartar la comparacion, sino como su entrega
-   principal -- motivo una nueva metrica rutinaria de baja confianza
-   (fraccion de entrelazamiento, seccion anterior) ya integrada al
-   pipeline, y el resultado mas importante de esa metrica fue una
-   complicacion sobre nuestro propio circuito insignia, reportada
-   honestamente en vez de omitida.
+1. **The hardware-agnostic, QASM-as-input architecture holds against a real
+   circuit family we did not design.** A 16-qubit subgraph extracted directly
+   from the real coupling map of a device (`FakeTorino`), not drawn by hand,
+   ran through the same unmodified `qasm_tool.py` used for our synthetic
+   circuits, on all three hardware profiles, without circuit-specific code.
+2. **That same real circuit family exposed and fixed a genuine false negative**
+   in `recommend_techniques()` (the `qaoa_like_pattern` condition with a degree
+   gate), because our synthetic test set never included a sparse (maximum
+   degree 3) diagonal-cost circuit -- the fix generalizes the detector beyond
+   dense QAOA-type graphs to any single diagonal Hamiltonian layer.
+3. **Our own FTQC cost estimate for this circuit (12,854 physical qubits)
+   quantifies exactly why IBM ran it as a NISQ+QEM experiment instead of
+   waiting for fault tolerance** -- the QEM-vs-FTQC decision this whole project
+   is based on is not hypothetical for this circuit; it is the decision IBM
+   actually took.
+4. **The ZNE mechanism itself is reproducible and quantifiable at a scale we
+   can check completely against exact simulation**, not only citable from the
+   paper: a genuine null result at shallow depth (noise bias below the
+   statistical noise floor) and a genuine ~42% error reduction at a depth
+   matched to the scale of the paper.
+5. **The counterweight of Tindall et al. is the most consequential finding of
+   this comparison**: it shows that circuit size and measured entanglement
+   alone do not establish classical intractability, and that this blind spot is
+   shared by every resource-estimation tool tried in this project, including
+   ours. We do not treat it as a reason to discard the comparison, but as its
+   main deliverable -- it motivated a new routine low-confidence metric
+   (entanglement fraction, previous section) already integrated into the
+   pipeline, and the most important result of that metric was a complication
+   about our own flagship circuit, reported honestly instead of omitted.
 
-## Hacia teoria nueva: tres afirmaciones demostrables, no solo reglas calibradas
+## Toward new theory: three provable statements, not only calibrated rules
 
-La mayor parte de este proyecto son reglas empiricas honestamente
-calibradas -- correcto para una herramienta de validacion, pero no es
-teoria nueva. Se tomaron los patrones mas fuertes encontrados hasta
-ahora (el punto ciego de ZX-calculus, el punto ciego de entrelazamiento,
-y el intercambio costo/confiabilidad calibrado que usan las secciones de
-decision y QEC parcial) y se pregunto, para cada uno, si se pueden
-elevar a una afirmacion demostrable. Dos si se pueden, uno solo
-parcialmente -- y ese limite se reporta con la misma honestidad que el
-resto del proyecto. Las tres se apoyan en piezas de teoria distintas e
-independientes: la Proposicion 1 es consecuencia directa de la teoria de
-polinomios de fase de ZX-calculus (Kissinger & van de Wetering) mas
-independencia lineal de caracteres de paridad (analisis de
-Fourier/Walsh-Hadamard booleano); la Proposicion 2 se apoya en el teorema
-de Markov & Shi sobre treewidth y costo de simulacion de redes
-tensoriales; la Proposicion 3, agregada en esta revision, no necesita
-ningun teorema externo -- es consecuencia algebraica directa de las dos
-formulas cerradas (qubits fisicos del codigo de superficie, y el ajuste
-propio Stim+PyMatching de tasa de error logico) que este proyecto ya
-usa empiricamente pero nunca habia demostrado nada sobre ellas.
+Most of this project consists of honestly calibrated empirical rules -- right
+for a validation tool, but not new theory. The strongest patterns found so far
+were taken (the ZX-calculus blind spot, the entanglement blind spot, and the
+calibrated cost/reliability trade-off used by the decision and partial-QEC
+sections) and for each one we asked whether it can be raised to a provable
+statement. Two can, one only partially -- and that limit is reported with the
+same honesty as the rest of the project. The three rest on different,
+independent pieces of theory: Proposition 1 is a direct consequence of the
+phase-polynomial theory of ZX-calculus (Kissinger & van de Wetering) plus the
+linear independence of parity characters (Boolean Fourier/Walsh-Hadamard
+analysis); Proposition 2 rests on the theorem of Markov & Shi on treewidth and
+the cost of simulating tensor networks; Proposition 3, added in this revision,
+needs no external theorem -- it is a direct algebraic consequence of the two
+closed formulas (physical qubits of the surface code, and our own
+Stim+PyMatching fit of the logical error rate) that this project already uses
+empirically but about which it had never proved anything.
 
-### Proposicion 1 (demostrada): condicion estructural para que ZX-calculus no sirva
+### Proposition 1 (proved): a structural condition under which ZX-calculus does not help
 
-La regla empirica ya validada (`zz_cost_operator_motif_fraction >= 0.8`
-=> 0% de reduccion medida de T-count, verificado en 24/24 instancias
-QAOA y en el circuito real derivado de heavy-hex de IBM) resulta ser
-consecuencia directa de la propia teoria de polinomios de fase en la que
-se apoya ZX-calculus (Kissinger & van de Wetering), y se puede enunciar
-y demostrar:
+The already validated empirical rule (`zz_cost_operator_motif_fraction >= 0.8`
+=> 0% measured T-count reduction, checked in 24/24 QAOA instances and on the
+real circuit derived from IBM's heavy-hex) turns out to be a direct consequence
+of the very phase-polynomial theory ZX-calculus rests on (Kissinger & van de
+Wetering), and it can be stated and proved:
 
-**Proposicion 1.** Sea `C` un circuito Clifford con una unica capa de
-rotaciones diagonales de 2 qubits `{exp(i*theta_e*Z_a*Z_b) : e=(a,b) en
-E}` sobre un conjunto de pares de qubits `E` (escritas como compuerta
-diagonal nativa, o como el sandwich `CX(a,b); RZ(2*theta_e); CX(a,b)`),
-con todas las aristas de `E` distintas entre si y todo `theta_e != 0`.
-Entonces `full_reduce()` no puede reducir el T-count de `C` por debajo
-de `|E|`, y `|E|` es tambien el minimo numero de terminos de rotacion
-`Z_aZ_b` de una sola arista necesarios para realizar la misma unitaria
-diagonal.
+**Proposition 1.** Let `C` be a Clifford circuit with a single layer of
+diagonal two-qubit rotations `{exp(i*theta_e*Z_a*Z_b) : e=(a,b) in E}` on a set
+of qubit pairs `E` (written as a native diagonal gate, or as the sandwich
+`CX(a,b); RZ(2*theta_e); CX(a,b)`), with all the edges of `E` distinct from
+each other and every `theta_e != 0`. Then `full_reduce()` cannot reduce the
+T-count of `C` below `|E|`, and `|E|` is also the minimum number of single-edge
+`Z_aZ_b` rotation terms needed to realize the same diagonal unitary.
 
-**Demostracion (resumen).** En la representacion de polinomio de fase
-que usan las reescrituras de ZX-calculus, cada termino diagonal
-corresponde a un "phase gadget" adjunto a la paridad (funcion booleana
-lineal) `x_a XOR x_b`. Las reglas que reducen T-count funcionan
-FUSIONANDO dos gadgets que comparten una paridad IDENTICA; ninguna otra
-reescritura de `full_reduce()` cambia el T-count. Como las aristas de
-`E` son distintas entre si, ningun par de gadgets comparte paridad aqui,
-asi que ninguna fusion aplica jamas -- el T-count no cambia. Para la
-segunda parte: las funciones `x -> (-1)^(x_a XOR x_b)`, una por arista,
-son caracteres de `F_2^n` restringidos a elementos distintos, y los
-caracteres distintos de `F_2^n` son linealmente independientes como
-funciones reales sobre `{0,1}^n` (hecho estandar de analisis de Fourier
-booleano / Walsh-Hadamard). La unitaria diagonal que implementa `C` es
-una combinacion lineal no nula, con coeficientes `{theta_e}`, de
-exactamente esas `|E|` funciones linealmente independientes -- por
-independencia lineal, ningun conjunto de menos de `|E|` terminos puede
-reproducir esa combinacion para `theta_e` genericos. QED.
+**Proof (summary).** In the phase-polynomial representation used by the
+ZX-calculus rewrites, each diagonal term corresponds to a "phase gadget"
+attached to the parity (linear Boolean function) `x_a XOR x_b`. The rules that
+reduce the T-count work by FUSING two gadgets that share an IDENTICAL parity;
+no other rewrite of `full_reduce()` changes the T-count. Since the edges of `E`
+are distinct from each other, no pair of gadgets shares a parity here, so no
+fusion ever applies -- the T-count does not change. For the second part: the
+functions `x -> (-1)^(x_a XOR x_b)`, one per edge, are characters of `F_2^n`
+restricted to distinct elements, and distinct characters of `F_2^n` are
+linearly independent as real functions on `{0,1}^n` (a standard fact of Boolean
+Fourier / Walsh-Hadamard analysis). The diagonal unitary implemented by `C` is
+a non-zero linear combination, with coefficients `{theta_e}`, of exactly those
+`|E|` linearly independent functions -- by linear independence, no set of fewer
+than `|E|` terms can reproduce that combination for generic `theta_e`. QED.
 
-**Corolario.** La regla empirica de `technique_advisor.py` no es solo
-una heuristica calibrada: para cualquier circuito cuyo contenido
-no-Clifford sea exactamente una capa de rotaciones `ZZ` diagonales de
-aristas distintas (operadores de costo estilo QAOA, capas de Trotter de
-modelos de Ising, o cualquier otra capa Hamiltoniana diagonal unica),
-0% de reduccion de T-count por `full_reduce()` esta GARANTIZADO, no solo
-observado. Esto tambien explica por que la regla generalizo
-correctamente de grafos QAOA densos al circuito heavy-hex disperso
-(grado maximo 3): la demostracion nunca uso densidad ni grado del grafo,
-solo que las aristas sean distintas y el mecanismo de fusion -- exactamente
-la correccion que se hizo empiricamente en este proyecto, ahora mostrada
-como la generalizacion correcta por una razon estructural, no por
-casualidad.
+**Corollary.** The empirical rule of `technique_advisor.py` is not only a
+calibrated heuristic: for any circuit whose non-Clifford content is exactly one
+layer of diagonal `ZZ` rotations on distinct edges (QAOA-style cost operators,
+Trotter layers of Ising models, or any other single diagonal Hamiltonian
+layer), 0% T-count reduction by `full_reduce()` is GUARANTEED, not only
+observed. This also explains why the rule generalized correctly from dense QAOA
+graphs to the sparse heavy-hex circuit (maximum degree 3): the proof never used
+the density or degree of the graph, only that the edges are distinct and the
+fusion mechanism -- exactly the fix made empirically in this project, now shown
+to be the right generalization for a structural reason, not by chance.
 
-**Alcance declarado (para no sobre-reclamar):** esto es sobre un sistema
-de reescritura especifico (fusion de phase gadgets de ZX-calculus) y una
-familia de circuitos especifica (una capa diagonal de aristas
-distintas). NO afirma que `|E|` T-gates sea el minimo global sobre
-CUALQUIER circuito Clifford+T que implemente la misma unitaria (una
-afirmacion mas fuerte que necesitaria la maquinaria de particion
-matroidal de Amy, Maslov & Mosca); afirma solo que este sistema de
-reescritura especifico y practico no puede hacerlo mejor -- que es
-exactamente lo que la herramienta necesita saber antes de gastar computo
-en `full_reduce()`.
+**Declared scope (so as not to over-claim):** this is about a specific
+rewriting system (phase-gadget fusion in ZX-calculus) and a specific family of
+circuits (one diagonal layer of distinct edges). It does NOT claim that `|E|` T
+gates is the global minimum over ANY Clifford+T circuit implementing the same
+unitary (a stronger statement that would need the matroid-partitioning
+machinery of Amy, Maslov & Mosca); it only claims that this specific, practical
+rewriting system cannot do better -- which is exactly what the tool needs to
+know before spending compute on `full_reduce()`.
 
-### Proposicion 2 (parcial): treewidth como condicion necesaria, no suficiente
+### Proposition 2 (partial): treewidth as a necessary, not sufficient, condition
 
-La metrica de entropia bipartita (seccion anterior) es un proxy
-empirico honesto, sin garantia formal en ninguna direccion. Existe una
-alternativa con fundamento teorico real en la literatura de redes
-tensoriales:
+The bipartite entropy metric (earlier section) is an honest empirical proxy,
+without a formal guarantee in either direction. There is an alternative with a
+real theoretical basis in the tensor-network literature:
 
-**Teorema (Markov & Shi, SIAM J. Comput. 2008).** Si la red tensorial
-que representa un computo cuantico tiene treewidth `<= w`, el computo se
-puede simular clasicamente en tiempo `poly(tamano del circuito) * 2^O(w)`.
+**Theorem (Markov & Shi, SIAM J. Comput. 2008).** If the tensor network
+representing a quantum computation has treewidth `<= w`, the computation can be
+simulated classically in time `poly(circuit size) * 2^O(w)`.
 
-Se implemento una aplicacion directa de este teorema
-(`treewidth_simulability.py`): para cada circuito de referencia, se
-calcula el GRAFO DE INTERACCION ESTATICO (qubits como vertices, una
-arista por cada par de qubits que comparte alguna compuerta de 2 qubits
-en algun momento, colapsado en el tiempo), y se acota su treewidth por
-arriba usando dos heuristicas de aproximacion estandar de `networkx`
-(`min_degree`, `min_fill_in`), reportando la menor de las dos -- cada
-heuristica devuelve una descomposicion en arbol VALIDA, asi que su ancho
-es una cota superior legitima del treewidth real, sea o no optima la
-heuristica.
+A direct application of this theorem was implemented
+(`treewidth_simulability.py`): for each reference circuit, the STATIC
+INTERACTION GRAPH is computed (qubits as vertices, one edge for each pair of
+qubits that share some two-qubit gate at some moment, collapsed in time), and
+its treewidth is bounded from above using two standard approximation heuristics
+of `networkx` (`min_degree`, `min_fill_in`), reporting the smaller of the two
+-- each heuristic returns a VALID tree decomposition, so its width is a
+legitimate upper bound of the real treewidth, whether or not the heuristic is
+optimal.
 
-**El limite de alcance, declarado con honestidad.** El teorema esta
-demostrado para la red tensorial del circuito COMPLETO, que codifica
-tiempo ademas de topologia; el grafo de interaccion estatico que
-calculamos colapsa todos los pasos de tiempo en una sola topologia. Esto
-hace que la cota calculada sea exacta y valida SOLO para una capa de
-profundidad O(1) sobre esa topologia -- una afirmacion real y demostrada
-sobre la CONECTIVIDAD DEL HARDWARE, independiente de la profundidad del
-circuito, pero NO por si sola una cota valida del costo de simular un
-circuito arbitrariamente profundo sobre esa topologia. La razon fisica
-de que una cota de topologia estatica no se extienda automaticamente a
-profundidad arbitraria es exactamente lo que ya medimos directamente: el
-entrelazamiento puede crecer con la profundidad incluso sobre una
-topologia fija, dispersa, de treewidth bajo, hasta saturar el limite de
-ley de volumen. El treewidth de la topologia estatica es entonces una
-condicion NECESARIA (estructural, topologica, demostrada) para que
-exista un atajo clasico impulsado por la topologia, pero -- a diferencia
-de la Proposicion 1 -- no afirmamos que sea suficiente para circuitos
-profundos; eso requiere combinarla con la evidencia (mas debil, empirica)
-del crecimiento de entrelazamiento.
+**The scope limit, declared honestly.** The theorem is proved for the tensor
+network of the COMPLETE circuit, which encodes time as well as topology; the
+static interaction graph we compute collapses all the time steps into a single
+topology. This makes the computed bound exact and valid ONLY for one layer of
+O(1) depth on that topology -- a real, proved statement about HARDWARE
+CONNECTIVITY, independent of the depth of the circuit, but NOT by itself a
+valid bound on the cost of simulating an arbitrarily deep circuit on that
+topology. The physical reason why a static-topology bound does not
+automatically extend to arbitrary depth is exactly what we already measured
+directly: entanglement can grow with depth even on a fixed, sparse topology of
+low treewidth, until it saturates the volume-law limit. The treewidth of the
+static topology is therefore a NECESSARY (structural, topological, proved)
+condition for a topology-driven classical shortcut to exist, but -- unlike
+Proposition 1 -- we do not claim that it is sufficient for deep circuits; that
+requires combining it with the (weaker, empirical) evidence of entanglement
+growth.
 
-**Resultados sobre los circuitos de referencia, lo que hace esto
-concreto y no abstracto:**
+**Results on the reference circuits, which make this concrete rather than
+abstract:**
 
-| Circuito | treewidth (estatico) | 2^tw (cota por capa) | Fraccion de entropia |
+| Circuit | treewidth (static) | 2^tw (bound per layer) | Entropy fraction |
 |---|---:|---:|---:|
 | `kicked_ising_analog_16q_deep` | 1 | 2 | 59.5% |
 | `vqe_ansatz` | 1 | 2 | 39.5% |
@@ -1224,420 +1121,373 @@ concreto y no abstracto:**
 | `shor_like_sequential` | 8 | 256 | 29.2% |
 | `qft10` | 9 | 512 | ~0% |
 
-La fila mas informativa es `kicked_ising_analog_16q_deep`: su topologia
-estatica (un subgrafo real derivado de heavy-hex) tiene treewidth 1 -- el
-puntaje estructural mas favorable de todos los circuitos probados,
-exactamente consistente con la conectividad dispersa y tipo-arbol de
-heavy-hex que Tindall et al. exploto -- pero su fraccion de
-entrelazamiento MEDIDA es 59.5%, la mas alta de cualquier circuito de
-esta tabla, mas cerca de ley de volumen que cualquier otro circuito de
-referencia. Esto es exactamente el caso que el limite de alcance
-declarado de la Proposicion 2 predice y que el mecanismo de la
-Proposicion 1 no puede abordar: una condicion topologica favorable y
-demostrada NO se mantiene favorable por si sola al crecer la
-profundidad. Leer las dos metricas juntas, no una sola, es el aporte
-honesto real de esta seccion: `shor_like_sequential.qasm` (treewidth 8,
-entropia 29.2%) no tiene ni la garantia topologica mas fuerte ni una
-lectura de entrelazamiento saturada -- exactamente por eso no se pudo
-descartar un atajo clasico para nuestro propio circuito insignia, y esta
-tabla muestra precisamente por que ningun numero solo -- ni treewidth
-solo, ni entropia sola -- hubiera resuelto la pregunta.
+The most informative row is `kicked_ising_analog_16q_deep`: its static topology
+(a real subgraph derived from heavy-hex) has treewidth 1 -- the most favorable
+structural score of all the circuits tried, exactly consistent with the sparse,
+tree-like heavy-hex connectivity Tindall et al. exploited -- but its MEASURED
+entanglement fraction is 59.5%, the highest of any circuit in this table,
+closer to a volume law than any other reference circuit. This is exactly the
+case that the declared scope limit of Proposition 2 predicts and that the
+mechanism of Proposition 1 cannot address: a favorable, proved topological
+condition does NOT stay favorable by itself as depth grows. Reading the two
+metrics together, not just one, is the real honest contribution of this
+section: `shor_like_sequential.qasm` (treewidth 8, entropy 29.2%) has neither
+the strongest topological guarantee nor a saturated entanglement reading --
+which is exactly why a classical shortcut could not be ruled out for our own
+flagship circuit, and this table shows precisely why no single number --
+neither treewidth alone nor entropy alone -- would have settled the question.
 
-## Formalizando QEM-vs-FTQC como un problema de optimizacion con restricciones (con una brecha de QEC explicita)
+## Formalizing QEM-vs-FTQC as a constrained optimization problem (with an explicit QEC gap)
 
-A diferencia de las Proposiciones 1 y 2, esto NO es un teorema -- es una
-FORMALIZACION: convertir la comparacion if/else que ya existia en este
-proyecto (`decide_regime()` en `comparative_benchmark_multi.py`,
-comparaba tiempo esperado de QEM vs FTQC caso por caso) en un problema de
-decision explicito y auditable, construido enteramente con piezas que
-este proyecto ya valido por separado: nuestro propio estimador FTQC con
-fabricas de Litinski, la tasa de exito de QEM medida empiricamente
-(simulacion ruidosa real, no una formula), y el certificado de atajo
-clasico de las Proposiciones 1-2.
+Unlike Propositions 1 and 2, this is NOT a theorem -- it is a FORMALIZATION:
+turning the if/else comparison that already existed in this project
+(`decide_regime()` in `comparative_benchmark_multi.py`, which compared expected
+QEM vs FTQC time case by case) into an explicit, auditable decision problem,
+built entirely from pieces this project already validated separately: our own
+FTQC estimator with Litinski factories, the empirically measured QEM success
+rate (actual noisy simulation, not a formula), and the classical-shortcut
+certificate of Propositions 1-2.
 
-**Definicion.** Dado un perfil de circuito `P=(n, tcount, tw, ef)`
-(qubits, T-count, treewidth estatico, fraccion de entrelazamiento
-final), un contexto de hardware (`p_2q`, presupuesto fisico de qubits
-`B`), y un umbral de confiabilidad objetivo `epsilon en (0,1]`:
+**Definition.** Given a circuit profile `P=(n, tcount, tw, ef)` (qubits,
+T-count, static treewidth, final entanglement fraction), a hardware context
+(`p_2q`, physical qubit budget `B`), and a target reliability threshold
+`epsilon in (0,1]`:
 
 ```
-regimen* = argmin_{r en {QEM, FTQC}} Costo(r)
-           sujeto a  Confiabilidad(r) >= epsilon  y  Costo(r) <= B
+regime* = argmin_{r in {QEM, FTQC}} Cost(r)
+          subject to  Reliability(r) >= epsilon  and  Cost(r) <= B
 ```
 
-con `Costo(QEM) = n` (qubits fisicos, sin overhead de codigo),
-`Confiabilidad(QEM) = ` fraccion de exito MEDIDA por
-`simulate_expectation()` (una cantidad empirica, no una formula),
-`Costo(FTQC) = physicalQubits` de nuestro propio estimador con fabricas,
-y `Confiabilidad(FTQC) = 1 - error_budget` (se logra por construccion si
-es factible). Antes de resolver este problema, se consulta primero el
-aviso de atajo clasico de las Proposiciones 1-2 (no vinculante). **Cuando
-el conjunto factible es vacio** -- ni QEM alcanza epsilon, ni FTQC cabe
-en `B` -- se reporta una BRECHA CUANTIFICADA en vez de forzar una
-respuesta: exactamente el espacio que un esquema de QEC parcial (no
-completamente tolerante a fallas) tendria que llenar, y que este proyecto
-no tiene estimador para cubrir todavia.
+with `Cost(QEM) = n` (physical qubits, no code overhead), `Reliability(QEM) = `
+success fraction MEASURED by `simulate_expectation()` (an empirical quantity,
+not a formula), `Cost(FTQC) = physicalQubits` from our own estimator with
+factories, and `Reliability(FTQC) = 1 - error_budget` (achieved by construction
+if feasible). Before solving this problem, the classical-shortcut notice of
+Propositions 1-2 is consulted first (not binding). **When the feasible set is
+empty** -- neither does QEM reach epsilon, nor does FTQC fit in `B` -- a
+QUANTIFIED GAP is reported instead of forcing an answer: exactly the space a
+partial (not fully fault-tolerant) QEC scheme would have to fill, and which
+this project does not yet have an estimator to cover.
 
-**Ejecutado, no solo definido** (`regime_decision.py`), sobre los
-circuitos de referencia (`B=1,121` qubits fisicos, el procesador
-superconductor real mas grande publicamente reportado -- IBM Condor,
-citado solo como referencia de orden de magnitud; `epsilon=0.5`, el
-mismo umbral de usabilidad ya usado en el dashboard):
+**Executed, not only defined** (`regime_decision.py`), on the reference
+circuits (`B=1,121` physical qubits, the largest publicly reported real
+superconducting processor -- IBM Condor, cited only as an order-of-magnitude
+reference; `epsilon=0.5`, the same usability threshold already used in the
+dashboard):
 
-| Circuito | QEM (confiabilidad) | Qubits FTQC | Elegido |
+| Circuit | QEM (reliability) | FTQC qubits | Chosen |
 |---|---:|---:|---|
 | grover, qft6/10, qaoa\_\*, random8, vqe | 1.00 | 5.4k-10.1k | QEM |
 | adder8 | 0.75 | 13.8k | QEM |
-| **shor\_like\_sequential (insignia)** | **0.00** | 29.7k | **BRECHA** |
+| **shor\_like\_sequential (flagship)** | **0.00** | 29.7k | **GAP** |
 
-**El resultado honesto: mayormente un resultado nulo, con una brecha
-real.** A la escala de qubits de los circuitos de referencia de este
-proyecto, el costo de FTQC nunca cabe en el presupuesto declarado, asi
-que el procedimiento formalizado elige QEM por defecto en ocho de nueve
-circuitos -- una limitacion declarada del conjunto de referencia (muy
-pequeño para exhibir un cruce genuino a favor de FTQC; el barrido
-separado de `ftqc_crossover_sweep.py` ya mostro que esos cruces si
-existen a otras combinaciones de parametros). El unico circuito donde la
-formalizacion realmente aporta es nuestro propio insignia,
-`shor_like_sequential.qasm`: la confiabilidad de QEM medida es
-exactamente 0% en este perfil de hardware, FTQC cuesta 29,654 qubits
-fisicos (~26x el presupuesto declarado), y el procedimiento reporta esto
-directamente como una BRECHA sin resolver -- confiabilidad corta por
-0.5, qubits cortos por 28,533 -- en vez de elegir por defecto cualquier
-regimen que corra sin error. Que sea exactamente el mismo circuito que
-las Proposiciones 1-2 no pudieron descartar como atajo clasico no es una
-coincidencia fabricada: es lo que pasa cuando un procedimiento de
-decision formal se aplica honestamente al circuito que este proyecto
-repetidamente uso como su ejemplo mas dificil, en vez de solo a
-circuitos elegidos porque la respuesta se ve limpia.
+**The honest result: mostly a null result, with one real gap.** At the qubit
+scale of this project's reference circuits, the FTQC cost never fits in the
+declared budget, so the formalized procedure chooses QEM by default on eight of
+nine circuits -- a declared limitation of the reference set (too small to show
+a genuine crossover in favor of FTQC; the separate sweep of
+`ftqc_crossover_sweep.py` already showed that those crossovers do exist at
+other parameter combinations). The only circuit where the formalization really
+contributes is our own flagship, `shor_like_sequential.qasm`: the measured QEM
+reliability is exactly 0% on this hardware profile, FTQC costs 29,654 physical
+qubits (~26x the declared budget), and the procedure reports this directly as
+an unresolved GAP -- reliability short by 0.5, qubits short by 28,533 --
+instead of choosing by default whichever regime runs without error. That it is
+exactly the same circuit Propositions 1-2 could not rule out as a classical
+shortcut is not a manufactured coincidence: it is what happens when a formal
+decision procedure is honestly applied to the circuit this project repeatedly
+used as its hardest example, instead of only to circuits chosen because the
+answer looks clean.
 
-## Un primer intento de llenar la brecha: barrido de QEC de distancia parcial
+## A first attempt to fill the gap: a partial-distance QEC sweep
 
-`regime_decision.py` deliberadamente se detenia en reportar la brecha en
-vez de adivinar un regimen para el que este proyecto no tiene estimador.
-Se dio un paso concreto para intentar cerrarla, en vez de dejarla solo
-declarada: las dos piezas que el estimador FTQC completo ya usa (nuestro
-propio ajuste de tasa de error logico con Stim+PyMatching, y la formula
-de qubits fisicos del codigo de superficie) no requieren, en si mismas,
-resolver para la distancia `d` GRANDE que exige un presupuesto de error
-estricto. `solve_min_distance()` solo busca ese `d` grande; nada impide
-BARRER las mismas dos formulas desde `d` chico hacia arriba, para ver si
-una distancia parcial (insuficiente para tolerancia a fallas asintotica,
-pero suficiente para bajar el error logico por debajo del error fisico
-crudo, a un costo de qubits mucho menor) alcanza el umbral de
-confiabilidad dentro del presupuesto.
+`regime_decision.py` deliberately stopped at reporting the gap instead of
+guessing a regime for which this project has no estimator. A concrete step was
+taken to try to close it, instead of leaving it only declared: the two pieces
+the full FTQC estimator already uses (our own logical-error-rate fit with
+Stim+PyMatching, and the physical-qubit formula of the surface code) do not, in
+themselves, require solving for the LARGE distance `d` demanded by a strict
+error budget. `solve_min_distance()` only looks for that large `d`; nothing
+prevents SWEEPING the same two formulas from small `d` upward, to see whether a
+partial distance (insufficient for asymptotic fault tolerance, but enough to
+bring the logical error below the raw physical error, at a much lower qubit
+cost) reaches the reliability threshold within the budget.
 
-**Metodo, y su limite honesto** (`partial_qec_sweep.py`): para cada `d`
-impar de 3 a 51, se calcula `costo(d) = n*(2d^2+3d-1) + qubits de
-fabrica de Litinski(d)` y `confiabilidad(d) = (1-p_logico(d))^tcount`
-usando el ajuste ya validado del proyecto, y se reporta el `d` de menor
-costo que cierra el umbral dentro del presupuesto, o un fallo honesto si
-ninguno lo logra. **Esto NO es un esquema de QEC parcial validado** --
-es una extrapolacion de un modelo de umbral de codigo de superficie
-calibrado (via Stim+PyMatching) en el rango de distancias que se usa
-para las estimaciones de FTQC completo, evaluado aqui a distancias por
-debajo de ese rango calibrado; no se verifico por separado si el ajuste
-se mantiene preciso tan abajo, y se declara asi en vez de presentar el
-barrido con mas certeza de la que tiene.
+**Method, and its honest limit** (`partial_qec_sweep.py`): for each odd `d`
+from 3 to 51, `cost(d) = n*(2d^2+3d-1) + Litinski factory qubits(d)` and
+`reliability(d) = (1-p_logical(d))^tcount` are computed using the project's
+already validated fit, and the lowest-cost `d` that meets the threshold within
+the budget is reported, or an honest failure if none does. **This is NOT a
+validated partial-QEC scheme** -- it is an extrapolation of a surface-code
+threshold model calibrated (through Stim+PyMatching) in the range of distances
+used for the full FTQC estimates, evaluated here at distances below that
+calibrated range; whether the fit stays accurate that low was not checked
+separately, and it is declared as such instead of presenting the sweep with
+more certainty than it has.
 
-**Resultado sobre el circuito de la brecha**
-(`shor_like_sequential.qasm`, n=16, tcount=3,930, p_2q=0.0032): la
-confiabilidad cruza el umbral de 0.5 entre d=11 (41%, 7,046 qubits) y
-d=13 (68%, 9,734 qubits) -- aproximadamente UN TERCIO del costo de la
-estimacion de tolerancia a fallas completa (29,654 qubits a d=23) para
-el mismo umbral de confiabilidad usado en el resto del proyecto. Pero
-9,734 qubits sigue siendo ~9x el presupuesto declarado de 1,121, asi que
-ni siquiera este camino mas barato cierra la brecha a este presupuesto;
-la salida honesta del barrido es `BRECHA_SIN_CERRAR`, no un falso
-positivo. El hallazgo util es mas estrecho y, creemos, mas util que
-cualquiera de los dos extremos solos: la distancia parcial compra una
-reduccion real y cuantificada de ~3x en costo de qubits fisicos para el
-mismo umbral de confiabilidad -- exactamente el tipo de numero que una
-hoja de ruta de hardware de corto plazo necesita, aunque todavia no
-alcance para hacer `shor_like_sequential.qasm` ejecutable dentro de un
-presupuesto de qubits realista hoy.
+**Result on the gap circuit** (`shor_like_sequential.qasm`, n=16, tcount=3,930,
+p_2q=0.0032): the reliability crosses the 0.5 threshold between d=11 (41%,
+7,046 qubits) and d=13 (68%, 9,734 qubits) -- about ONE THIRD of the cost of
+the full fault-tolerance estimate (29,654 qubits at d=23) for the same
+reliability threshold used in the rest of the project. But 9,734 qubits is
+still ~9x the declared budget of 1,121, so not even this cheaper route closes
+the gap at this budget; the honest output of the sweep is `GAP`, not a false
+positive. The useful finding is narrower and, we believe, more useful than
+either extreme alone: partial distance buys a real, quantified ~3x reduction in
+physical qubit cost for the same reliability threshold -- exactly the kind of
+number a near-term hardware roadmap needs, even though it is still not enough
+to make `shor_like_sequential.qasm` runnable within a realistic qubit budget
+today.
 
-### Reformulando la pregunta: no pasa/no-pasa, sino en que cuartil de confianza cae
+### Rephrasing the question: not pass/fail, but which confidence quartile it falls in
 
-Un presupuesto duro no tiene por que dar una respuesta binaria. Se
-agrego una segunda consulta (`best_feasible_within_hard_budget()`) que
-pregunta algo distinto y mas honesto: dado que el presupuesto `B` es
-fijo e innegociable, ¿cual es la MEJOR confiabilidad alcanzable en
-absoluto (el `d` mas grande que todavia cabe en `B`, sin exigir que
-cumpla ningun umbral de entrada), y en que cuartil de confianza cae --
-`[0,25%)` baja, `[25,50%)` baja-moderada, `[50,75%)` moderada,
-`[75,100%]` alta?
+A hard budget does not have to give a binary answer. A second query was added
+(`best_feasible_within_hard_budget()`) that asks something different and more
+honest: given that the budget `B` is fixed and non-negotiable, what is the BEST
+reliability achievable at all (the largest `d` that still fits in `B`, without
+demanding that it meet any entry threshold), and in which confidence quartile
+does it fall -- `[0,25%)` low, `[25,50%)` low-moderate, `[50,75%)` moderate,
+`[75,100%]` high?
 
-Barriendo el presupuesto mismo para `shor_like_sequential.qasm`:
+Sweeping the budget itself for `shor_like_sequential.qasm`:
 
-| Presupuesto B | Mejor d | Confiabilidad | Cuartil |
+| Budget B | Best d | Reliability | Quartile |
 |---:|---:|---:|---|
-| 1,121 (declarado) | 3 | ~0% | baja |
-| 2,000 | 5 | ~0% | baja |
-| 5,000 | 9 | 12.6% | baja |
-| 8,000 | 11 | 40.8% | baja-moderada |
-| 10,000 | 13 | 67.8% | moderada |
-| 15,000 | 15 | 84.6% | alta |
+| 1,121 (declared) | 3 | ~0% | low |
+| 2,000 | 5 | ~0% | low |
+| 5,000 | 9 | 12.6% | low |
+| 8,000 | 11 | 40.8% | low-moderate |
+| 10,000 | 13 | 67.8% | moderate |
+| 15,000 | 15 | 84.6% | high |
 
-Al presupuesto declarado de este proyecto (1,121 qubits), la respuesta
-honesta no es "ningun codigo ayuda" en abstracto -- es que incluso el
-parche de codigo de superficie mas barato posible (d=3) ya consume mas
-de la mitad del presupuesto mientras entrega proteccion practicamente
-nula (confiabilidad ~1e-12, cuartil mas bajo): el presupuesto es
-sencillamente demasiado chico frente al T-count de este circuito para
-que CUALQUIER distancia importe todavia. La confiabilidad recien sale
-del cuartil mas bajo cuando el presupuesto llega a ~5-8x el declarado.
-Esto es una afirmacion mas util que un solo bit de pasa/no-pasa: le dice
-al lector exactamente cuanto tendria que crecer el presupuesto antes de
-que valga la pena considerar QEC parcial para este circuito, en vez de
-dejar "el presupuesto es insuficiente" como un callejon sin cuantificar.
+At this project's declared budget (1,121 qubits), the honest answer is not "no
+code helps" in the abstract -- it is that even the cheapest possible
+surface-code patch (d=3) already consumes more than half of the budget while
+delivering practically no protection (reliability ~1e-12, lowest quartile): the
+budget is simply too small relative to this circuit's T-count for ANY distance
+to matter yet. The reliability only leaves the lowest quartile when the budget
+reaches ~5-8x the declared one. This is a more useful statement than a single
+pass/fail bit: it tells the reader exactly how much the budget would have to
+grow before partial QEC is worth considering for this circuit, instead of
+leaving "the budget is insufficient" as an unquantified dead end.
 
-## Proposicion 3: la monotonia del intercambio costo/confiabilidad calibrado, y por que el barrido es correcto (no solo funciona)
+## Proposition 3: the monotonicity of the calibrated cost/reliability trade-off, and why the sweep is correct (not just works)
 
-Las dos secciones anteriores (la formalizacion QEM-vs-FTQC y el barrido de
-QEC parcial) dependian de dos supuestos que solo estaban declarados como
-COMENTARIOS en el codigo, nunca demostrados: que el costo crece
-monotonamente con la distancia `d` (por lo que un barrido ascendente que
-se detiene en el primer valor que excede el presupuesto es seguro), y que
-la confiabilidad tambien crece monotonamente con `d` (por lo que la `d`
-mas grande que cabe en un presupuesto duro es automaticamente la de mejor
-confiabilidad alcanzable, y la "escalera" de cuartiles de la tabla de
-presupuesto no puede retroceder a medida que el presupuesto crece).
+The two previous sections (the QEM-vs-FTQC formalization and the partial-QEC
+sweep) depended on two assumptions that were only declared as COMMENTS in the
+code, never proved: that the cost grows monotonically with the distance `d` (so
+an ascending sweep that stops at the first value exceeding the budget is safe),
+and that the reliability also grows monotonically with `d` (so the largest `d`
+that fits in a hard budget is automatically the one with the best achievable
+reliability, and the quartile "ladder" of the budget table cannot go backwards
+as the budget grows).
 
-Resulta que ambos supuestos son DEMOSTRABLES directamente, sin necesidad
-de ningun teorema externo de la literatura -- solo algebra aplicada con
-honestidad a las dos formulas cerradas que este proyecto ya valido y usa:
+It turns out that both assumptions are PROVABLE directly, without any external
+theorem from the literature -- only algebra applied honestly to the two closed
+formulas this project already validated and uses:
 
-- `Costo(d) = n*(2d^2+3d-1) + 22*d^2` (qubits de datos verificados contra
-  Stim, mas una fabrica de destilacion de Litinski) es una parabola en
-  `d` con coeficiente principal positivo y vertice en `d* < 0` -- por lo
-  tanto es ESTRICTAMENTE CRECIENTE para todo `d >= 3`, sin importar `n`.
-- `Confiabilidad(d) = (1 - A*(p/p_th)^((d+1)/2))^tcount`, usando nuestro
-  propio ajuste Stim+PyMatching: como `p/p_th < 1`, el termino
-  `(p/p_th)^((d+1)/2)` decrece estrictamente al crecer `d` (exponente
-  creciente sobre una base menor a 1), asi que el error logico decrece y
-  la confiabilidad crece estrictamente en `d`.
+- `Cost(d) = n*(2d^2+3d-1) + 22*d^2` (data qubits checked against Stim, plus
+  one Litinski distillation factory) is a parabola in `d` with a positive
+  leading coefficient and vertex at `d* < 0` -- therefore it is STRICTLY
+  INCREASING for every `d >= 3`, whatever `n` is.
+- `Reliability(d) = (1 - A*(p/p_th)^((d+1)/2))^tcount`, using our own
+  Stim+PyMatching fit: since `p/p_th < 1`, the term `(p/p_th)^((d+1)/2)`
+  strictly decreases as `d` grows (a growing exponent on a base smaller than
+  1), so the logical error decreases and the reliability strictly increases in
+  `d`.
 
-De esto se sigue, como corolario, dos cosas que antes eran solo supuestos
-de diseño: (1) `sweep_partial_qec()` y
-`best_feasible_within_hard_budget()` pueden detenerse en el primer cruce
-de umbral en vez de barrer exhaustivamente hasta `d_max` -- es una
-garantia de optimalidad DEMOSTRADA, no solo un atajo de eficiencia; y (2)
-la escalera de cuartiles de confianza nunca puede bajar de cuartil al
-aumentar el presupuesto -- es una propiedad estructural del modelo
-calibrado, no una coincidencia de los seis valores de presupuesto que se
-barrieron.
+From this follow, as a corollary, two things that used to be only design
+assumptions: (1) `sweep_partial_qec()` and `best_feasible_within_hard_budget()`
+can stop at the first threshold crossing instead of sweeping exhaustively up to
+`d_max` -- it is a PROVED optimality guarantee, not only an efficiency
+shortcut; and (2) the confidence-quartile ladder can never drop a quartile as
+the budget increases -- it is a structural property of the calibrated model,
+not a coincidence of the six budget values that were swept.
 
-**Limite declarado, con la misma honestidad de siempre:** esto demuestra
-que el ALGORITMO es correcto DADO el modelo calibrado -- NO valida que el
-modelo en si sea preciso a distancias pequeñas, lo cual la seccion
-anterior ya declara como extrapolacion fuera del rango calibrado. Un
-modelo con constantes ajustadas incorrectamente en `d=3` seguiria
-cumpliendo esta proposicion igual (la monotonia es una propiedad de la
-FORMA funcional `A*r^((d+1)/2)`, no evidencia de que las constantes sean
-precisas ahi) -- son dos preguntas independientes, y esta proposicion solo
-responde la primera.
+**Declared limit, with the same honesty as always:** this proves that the
+ALGORITHM is correct GIVEN the calibrated model -- it does NOT validate that
+the model itself is accurate at small distances, which the previous section
+already declares as an extrapolation outside the calibrated range. A model with
+wrongly fitted constants at `d=3` would still satisfy this proposition just the
+same (monotonicity is a property of the functional FORM `A*r^((d+1)/2)`, not
+evidence that the constants are accurate there) -- they are two independent
+questions, and this proposition only answers the first.
 
-## Prueba de esfuerzo: escala, predictores aprendidos (ML), y costo operacional
+## Stress test: scale, learned predictors (ML), and operational cost
 
-Todo lo medido hasta aca se calibro sobre el dataset de 98 instancias / 9
-familias (circuitos hasta 20 qubits) o sobre los 9 circuitos de
-referencia. Quedaban 4 preguntas abiertas por ese alcance: ¿la regla
-desplegada generaliza a circuitos genuinamente mas grandes que los usados
-para calibrarla?, ¿combinar features con ML estandar mejora la prediccion
-cuando se evalua con la MISMA honestidad LOFO que el resto del proyecto?,
-¿que tan caro es correr este pipeline en la practica?, y ¿que implica todo
-esto para planificar segun evolucione el hardware? Se respondieron las 4
-con experimentos nuevos, no con mas afirmaciones.
+Everything measured so far was calibrated on the dataset of 98 instances / 9
+families (circuits up to 20 qubits) or on the 9 reference circuits. Four
+questions were left open by that scope: does the deployed rule generalize to
+circuits genuinely larger than those used to calibrate it?, does combining
+features with standard ML improve the prediction when evaluated with the SAME
+LOFO honesty as the rest of the project?, how expensive is it to run this
+pipeline in practice?, and what does all this imply for planning as hardware
+evolves? The 4 were answered with new experiments, not with more claims.
 
-**1) Generalizacion a escala.** Se generaron 21 circuitos nuevos, nunca
-vistos, reusando los mismos generadores de familia del dataset original
-pero a tamanos mayores -- hasta 32 qubits (GHZ), contra un maximo previo
-de 20. Tres instancias de QFT (n=16,20,24) fallaron INICIALMENTE al
-exportar a QASM por un bug de precision numerica (un valor de fase
-demasiado pequeño se formatea de forma que pyzx lo lee como variable no
-ligada) -- este bug, y dos mas que esta misma prueba de esfuerzo
-encontro, se corrigieron en la misma sesion (ver el punto 3.5 mas abajo).
-Con el ground truth ya disponible para las 21/21 instancias: la regla YA
-DESPLEGADA, evaluada sobre las 19 que ademas corren en tiempo razonable
-por el pipeline completo (ver 3.5 para por que 2 quedan afuera), acierta
-73.7%, contra un baseline trivial de 57.9% en ese mismo conjunto -- mejor
-que su propio resultado LOFO dentro de distribucion (70.4%, que no supera
-baseline). Los dos fallos reales son informativos: fallo en las 4
-instancias grandes de QAOA (el detector de motivo diagonal que acerto
-24/24 en el dataset original no disparo aqui), y fallo en una instancia
-aleatoria donde ZX-calculus de hecho AUMENTO el T-count (-3.8%) -- un caso
-que la regla no tiene forma de anticipar.
+**1) Generalization to scale.** 21 new, never-seen circuits were generated,
+reusing the same family generators of the original dataset but at larger sizes
+-- up to 32 qubits (GHZ), against a previous maximum of 20. Three QFT instances
+(n=16,20,24) INITIALLY failed to export to QASM because of a
+numerical-precision bug (a phase value that is too small is formatted in a way
+that pyzx reads as an unbound variable) -- this bug, and two more that this
+same stress test found, were fixed in the same session (see point 3.5 below).
+With the ground truth now available for 21/21 instances: the ALREADY DEPLOYED
+rule, evaluated on the 19 that also run in reasonable time through the full
+pipeline (see 3.5 for why 2 are left out), is right 73.7% of the time, against
+a trivial baseline of 57.9% on that same set -- better than its own
+in-distribution LOFO result (70.4%, which does not beat the baseline). The two
+real failures are informative: it failed on the 4 large QAOA instances (the
+diagonal-motif detector that got 24/24 right on the original dataset did not
+trigger here), and it failed on one random instance where ZX-calculus actually
+INCREASED the T-count (-3.8%) -- a case the rule has no way to anticipate.
 
-**2) ¿Ayuda combinar features con Machine Learning, evaluado con
-honestidad?** Una iteracion anterior de este proyecto entreno un arbol de
-decision (85.1%) y una regresion logistica (88.8%) combinando varias
-features, pero con validacion cruzada ORDINARIA de 5 pliegues -- no LOFO
--- sobre un dataset mas chico. Nunca se habia re-evaluado ese enfoque
-combinado con la misma honestidad LOFO ya aplicada a la regla de una sola
-feature. Se hizo aqui: ambos modelos, con TODAS las features estructurales
-ya calculadas para las 98 instancias (incluyendo el costo de contraccion
-de red tensorial, antes usado solo para una correlacion de 9 puntos, aqui
-como feature real por instancia), evaluados con `LeaveOneGroupOut` real
-por familia.
+**2) Does combining features with Machine Learning help, evaluated honestly?**
+An earlier iteration of this project trained a decision tree (85.1%) and a
+logistic regression (88.8%) combining several features, but with ORDINARY
+5-fold cross-validation -- not LOFO -- on a smaller dataset. That combined
+approach had never been re-evaluated with the same LOFO honesty already applied
+to the single-feature rule. It was done here: both models, with ALL the
+structural features already computed for the 98 instances (including the
+tensor-network contraction cost, previously used only for a 9-point
+correlation, here as a real per-instance feature), evaluated with a real
+`LeaveOneGroupOut` by family.
 
-Resultado honesto, con un matiz genuino: **negativo, confirmado** --
-combinar features con ML estandar, evaluado en familias nunca vistas, NO
-supera el baseline mayoritario (62.2% regresion logistica, 52.0% arbol,
-ambos por debajo de 66.3%) -- la regla de una sola feature ya desplegada
-(70.4% LOFO) sigue siendo el mejor predictor honesto que generaliza a
-familia encontrado en todo el proyecto. **Matiz, nuevo** -- esos MISMOS
-modelos, entrenados una vez con las 98 instancias completas y evaluados en
-los 19 circuitos grandes del punto 1 (instancias nuevas, pero de familias
-YA vistas, solo que a una escala nunca vista), llegan a 94.7% -- superando
-claramente tanto el baseline como la regla desplegada (73.7%) en ese mismo
-conjunto. Son dos preguntas de generalizacion distintas: el ML aqui falla
-al generalizar a una FAMILIA nueva, pero generaliza bien a una ESCALA
-nueva de una familia conocida. Reportar los dos numeros, no solo el
-favorable, es el punto.
+Honest result, with a genuine nuance: **negative, confirmed** -- combining
+features with standard ML, evaluated on never-seen families, does NOT beat the
+majority baseline (62.2% logistic regression, 52.0% tree, both below 66.3%) --
+the already deployed single-feature rule (70.4% LOFO) is still the best honest
+predictor that generalizes to a new family found in the whole project.
+**Nuance, new** -- those SAME models, trained once on the full 98 instances and
+evaluated on the 19 large circuits of point 1 (new instances, but from families
+ALREADY seen, only at a never-seen scale), reach 94.7% -- clearly beating both
+the baseline and the deployed rule (73.7%) on that same set. They are two
+different generalization questions: ML here fails to generalize to a new
+FAMILY, but generalizes well to a new SCALE of a known family. Reporting both
+numbers, not only the favorable one, is the point.
 
-**3) Costo operacional del propio decision layer.** Un decision layer solo
-sirve si calcular su recomendacion es suficientemente barato para correr
-antes de despachar un trabajo. Se midio el pipeline real de punta a punta
-(`profile_circuit` + `recommend_techniques`) -- los numeros de abajo son
-DESPUES de los 3 arreglos del punto 3.5: `vqe_ansatz.qasm` (8 qubits)
-0.06s, `qft10.qasm` (10 qubits) 0.18s, `qaoa_farm.qasm` (17 qubits) 0.41s,
-`adder8.qasm` (18 qubits) 0.99s -- y el circuito insignia
-(`shor_like_sequential.qasm`, 16 qubits, miles de compuertas), que ANTES
-tardaba 44.4s, ahora tarda 11.6s (-74%). El costo restante es el propio
-parser QASM de pyzx (una libreria de terceros, no codigo de este
-proyecto). Conclusion honesta: el pipeline ya es practico para correr en
-linea, hoy, incluso en el circuito mas pesado de este proyecto.
+**3) Operational cost of the decision layer itself.** A decision layer is only
+useful if computing its recommendation is cheap enough to run before
+dispatching a job. The real end-to-end pipeline was measured (`profile_circuit`
++ `recommend_techniques`) -- the numbers below are AFTER the 3 fixes of point
+3.5: `vqe_ansatz.qasm` (8 qubits) 0.06s, `qft10.qasm` (10 qubits) 0.18s,
+`qaoa_farm.qasm` (17 qubits) 0.41s, `adder8.qasm` (18 qubits) 0.99s -- and the
+flagship circuit (`shor_like_sequential.qasm`, 16 qubits, thousands of gates),
+which BEFORE took 44.4s, now takes 11.6s (-74%). The remaining cost is pyzx's
+own QASM parser (a third-party library, not code of this project). Honest
+conclusion: the pipeline is already practical to run online, today, even on the
+heaviest circuit of this project.
 
-**3.5) Los 3 bugs encontrados, corregidos en la misma sesion.**
+**3.5) The 3 bugs found, fixed in the same session.**
 
-- **Bug 1 -- `profile_circuit()` duplicado:** el patron usado en casi todo
-  este proyecto (`p = profile_circuit(path)` seguido de
-  `recommend_techniques(path)`) calculaba el perfil completo DOS VECES,
-  porque `recommend_techniques()` siempre lo recalculaba internamente sin
-  importar que el llamador ya lo tuviera. *Arreglo:* `recommend_techniques()`
-  ahora acepta `profile=` opcional y se salta el recalculo si se lo dan;
-  se actualizo el unico caller real con este patron
-  (`qasm_tool.analyze_circuit`). *Efecto medido en el circuito insignia:*
-  44.4s -> 11.6s.
-- **Bug 2 -- asignacion de memoria exponencial en el rastreador QCP (la
-  causa real de los cuelgues >60s):** en `qcp_bounded_tracker.py`, CADA
-  grupo de qubits fusionado -- incluso uno que se iba a marcar
-  `known=False` (abandonar el rastreo, el mecanismo que deberia
-  mantener esto barato) -- reservaba sin condicion un vector de estado
-  de tamano `2**qubits_del_grupo` en su constructor, ANTES de chequear
-  si alguna vez se iba a usar. *Arreglo:* el constructor ahora recibe un
-  flag `known` y se salta la reserva por completo cuando es `False`
-  (ningun codigo lee `.state` para un grupo desconocido, asi que nunca
-  hacia falta). *Efecto medido directo en el circuito que colgaba*
-  (`Adder_n10`, 22 qubits): >60s (matado) -> 0.18s.
-- **Bug 3 -- notacion cientifica ilegible en el QASM exportado:**
-  `qiskit.qasm2.dumps()` escribe angulos muy pequeños en notacion
-  cientifica (p.ej. `9.587...e-05`); el parser QASM de pyzx no la puede
-  leer y falla con un error enganoso de "variable no ligada". Verificado
-  directamente: el MISMO valor en notacion decimal plana parsea sin
-  problema. *Arreglo:* una utilidad nueva (`qasm_safe_export.py`) que
-  reescribe cualquier literal en notacion cientifica a su equivalente
-  decimal antes de pasarle el texto a pyzx. *Efecto:* las 3 instancias de
-  QFT que antes fallaban ahora parsean y miden correctamente -- ground
-  truth disponible para 21/21 circuitos (antes 18/21).
-- **Un cuarto hallazgo, encontrado al arreglar los 3 anteriores, distinto
-  de un bug propio:** una vez que el Bug 2 dejo de esconderlo, aparecio
-  un costo real aparte -- el chequeo exacto de entrelazamiento
-  (`_final_state_entanglement_fraction`), ya limitado a <=24 qubits, es
-  caro CERCA de ese propio limite para algunos circuitos (p.ej.
-  `GHZ_n24`, solo 24 compuertas, igual tardo >40s) -- el cuello de
-  botella parece ser memoria, no cantidad de compuertas. Se bajo el
-  limite de 24 a 20 qubits, el mayor tamano confirmado rapido en la
-  practica, en vez de dejar un limite que en teoria "degrada con
-  gracia" pero en la practica colgaba el pipeline antes de llegar a esa
-  degradacion.
-- **Lo que queda abierto, honestamente:** el parser QASM de pyzx (una
-  libreria de terceros) es lento para circuitos con muchos literales de
-  fase DISTINTOS -- no por cantidad de qubits -- y QFT tiene O(n^2) de
-  ellos. Medido directo: `QFT_n16` 2.3s, `QFT_n20` 25.2s, `QFT_n24` no
-  termino en varios minutos. Esto no es un bug de este proyecto y queda
-  fuera de alcance arreglarlo -- por eso la prueba de precision del punto
-  1 excluye especificamente `QFT_n20`/`n24` (19 de 21 circuitos), aunque
-  su ganancia real de ZX-calculus SI se pudo medir sin correr el pipeline
-  completo.
+- **Bug 1 -- duplicated `profile_circuit()`:** the pattern used almost
+  everywhere in this project (`p = profile_circuit(path)` followed by
+  `recommend_techniques(path)`) computed the full profile TWICE, because
+  `recommend_techniques()` always recomputed it internally whether or not the
+  caller already had it. *Fix:* `recommend_techniques()` now accepts an
+  optional `profile=` and skips the recomputation if it is given; the only real
+  caller with this pattern was updated (`qasm_tool.analyze_circuit`). *Effect
+  measured on the flagship circuit:* 44.4s -> 11.6s.
+- **Bug 2 -- exponential memory allocation in the QCP tracker (the real cause
+  of the >60s hangs):** in `qcp_bounded_tracker.py`, EVERY merged qubit group
+  -- even one about to be marked `known=False` (give up tracking, the mechanism
+  that should keep this cheap) -- unconditionally allocated a state vector of
+  size `2**group_qubits` in its constructor, BEFORE checking whether it would
+  ever be used. *Fix:* the constructor now receives a `known` flag and skips
+  the allocation entirely when it is `False` (no code reads `.state` for an
+  unknown group, so it was never needed). *Effect measured directly on the
+  circuit that hung* (`Adder_n10`, 22 qubits): >60s (killed) -> 0.18s.
+- **Bug 3 -- unreadable scientific notation in the exported QASM:**
+  `qiskit.qasm2.dumps()` writes very small angles in scientific notation (e.g.
+  `9.587...e-05`); pyzx's QASM parser cannot read it and fails with a
+  misleading "unbound variable" error. Checked directly: the SAME value in
+  plain decimal notation parses without problems. *Fix:* a new utility
+  (`qasm_safe_export.py`) that rewrites any literal in scientific notation to
+  its decimal equivalent before passing the text to pyzx. *Effect:* the 3 QFT
+  instances that used to fail now parse and measure correctly -- ground truth
+  available for 21/21 circuits (18/21 before).
+- **A fourth finding, made while fixing the previous 3, different from a bug of
+  our own:** once Bug 2 stopped hiding it, a separate real cost appeared -- the
+  exact entanglement check (`_final_state_entanglement_fraction`), already
+  limited to <=24 qubits, is expensive NEAR that very limit for some circuits
+  (e.g. `GHZ_n24`, only 24 gates, still took >40s) -- the bottleneck seems to
+  be memory, not the number of gates. The limit was lowered from 24 to 20
+  qubits, the largest size confirmed fast in practice, instead of leaving a
+  limit that in theory "degrades gracefully" but in practice hung the pipeline
+  before reaching that degradation.
+- **What remains open, honestly:** pyzx's QASM parser (a third-party library)
+  is slow for circuits with many DISTINCT phase literals -- not because of the
+  number of qubits -- and QFT has O(n^2) of them. Measured directly: `QFT_n16`
+  2.3s, `QFT_n20` 25.2s, `QFT_n24` did not finish in several minutes. This is
+  not a bug of this project and fixing it is out of scope -- that is why the
+  accuracy test of point 1 specifically excludes `QFT_n20`/`n24` (19 of 21
+  circuits), although their actual ZX-calculus gain COULD be measured without
+  running the full pipeline.
 
-**4) Que implica esto para planificar segun evolucione el hardware.**
-Juntando los 3 puntos anteriores con el barrido de crossover y la tabla de
-cuartiles de presupuesto: (i) la decision de regimen no es fija -- a medida
-que el presupuesto declarado crece siguiendo la trayectoria de esa tabla
-(1,121 -> 15,000), el mismo circuito insignia pasa del cuartil de menor
-confianza al de mayor confianza SIN cambiar nada del circuito -- una hoja
-de ruta de hardware y una hoja de ruta de reduccion de circuitos responden
-la misma pregunta desde dos lados y deberian planificarse juntas; (ii)
-como la Proposicion 3 demuestra que esa progresion no puede revertirse, un
-equipo puede comprometerse a re-correr el barrido a medida que crece el
-presupuesto confiando en que la confiabilidad solo mejora; (iii) como la
-regla desplegada degrada de forma gradual, no catastrofica, a mayor escala
-(15.8 puntos sobre baseline fuera de distribucion), sigue siendo razonable
-consultarla automaticamente antes de despachar, siempre que sus dos modos
-de fallo conocidos (QAOA grande y disperso, instancias raras de ganancia
-negativa) se marquen para revision manual; y (iv) el hallazgo de costo
-operacional identifico una prioridad de ingenieria concreta -- eliminar la
-llamada duplicada a `profile_circuit()` y acotar el costo del rastreo QCP
--- y ambas se corrigieron en la misma sesion (punto 3.5), bajando la
-latencia del circuito insignia en 74% (44.4s -> 11.6s) y eliminando por
-completo los cuelgues >60s, dejando el parser QASM de pyzx (una libreria
-de terceros) como el unico cuello de botella restante, ya identificado y
-fuera de nuestro alcance corregir.
+**4) What this implies for planning as hardware evolves.** Putting the 3
+previous points together with the crossover sweep and the budget quartile
+table: (i) the regime decision is not fixed -- as the declared budget grows
+along the trajectory of that table (1,121 -> 15,000), the same flagship circuit
+goes from the lowest-confidence quartile to the highest WITHOUT changing
+anything in the circuit -- a hardware roadmap and a circuit-reduction roadmap
+answer the same question from two sides and should be planned together; (ii)
+since Proposition 3 proves that this progression cannot reverse, a team can
+commit to re-running the sweep as the budget grows, trusting that the
+reliability only improves; (iii) since the deployed rule degrades gradually,
+not catastrophically, at larger scale (15.8 points above the baseline out of
+distribution), it is still reasonable to consult it automatically before
+dispatching, as long as its two known failure modes (large, sparse QAOA; rare
+instances of negative gain) are flagged for manual review; and (iv) the
+operational-cost finding identified a concrete engineering priority -- removing
+the duplicated call to `profile_circuit()` and bounding the cost of QCP
+tracking -- and both were fixed in the same session (point 3.5), lowering the
+latency of the flagship circuit by 74% (44.4s -> 11.6s) and completely removing
+the >60s hangs, leaving pyzx's QASM parser (a third-party library) as the only
+remaining bottleneck, already identified and outside our scope to fix.
 
-## ¿La medicion intermedia realmente entrega el reuso que este proyecto viene estimando?
+## Does mid-circuit measurement really deliver the reuse this project has been estimating?
 
-Todo lo anterior mide el POTENCIAL de reuso a partir de estructura
-estatica del circuito (`qubit_reuse_potential_fraction`,
-`max_concurrent_qubits`) -- ningun circuito de referencia, hasta ahora,
-usaba de verdad medicion intermedia + retroalimentacion clasica para
-REALIZAR ese potencial. Se construyo uno real: Estimacion de Fase
-Iterativa (IQPE, Griffiths & Niu 1996, tambien llamada "QFT
-semiclasica") -- la tecnica de libro de texto para reemplazar una
-lectura de fase basada en QFT de n qubits por UN SOLO ancilla reusado n
-veces, con correcciones de fase clasicamente condicionadas que
-sustituyen la red de fases controladas coherente de la QFT inversa --
-exactamente el mecanismo que las metricas de reuso de este proyecto
-fueron diseñadas para anticipar, y directamente relevante a los
-circuitos tipo QFT/estimacion de fase (`qft6/10.qasm`,
-`shor_like_sequential.qasm`) que ya se usan en todo el proyecto.
+Everything above measures the POTENTIAL for reuse from the static structure of
+the circuit (`qubit_reuse_potential_fraction`, `max_concurrent_qubits`) -- no
+reference circuit, until now, really used mid-circuit measurement + classical
+feedback to REALIZE that potential. A real one was built: Iterative Phase
+Estimation (IQPE, Griffiths & Niu 1996, also called the "semiclassical QFT") --
+the textbook technique for replacing an n-qubit QFT-based phase readout with A
+SINGLE ancilla reused n times, with classically conditioned phase corrections
+that replace the coherent controlled-phase network of the inverse QFT --
+exactly the mechanism this project's reuse metrics were designed to anticipate,
+and directly relevant to the QFT/phase-estimation circuits (`qft6/10.qasm`,
+`shor_like_sequential.qasm`) already used throughout the project.
 
-**Correctitud primero, no solo conteo de qubits.** Se implementaron
-ambas versiones en Qiskit (`qc.if_test` para la retroalimentacion
-clasica) y se verifico -- no se asumio -- que la version iterativa
-reproduce EXACTAMENTE los mismos bits de salida que la version estandar,
-al 100% de probabilidad medida sobre 200 shots, para cuatro fases de
-prueba elegidas independientemente. El ahorro es entonces exactamente lo
-que predice la teoria, e independiente de la precision: de 5 a 2 qubits
-declarados-y-concurrentes para 4 bits de conteo (60% de reduccion), y --
-a diferencia de cualquier otro caso de reuso medido antes en este
-proyecto -- esta proporcion MEJORA mientras mas bits de precision se
-pidan, porque la version iterativa siempre usa 2 qubits sin importar n.
+**Correctness first, not only the qubit count.** Both versions were implemented
+in Qiskit (`qc.if_test` for the classical feedback) and it was checked -- not
+assumed -- that the iterative version reproduces EXACTLY the same output bits
+as the standard version, with 100% measured probability over 200 shots, for
+four independently chosen test phases. The saving is then exactly what theory
+predicts, and independent of the precision: from 5 to 2 declared-and-concurrent
+qubits for 4 counting bits (60% reduction), and -- unlike any other reuse case
+measured earlier in this project -- this ratio IMPROVES the more precision bits
+are requested, because the iterative version always uses 2 qubits whatever n
+is.
 
-**Una limitacion arquitectonica honesta que esto realmente expone.**
-Este proyecto construyo su pipeline central sobre la promesa
-"QASM-en-entrada, agnostico de hardware". Se probo esa promesa contra
-este circuito real en vez de asumir que se sostiene, en dos niveles:
+**An honest architectural limitation this really exposes.** This project built
+its central pipeline on the "QASM in, hardware-agnostic" promise. That promise
+was tested against this real circuit instead of assuming it holds, at two
+levels:
 
-- **Exportacion**: Qiskit NO PUEDE serializar el circuito clasicamente
-  condicionado a OpenQASM 2 en absoluto (`"OpenQASM 2 only supports
-  register-equality conditions"`), aunque la exportacion a OpenQASM 3 si
-  funciona.
-- **Ingestion**: aunque `pyzx` -- el motor debajo de
-  `technique_advisor.profile_circuit()`, el punto de entrada de TODO el
-  pipeline de analisis de este proyecto -- documenta soporte para
-  sentencias `if` de OpenQASM 3, pasarle ese archivo OpenQASM 3 exacto y
-  valido FALLA (`TypeError: Phase expression 'out[0]' contains unbound
-  variables`), y se confirmo que la falla no es especifica de pyzx sino
-  que llega hasta `profile_circuit()` mismo.
+- **Export**: Qiskit CANNOT serialize the classically conditioned circuit to
+  OpenQASM 2 at all (`"OpenQASM 2 only supports register-equality
+  conditions"`), although export to OpenQASM 3 does work.
+- **Ingestion**: although `pyzx` -- the engine under
+  `technique_advisor.profile_circuit()`, the entry point of the WHOLE analysis
+  pipeline of this project -- documents support for OpenQASM 3 `if` statements,
+  passing it that exact, valid OpenQASM 3 file FAILS (`TypeError: Phase
+  expression 'out[0]' contains unbound variables`), and it was confirmed that
+  the failure is not specific to pyzx but reaches `profile_circuit()` itself.
 
-El enfoque de este proyecto de "evitar codigo especifico de vendor, solo
-tomar QASM" solo se habia puesto a prueba, hasta ahora, sobre circuitos
-estaticos; los circuitos dinamicos reales con retroalimentacion clasica
--- exactamente el mecanismo cuyo beneficio las metricas de reuso de este
-proyecto vienen estimando -- actualmente quedan FUERA de lo que el
-pipeline puede ingerir de verdad. Se reporta esto como una limitacion de
-alcance genuina y antes no descubierta, no como una nota al pie: la
-herramienta que mide el potencial de reuso todavia no puede analizar la
-clase de circuito que mas directamente lo realiza.
+This project's approach of "avoid vendor-specific code, just take QASM" had
+only been put to the test, until now, on static circuits; real dynamic circuits
+with classical feedback -- exactly the mechanism whose benefit this project's
+reuse metrics have been estimating -- are currently OUTSIDE what the pipeline
+can really ingest. This is reported as a genuine, previously undiscovered scope
+limitation, not as a footnote: the tool that measures reuse potential cannot
+yet analyze the class of circuit that most directly realizes it.

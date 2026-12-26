@@ -1,12 +1,11 @@
-# QCP acotado + extension RQAOA-style
+# Bounded QCP + RQAOA-style extension
 
-Codigo: `qcp_bounded_tracker.py` (rastreo de estado bajo presupuesto de
-qubits `n_pcm`) y `rqaoa_style_circuit_reduction.py` (extension: en vez de
-abandonar el rastreo cuando un grupo excede el presupuesto, fija el qubit
-mas confiable -- el analogo directo de RQAOA -- y cuenta cuantas "rondas"
-hacen falta).
+Code: `qcp_bounded_tracker.py` (state tracking under a qubit budget `n_pcm`) and
+`rqaoa_style_circuit_reduction.py` (extension: instead of giving up tracking when
+a group exceeds the budget, it fixes the most reliable qubit -- the direct
+analogue of RQAOA -- and counts how many "rounds" are needed).
 
-**Metrica nueva sin validar externamente**: numero de rondas por familia
-(20-33 para Sumador8/QAOA, bajando con presupuesto mayor). Verificada solo
-con un caso de sanidad (GHZ-3), no contra ningun trabajo publicado
-equivalente -- se reporta como exploratoria.
+**New metric, not validated externally**: number of rounds by family (20-33 for
+Adder8/QAOA, decreasing with a larger budget). Checked only with one sanity case
+(GHZ-3), not against any equivalent published work -- it is reported as
+exploratory.

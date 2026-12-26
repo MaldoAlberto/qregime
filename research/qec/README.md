@@ -1,45 +1,44 @@
-# QEC real: surface code + decodificador (Stim + PyMatching)
+# Actual QEC: surface code + decoder (Stim + PyMatching)
 
-Cierra una brecha declarada del proyecto: hasta este punto, todo lo
-relacionado con "FTQC" pasaba por Azure QRE como estimador de recursos
-(qubits fisicos, runtime) a partir de un modelo de error asumido. Aqui SI
-se construye el circuito de sindromes de un codigo de superficie rotado
-(`stim.Circuit.generated`) y se decodifica con Minimum Weight Perfect
-Matching real (`pymatching.Matching.from_detector_error_model`), midiendo
-la tasa de error logico observada, no asumida.
+Closes a declared gap of the project: until this point, everything related to
+"FTQC" went through Azure QRE as a resource estimator (physical qubits,
+runtime) starting from an assumed error model. Here the syndrome circuit of a
+rotated surface code IS built (`stim.Circuit.generated`) and decoded with real
+Minimum Weight Perfect Matching
+(`pymatching.Matching.from_detector_error_model`), measuring the observed, not
+assumed, logical error rate.
 
-## Resultado medido (20000 shots por punto, 27 puntos)
+## Measured result (20000 shots per point, 27 points)
 
-Barrido de distancia de codigo `d in {3,5,7}` x tasa de error fisico
-`p in [0.001, 0.10]`. Firma esperada de un codigo funcionando: por debajo
-del umbral, mas distancia = menos error logico; por encima, lo contrario.
+Sweep of code distance `d in {3,5,7}` x physical error rate
+`p in [0.001, 0.10]`. Expected signature of a working code: below threshold,
+more distance = less logical error; above it, the opposite.
 
-**Observado**: el cruce ocurre entre p=0.005 y p=0.008 -- es decir, un
-umbral aproximado de **~0.8%-1.0%**, consistente con el umbral publicado
-del codigo de superficie (~1% para ruido depolarizado, Fowler et al. 2012).
-Ver `qec_threshold_plot.png` y los 27 puntos completos en
+**Observed**: the crossing happens between p=0.005 and p=0.008 -- that is, an
+approximate threshold of **~0.8%-1.0%**, consistent with the published
+threshold of the surface code (~1% for depolarizing noise, Fowler et al. 2012).
+See `qec_threshold_plot.png` and the full 27 points in
 `qec_surface_code_results.json`.
 
-## Limites declarados
+## Declared limits
 
-- Ruido depolarizado uniforme (no el perfil de ruido de un backend real
-  especifico -- eso es lo que si se usa en la parte QEM de este proyecto,
-  via `real_two_qubit_error_rate` sobre FakeTorino).
-- Simulacion clasica exacta de un circuito Clifford puro (Stim es exacto
-  para esto, no una aproximacion) -- no es ejecucion en hardware real.
-- **Actualizacion**: esta simulacion ya esta conectada a
-  `../decision-layer/pipeline_v2.py` (`cross_validate_logical_error_rate`)
-  como validacion cruzada del modelo analitico de Azure QRE -- de paso se
-  encontro y corrigio un bug real: la funcion que llama a Azure QRE
-  recibia `p_phys` (la tasa de error real medida del backend) pero nunca
-  la usaba, siempre corria con un perfil de qubit generico fijo. Ya
-  corregido. La validacion cruzada en si tiene resolucion estadistica
-  limitada: con 5000 shots no se pueden medir tasas de error logico tan
-  bajas como las que Azure QRE predice (ej. 3e-7), asi que por ahora solo
-  confirma que ambos estan en el mismo orden de magnitud cuando la tasa
-  esperada es medible, no una confirmacion numerica exacta.
+- Uniform depolarizing noise (not the noise profile of a specific real backend
+  -- that is what the QEM part of this project does use, through
+  `real_two_qubit_error_rate` on FakeTorino).
+- Exact classical simulation of a purely Clifford circuit (Stim is exact for
+  this, not an approximation) -- it is not execution on real hardware.
+- **Update**: this simulation is already connected to
+  `../decision-layer/pipeline_v2.py` (`cross_validate_logical_error_rate`) as a
+  cross-validation of Azure QRE's analytic model -- along the way a real bug was
+  found and fixed: the function that calls Azure QRE received `p_phys` (the
+  real measured error rate of the backend) but never used it; it always ran with
+  a fixed generic qubit profile. Already fixed. The cross-validation itself has
+  limited statistical resolution: with 5000 shots, logical error rates as low as
+  those Azure QRE predicts (e.g. 3e-7) cannot be measured, so for now it only
+  confirms that both are in the same order of magnitude when the expected rate
+  is measurable, not an exact numerical confirmation.
 
-## Reproducir
+## Reproduce
 
 ```
 pip install stim pymatching

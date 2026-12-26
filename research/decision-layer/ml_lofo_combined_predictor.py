@@ -1,32 +1,29 @@
 """
-ml_lofo_combined_predictor.py -- responde la segunda peticion de mejora:
-"incorpora predictores/metricas adicionales, posiblemente via ML, para
-mejorar la capacidad predictiva."
+ml_lofo_combined_predictor.py -- answers the second request for improvement:
+"add further predictors/metrics, possibly through ML, to improve predictive
+power."
 
-CONTEXTO IMPORTANTE (por que esto no se habia hecho ya, honestamente): una
-version anterior de este proyecto SI entreno un arbol de decision (85.1%)
-y una regresion logistica (88.8%) sobre un dataset mas chico (62
-instancias, 4 familias), pero con VALIDACION CRUZADA ORDINARIA de 5
-pliegues -- no "leave-one-family-out" (LOFO). Cuando la regla de UNA sola
-feature (spectral_sparsifiability) se re-verifico despues con LOFO real
-sobre el dataset completo de 98 instancias / 9 familias, la cifra honesta
-cayo a 70.4% -- exactamente igual al baseline trivial. Los modelos de ML
-COMBINADOS nunca se re-evaluaron con ese mismo protocolo honesto. Esto lo
-hace aqui.
+IMPORTANT CONTEXT (why this had not been done before, honestly): an earlier
+version of this project DID train a decision tree (85.1%) and a logistic
+regression (88.8%) on a smaller dataset (62 instances, 4 families), but with
+ORDINARY 5-fold CROSS-VALIDATION -- not "leave-one-family-out" (LOFO). When
+the SINGLE-feature rule (spectral_sparsifiability) was later re-checked with
+real LOFO on the full dataset of 98 instances / 9 families, the honest figure
+fell to 70.4% -- exactly equal to the trivial baseline. The COMBINED ML models
+were never re-evaluated with that same honest protocol. This script does it.
 
-METODO: combina TODAS las features estructurales ya calculadas para las
-98 instancias (incluyendo el costo de contraccion de red tensorial, que
-en el paper solo se uso en 9 puntos para una correlacion cruda -- aqui se
-usa como feature de un clasificador real, para las 98 instancias
-completas), entrena regresion logistica y un arbol de decision, y evalua
-con LeaveOneGroupOut POR FAMILIA -- ni una instancia de la familia de
-prueba fue vista en el entrenamiento de ese pliegue, el mismo estandar
-que el resto de este proyecto exige.
+METHOD: it combines ALL the structural features already computed for the 98
+instances (including the tensor-network contraction cost, which the paper only
+used on 9 points for a raw correlation -- here it is used as a feature of a
+real classifier, for all 98 instances), trains logistic regression and a
+decision tree, and evaluates with LeaveOneGroupOut BY FAMILY -- not a single
+instance of the test family was seen in the training of that fold, the same
+standard the rest of this project demands.
 
-SEGUNDA PRUEBA, mas dura aun: los mismos modelos, entrenados con las 98
-instancias COMPLETAS, se evaluan contra el conjunto de 18 circuitos
-GRANDES y nunca vistos de large_scale_generalization_test.py -- una
-prueba de generalizacion a escala, no solo a familia.
+SECOND TEST, harder still: the same models, trained on ALL 98 instances, are
+evaluated on the set of 18 LARGE, never-seen circuits of
+large_scale_generalization_test.py -- a test of generalization in scale, not
+only in family.
 """
 import warnings
 warnings.filterwarnings("ignore")
@@ -70,43 +67,43 @@ def lofo_eval(model_ctor, X, y, groups):
 
 def main():
     X, y, groups, rows = load_98()
-    print(f"Dataset: {len(y)} instancias, {len(set(groups))} familias, "
-          f"clase mayoritaria (ayuda={y.mean()*100:.1f}% de las veces)\n")
+    print(f"Dataset: {len(y)} instances, {len(set(groups))} families, "
+          f"majority class (helps={y.mean()*100:.1f}% of the time)\n")
 
-    print("=== Regresion logistica, LOFO real (LeaveOneGroupOut por familia) ===")
+    print("=== Logistic regression, real LOFO (LeaveOneGroupOut by family) ===")
     fold_acc, pooled = lofo_eval(lambda: LogisticRegression(max_iter=2000), X, y, groups)
     for fam, acc, n in fold_acc:
-        print(f"  familia de prueba = {fam:14s} n={n:3d}  precision={acc*100:5.1f}%")
-    print(f"  -> precision LOFO agrupada (pooled): {pooled*100:.1f}%\n")
+        print(f"  test family = {fam:14s} n={n:3d}  precision={acc*100:5.1f}%")
+    print(f"  -> pooled LOFO accuracy: {pooled*100:.1f}%\n")
 
-    print("=== Arbol de decision (profundidad<=3), LOFO real ===")
+    print("=== Decision tree (depth<=3), real LOFO ===")
     fold_acc_tree, pooled_tree = lofo_eval(
         lambda: DecisionTreeClassifier(max_depth=3, random_state=0), X, y, groups)
     for fam, acc, n in fold_acc_tree:
-        print(f"  familia de prueba = {fam:14s} n={n:3d}  precision={acc*100:5.1f}%")
-    print(f"  -> precision LOFO agrupada (pooled): {pooled_tree*100:.1f}%\n")
+        print(f"  test family = {fam:14s} n={n:3d}  precision={acc*100:5.1f}%")
+    print(f"  -> pooled LOFO accuracy: {pooled_tree*100:.1f}%\n")
 
     majority_baseline = max(y.mean(), 1 - y.mean())
-    print(f"Baseline trivial (clase mayoritaria, sin LOFO -- limite superior optimista): {majority_baseline*100:.1f}%")
-    print(f"Regla de una sola feature ya desplegada (spectral_sparsifiability, LOFO real, sesion anterior): 70.4%")
+    print(f"Trivial baseline (majority class, without LOFO -- optimistic upper bound): {majority_baseline*100:.1f}%")
+    print(f"Single-feature rule already deployed (spectral_sparsifiability, real LOFO, earlier session): 70.4%")
 
-    # --- segunda prueba: generalizacion a los 18 circuitos GRANDES, nunca vistos ---
-    print("\n=== Generalizacion a escala: modelos entrenados en las 98 instancias, "
-          "evaluados en los 18 circuitos grandes nunca vistos ===")
+    # --- second test: generalization to the 18 LARGE, never-seen circuits ---
+    print("\n=== Generalization in scale: models trained on the 98 instances, "
+          "evaluated on the 18 large, never-seen circuits ===")
     try:
         with open("circuit_dataset_large_scale_heldout.json") as f:
             large_rows = json.load(f)
         with open("large_scale_deployed_rule_results.json") as f:
             large_results = json.load(f)
     except FileNotFoundError:
-        print("  (faltan los archivos del barrido a gran escala -- correr primero "
+        print("  (the files of the large-scale sweep are missing -- first run "
               "large_scale_generalization_test.py y large_scale_deployed_rule_check.py)")
         return
 
-    # solo se puede evaluar con las features que SI se calcularon tambien
-    # para el conjunto grande (no se corrio el costo de contraccion de red
-    # tensorial ahi -- declarado como limite, cotengra es costoso a esta
-    # escala y no se justifico el gasto solo para esta prueba adicional)
+    # only the features that WERE also computed for the large set can be used
+    # (the tensor-network contraction cost was not run there -- declared as a
+    # limit: cotengra is expensive at this scale and the cost was not
+    # justified for this additional test alone)
     reduced_features = ["num_qubits", "num_gates", "avg_degree", "max_degree", "tcount_frac"]
     Xr = np.array([[r[f] for f in FEATURES if f in reduced_features] for r in rows], dtype=float)
     idx = [FEATURES.index(f) for f in reduced_features]
@@ -130,10 +127,10 @@ def main():
         correct_tree += (pred_tree == actual)
         n_eval += 1
         print(f"  {name:20s}  logreg={pred_log}  arbol={pred_tree}  real={actual}")
-    print(f"\n  Regresion logistica en circuitos grandes nunca vistos: {correct_log}/{n_eval} = {correct_log/n_eval*100:.1f}%")
-    print(f"  Arbol de decision en circuitos grandes nunca vistos:    {correct_tree}/{n_eval} = {correct_tree/n_eval*100:.1f}%")
-    print(f"  (para comparar: la regla YA DESPLEGADA obtuvo {large_results['accuracy']*100:.1f}% "
-          f"en el mismo conjunto, ver large_scale_deployed_rule_check.py)")
+    print(f"\n  Logistic regression on large, never-seen circuits: {correct_log}/{n_eval} = {correct_log/n_eval*100:.1f}%")
+    print(f"  Decision tree on large, never-seen circuits:    {correct_tree}/{n_eval} = {correct_tree/n_eval*100:.1f}%")
+    print(f"  (for comparison: the ALREADY DEPLOYED rule got {large_results['accuracy']*100:.1f}% "
+          f"on the same set, see large_scale_deployed_rule_check.py)")
 
     with open("ml_lofo_results.json", "w") as f:
         json.dump({

@@ -1,29 +1,26 @@
 """
-Estimador de recursos FTQC 100% propio y auditable -- SIN llamar a Azure QRE
-ni a ningun estimador de NVIDIA/cuQuantum. Cada constante usada viene de:
+FTQC resource estimator, fully our own and auditable -- it does NOT call
+Azure QRE or any NVIDIA/cuQuantum estimator. Every constant comes from:
 
-  (a) la formula publicada del umbral de codigos de superficie (Fowler et
-      al. 2012): p_L(d) = A * (p_fisico/p_th)^((d+1)/2) -- la FORMA es
-      publica, pero A y p_th se ajustaron a NUESTROS 27 puntos medidos con
-      Stim+PyMatching (ver fit_own_threshold_model.py), no se copiaron de
-      ningun paper ni de ningun vendor.
-  (b) el conteo EXACTO de qubits fisicos por qubit logico que nuestra
-      PROPIA simulacion ya usa (extraido empiricamente de
+  (a) the published threshold formula of surface codes (Fowler et al. 2012):
+      p_L(d) = A * (p_phys/p_th)^((d+1)/2) -- the FORM is public, but A and
+      p_th were fitted to OUR 27 points measured with Stim+PyMatching (see
+      fit_own_threshold_model.py), not copied from any paper or vendor.
+  (b) the EXACT count of physical qubits per logical qubit that our OWN
+      simulation already uses (extracted empirically from
       stim.Circuit.generated("surface_code:rotated_memory_z", distance=d)):
       num_qubits(d) = 2*d^2 + 3*d - 1.
-  (c) un modelo de tiempo de ejecucion simplificado y declarado como tal:
-      cada compuerta T se asume consumida secuencialmente en d ciclos del
-      codigo (regla de bolsillo estandar en la literatura de lattice
-      surgery), sin optimizar el paralelismo de fabricas de estados magicos
-      (a diferencia de Litinski 2019, que si lo optimiza) -- esto da una
-      cota SUPERIOR (mas lenta) del tiempo real, declarada como tal, nunca
-      presentada como una prediccion mas precisa que Azure QRE.
+  (c) a simplified runtime model, declared as such: each T gate is assumed to
+      be consumed sequentially in d code cycles (the standard rule of thumb
+      in the lattice-surgery literature), without optimizing the parallelism
+      of magic-state factories (unlike Litinski 2019, which does) -- this
+      gives an UPPER (slower) bound on the real time, declared as such and
+      never presented as a more accurate prediction than Azure QRE.
 
-Proposito: tener un segundo estimador, completamente independiente e
-inspeccionable, para cruzar contra Azure QRE (pipeline_v2.py) y contra la
-medicion Monte Carlo real (qec_surface_code_experiment.py) -- si los tres
-coinciden en orden de magnitud, la confianza no depende de creer en ningun
-vendor.
+Purpose: to have a second, fully independent and inspectable estimator to
+cross-check against Azure QRE (pipeline_v2.py) and against the actual Monte
+Carlo measurement (qec_surface_code_experiment.py) -- if the three agree in
+order of magnitude, confidence does not depend on trusting any vendor.
 """
 import json
 import math
@@ -35,17 +32,17 @@ _FIT_PATH = os.path.join(os.path.dirname(__file__), "threshold_fit_result.json")
 def _load_fit():
     if not os.path.exists(_FIT_PATH):
         raise RuntimeError(
-            "threshold_fit_result.json no existe -- correr primero "
-            "fit_own_threshold_model.py para generar A y p_th desde nuestros "
-            "propios datos de Stim+PyMatching."
+            "threshold_fit_result.json does not exist -- first run "
+            "fit_own_threshold_model.py to generate A and p_th from our "
+            "own Stim+PyMatching data."
         )
     return json.load(open(_FIT_PATH))
 
 
 def physical_qubits_per_logical(d: int) -> int:
-    """Formula EMPIRICA (no de un paper): exactamente lo que
-    stim.Circuit.generated('surface_code:rotated_memory_z', distance=d)
-    usa, verificado para d en {3,5,7,9,11} contra stim.Circuit.num_qubits."""
+    """EMPIRICAL formula (not from a paper): exactly what
+    stim.Circuit.generated('surface_code:rotated_memory_z', distance=d) uses,
+    checked for d in {3,5,7,9,11} against stim.Circuit.num_qubits."""
     return 2 * d * d + 3 * d - 1
 
 
@@ -56,19 +53,18 @@ def predicted_logical_error_rate(d: int, p_phys: float, fit: dict) -> float:
 
 def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
                         d_max: int = 51) -> int:
-    """Menor distancia IMPAR d>=3 tal que la tasa de error logico predicha
-    (por NUESTRO modelo ajustado) sea <= el objetivo. Si p_phys >= p_th,
-    ningun d ayuda (por encima del umbral, mas distancia empeora, no
-    mejora) -- se reporta explicitamente como infactible, no se fuerza un
-    numero."""
+    """Smallest ODD distance d>=3 whose logical error rate, as predicted by
+    OUR fitted model, is <= the target. If p_phys >= p_th no d helps (above
+    threshold, more distance makes it worse, not better) -- this is reported
+    explicitly as infeasible instead of forcing a number."""
     if p_phys >= fit["p_th"]:
-        return None  # por encima del umbral: FTQC no es viable con este p_fisico
+        return None  # above threshold: FTQC is not viable at this p_phys
     d = 3
     while d <= d_max:
         if predicted_logical_error_rate(d, p_phys, fit) <= p_logical_target:
             return d
         d += 2
-    return None  # no se alcanzo el objetivo ni con d_max
+    return None  # the target was not reached even at d_max
 
 
 def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
@@ -77,57 +73,55 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
                         rounds_per_tgate: int = None,
                         verbose: bool = False) -> dict:
     """
-    Estimador de recursos FTQC completo, sin Azure QRE.
+    Full FTQC resource estimator, without Azure QRE.
 
-    Parametros identicos en espiritu a estimate_with_azure_qre() de
-    pipeline_v2.py, para poder llamarse en paralelo con los mismos
-    argumentos y comparar resultados directamente.
+    Parameters identical in spirit to estimate_with_azure_qre() of pipeline_v2.py,
+    so both can be called in parallel with the same arguments and their results
+    compared directly.
 
-    NOTA (esta sesion): `num_logical_qubits` aqui puede pasarse como el
-    MAXIMO DE QUBITS CONCURRENTES (ver `technique_advisor.profile_circuit`,
-    campo `max_concurrent_qubits`) en vez del conteo total declarado, para
-    modelar reuso temporal de parches via medicion+reset -- a diferencia
-    de Azure QRE (ver `open_resource_estimator_reuse_demo` mas abajo),
-    ESTE estimador SI soporta esa sustitucion de forma valida, porque
-    `total_physical_qubits = num_logical_qubits * physical_qubits_por_
-    logico` es una formula LINEAL y SEPARADA del calculo de runtime (que
-    depende solo de tcount) -- no hay ningun presupuesto de error
-    compartido entre "qubits" y "fabricas" que se reoptimice de forma no
-    lineal al cambiar este numero, porque este estimador (a diferencia de
-    Azure QRE) NO modela fabricas de destilacion en absoluto (gap ya
-    declarado). Esto SI es una forma correcta y honesta de cuantificar el
-    ahorro de reuso -- limitada, eso si, a la parte que este estimador
-    modela (qubits de datos), no a la parte que le falta (fabricas).
+    NOTE: `num_logical_qubits` can be passed here as the MAXIMUM NUMBER OF
+    CONCURRENT QUBITS (see `technique_advisor.profile_circuit`, field
+    `max_concurrent_qubits`) instead of the total declared count, to model reuse
+    of patches in time through measurement+reset -- unlike Azure QRE (see
+    `open_resource_estimator_reuse_demo` below), THIS estimator DOES support that
+    substitution validly, because `total_physical_qubits = num_logical_qubits *
+    physical_qubits_per_logical` is a LINEAR formula, SEPARATE from the runtime
+    calculation (which depends only on tcount) -- there is no error budget shared
+    between "qubits" and "factories" that would be re-optimized non-linearly when
+    this number changes, because this estimator (unlike Azure QRE) does NOT model
+    distillation factories at all (an already declared gap). This IS a correct and
+    honest way to quantify the reuse saving -- limited, however, to the part this
+    estimator models (data qubits), not the part it lacks (factories).
     """
     fit = _load_fit()
 
     if tcount <= 0:
-        raise ValueError("tcount debe ser > 0 para este modelo (el costo se mide en compuertas T)")
+        raise ValueError("tcount must be > 0 for this model (the cost is measured in T gates)")
 
-    # presupuesto de error repartido por igual entre las tcount compuertas T
-    # (simplificacion declarada: Azure QRE reparte el presupuesto entre
-    # varias categorias de error de forma mas fina; aqui se reparte parejo,
-    # lo cual es MAS conservador, no menos)
+    # error budget split equally among the tcount T gates (declared
+    # simplification: Azure QRE splits the budget among several error categories
+    # more finely; here it is split evenly, which is MORE conservative, not
+    # less)
     p_logical_target_per_gate = error_budget / max(tcount, 1)
 
     d = solve_min_distance(p_phys, p_logical_target_per_gate, fit)
     infeasible_reason = None
     if d is None:
         if p_phys >= fit["p_th"]:
-            infeasible_reason = (f"p_fisico ({p_phys*100:.3f}%) esta en o por encima del "
-                                  f"umbral ajustado ({fit['p_th']*100:.3f}%) -- ningun codigo "
-                                  f"de superficie de este tipo ayuda a esta tasa de error fisico")
+            infeasible_reason = (f"p_physical ({p_phys*100:.3f}%) is at or above the "
+                                  f"fitted threshold ({fit['p_th']*100:.3f}%) -- no code "
+                                  f"of this type helps at this physical error rate")
         else:
-            infeasible_reason = "no se alcanzo el objetivo de error logico ni con d=51"
+            infeasible_reason = "the logical error target was not reached even with d=51"
         return {"feasible": False, "reason": infeasible_reason, "fit_used": fit}
 
     if rounds_per_tgate is None:
-        rounds_per_tgate = d  # regla de bolsillo estandar (lattice surgery), declarada arriba
+        rounds_per_tgate = d  # standard rule of thumb (lattice surgery), declared above
 
     physical_qubits_per_lq = physical_qubits_per_logical(d)
     total_physical_qubits = num_logical_qubits * physical_qubits_per_lq
 
-    cycle_time_s = 6 * two_qubit_gate_time_s  # 6 pasos por ronda de estabilizadores (estandar)
+    cycle_time_s = 6 * two_qubit_gate_time_s  # 6 steps per stabilizer round (standard)
     total_rounds = tcount * rounds_per_tgate
     runtime_s = total_rounds * cycle_time_s
 
@@ -145,43 +139,42 @@ def estimate_open_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
         "total_qec_rounds": total_rounds,
         "fit_used": {"A": fit["A"], "p_th": fit["p_th"], "p_th_stderr": fit["p_th_stderr"]},
         "assumptions": [
-            "compuertas T consumidas secuencialmente (sin paralelizar fabricas de estados magicos, "
-            "a diferencia de Litinski 2019 -- esto da una cota SUPERIOR del tiempo real, no una estimacion optimizada)",
-            "presupuesto de error repartido por igual entre las tcount compuertas T",
-            f"tiempo de ciclo = 6 x tiempo de compuerta de 2 qubits ({two_qubit_gate_time_s*1e9:.0f} ns)",
+            "T gates consumed sequentially (magic-state factories not parallelized, "
+            "unlike Litinski 2019 -- this gives an UPPER bound on the real time, not an optimized estimate)",
+            "error budget split equally among the tcount T gates",
+            f"cycle time = 6 x two-qubit gate time ({two_qubit_gate_time_s*1e9:.0f} ns)",
         ],
     }
     if verbose:
-        print(f"  [estimador propio] d={d}  qubits_fisicos={total_physical_qubits:,}  "
+        print(f"  [our estimator] d={d}  physical_qubits={total_physical_qubits:,}  "
               f"runtime={runtime_s:.3e}s  p_logico_por_compuerta={achieved_p_logical:.2e}")
     return result
 
 
 def litinski_15to1_factory_qubits(d: int) -> int:
     """
-    Costo de UNA fabrica de destilacion de magic states 15-a-1, tomado
-    LITERALMENTE de Litinski 2019 ("A Game of Surface Codes: Large-Scale
-    Quantum Computing with Lattice Surgery", arXiv:1808.02892), NO
-    reajustado ni reestimado por nosotros -- a diferencia de
-    physical_qubits_per_logical(), que si viene de nuestra propia
-    simulacion Stim.
+    Cost of ONE 15-to-1 magic-state distillation factory, taken LITERALLY
+    from Litinski 2019 ("A Game of Surface Codes: Large-Scale Quantum
+    Computing with Lattice Surgery", arXiv:1808.02892), NOT refitted or
+    re-estimated by us -- unlike physical_qubits_per_logical(), which does
+    come from our own Stim simulation.
 
-    Citas textuales del paper (verificadas via fetch directo del PDF,
-    Fig. 17c y Seccion 4.1):
+    Verbatim quotes from the paper (checked by fetching the PDF directly,
+    Fig. 17c and Section 4.1):
       - "the 15-to-1 protocol of Fig. 15 is implemented in 11*Delta using
         11 tiles"
-      - "each tile corresponds to d^2 physical data qubits" en general,
-        pero el ejemplo numerico concreto de la Seccion 4.1 usa
-        2*d^2 qubits por tile (routing/ancilla incluidos) y confirma:
+      - "each tile corresponds to d^2 physical data qubits" in general, but
+        the concrete numerical example of Section 4.1 uses 2*d^2 qubits per
+        tile (routing/ancilla included) and confirms:
         d=13 -> "11 tiles x 2d^2 = 11 x 338 = 3,718 physical data qubits"
-        (11*2*13**2 = 3718, verificado aritmeticamente).
+        (11*2*13**2 = 3718, checked arithmetically).
 
-    Por lo tanto: qubits_por_fabrica(d) = 11 * 2 * d^2 = 22*d^2.
+    Therefore: qubits_per_factory(d) = 11 * 2 * d^2 = 22*d^2.
 
-    NOTA: esto NO es un ajuste propio (a diferencia del resto de este
-    modulo) -- es la formula del paper, citada, no derivada de nuestros
-    datos. Se usa aqui solo para dar una PRIMERA cota (no optimizada) del
-    costo de fabricas, ausente hasta ahora en este estimador.
+    NOTE: this is NOT our own fit (unlike the rest of this module) -- it is
+    the paper's formula, cited, not derived from our data. It is used here
+    only to give a FIRST (non-optimized) bound on the factory cost, which was
+    missing from this estimator until now.
     """
     return 11 * 2 * d * d
 
@@ -193,32 +186,27 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
                                        num_factories: int = 1,
                                        verbose: bool = False) -> dict:
     """
-    Extension de estimate_open_ftqc() que SUMA el costo de fabricas de
-    destilacion 15-a-1 (formula citada de Litinski 2019, ver
-    litinski_15to1_factory_qubits arriba) al costo de qubits de datos ya
-    calculado por estimate_open_ftqc().
+    Extension of estimate_open_ftqc() that ADDS the cost of 15-to-1 distillation
+    factories (formula cited from Litinski 2019, see litinski_15to1_factory_qubits
+    above) to the data-qubit cost already computed by estimate_open_ftqc().
 
-    Limitacion declarada, a proposito: el modelo de TIEMPO no cambia
-    respecto a estimate_open_ftqc() (sigue asumiendo consumo secuencial
-    de compuertas T, sin paralelizar fabricas -- ver docstring de esa
-    funcion). Por eso aqui se usa num_factories=1 por default: es la
-    UNICA opcion consistente con "sin paralelizar fabricas" que ya estaba
-    declarada. Usar num_factories>1 aqui SIN tambien corregir el modelo de
-    tiempo (que no hacemos) subestimaria el numero de fabricas realmente
-    necesarias para ese num_factories de forma inconsistente -- por eso
-    esa combinacion no se expone como un caso "recomendado", solo como
-    una perilla auditable para quien quiera explorarla sabiendo esta
-    limitacion.
+    Declared limitation, on purpose: the TIME model does not change with respect
+    to estimate_open_ftqc() (it still assumes sequential consumption of T gates,
+    without parallelizing factories -- see that function's docstring). That is why
+    num_factories=1 is the default here: it is the ONLY option consistent with the
+    "no parallel factories" already declared. Using num_factories>1 here WITHOUT
+    also correcting the time model (which we do not do) would inconsistently
+    underestimate the number of factories really needed -- so that combination is
+    not exposed as a "recommended" case, only as an auditable knob for whoever
+    wants to explore it knowing this limitation.
 
-    Motivacion (por que esto importa para el reuso de qubits): a
-    diferencia de physical_qubits_per_logical(d)*num_logical_qubits (que
-    SI se reduce si num_logical_qubits se sustituye por
-    max_concurrent_qubits), el costo de fabricas NO depende de
-    num_logical_qubits en absoluto -- es un costo FIJO una vez fijado d.
-    Esto significa que el ahorro porcentual de reusar qubits, medido
-    sobre el total (datos + fabricas), es necesariamente MENOR que el
-    ahorro medido solo sobre qubits de datos -- se cuantifica exactamente
-    mas abajo con shor_like_sequential.qasm.
+    Motivation (why this matters for qubit reuse): unlike
+    physical_qubits_per_logical(d)*num_logical_qubits (which DOES shrink if
+    num_logical_qubits is replaced by max_concurrent_qubits), the factory cost does
+    NOT depend on num_logical_qubits at all -- it is a FIXED cost once d is fixed.
+    This means that the percentage saved by reusing qubits, measured on the total
+    (data + factories), is necessarily SMALLER than the saving measured on data
+    qubits alone -- it is quantified exactly below with shor_like_sequential.qasm.
     """
     base = estimate_open_ftqc(num_logical_qubits, tcount, p_phys, error_budget,
                                two_qubit_gate_time_s, rounds_per_tgate, verbose=False)
@@ -237,17 +225,17 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     result["physicalQubitsForData"] = base["physicalQubits"]
     result["physicalQubits"] = base["physicalQubits"] + factory_qubits_total
     result["assumptions"] = base["assumptions"] + [
-        "costo de fabricas = num_factories * 11 * 2 * d^2 qubits, formula "
-        "CITADA de Litinski 2019 (Fig. 17c / Sec. 4.1), no reajustada por "
-        "nosotros; num_factories=1 por default, consistente con el supuesto "
-        "de no paralelizar fabricas ya declarado en el modelo de tiempo.",
-        "el costo de fabricas NO depende de num_logical_qubits -- es "
-        "constante una vez fijado d, a diferencia del costo de qubits de "
-        "datos (que si se beneficia de la sustitucion por "
-        "max_concurrent_qubits para modelar reuso temporal)",
+        "factory cost = num_factories * 11 * 2 * d^2 qubits, formula "
+        "CITED from Litinski 2019 (Fig. 17c / Sec. 4.1), not refitted by "
+        "us; num_factories=1 by default, consistent with the assumption "
+        "of no parallel factories already declared in the time model.",
+        "the factory cost does NOT depend on num_logical_qubits -- it is "
+        "constant once d is fixed, unlike the cost of data "
+        "qubits (which does benefit from the substitution by "
+        "max_concurrent_qubits to model reuse in time)",
     ]
     if verbose:
-        print(f"  [con fabricas] d={d}  qubits_datos={base['physicalQubits']:,}  "
+        print(f"  [with factories] d={d}  qubits_datos={base['physicalQubits']:,}  "
               f"qubits_fabricas({num_factories}x)={factory_qubits_total:,}  "
               f"TOTAL={result['physicalQubits']:,}")
     return result
@@ -256,15 +244,15 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
 def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
                       error_budget: float = 1e-2, n_sigma: float = 1.0) -> dict:
     """
-    Repite la estimacion con p_th +/- n_sigma * p_th_stderr (la incertidumbre
-    REAL del ajuste a nuestros propios datos, no un numero inventado) para
-    dar un rango de runtime/qubits, no un solo numero puntual -- esto es lo
-    que permite despues distinguir una ventaja de hardware real de una
-    diferencia que podria explicarse por la incertidumbre del propio ajuste.
+    Repeat the estimate with p_th +/- n_sigma * p_th_stderr (the ACTUAL
+    uncertainty of the fit to our own data, not an invented number) to give a
+    range of runtime/qubits instead of a single point value -- this is what
+    later allows a real hardware advantage to be told apart from a difference
+    that the uncertainty of the fit itself could explain.
     """
     fit = _load_fit()
     band = {}
-    for label, p_th_shift in [("central", 0.0), ("optimista", -n_sigma), ("pesimista", +n_sigma)]:
+    for label, p_th_shift in [("central", 0.0), ("optimistic", -n_sigma), ("pessimistic", +n_sigma)]:
         shifted_fit = dict(fit)
         shifted_fit["p_th"] = fit["p_th"] + p_th_shift * fit["p_th_stderr"]
         d = solve_min_distance(p_phys, error_budget / max(tcount, 1), shifted_fit)
@@ -280,21 +268,21 @@ def uncertainty_band(num_logical_qubits: int, tcount: int, p_phys: float,
 
 if __name__ == "__main__":
     fit = _load_fit()
-    print(f"Modelo ajustado: A={fit['A']:.4f}  p_th={fit['p_th']*100:.3f}% +/- {fit['p_th_stderr']*100:.3f}pp\n")
+    print(f"Fitted model: A={fit['A']:.4f}  p_th={fit['p_th']*100:.3f}% +/- {fit['p_th_stderr']*100:.3f}pp\n")
 
-    casos = [
-        ("QFT10 (ejemplo ilustrativo)", 10, 168, 1e-3),
-        ("Sumador8 (ejemplo ilustrativo)", 9, 60, 1e-3),
+    cases = [
+        ("QFT10 (illustrative example)", 10, 168, 1e-3),
+        ("Adder8 (illustrative example)", 9, 60, 1e-3),
     ]
-    for label, nq, tc, p in casos:
-        print(f"{label}: n_qubits_logicos={nq}, tcount={tc}, p_fisico={p}")
+    for label, nq, tc, p in cases:
+        print(f"{label}: n_qubits_logicos={nq}, tcount={tc}, p_physical={p}")
         r = estimate_open_ftqc(nq, tc, p, verbose=True)
         if r["feasible"]:
             band = uncertainty_band(nq, tc, p)
-            print(f"    banda de incertidumbre (+/-1 sigma en p_th del ajuste):")
+            print(f"    uncertainty band (+/-1 sigma in the fitted p_th):")
             for k, v in band.items():
                 if v.get("feasible"):
                     print(f"      {k:10s}: d={v['codeDistance']}  qubits={v['physicalQubits']:,}  runtime={v['runtime_s']:.3e}s")
                 else:
-                    print(f"      {k:10s}: infactible")
+                    print(f"      {k:10s}: infeasible")
         print()

@@ -1,31 +1,30 @@
 """
-Verifica NUMERICAMENTE (misma metodologia que la verificacion de RZZ por
-teleportacion, mas temprano en la sesion) la identidad de "uncomputo por
-medicion" para una ancilla AND (a.k.a. CCX/Toffoli), publicada por
-Gidney (2018, "Halving the cost of quantum addition", Quantum 2, 74,
-https://quantum-journal.org/papers/q-2018-06-18-74/) y Jones (2013,
+Checks NUMERICALLY (same methodology as the check of RZZ through
+teleportation) the "measurement-based uncomputation" identity for an AND
+ancilla (a.k.a. CCX/Toffoli), published by Gidney (2018, "Halving the cost of
+quantum addition", Quantum 2, 74,
+https://quantum-journal.org/papers/q-2018-06-18-74/) and Jones (2013,
 Phys. Rev. A 87, 022328).
 
-Afirmacion a verificar: si una ancilla t se preparo como t = a AND b via
-CCX(a,b,t) (con a,b en un estado arbitrario, posiblemente en superposicion
-y entrelazados con el resto del circuito), entonces:
+Statement to check: if an ancilla t was prepared as t = a AND b through
+CCX(a,b,t) (with a,b in an arbitrary state, possibly in superposition and
+entangled with the rest of the circuit), then:
 
-    H(t) ; medir t en base Z -> resultado m ; si m==1: aplicar CZ(a,b)
+    H(t) ; measure t in the Z basis -> result m ; if m==1: apply CZ(a,b)
 
-devuelve la ancilla EXACTAMENTE a |0> y dejo (a,b) intactos -- SIN usar
-ningun T-gate en el paso de "uncomputo" (H, medicion, y CZ clasicamente
-controlada son todas operaciones Clifford). Esto reemplaza el Toffoli
-inverso completo (que cuesta los mismos T-gates que el Toffoli directo)
-por un paso de costo T-count = 0.
+returns the ancilla EXACTLY to |0> and leaves (a,b) intact -- WITHOUT using any
+T gate in the "uncomputation" step (H, measurement and classically controlled
+CZ are all Clifford operations). This replaces the full inverse Toffoli (which
+costs the same T gates as the direct Toffoli) with a step of T-count = 0.
 
-No se reconstruye aqui el circuito "4T" optimo de Gidney para el COMPUTO
-del AND (arriesga reproducir mal un diagrama que no pude extraer del PDF
-como texto) -- se usa el Toffoli estandar de Qiskit (ya verificado por la
-propia libreria) para el computo, y se verifica que SOLO el paso de
-uncomputo puede reemplazarse por el truco de medicion. El ahorro relativo
-de T-count (uncomputo pasa de costar ~lo mismo que el computo, a costar 0)
-es el mismo mecanismo que reporta el paper, incluso sin usar su circuito
-optimo de computo.
+Gidney's optimal "4T" circuit for COMPUTING the AND is not rebuilt here (it
+risks reproducing incorrectly a diagram that could not be extracted from the
+PDF as text) -- Qiskit's standard Toffoli (already verified by the library
+itself) is used for the computation, and it is checked that ONLY the
+uncomputation step can be replaced by the measurement trick. The relative
+T-count saving (uncomputation goes from costing ~the same as the computation to
+costing 0) is the same mechanism the paper reports, even without using its
+optimal computation circuit.
 """
 
 import numpy as np
@@ -46,56 +45,56 @@ def test_and_uncompute_identity(trials=20):
     for trial in range(trials):
         psi_ab = random_2q_state()
 
-        # --- construir |a,b> (qubits 0,1) + ancilla t (qubit 2) = |0>, y
-        # computar t = a AND b con un Toffoli REAL (no reinventado)
+        # --- build |a,b> (qubits 0,1) + ancilla t (qubit 2) = |0>, and
+        # compute t = a AND b with a REAL Toffoli (not reinvented)
         qc = QuantumCircuit(3)
         qc.initialize(psi_ab, [0, 1])
         qc.ccx(0, 1, 2)
         state_after_compute = Statevector.from_instruction(qc)
 
-        # estado de referencia: a,b nunca deberian cambiar por el proceso
-        # de computo+uncomputo completo, asi que el "target" es psi_ab
-        # tal cual, en el subespacio (a,b) trazando fuera t
+        # reference state: a,b should never change through the full
+        # computation+uncomputation process, so the "target" is psi_ab
+        # as is, in the (a,b) subspace, tracing out t
         rho_ab_reference = partial_trace(state_after_compute, [2])
-        # (esto de por si ya deberia dar exactamente el estado producto
-        # rho(a,b) = |psi_ab><psi_ab| entrelazado con t; lo que importa es
-        # el estado COMPLETO tras uncomputo, no solo la marginal)
+        # (this should already give exactly the product state
+        # rho(a,b) = |psi_ab><psi_ab| entangled with t; what matters is
+        # the FULL state after uncomputation, not only the marginal)
 
-        # --- uncomputo via medicion: H(t), medir en base Z (dos ramas),
-        # aplicar CZ(a,b) clasicamente controlada si el resultado es 1
+        # --- uncomputation through measurement: H(t), measure in the Z basis
+        # (two branches), apply classically controlled CZ(a,b) if the result is 1
         for outcome in [0, 1]:
             qc2 = qc.copy()
             qc2.h(2)
-            # proyectar la ancilla sobre |outcome> tras el Hadamard (simula
-            # la medicion determinista de esa rama) y renormalizar
+            # project the ancilla onto |outcome> after the Hadamard (simulates
+            # the deterministic measurement of that branch) and renormalize
             sv = Statevector.from_instruction(qc2)
             proj = np.zeros((8, 8))
             for basis_idx in range(8):
                 bits = [(basis_idx >> k) & 1 for k in range(3)]
-                if bits[2] == outcome:  # qubit 2 = t, bit menos significativo? verificar orden
+                if bits[2] == outcome:  # qubit 2 = t, least significant bit? check the order
                     proj[basis_idx, basis_idx] = 1
             projected = proj @ sv.data
             norm = np.linalg.norm(projected)
             if norm < 1e-12:
-                continue  # rama con probabilidad ~0, no aporta a la verificacion
+                continue  # branch with probability ~0, does not contribute to the check
             projected /= norm
             branch_state = Statevector(projected, dims=(2, 2, 2))
 
-            # correccion clasica: la medicion deja la ancilla en |outcome>
-            # de forma DETERMINISTA (esta rama fue post-seleccionada), asi
-            # que el paso de "reset" real de hardware (reset clasicamente
-            # controlado) se modela aplicando X a la ancilla si outcome==1
-            # (para devolverla a |0>), MAS la correccion de fase real del
-            # truco: CZ(a,b) si outcome==1
+            # classical correction: the measurement leaves the ancilla in
+            # |outcome> DETERMINISTICALLY (this branch was post-selected), so
+            # the actual hardware "reset" step (classically controlled reset)
+            # is modeled by applying X to the ancilla if outcome==1 (to return
+            # it to |0>), PLUS the actual phase correction of the trick:
+            # CZ(a,b) if outcome==1
             qc_correction = QuantumCircuit(3)
             if outcome == 1:
-                qc_correction.x(2)   # reset clasico de la ancilla a |0>
-                qc_correction.cz(0, 1)  # correccion de fase real del truco
+                qc_correction.x(2)   # classical reset of the ancilla to |0>
+                qc_correction.cz(0, 1)  # actual phase correction of the trick
             corrected = branch_state.evolve(qc_correction)
 
-            # la ancilla (qubit 2) deberia quedar EXACTAMENTE en |0>, y (a,b)
-            # deberian quedar EXACTAMENTE en psi_ab (el estado original,
-            # sin ninguna fase/entrelazamiento residual)
+            # the ancilla (qubit 2) should end EXACTLY in |0>, and (a,b)
+            # should end EXACTLY in psi_ab (the original state, without any
+            # residual phase/entanglement)
             rho_t = partial_trace(corrected, [0, 1])
             target_ancilla = Statevector([1, 0])
             fid_ancilla = state_fidelity(rho_t, target_ancilla)
@@ -107,14 +106,14 @@ def test_and_uncompute_identity(trials=20):
             ok = np.isclose(fid_ancilla, 1.0, atol=1e-8) and np.isclose(fid_ab, 1.0, atol=1e-8)
             if not ok:
                 all_ok = False
-                print(f"  trial {trial} outcome={outcome}: FALLA "
+                print(f"  trial {trial} outcome={outcome}: FAILS "
                       f"(fid_ancilla={fid_ancilla:.6f}, fid_ab={fid_ab:.6f})")
 
     return all_ok
 
 
 if __name__ == "__main__":
-    print("Verificando identidad de uncomputo-por-medicion de AND/Toffoli "
-          f"(Gidney 2018 / Jones 2013) con {20} estados aleatorios de (a,b)...")
+    print("Checking the measurement-based uncomputation identity of AND/Toffoli "
+          f"(Gidney 2018 / Jones 2013) with {20} random states of (a,b)...")
     ok = test_and_uncompute_identity(trials=20)
-    print(f"\nResultado: {'TODOS los casos correctos (fidelidad=1 exacta)' if ok else 'FALLÓ en algún caso'}")
+    print(f"\nResult: {'ALL cases correct (exact fidelity=1)' if ok else 'FAILED in some case'}")

@@ -1,47 +1,45 @@
-# Simulabilidad clasica via redes tensoriales (cotengra)
+# Classical simulability through tensor networks (cotengra)
 
-La otra mitad de la propuesta original del usuario (lattice + minima
-energia): cada circuito se representa como una red tensorial real (un
-tensor por compuerta, post-transpile a REAL_BASIS para garantizar solo
-compuertas de 1-2 qubits), y se usa `cotengra.HyperOptimizer` para buscar
-el orden de contraccion que MINIMIZA el costo (flops) -- el algoritmo por
-defecto de cotengra usa simulated annealing internamente, el mismo tipo de
-optimizacion combinatoria que el experimento de Ising/MaxCut de este
-proyecto (`../qaoa_ising_ground_state/`).
+The other half of the original "lattice + minimum energy" idea: each circuit is
+represented as a real tensor network (one tensor per gate, after transpiling to
+REAL_BASIS to guarantee only 1- and 2-qubit gates), and `cotengra.HyperOptimizer`
+is used to find the contraction order that MINIMIZES the cost (flops) --
+cotengra's default algorithm uses simulated annealing internally, the same kind
+of combinatorial optimization as this project's Ising/MaxCut experiment
+(`../qaoa_ising_ground_state/`).
 
-Se mide el costo de UNA amplitud de transicion (entrada |0...0>, salida a
-un bitstring fijo) -- la metrica estandar en la literatura de "quantum
-advantage" (Boixo et al. 2018) para caracterizar que tan dificil es
-simular un circuito clasicamente.
+The cost of ONE transition amplitude is measured (input |0...0>, output to a
+fixed bitstring) -- the standard metric in the "quantum advantage" literature
+(Boixo et al. 2018) to characterize how hard a circuit is to simulate
+classically.
 
-## Resultado medido (1 instancia representativa por familia, 9 familias)
+## Measured result (1 representative instance per family, 9 families)
 
-- **spectral_sparsifiability NO correlaciona con el costo de contraccion
-  tensorial** (r=0.16, practicamente nulo) -- estas dos metricas, pese a
-  que ambas describen "que tan disperso/estructurado" es el circuito,
-  miden propiedades estructurales DISTINTAS. Esto es un resultado honesto:
-  la hipotesis de que serian intercambiables NO se confirma con esta
-  muestra.
-- **El costo de contraccion SI muestra una correlacion moderada con la
-  ganancia real de ZX-calculus** (r=0.66) -- circuitos mas caros de
-  contraer tienden a tener mas ganancia real de reduccion de T-count. Esto
-  es sugerente, no un resultado validado: son 9 puntos (una instancia por
-  familia), sin leave-one-family-out posible con esta muestra.
+- **spectral_sparsifiability does NOT correlate with the tensor contraction
+  cost** (r=0.16, practically zero) -- these two metrics, although both describe
+  "how sparse/structured" the circuit is, measure DIFFERENT structural
+  properties. This is an honest result: the hypothesis that they would be
+  interchangeable is NOT confirmed with this sample.
+- **The contraction cost DOES show a moderate correlation with the actual
+  ZX-calculus gain** (r=0.66) -- circuits that are more expensive to contract
+  tend to have a larger actual T-count reduction. This is suggestive, not a
+  validated result: it is 9 points (one instance per family), with no possible
+  leave-one-family-out on this sample.
 
-Ver `tensor_network_correlation.png` para ambos paneles.
+See `tensor_network_correlation.png` for both panels.
 
-## Limites declarados
+## Declared limits
 
-- El costo reportado depende del heuristico de busqueda de cotengra
-  (annealing con repeticiones acotadas, `max_repeats=24`), no es el optimo
-  global garantizado del problema NP-duro de particionado de hipergrafos.
-- Una sola instancia por familia -- no es una prueba estadistica, es una
-  primera exploracion de si esta metrica vale la pena medir a mayor
-  escala. Ampliar a mas instancias por familia (como en las 9 familias del
-  dataset completo de ZX-calculus) es el siguiente paso natural antes de
-  proponer esta metrica como parte de la capa de decision.
+- The reported cost depends on cotengra's search heuristic (annealing with a
+  bounded number of repeats, `max_repeats=24`); it is not the guaranteed global
+  optimum of the NP-hard hypergraph-partitioning problem.
+- A single instance per family -- it is not a statistical test, it is a first
+  exploration of whether this metric is worth measuring at a larger scale.
+  Extending to more instances per family (as in the 9 families of the full
+  ZX-calculus dataset) is the natural next step before proposing this metric as
+  part of the decision layer.
 
-## Reproducir
+## Reproduce
 
 ```
 pip install cotengra quimb opt_einsum

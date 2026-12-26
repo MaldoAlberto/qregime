@@ -1,8 +1,8 @@
-# AND-gate + descomputo por medicion
+# AND gate + measurement-based uncomputation
 
-Codigo: `verify_and_uncompute.py`. Requiere qubits ancilla candidatos
-reales (heuristica: ultimo uso antes de la mitad del circuito).
+Code: `verify_and_uncompute.py`. Requires real candidate ancilla qubits
+(heuristic: last use before the middle of the circuit).
 
-**Limite declarado**: la heuristica no verifica automaticamente que la
-ancilla realmente vuelva a |0> en vez de reutilizarse -- el caso del
-sumador de Cuccaro mostro esto explicitamente y requiere revision manual.
+**Declared limit**: the heuristic does not check automatically that the ancilla
+really returns to |0> instead of being reused -- the Cuccaro adder case showed
+this explicitly and needs manual review.

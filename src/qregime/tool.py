@@ -317,9 +317,9 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
                         "HardwareProfile -- see the limitation declared in the docstring",
     }
     if verbose:
-        shown = "sin informacion" if success_fraction is None else f"{success_fraction*100:.2f}%"
-        print(f"  [simulacion ruidosa, {engine}] {hw.name}: exito = "
-              f"{shown} (soporte ideal de {int(support.sum())} bitstrings)")
+        shown = "uninformative" if success_fraction is None else f"{success_fraction*100:.2f}%"
+        print(f"  [noisy simulation, {engine}] {hw.name}: success = "
+              f"{shown} (ideal support of {int(support.sum())} bitstrings)")
     return result
 
 

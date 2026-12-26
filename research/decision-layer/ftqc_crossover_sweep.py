@@ -1,22 +1,22 @@
 """
-Responde la pregunta directa: ¿EN QUE PUNTO se puede aplicar FTQC?
+Answers the direct question: AT WHAT POINT can FTQC be applied?
 
-No es una pregunta de "si o no" fija -- es una superficie de tres variables:
-  (1) que tan bueno es el hardware fisico (p_fisico, tasa de error de 2 qubits)
-  (2) cuantos qubits fisicos hay disponibles (presupuesto de qubits)
-  (3) que tan grande es el problema que se quiere resolver (T-count, que
-      escala con el tamano de la instancia del algoritmo, no solo su tipo)
+It is not a fixed "yes or no" question -- it is a surface in three variables:
+  (1) how good the physical hardware is (p_phys, two-qubit error rate)
+  (2) how many physical qubits are available (qubit budget)
+  (3) how large the problem to solve is (T-count, which scales with the size
+      of the algorithm instance, not only with its type)
 
-Se usan los 4 circuitos de referencia YA MEDIDOS de este proyecto como
-arquetipos reales (no numeros inventados: la razon compuertas-2q/T-count de
-cada arquetipo es la medida de verdad), escalados a tamanos de problema mas
-grandes (mismo tipo de circuito, mas qubits/T-count) -- igual que un QFT o
-un Adder reales crecen con el tamano de la instancia sin cambiar de forma.
+This project's 4 ALREADY MEASURED reference circuits are used as real
+archetypes (not invented numbers: each archetype's two-qubit-gate/T-count
+ratio is the actually measured one), scaled to larger problem sizes (same type
+of circuit, more qubits/T-count) -- just as a real QFT or adder grows with the
+instance size without changing shape.
 
-Para cada combinacion se usa:
-  - Azure QRE (real, incluye fabricas de destilacion) para qubits/runtime FTQC
-  - el modelo de tiempo QEM ya validado en este proyecto (shot_time x 1/fid^2)
-  - la regla de "senal vs ruido" ya construida en evaluate_circuit.py
+For each combination the following are used:
+  - Azure QRE (the real one, distillation factories included) for FTQC qubits/runtime
+  - the QEM time model already validated in this project (shot_time x 1/fid^2)
+  - the "signal vs noise" rule already built in evaluate_circuit.py
 """
 import json
 import numpy as np
@@ -24,30 +24,30 @@ import numpy as np
 from pipeline_v2 import estimate_with_azure_qre
 from case_study import qem_expected_time_to_reliable_answer
 
-TWO_QUBIT_GATE_TIME_S = 50e-9  # mismo valor usado en todo el proyecto (perfil custom de Azure QRE)
+TWO_QUBIT_GATE_TIME_S = 50e-9  # same value used throughout the project (custom Azure QRE profile)
 
-# arquetipos reales: (nombre, num_qubits medido, tcount medido, two_qubit_count medido)
+# real archetypes: (name, measured num_qubits, measured tcount, measured two_qubit_count)
 ARCHETYPES = {
-    "QFT (fase controlada)": {"num_qubits": 10, "tcount": 135, "two_qubit_count": 415},
+    "QFT (controlled phase)": {"num_qubits": 10, "tcount": 135, "two_qubit_count": 415},
     "Adder Cuccaro (Clifford+T)": {"num_qubits": 18, "tcount": 112, "two_qubit_count": 154},
-    "QAOA (grafo denso)": {"num_qubits": 17, "tcount": 56, "two_qubit_count": 79},
-    "Random (sin estructura)": {"num_qubits": 8, "tcount": 117, "two_qubit_count": 350},
+    "QAOA (dense graph)": {"num_qubits": 17, "tcount": 56, "two_qubit_count": 79},
+    "Random (unstructured)": {"num_qubits": 8, "tcount": 117, "two_qubit_count": 350},
 }
 
-SCALE_FACTORS = [1, 10, 100, 1000]  # "mismo tipo de circuito, problema 1x/10x/100x/1000x mas grande"
-P_PHYS_GRID = [1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6]  # de hardware actual a metas de hoja de ruta a largo plazo
-QUBIT_BUDGET_GRID = [1_000, 10_000, 100_000, 1_000_000]  # de dispositivos actuales a metas publicas de hoja de ruta
+SCALE_FACTORS = [1, 10, 100, 1000]  # "same type of circuit, problem 1x/10x/100x/1000x larger"
+P_PHYS_GRID = [1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6]  # from current hardware to long-term roadmap goals
+QUBIT_BUDGET_GRID = [1_000, 10_000, 100_000, 1_000_000]  # from current devices to public roadmap goals
 
 
 def qem_time_estimate(two_qubit_count: int, p_phys: float) -> float:
     fidelity = (1 - p_phys) ** two_qubit_count
     shot_time_s = two_qubit_count * TWO_QUBIT_GATE_TIME_S
     if fidelity < 1e-150:
-        # subyace numericamente a 0 para circuitos grandes/hardware ruidoso --
-        # esto es real, no un bug: significa que QEM necesitaria un numero de
-        # shots no representable (>1e300), es decir, QEM YA fallo por completo
-        # a esta escala. Se reporta como un techo finito muy grande (no inf,
-        # para poder seguir comparando razones) en vez de dividir por cero.
+        # underflows to 0 for large circuits/noisy hardware -- this is real, not a
+        # bug: it means QEM would need a non-representable number of shots (>1e300),
+        # i.e. QEM has ALREADY failed completely at this scale. It is reported as a
+        # very large finite ceiling (not inf, so ratios can still be compared) instead
+        # of dividing by zero.
         return 1e300
     return qem_expected_time_to_reliable_answer(shot_time_s, fidelity)
 
@@ -56,15 +56,15 @@ def sweep(verbose=True):
     rows = []
     for name, arche in ARCHETYPES.items():
         for scale in SCALE_FACTORS:
-            nq = arche["num_qubits"]  # el numero de qubits logicos de la instancia se mantiene
-            # (mismo circuito logico, ej. mismo QFT de tamano fijo aplicado repetidamente, o
-            # instancia con mas profundidad/repeticiones) -- lo que escala es el T-count real
-            # de una instancia MAS GRANDE del mismo tipo de problema, y el conteo de 2 qubits
-            # escala en la misma proporcion medida en el circuito de referencia real
+            nq = arche["num_qubits"]  # the number of logical qubits of the instance is kept
+            # (same logical circuit, e.g. the same fixed-size QFT applied repeatedly, or an
+            # instance with more depth/repetitions) -- what scales is the real T-count of a
+            # LARGER instance of the same type of problem, and the two-qubit count scales
+            # in the same ratio measured on the real reference circuit
             tcount = arche["tcount"] * scale
             two_q = arche["two_qubit_count"] * scale
 
-            qem_t = qem_time_estimate(two_q, p_phys=1e-3)  # referencia fija para reportar junto al mejor caso
+            qem_t = qem_time_estimate(two_q, p_phys=1e-3)  # fixed reference to report next to the best case
 
             for p_phys in P_PHYS_GRID:
                 qem_t_here = qem_time_estimate(two_q, p_phys)
@@ -90,10 +90,10 @@ def sweep(verbose=True):
 
 
 def find_crossover_points(rows, verbose=True):
-    """Para cada arquetipo x escala, el p_fisico MAS GRANDE (peor hardware
-    aceptable) y el presupuesto de qubits MAS CHICO (menos qubits necesarios)
-    para los que YA hay ventaja FTQC clara -- es decir, el punto MENOS
-    exigente en la frontera de factibilidad, no el mejor caso posible."""
+    """For each archetype x scale, the LARGEST p_phys (worst acceptable
+    hardware) and the SMALLEST qubit budget (fewest qubits needed) for which there
+    is ALREADY a clear FTQC advantage -- that is, the LEAST demanding point on the
+    feasibility frontier, not the best possible case."""
     results = {}
     for (archetype, scale) in sorted(set((r["archetype"], r["scale"]) for r in rows),
                                       key=lambda x: (x[0], x[1])):
@@ -102,8 +102,8 @@ def find_crossover_points(rows, verbose=True):
         if not subset:
             results[(archetype, scale)] = None
             continue
-        # el "punto de entrada" menos exigente: el p_fisico mas alto (peor hardware
-        # aceptable) entre los que funcionan, y dentro de esos, el presupuesto mas chico
+        # the least demanding "entry point": the highest p_phys (worst acceptable
+        # hardware) among those that work, and within those, the smallest budget
         best = max(subset, key=lambda r: (r["p_phys"], -r["qubit_budget"]))
         results[(archetype, scale)] = best
     return results
@@ -114,17 +114,17 @@ if __name__ == "__main__":
     json.dump(rows, open("ftqc_crossover_sweep_results.json", "w"), indent=2)
 
     crossovers = find_crossover_points(rows)
-    print(f"{'='*100}\nPUNTO DE ENTRADA A FTQC: el hardware MENOS exigente (p_fisico mas alto,")
-    print(f"presupuesto de qubits mas chico) donde YA hay ventaja FTQC clara (factible + >10x mas rapido)\n{'='*100}")
+    print(f"{'='*100}\nENTRY POINT TO FTQC: the LEAST demanding hardware (highest p_phys,")
+    print(f"smallest qubit budget) where there is ALREADY a clear FTQC advantage (feasible + >10x faster)\n{'='*100}")
     for (archetype, scale), best in crossovers.items():
-        label = f"{archetype}  (escala x{scale}, T-count={[a for a in ARCHETYPES.values()][0]['tcount']*scale if False else ''})"
+        label = f"{archetype}  (scale x{scale}, T-count={[a for a in ARCHETYPES.values()][0]['tcount']*scale if False else ''})"
         if best is None:
-            print(f"\n{archetype} x{scale}: NINGUNA combinacion probada (hasta p_fisico=1e-6, "
-                  f"presupuesto=1,000,000 qubits) alcanza ventaja FTQC clara")
+            print(f"\n{archetype} x{scale}: NO combination tried (up to p_physical=1e-6, "
+                  f"budget=1,000,000 qubits) reaches a clear FTQC advantage")
         else:
             print(f"\n{archetype} x{scale} (T-count={best['tcount']:,}):")
-            print(f"  entra en FTQC con ventaja clara desde: p_fisico <= {best['p_phys']:.0e}  "
-                  f"Y  presupuesto >= {best['qubit_budget']:,} qubits fisicos")
-            print(f"  en ese punto: qubits_necesarios={best['ftqc_qubits_needed']:,}  "
+            print(f"  enters FTQC with a clear advantage from: p_phys <= {best['p_phys']:.0e}  "
+                  f"AND  budget >= {best['qubit_budget']:,} physical qubits")
+            print(f"  at that point: qubits_needed={best['ftqc_qubits_needed']:,}  "
                   f"tiempo_FTQC={best['ftqc_time_s']:.2e}s  tiempo_QEM={best['qem_time_s']:.2e}s  "
-                  f"({best['ratio_qem_over_ftqc']:.0f}x mas rapido)")
+                  f"({best['ratio_qem_over_ftqc']:.0f}x faster)")

@@ -1,77 +1,71 @@
 """
-treewidth_simulability.py -- certificado de simulabilidad clasica FUNDAMENTADO
-EN TEORIA (no un proxy heuristico como `entanglement_growth.py` /
-`final_state_entanglement_fraction`), motivado por el mismo punto debil que
-esos dos: nuestros estimadores de recursos nunca preguntan si el circuito
-tiene estructura clasicamente explotable, el mismo mecanismo que Tindall et
-al. exploto contra el circuito heavy-hex de Kim et al. 2023.
+treewidth_simulability.py -- a certificate of classical simulability GROUNDED
+IN THEORY (not a heuristic proxy like `entanglement_growth.py` /
+`final_state_entanglement_fraction`), motivated by the same weak point as
+those two: our resource estimators never ask whether the circuit has
+classically exploitable structure, the same mechanism Tindall et al. exploited
+against the heavy-hex circuit of Kim et al. 2023.
 
-DIFERENCIA CLAVE frente a la metrica de entropia bipartita ya implementada:
-la entropia de un corte ingenuo (mitad/mitad) es un PROXY empirico -- un
-valor bajo es evidencia sugestiva de compresibilidad, pero no una garantia
-formal (el corte podria simplemente no ser el que revela la estructura
-tipo-arbol), y un valor alto no prueba dureza clasica.
+KEY DIFFERENCE from the bipartite entropy metric already implemented: the
+entropy of a naive (half/half) cut is an empirical PROXY -- a low value is
+suggestive evidence of compressibility but not a formal guarantee (the cut
+might simply not be the one that reveals the tree-like structure), and a high
+value does not prove classical hardness.
 
-Este modulo usa en cambio un resultado FORMAL y ya publicado, con un
-ALCANCE que se declara con precision (evitar sobre-reclamar es tan
-importante aqui como el resultado mismo):
+This module instead uses a FORMAL, already published result, with a SCOPE
+that is stated precisely (avoiding over-claiming matters as much here as the
+result itself):
 
-  Teorema (Markov & Shi, SIAM J. Comput. 2008, "Simulating Quantum
-  Computation by Contracting Tensor Networks"): si el grafo de un circuito
-  cuantico (vertices = compuertas/tensores, no solo qubits) tiene treewidth
-  <= w, existe una estrategia de contraccion que lo simula en tiempo
-  poly(tamano del circuito) * 2^O(w).
+  Theorem (Markov & Shi, SIAM J. Comput. 2008, "Simulating Quantum
+  Computation by Contracting Tensor Networks"): if the graph of a quantum
+  circuit (vertices = gates/tensors, not only qubits) has treewidth <= w,
+  there is a contraction strategy that simulates it in time
+  poly(circuit size) * 2^O(w).
 
-  ALCANCE EXACTO de lo que se calcula aqui (para no sobre-reclamar): el
-  treewidth que este modulo calcula es del GRAFO DE INTERACCION ESTATICO
-  (qubits como vertices, una arista por cada PAR de qubits que comparte
-  alguna compuerta de 2 qubits en algun momento -- la topologia,
-  colapsada en el tiempo, no el grafo temporal completo que usa el
-  teorema original). Esto es exacto y suficiente SOLO para acotar el
-  costo de una unica capa (profundidad O(1)) sobre esa topologia -- por
-  ejemplo, para comparar que tan favorable es la topologia de un
-  hardware (heavy-hex vs. all-to-all) independientemente de cuantos pasos
-  de Trotter se corran despues. NO es, por si solo, una cota valida del
-  costo de simular el circuito COMPLETO cuando la profundidad crece: la
-  fisica real (y la razon de que Tindall necesitara belief propagation, no
-  solo mirar la topologia) es que el entrelazamiento puede crecer con la
-  profundidad incluso sobre una topologia de treewidth bajo, hasta
-  saturar el limite de ley de volumen -- exactamente lo que
-  `entanglement_growth.py` / `final_state_entanglement_fraction` miden.
-  Por eso este certificado es COMPLEMENTARIO, no un reemplazo: treewidth
-  estatico bajo es una condicion NECESARIA (estructural, topologica,
-  demostrada) para que exista un atajo tensorial barato; que la entropia
-  de entrelazamiento no sature ese techo al aumentar la profundidad es la
-  evidencia adicional (empirica, no una prueba formal completa) de que el
-  atajo se mantiene. Ver la seccion "Teoria nueva" del paper para el
-  argumento completo con ambas piezas combinadas.
+  EXACT SCOPE of what is computed here (so as not to over-claim): the
+  treewidth this module computes is that of the STATIC INTERACTION GRAPH
+  (qubits as vertices, one edge for each PAIR of qubits that share some
+  two-qubit gate at some point -- the topology, collapsed in time, not the
+  full temporal graph the original theorem uses). This is exact and
+  sufficient ONLY to bound the cost of a single layer (depth O(1)) on that
+  topology -- for example, to compare how favorable a hardware topology is
+  (heavy-hex vs. all-to-all) regardless of how many Trotter steps are run
+  later. It is NOT, on its own, a valid bound on the cost of simulating the
+  COMPLETE circuit as the depth grows: the actual physics (and the reason
+  Tindall needed belief propagation and not just a look at the topology) is
+  that entanglement can grow with depth even on a low-treewidth topology,
+  until it saturates the volume-law limit -- exactly what
+  `entanglement_growth.py` / `final_state_entanglement_fraction` measure.
+  This certificate is therefore COMPLEMENTARY, not a replacement: low static
+  treewidth is a NECESSARY condition (structural, topological, proved) for a
+  cheap tensor shortcut to exist; that the entanglement entropy does not
+  saturate that ceiling as depth increases is the additional evidence
+  (empirical, not a complete formal proof) that the shortcut survives. See
+  the "New theory" section of the paper for the full argument with both
+  pieces combined.
 
-Por que esto es mas fuerte epistemicamente que la entropia bipartita: el
-treewidth EXACTO es NP-dificil de calcular, asi que aqui se usan dos
-heuristicas de aproximacion ya en networkx (`treewidth_min_degree`,
-`treewidth_min_fill_in`), que devuelven cada una una DESCOMPOSICION EN
-ARBOL VALIDA de algun ancho w_heuristico >= w_optimo. Esto importa en una
-sola direccion, pero de forma rigurosa: SI una heuristica encuentra una
-descomposicion de ancho w, el Teorema de Markov-Shi garantiza formalmente
-que existe una estrategia de simulacion de costo ~2^w -- una garantia
-real, no un proxy. Lo que NO se puede concluir es lo contrario: si ambas
-heuristicas devuelven un ancho alto, eso NO prueba que el circuito sea
-dificil (el treewidth optimo real podria ser mucho menor; las heuristicas
-solo acotan por arriba). Esta asimetria se declara explicitamente en el
-codigo y en el reporte: un treewidth bajo ENCONTRADO es una prueba
-positiva utilizable hoy mismo; un treewidth alto encontrado es solo
-"no se encontro un atajo con estas dos heuristicas baratas", no una prueba
-de dureza.
+Why this is epistemically stronger than the bipartite entropy: the EXACT
+treewidth is NP-hard to compute, so two approximation heuristics already in
+networkx are used here (`treewidth_min_degree`, `treewidth_min_fill_in`), each
+returning a VALID TREE DECOMPOSITION of some width w_heuristic >= w_optimal.
+This matters in one direction only, but rigorously: IF a heuristic finds a
+decomposition of width w, the Markov-Shi Theorem formally guarantees that a
+simulation strategy of cost ~2^w exists -- a real guarantee, not a proxy. What
+can NOT be concluded is the converse: if both heuristics return a large width,
+that does NOT prove the circuit is hard (the real optimal treewidth could be
+much smaller; the heuristics only bound it from above). This asymmetry is
+stated explicitly in the code and in the report: a low treewidth FOUND is
+positive proof usable today; a high treewidth found only means "no shortcut
+was found with these two cheap heuristics", not a proof of hardness.
 
-LIMITACION DECLARADA (la misma honestidad que el resto del proyecto):
-"grafo de interaccion" (que arista existe, no cuantas veces ni en que
-orden) es una abstraccion de Markov-Shi para la COTA DE COSTO DE
-CONTRACCION; no captura la estructura temporal del circuito (que
-compuertas conmutan, orden real de aplicacion), asi que la cota de
-2^treewidth es conservadora (una cota superior valida, pero podria no ser
-ajustada). Tampoco se calcula aqui el treewidth EXACTO (NP-dificil): se
-reporta el MEJOR (menor) ancho encontrado por las dos heuristicas
-disponibles, un limite superior valido del treewidth real.
+DECLARED LIMITATION (with the same honesty as the rest of the project): the
+"interaction graph" (which edge exists, not how many times or in what order)
+is a Markov-Shi abstraction for the CONTRACTION COST BOUND; it does not
+capture the temporal structure of the circuit (which gates commute, the actual
+order of application), so the 2^treewidth bound is conservative (a valid upper
+bound, but possibly not tight). The EXACT treewidth (NP-hard) is not computed
+here either: the BEST (smallest) width found by the two available heuristics
+is reported, a valid upper limit on the real treewidth.
 """
 import networkx as nx
 from networkx.algorithms.approximation import treewidth_min_degree, treewidth_min_fill_in
@@ -86,25 +80,24 @@ def treewidth_simulability_certificate(qasm_path: str, verbose: bool = True) -> 
     ig = hg.interaction_graph()
     n = ig.number_of_nodes()
 
-    # dos heuristicas de aproximacion (cada una da una descomposicion en
-    # arbol VALIDA, por lo que cada ancho devuelto es una cota superior
-    # legitima del treewidth real -- se toma el mejor (menor) de las dos)
+    # two approximation heuristics (each gives a VALID tree decomposition, so
+    # each returned width is a legitimate upper bound on the real treewidth --
+    # the best (smallest) of the two is taken)
     w_min_degree, _ = treewidth_min_degree(ig)
     w_min_fill_in, _ = treewidth_min_fill_in(ig)
     best_w = min(w_min_degree, w_min_fill_in)
 
-    # cota de Markov & Shi 2008, ALCANCE DECLARADO ARRIBA: costo de
-    # contraccion de UNA CAPA (profundidad O(1)) sobre esta topologia
-    # ~ 2^w, independiente del numero de qubits -- se reporta 2^w como el
-    # "bond dimension" de esa cota estructural (no una medicion; una cota
-    # formal, pero solo por-capa, no del circuito completo a profundidad
-    # arbitraria)
+    # Markov & Shi 2008 bound, SCOPE DECLARED ABOVE: cost of contracting ONE
+    # LAYER (depth O(1)) on this topology ~ 2^w, independent of the number of
+    # qubits -- 2^w is reported as the "bond dimension" of that structural
+    # bound (not a measurement; a formal bound, but only per layer, not for
+    # the complete circuit at arbitrary depth)
     bond_dimension_bound = 2 ** best_w
 
-    # umbral declarado para "condicion estructural favorable": un ancho
-    # <= 20 da una cota por-capa <= 2^20 (~1M) -- no calibrado contra un
-    # dataset etiquetado, es un umbral de orden de magnitud declarado,
-    # igual que el 50% de la metrica de entropia
+    # declared threshold for a "favorable structural condition": a width <= 20
+    # gives a per-layer bound <= 2^20 (~1M) -- not calibrated against a
+    # labeled dataset, it is a declared order-of-magnitude threshold, like the
+    # 50% of the entropy metric
     certificate_positive = best_w <= 20
 
     result = {
@@ -115,22 +108,22 @@ def treewidth_simulability_certificate(qasm_path: str, verbose: bool = True) -> 
         "best_treewidth_upper_bound": best_w,
         "bond_dimension_bound_2^w": bond_dimension_bound,
         "classical_simulation_certificate": (
-            "CONDICION ESTRUCTURAL FAVORABLE (demostrada por capa, Markov & Shi 2008): "
-            f"la topologia admite una estrategia de contraccion de costo ~2^{best_w} = "
-            f"{bond_dimension_bound:,} por capa de profundidad O(1), independiente del "
-            "numero de qubits -- NECESARIA pero no suficiente por si sola para circuitos "
-            "profundos: combinar con `final_state_entanglement_fraction` para ver si el "
-            "entrelazamiento real satura este techo al crecer la profundidad" if certificate_positive else
-            "SIN CONDICION FAVORABLE ENCONTRADA con estas heuristicas (no es una prueba de "
-            "dureza -- el treewidth real podria ser menor; solo dice que estas dos "
-            "heuristicas baratas no hallaron una descomposicion de ancho <=20)"
+            "FAVORABLE STRUCTURAL CONDITION (proved per layer, Markov & Shi 2008): "
+            f"the topology admits a contraction strategy of cost ~2^{best_w} = "
+            f"{bond_dimension_bound:,} per layer of depth O(1), independent of the "
+            "number of qubits -- NECESSARY but not sufficient on its own for deep "
+            "circuits: combine with `final_state_entanglement_fraction` to see whether the "
+            "actual entanglement saturates this ceiling as depth grows" if certificate_positive else
+            "NO FAVORABLE CONDITION FOUND with these heuristics (this is not a proof of "
+            "hardness -- the real treewidth could be smaller; it only says that these two "
+            "cheap heuristics did not find a decomposition of width <=20)"
         ),
     }
     if verbose:
-        print(f"  {qasm_path}: treewidth estatico (mejor de 2 heuristicas) = {best_w}  "
+        print(f"  {qasm_path}: static treewidth (best of 2 heuristics) = {best_w}  "
               f"(min_degree={w_min_degree}, min_fill_in={w_min_fill_in})  "
-              f"-> cota por-capa = 2^{best_w} = {bond_dimension_bound:,}  "
-              f"-> {'condicion estructural favorable' if certificate_positive else 'sin condicion favorable (no concluyente)'}")
+              f"-> per-layer bound = 2^{best_w} = {bond_dimension_bound:,}  "
+              f"-> {'favorable structural condition' if certificate_positive else 'no favorable condition (inconclusive)'}")
     return result
 
 
@@ -141,20 +134,20 @@ if __name__ == "__main__":
         "kicked_ising_analog_16q.qasm", "kicked_ising_analog_16q_deep.qasm",
         "qaoa_farm.qasm", "qaoa_small_test.qasm", "vqe_ansatz.qasm",
     ]
-    print("Condicion estructural (topologica, por-capa) de simulabilidad clasica via\n"
-          "treewidth del grafo de interaccion estatico (Markov & Shi 2008) -- NECESARIA\n"
-          "pero no suficiente por si sola para circuitos profundos; complementa (no\n"
-          "reemplaza) la entropia de entrelazamiento bipartita ya implementada:\n")
+    print("Structural (topological, per-layer) condition for classical simulability through\n"
+          "the treewidth of the static interaction graph (Markov & Shi 2008) -- NECESSARY\n"
+          "but not sufficient on its own for deep circuits; it complements (does not\n"
+          "replace) the bipartite entanglement entropy already implemented:\n")
     results = {}
     for c in circuits:
         try:
             r = treewidth_simulability_certificate(c)
             results[c] = r
         except FileNotFoundError:
-            print(f"  {c}: no encontrado, se omite")
+            print(f"  {c}: not found, skipped")
 
-    print("\n\nResumen ordenado por treewidth (menor = condicion estructural mas favorable):")
+    print("\n\nSummary sorted by treewidth (lower = more favorable structural condition):")
     for c, r in sorted(results.items(), key=lambda kv: kv[1]["best_treewidth_upper_bound"]):
         w = r["best_treewidth_upper_bound"]
-        flag = "condicion favorable" if w <= 20 else "no concluyente"
+        flag = "favorable condition" if w <= 20 else "inconclusive"
         print(f"  {c:40s} treewidth<={w:3d}  2^w={2**w:>15,}  {flag}")

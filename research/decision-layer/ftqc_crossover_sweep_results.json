@@ -1,6 +1,6 @@
 [
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.001,
@@ -14,7 +14,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.001,
@@ -28,7 +28,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.001,
@@ -42,7 +42,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.001,
@@ -56,7 +56,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0003,
@@ -70,7 +70,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0003,
@@ -84,7 +84,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0003,
@@ -98,7 +98,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0003,
@@ -112,7 +112,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0001,
@@ -126,7 +126,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0001,
@@ -140,7 +140,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0001,
@@ -154,7 +154,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 0.0001,
@@ -168,7 +168,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 3e-05,
@@ -182,7 +182,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 3e-05,
@@ -196,7 +196,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 3e-05,
@@ -210,7 +210,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 3e-05,
@@ -224,7 +224,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-05,
@@ -238,7 +238,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-05,
@@ -252,7 +252,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-05,
@@ -266,7 +266,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-05,
@@ -280,7 +280,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-06,
@@ -294,7 +294,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-06,
@@ -308,7 +308,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-06,
@@ -322,7 +322,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1,
     "tcount": 135,
     "p_phys": 1e-06,
@@ -336,7 +336,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.001,
@@ -350,7 +350,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.001,
@@ -364,7 +364,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.001,
@@ -378,7 +378,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.001,
@@ -392,7 +392,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0003,
@@ -406,7 +406,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0003,
@@ -420,7 +420,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0003,
@@ -434,7 +434,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0003,
@@ -448,7 +448,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0001,
@@ -462,7 +462,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0001,
@@ -476,7 +476,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0001,
@@ -490,7 +490,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 0.0001,
@@ -504,7 +504,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 3e-05,
@@ -518,7 +518,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 3e-05,
@@ -532,7 +532,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 3e-05,
@@ -546,7 +546,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 3e-05,
@@ -560,7 +560,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-05,
@@ -574,7 +574,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-05,
@@ -588,7 +588,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-05,
@@ -602,7 +602,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-05,
@@ -616,7 +616,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-06,
@@ -630,7 +630,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-06,
@@ -644,7 +644,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-06,
@@ -658,7 +658,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 10,
     "tcount": 1350,
     "p_phys": 1e-06,
@@ -672,7 +672,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.001,
@@ -686,7 +686,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.001,
@@ -700,7 +700,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.001,
@@ -714,7 +714,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.001,
@@ -728,7 +728,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0003,
@@ -742,7 +742,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0003,
@@ -756,7 +756,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0003,
@@ -770,7 +770,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0003,
@@ -784,7 +784,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0001,
@@ -798,7 +798,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0001,
@@ -812,7 +812,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0001,
@@ -826,7 +826,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 0.0001,
@@ -840,7 +840,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 3e-05,
@@ -854,7 +854,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 3e-05,
@@ -868,7 +868,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 3e-05,
@@ -882,7 +882,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 3e-05,
@@ -896,7 +896,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-05,
@@ -910,7 +910,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-05,
@@ -924,7 +924,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-05,
@@ -938,7 +938,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-05,
@@ -952,7 +952,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-06,
@@ -966,7 +966,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-06,
@@ -980,7 +980,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-06,
@@ -994,7 +994,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 100,
     "tcount": 13500,
     "p_phys": 1e-06,
@@ -1008,7 +1008,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.001,
@@ -1022,7 +1022,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.001,
@@ -1036,7 +1036,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.001,
@@ -1050,7 +1050,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.001,
@@ -1064,7 +1064,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0003,
@@ -1078,7 +1078,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0003,
@@ -1092,7 +1092,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0003,
@@ -1106,7 +1106,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0003,
@@ -1120,7 +1120,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0001,
@@ -1134,7 +1134,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0001,
@@ -1148,7 +1148,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0001,
@@ -1162,7 +1162,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 0.0001,
@@ -1176,7 +1176,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 3e-05,
@@ -1190,7 +1190,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 3e-05,
@@ -1204,7 +1204,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 3e-05,
@@ -1218,7 +1218,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 3e-05,
@@ -1232,7 +1232,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-05,
@@ -1246,7 +1246,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-05,
@@ -1260,7 +1260,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-05,
@@ -1274,7 +1274,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-05,
@@ -1288,7 +1288,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-06,
@@ -1302,7 +1302,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-06,
@@ -1316,7 +1316,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-06,
@@ -1330,7 +1330,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QFT (fase controlada)",
+    "archetype": "QFT (controlled phase)",
     "scale": 1000,
     "tcount": 135000,
     "p_phys": 1e-06,
@@ -2688,7 +2688,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.001,
@@ -2702,7 +2702,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.001,
@@ -2716,7 +2716,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.001,
@@ -2730,7 +2730,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.001,
@@ -2744,7 +2744,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0003,
@@ -2758,7 +2758,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0003,
@@ -2772,7 +2772,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0003,
@@ -2786,7 +2786,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0003,
@@ -2800,7 +2800,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0001,
@@ -2814,7 +2814,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0001,
@@ -2828,7 +2828,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0001,
@@ -2842,7 +2842,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 0.0001,
@@ -2856,7 +2856,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 3e-05,
@@ -2870,7 +2870,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 3e-05,
@@ -2884,7 +2884,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 3e-05,
@@ -2898,7 +2898,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 3e-05,
@@ -2912,7 +2912,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-05,
@@ -2926,7 +2926,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-05,
@@ -2940,7 +2940,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-05,
@@ -2954,7 +2954,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-05,
@@ -2968,7 +2968,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-06,
@@ -2982,7 +2982,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-06,
@@ -2996,7 +2996,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-06,
@@ -3010,7 +3010,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1,
     "tcount": 56,
     "p_phys": 1e-06,
@@ -3024,7 +3024,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.001,
@@ -3038,7 +3038,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.001,
@@ -3052,7 +3052,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.001,
@@ -3066,7 +3066,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.001,
@@ -3080,7 +3080,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0003,
@@ -3094,7 +3094,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0003,
@@ -3108,7 +3108,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0003,
@@ -3122,7 +3122,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0003,
@@ -3136,7 +3136,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0001,
@@ -3150,7 +3150,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0001,
@@ -3164,7 +3164,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0001,
@@ -3178,7 +3178,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 0.0001,
@@ -3192,7 +3192,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 3e-05,
@@ -3206,7 +3206,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 3e-05,
@@ -3220,7 +3220,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 3e-05,
@@ -3234,7 +3234,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 3e-05,
@@ -3248,7 +3248,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-05,
@@ -3262,7 +3262,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-05,
@@ -3276,7 +3276,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-05,
@@ -3290,7 +3290,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-05,
@@ -3304,7 +3304,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-06,
@@ -3318,7 +3318,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-06,
@@ -3332,7 +3332,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-06,
@@ -3346,7 +3346,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 10,
     "tcount": 560,
     "p_phys": 1e-06,
@@ -3360,7 +3360,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.001,
@@ -3374,7 +3374,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.001,
@@ -3388,7 +3388,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.001,
@@ -3402,7 +3402,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.001,
@@ -3416,7 +3416,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0003,
@@ -3430,7 +3430,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0003,
@@ -3444,7 +3444,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0003,
@@ -3458,7 +3458,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0003,
@@ -3472,7 +3472,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0001,
@@ -3486,7 +3486,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0001,
@@ -3500,7 +3500,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0001,
@@ -3514,7 +3514,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 0.0001,
@@ -3528,7 +3528,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 3e-05,
@@ -3542,7 +3542,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 3e-05,
@@ -3556,7 +3556,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 3e-05,
@@ -3570,7 +3570,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 3e-05,
@@ -3584,7 +3584,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-05,
@@ -3598,7 +3598,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-05,
@@ -3612,7 +3612,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-05,
@@ -3626,7 +3626,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-05,
@@ -3640,7 +3640,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-06,
@@ -3654,7 +3654,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-06,
@@ -3668,7 +3668,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-06,
@@ -3682,7 +3682,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 100,
     "tcount": 5600,
     "p_phys": 1e-06,
@@ -3696,7 +3696,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.001,
@@ -3710,7 +3710,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.001,
@@ -3724,7 +3724,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.001,
@@ -3738,7 +3738,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.001,
@@ -3752,7 +3752,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0003,
@@ -3766,7 +3766,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0003,
@@ -3780,7 +3780,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0003,
@@ -3794,7 +3794,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0003,
@@ -3808,7 +3808,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0001,
@@ -3822,7 +3822,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0001,
@@ -3836,7 +3836,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0001,
@@ -3850,7 +3850,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 0.0001,
@@ -3864,7 +3864,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 3e-05,
@@ -3878,7 +3878,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 3e-05,
@@ -3892,7 +3892,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 3e-05,
@@ -3906,7 +3906,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 3e-05,
@@ -3920,7 +3920,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-05,
@@ -3934,7 +3934,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-05,
@@ -3948,7 +3948,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-05,
@@ -3962,7 +3962,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-05,
@@ -3976,7 +3976,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-06,
@@ -3990,7 +3990,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-06,
@@ -4004,7 +4004,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-06,
@@ -4018,7 +4018,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "QAOA (grafo denso)",
+    "archetype": "QAOA (dense graph)",
     "scale": 1000,
     "tcount": 56000,
     "p_phys": 1e-06,
@@ -4032,7 +4032,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.001,
@@ -4046,7 +4046,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.001,
@@ -4060,7 +4060,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.001,
@@ -4074,7 +4074,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.001,
@@ -4088,7 +4088,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0003,
@@ -4102,7 +4102,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0003,
@@ -4116,7 +4116,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0003,
@@ -4130,7 +4130,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0003,
@@ -4144,7 +4144,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0001,
@@ -4158,7 +4158,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0001,
@@ -4172,7 +4172,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0001,
@@ -4186,7 +4186,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 0.0001,
@@ -4200,7 +4200,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 3e-05,
@@ -4214,7 +4214,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 3e-05,
@@ -4228,7 +4228,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 3e-05,
@@ -4242,7 +4242,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 3e-05,
@@ -4256,7 +4256,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-05,
@@ -4270,7 +4270,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-05,
@@ -4284,7 +4284,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-05,
@@ -4298,7 +4298,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-05,
@@ -4312,7 +4312,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-06,
@@ -4326,7 +4326,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-06,
@@ -4340,7 +4340,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-06,
@@ -4354,7 +4354,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1,
     "tcount": 117,
     "p_phys": 1e-06,
@@ -4368,7 +4368,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.001,
@@ -4382,7 +4382,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.001,
@@ -4396,7 +4396,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.001,
@@ -4410,7 +4410,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.001,
@@ -4424,7 +4424,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0003,
@@ -4438,7 +4438,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0003,
@@ -4452,7 +4452,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0003,
@@ -4466,7 +4466,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0003,
@@ -4480,7 +4480,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0001,
@@ -4494,7 +4494,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0001,
@@ -4508,7 +4508,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0001,
@@ -4522,7 +4522,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 0.0001,
@@ -4536,7 +4536,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 3e-05,
@@ -4550,7 +4550,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 3e-05,
@@ -4564,7 +4564,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 3e-05,
@@ -4578,7 +4578,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 3e-05,
@@ -4592,7 +4592,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-05,
@@ -4606,7 +4606,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-05,
@@ -4620,7 +4620,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-05,
@@ -4634,7 +4634,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-05,
@@ -4648,7 +4648,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-06,
@@ -4662,7 +4662,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-06,
@@ -4676,7 +4676,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-06,
@@ -4690,7 +4690,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 10,
     "tcount": 1170,
     "p_phys": 1e-06,
@@ -4704,7 +4704,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.001,
@@ -4718,7 +4718,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.001,
@@ -4732,7 +4732,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.001,
@@ -4746,7 +4746,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.001,
@@ -4760,7 +4760,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0003,
@@ -4774,7 +4774,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0003,
@@ -4788,7 +4788,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0003,
@@ -4802,7 +4802,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0003,
@@ -4816,7 +4816,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0001,
@@ -4830,7 +4830,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0001,
@@ -4844,7 +4844,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0001,
@@ -4858,7 +4858,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 0.0001,
@@ -4872,7 +4872,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 3e-05,
@@ -4886,7 +4886,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 3e-05,
@@ -4900,7 +4900,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 3e-05,
@@ -4914,7 +4914,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 3e-05,
@@ -4928,7 +4928,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-05,
@@ -4942,7 +4942,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-05,
@@ -4956,7 +4956,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-05,
@@ -4970,7 +4970,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-05,
@@ -4984,7 +4984,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-06,
@@ -4998,7 +4998,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-06,
@@ -5012,7 +5012,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-06,
@@ -5026,7 +5026,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 100,
     "tcount": 11700,
     "p_phys": 1e-06,
@@ -5040,7 +5040,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.001,
@@ -5054,7 +5054,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.001,
@@ -5068,7 +5068,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.001,
@@ -5082,7 +5082,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.001,
@@ -5096,7 +5096,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0003,
@@ -5110,7 +5110,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0003,
@@ -5124,7 +5124,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0003,
@@ -5138,7 +5138,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0003,
@@ -5152,7 +5152,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0001,
@@ -5166,7 +5166,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0001,
@@ -5180,7 +5180,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0001,
@@ -5194,7 +5194,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 0.0001,
@@ -5208,7 +5208,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 3e-05,
@@ -5222,7 +5222,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 3e-05,
@@ -5236,7 +5236,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 3e-05,
@@ -5250,7 +5250,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 3e-05,
@@ -5264,7 +5264,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-05,
@@ -5278,7 +5278,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-05,
@@ -5292,7 +5292,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-05,
@@ -5306,7 +5306,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-05,
@@ -5320,7 +5320,7 @@
     "clear_ftqc_advantage": true
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-06,
@@ -5334,7 +5334,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-06,
@@ -5348,7 +5348,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-06,
@@ -5362,7 +5362,7 @@
     "clear_ftqc_advantage": false
   },
   {
-    "archetype": "Random (sin estructura)",
+    "archetype": "Random (unstructured)",
     "scale": 1000,
     "tcount": 117000,
     "p_phys": 1e-06,
