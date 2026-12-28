@@ -219,7 +219,7 @@ correction up to September 2026. Its QEC costs predate the corrected model.
 6. **It stands on open source.** Qiskit, PyZX, Stim, PyMatching and NetworkX
    made it possible; this is our contribution back. qregime itself needs no
    quantum SDK: it reads OpenQASM 2 and simulates with numpy. Qiskit and
-   Qiskit Aer are optional (`pip install "qregime[qiskit]"`) and only speed
+   Qiskit Aer are optional (`pip install "qregime[qiskit] @ git+https://github.com/MaldoAlberto/qregime.git"`) and only speed
    up noisy simulation of 11-20 qubit circuits.
 
 ## Contributing

@@ -7,6 +7,9 @@ Changes for each qregime version are listed here.
 ### Added
 
 - `qregime --version`.
+- `research/qec/crosscheck_stim.py`: the surface-code fits checked against
+  circuits built with Stim alone. At 18 points outside the fitting grid, the
+  fits are between 0.80 and 1.33 times the simulated logical error rate.
 - The report names the parts a calibration leaves out (for example the
   two-qubit error), which the simulation takes as ideal. Before, it did so
   without saying it.
@@ -19,6 +22,11 @@ Changes for each qregime version are listed here.
   This affected files exported by Qiskit, such as a 16-qubit QFT.
 - A circuit without qubits gives a clear error instead of `IndexError` or
   `ZeroDivisionError`.
+- Rotations below about 1.5e-6 rad are counted. pyzx rounded them to zero, so
+  they disappeared from the T-count.
+- The report also says when a calibration has no value for some qubits
+  (`null` in a per-qubit list).
+- Installation commands with extras point to GitHub; qregime is not on PyPI.
 - A calibration file that is not valid JSON gives an error that names the file.
 
 ## 0.3.0 (2026-12-28)

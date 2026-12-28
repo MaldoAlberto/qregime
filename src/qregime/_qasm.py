@@ -13,6 +13,10 @@ exact semantics, and adds two shortcuts in front of it:
    applies, so the resulting ``Fraction`` is identical. Anything else
    (``pi/4``, ``2*pi/3``, expressions) goes through pyzx unchanged.
 
+pyzx also rounds every angle to a multiple of pi/1048576 or a nearby fraction,
+which turns a rotation below about 1.5e-6 rad into no gate at all. Such angles
+keep their value here, so the rotation is still counted.
+
 Everything the shortcuts do not cover (OpenQASM 3, gate bodies with bound
 parameters, nested parentheses) falls back to pyzx's own code path.
 """
@@ -32,8 +36,29 @@ from . import circuit as _circuit
 
 _PYZX_GATES = frozenset(qasm_gate_table) | {"id"}
 
+# Smaller angles are rounding noise (cos(pi/2) = 6e-17), not rotations.
+_MIN_ANGLE = 1e-12
+
 _DECIMAL = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
 _FLAT_CALL = re.compile(r"([^()\s]+)\(([^()]*)\)(.*)", re.S)
+
+
+def _small_phase(val: str, bound: dict) -> Fraction:
+    """The phase, in units of pi, of an angle that pyzx rounded to zero.
+    ``bound`` maps gate-body parameters to their phases."""
+    names = ",".join(bound)
+    values = ",".join(_circuit._number(float(v) * math.pi) for v in bound.values())
+    text = (f"OPENQASM 2.0;gate g({names}) a {{ U({val},0,0) a; }}"
+            f"qreg q[1];g({values}) q[0];")
+    try:
+        circ = _circuit.parse(text)
+        angle = circ.expand(circ.instructions[0])[0][2][0]
+    except _circuit.QASMError:
+        return Fraction(0)      # pyzx-only syntax: keep pyzx's answer
+    # Above 1e-5 rad pyzx reached zero by removing full turns, not by rounding.
+    if not _MIN_ANGLE < abs(angle) < 1e-5:
+        return Fraction(0)
+    return Fraction(angle / math.pi).limit_denominator(10 ** 15)
 
 
 class _FastQASMParser(QASMParser):
@@ -58,7 +83,7 @@ class _FastQASMParser(QASMParser):
 
     def parse_phase_arg(self, val):
         if self._param_subst is not None:  # inside a parametrized gate body
-            return super().parse_phase_arg(val)
+            return super().parse_phase_arg(val) or _small_phase(val, self._param_subst)
         val = val.strip()
         cached = self._phase_cache.get(val)
         if cached is not None:
@@ -72,6 +97,8 @@ class _FastQASMParser(QASMParser):
                 settings.float_to_fraction_max_denominator)
         else:
             phase = super().parse_phase_arg(val)
+        if phase == 0 and val not in ("0", "0.0"):
+            phase = _small_phase(val, {})
         self._phase_cache[val] = phase
         return phase
 

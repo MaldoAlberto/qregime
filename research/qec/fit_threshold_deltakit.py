@@ -29,7 +29,7 @@ still evaluates d = 3 as a declared extrapolation).
     python research/qec/fit_threshold_deltakit.py [noise ...]   # measure + fit
     python research/qec/fit_threshold_deltakit.py --refit       # refit saved points
 
-    pip install 'qregime[deltakit]'
+    pip install 'qregime[deltakit] @ git+https://github.com/MaldoAlberto/qregime.git'
     python research/qec/fit_threshold_deltakit.py          # ~10-20 min
 """
 from __future__ import annotations

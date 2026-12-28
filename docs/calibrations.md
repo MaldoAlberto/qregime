@@ -104,7 +104,8 @@ today's devices.
 | `idle` | either `t1`, `t2` in seconds (per-qubit lists allowed, with durations in seconds), or `memory_error_per_layer`: dephasing per qubit per two-qubit layer, with durations in layers |
 
 Missing sections mean no error of that kind, and a missing `connectivity`
-means all-to-all. The report then says which parts were assumed ideal
+means all-to-all. A `null` in a per-qubit list means the same for that qubit.
+The report then says which parts were assumed ideal
 (`reliability_source`, and `not_specified` in the calibration result). To
 state on purpose that an error is zero, write 0. Errors are average gate
 infidelities. As in Qiskit Aer, the part of a gate's error that relaxation
@@ -212,9 +213,9 @@ qregime decide circuit.qasm --calibration my_device.json --zne
 
 Export scripts for other sources are in
 [`research/calibrations/`](../research/calibrations/): Google devices
-through `cirq-google` (`pip install "qregime[google]"`) and IQM devices
-through `iqm-client` (`pip install "qregime[iqm]"`). To export a live IBM
-backend (needs `pip install "qregime[ibm]"`):
+through `cirq-google` (`pip install "qregime[google] @ git+https://github.com/MaldoAlberto/qregime.git"`) and IQM devices
+through `iqm-client` (`pip install "qregime[iqm] @ git+https://github.com/MaldoAlberto/qregime.git"`). To export a live IBM
+backend (needs `pip install "qregime[ibm] @ git+https://github.com/MaldoAlberto/qregime.git"`):
 
 ```python
 from qiskit_ibm_runtime import QiskitRuntimeService

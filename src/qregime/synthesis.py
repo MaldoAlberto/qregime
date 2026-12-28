@@ -22,7 +22,7 @@ angles (research/synthesis/fit_gridsynth.py, gridsynth_fit.json):
 ``T(eps) = 3.037 * log2(1/eps) + 2.32``, within 0.7 T of the measured mean
 from eps = 1e-2 to 1e-12 (spread +/-2 T between angles). With
 ``method="gridsynth"`` and pygridsynth installed (``pip install
-qregime[synthesis]``), every distinct angle is synthesized instead.
+pygridsynth``), every distinct angle is synthesized instead.
 
 Not modelled: synthesis that targets a whole U3 or several rotations at
 once (e.g. TRASYN, arXiv:2503.15843, or repeat-until-success circuits),

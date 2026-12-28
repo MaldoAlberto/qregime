@@ -20,6 +20,23 @@ threshold of the surface code (~1% for depolarizing noise, Fowler et al. 2012).
 See `qec_threshold_plot.png` and the full 27 points in
 `qec_surface_code_results.json`.
 
+## Check of the shipped fits with Stim alone
+
+`crosscheck_stim.py` adds the `sd6`, `si1000` and `toy` noise to Stim's own
+circuit, without any Deltakit code, and compares with the fits qregime uses.
+At 18 points outside the fitting grid (d = 5 to 13), fit / simulated is between
+0.80 and 1.33. The largest gaps are at d = 13, beyond the fitted range, where
+the fit is about 30% pessimistic for `si1000` and `toy`. Statistical errors are
+5% to 11%. Results: `crosscheck_stim_results.json`.
+
+The circuits have the same noise channels as the Deltakit ones, except that for
+`si1000` and `toy` at d >= 5 Deltakit adds one more layer of H gates per round
+(error p/10), which this script leaves out.
+
+Do not compare `toy` with `stim.Circuit.generated` and all four of its noise
+arguments set to p: that circuit puts an error p, not p/10, on every data qubit
+in every round, and its logical error rate is up to 2.3 times the `toy` fit.
+
 ## Declared limits
 
 - Uniform depolarizing noise (not the noise profile of a specific real backend

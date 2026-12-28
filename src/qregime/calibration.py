@@ -300,6 +300,16 @@ class Calibration:
         }
         # What the document leaves out, and the simulation therefore takes as ideal.
         self.not_specified = [name for name, given in specified.items() if not given]
+        # Same for single qubits: a null entry in a per-qubit list.
+        per_qubit = {"single-qubit error": (sq.get("error"),),
+                     "readout error": (ro.get("p01"), ro.get("p10"))}
+        if self.durations_in_seconds:
+            per_qubit["idle error"] = (idle.get("t1"), idle.get("t2"))
+        for name, columns in per_qubit.items():
+            lists = [c for c in columns if c is not None and not isinstance(c, Real)]
+            missing = sum(any(c[q] is None for c in lists) for q in range(n))
+            if missing and specified[name]:
+                self.not_specified.append(f"{name} on {missing} of {n} qubits")
 
     @property
     def two_qubit_gate_time_s(self) -> Optional[float]:

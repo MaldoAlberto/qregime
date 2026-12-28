@@ -117,3 +117,33 @@ def test_cli_version(capsys):
         cli.main(["--version"])
     assert stop.value.code == 0
     assert capsys.readouterr().out.strip() == f"qregime {qregime.__version__}"
+
+
+@pytest.mark.parametrize("angle", ["0.0000001", "-1e-7", "pi/8388608", "2e-12"])
+@pytest.mark.parametrize("gate", ["rz({}) q[0]", "g({}) q[0]", "g(2*{}) q[0]", "p({}) q[1]"])
+def test_small_rotations_are_counted(tmp_path, angle, gate):
+    body = "gate g(x) a { rz(x/2) a; }\nqreg q[2];\n" + gate.format(angle) + ";\n"
+    if angle == "2e-12" and gate.startswith("g({})"):
+        body = body.replace("x/2", "x")
+    assert qregime.decide_regime(_write(tmp_path, body))["synthesis"]["rotations"] == 1
+
+
+@pytest.mark.parametrize("angle", ["0", "0.0", "-0.0", "pi-pi", "2*pi", "6.283185307179586",
+                                   "cos(pi/2)", "6.123233995736766e-17"])
+def test_zero_and_full_turns_are_not_rotations(tmp_path, angle):
+    path = _write(tmp_path, f"qreg q[1];\nh q[0];\nrz({angle}) q[0];\n")
+    assert qregime.decide_regime(path)["synthesis"]["tcount"] == 0
+
+
+def test_small_angle_keeps_its_value(tmp_path):
+    gate, = load_pyzx(_write(tmp_path, "qreg q[1];\nrz(1e-7) q[0];\n")).gates
+    assert float(gate.phase) * np.pi == pytest.approx(1e-7, rel=1e-6)
+
+
+@pytest.mark.parametrize("change, label", [
+    ({"single_qubit": {"error": [1e-3, None, 1e-3]}}, "single-qubit error on 1 of 3 qubits"),
+    ({"readout": {"p01": [None, 0.01, 0.01], "p10": [0.01, 0.01, None]}},
+     "readout error on 2 of 3 qubits"),
+    ({"idle": {"t1": [1e-4, None, 1e-4], "t2": 1e-4}}, "idle error on 1 of 3 qubits")])
+def test_null_entries_are_reported(change, label):
+    assert calibration.load({**CALIBRATION, **change}).not_specified == [label]
