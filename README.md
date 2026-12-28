@@ -155,6 +155,8 @@ your own tolerance, or raise `reliability_target`.
 Then work through **[the updated tutorial](https://github.com/MaldoAlberto/qregime/blob/main/tutorial/qregime_tutorial_v2.ipynb)**
 for the full analysis with current synthesis estimates, or run
 `python examples/demo.py` for a one-screen comparison of six circuits.
+The examples that draw figures (`budget_staircase.py`, `error_rate_sweep.py`,
+`zne_calibrated.py`) also need `pip install matplotlib`.
 `python examples/use_cases.py` checks finance, materials, chemistry, pricing and search
 demos against exact answers, and prices four problems of useful size.
 

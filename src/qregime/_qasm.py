@@ -11,9 +11,7 @@ exact semantics, and adds two shortcuts in front of it:
 2. Each angle string is converted once and cached. A plain decimal literal
    (``0.47``, ``-3``) is converted with the same two rounding steps pyzx
    applies, so the resulting ``Fraction`` is identical. Anything else
-   (``pi/4``, ``2*pi/3``, expressions) goes through pyzx unchanged. That
-   includes scientific notation (``1.5e-3``), which pyzx rejects; it is
-   still rejected, with pyzx's own error.
+   (``pi/4``, ``2*pi/3``, expressions) goes through pyzx unchanged.
 
 Everything the shortcuts do not cover (OpenQASM 3, gate bodies with bound
 parameters, nested parentheses) falls back to pyzx's own code path.
@@ -27,7 +25,12 @@ from fractions import Fraction
 
 import pyzx as zx
 from pyzx.circuit.qasmparser import QASMParser
+from pyzx.circuit.gates import qasm_gate_table
 from pyzx.utils import settings
+
+from . import circuit as _circuit
+
+_PYZX_GATES = frozenset(qasm_gate_table) | {"id"}
 
 _DECIMAL = re.compile(r"-?(?:\d+\.?\d*|\.\d+)")
 _FLAT_CALL = re.compile(r"([^()\s]+)\(([^()]*)\)(.*)", re.S)
@@ -73,9 +76,37 @@ class _FastQASMParser(QASMParser):
         return phase
 
 
+def _pyzx_readable(qasm_path: str) -> str:
+    """The circuit's gates as OpenQASM 2 that pyzx can read: parameters
+    evaluated to plain decimals, and gates pyzx does not know expanded into
+    ones it does. Raises ``QASMError`` if qregime cannot read the file either."""
+    circ = _circuit.load(qasm_path)
+    _circuit.strip_final_measurements(circ)     # raises on dynamic circuits
+    lines = ["OPENQASM 2.0;", 'include "qelib1.inc";', f"qreg q[{circ.num_qubits}];"]
+    for inst in circ.gates():
+        for name, qubits, params in circ.expand(inst, keep=_PYZX_GATES):
+            args = f"({','.join(map(_circuit._number, params))})" if params else ""
+            lines.append(f"{name}{args} {','.join(f'q[{q}]' for q in qubits)};")
+    return "\n".join(lines) + "\n"
+
+
 def load_pyzx(qasm_path: str) -> zx.Circuit:
-    """Drop-in replacement for ``zx.Circuit.from_qasm_file``."""
+    """``zx.Circuit.from_qasm_file``, for every OpenQASM 2 circuit qregime reads.
+
+    pyzx rejects some valid files: scientific notation and functions in
+    angles, and the qelib1.inc gates c3x, c4x, c3sqrtx, rccx, rc3x and u0.
+    Those are rewritten and read again. If qregime cannot read the file
+    either, pyzx's own error is raised.
+    """
     with open(qasm_path) as f:
-        circuit = _FastQASMParser().parse(f.read())
+        text = f.read()
+    try:
+        circuit = _FastQASMParser().parse(text)
+    except Exception as error:
+        try:
+            readable = _pyzx_readable(qasm_path)
+        except _circuit.QASMError:
+            raise error from None
+        circuit = _FastQASMParser().parse(readable)
     circuit.name = os.path.basename(qasm_path)
     return circuit

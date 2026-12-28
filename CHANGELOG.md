@@ -2,6 +2,25 @@
 
 Changes for each qregime version are listed here.
 
+## Unreleased
+
+### Added
+
+- `qregime --version`.
+- The report names the parts a calibration leaves out (for example the
+  two-qubit error), which the simulation takes as ideal. Before, it did so
+  without saying it.
+
+### Fixed
+
+- Circuits with angles in scientific notation or with functions
+  (`rz(1e-3)`, `rz(sin(0.5))`), and with the `qelib1.inc` gates `c3x`, `c4x`,
+  `c3sqrtx`, `rccx`, `rc3x` and `u0`, no longer fail with a `TypeError`.
+  This affected files exported by Qiskit, such as a 16-qubit QFT.
+- A circuit without qubits gives a clear error instead of `IndexError` or
+  `ZeroDivisionError`.
+- A calibration file that is not valid JSON gives an error that names the file.
+
 ## 0.3.0 (2026-12-28)
 
 ### Added

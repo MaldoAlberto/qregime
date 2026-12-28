@@ -91,7 +91,11 @@ def available() -> list:
 
 def _load_file(path: str) -> "Calibration":
     with open(path) as f:
-        return Calibration(json.load(f))
+        try:
+            data = json.load(f)
+        except ValueError as error:     # not JSON, or not text
+            raise ValueError(f"calibration {path} is not valid JSON: {error}") from None
+    return Calibration(data)
 
 
 def load(spec: Union[str, dict, "Calibration"]) -> "Calibration":
@@ -283,6 +287,19 @@ class Calibration:
                                  validate=_time_constant)
             self.t2 = _per_qubit(idle.get("t2"), n, "idle.t2", default=math.inf,
                                  validate=_time_constant)
+
+        specified = {
+            "connectivity": "connectivity" in data,
+            "single-qubit error": sq.get("error") is not None,
+            "two-qubit error": "error" in tq or (
+                bool(pairs) and all("error" in values for values in pairs.values())
+                and (self.all_to_all or self.edges <= set(self.tq_pairs))),
+            "readout error": ro.get("p01") is not None and ro.get("p10") is not None,
+            "idle error": any(idle.get(key) is not None
+                              for key in ("t1", "t2", "memory_error_per_layer")),
+        }
+        # What the document leaves out, and the simulation therefore takes as ideal.
+        self.not_specified = [name for name, given in specified.items() if not given]
 
     @property
     def two_qubit_gate_time_s(self) -> Optional[float]:
@@ -854,6 +871,7 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
     result = {"available": True,
               "device_model": f"{cal.name} calibration",
               "calibration_source": cal.source,
+              "not_specified": list(cal.not_specified),
               "physical_qubits": compiled["physical"],
               "two_qubit_gates": sum(1 for op in compiled["ops"] if op[0] == "2q")}
     if fraction <= 0.5:

@@ -70,7 +70,10 @@ def _gate_only_qasm(qasm_path: str):
     from . import circuit as _circuit
 
     try:
-        stripped = _circuit.strip_final_measurements(_circuit.load(qasm_path))
+        loaded = _circuit.load(qasm_path)
+        if loaded.num_qubits == 0:
+            raise ValueError(f"{qasm_path}: the circuit declares no qubits")
+        stripped = _circuit.strip_final_measurements(loaded)
     except _circuit.QASMError as e:
         raise ValueError(f"{qasm_path}: {e}") from None
     if stripped is None:
@@ -435,6 +438,9 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
             engine += f", +/-{calibrated['standard_error']:.3f}"
         qem_source = (f"calibrated_simulation ({calibrated['device_model'].split(' ')[0]}: "
                       f"native gates, idle and readout errors; {metric}; {engine})")
+        if calibrated["not_specified"]:
+            qem_source += ("; the calibration does not specify "
+                           f"{', '.join(calibrated['not_specified'])}: assumed ideal")
     elif prof["num_qubits"] <= MAX_QUBITS_FOR_SIMULATION:
         sim = simulate_expectation(qasm_path, hw, shots=shots, verbose=False)
         support_fraction = (sim["ideal_support_size"] / 2 ** prof["num_qubits"]
