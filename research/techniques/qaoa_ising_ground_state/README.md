@@ -1,56 +1,52 @@
-# QAOA como problema de Ising: estado fundamental real vs QAOA vs annealing clasico
+# QAOA as an Ising problem: true ground state vs QAOA vs classical annealing
 
-Responde a la propuesta del usuario de mapear el circuito (el problema que
-codifica QAOA) a un modelo de Ising y buscar su energia minima. Se hizo
-sobre los MISMOS 24 grafos aleatorios ya usados para construir los
-circuitos QAOA de `build_circuit_dataset.py` (n=6-16, densidad 0.2-0.8).
+Maps the circuit (the problem QAOA encodes) to an Ising model and looks for its
+minimum energy. It was done on the SAME 24 random graphs already used to build
+the QAOA circuits of `build_circuit_dataset.py` (n=6-16, density 0.2-0.8).
 
-Tres metodos, todos reales, sobre el mismo problema MaxCut/Ising:
+Three methods, all real, on the same MaxCut/Ising problem:
 
-1. **Exacto** (fuerza bruta, 2^n asignaciones, factible para n<=16).
-2. **Simulated annealing clasico** (sin nada cuantico) -- algoritmo estandar
-   de optimizacion combinatoria.
-3. **QAOA p=1 real**, con parametros optimizados de verdad (scipy sobre el
-   valor esperado exacto via Statevector), y tambien con los parametros
-   FIJOS (gamma=0.7, beta=0.4) que el proyecto ya usaba en el dataset.
+1. **Exact** (brute force, 2^n assignments, feasible for n<=16).
+2. **Classical simulated annealing** (nothing quantum) -- a standard
+   combinatorial optimization algorithm.
+3. **Real QAOA p=1**, with truly optimized parameters (scipy on the exact
+   expectation value through Statevector), and also with the FIXED parameters
+   (gamma=0.7, beta=0.4) the project already used in the dataset.
 
-## Resultado medido (24/24 instancias)
+## Measured result (24/24 instances)
 
-- **Simulated annealing iguala el optimo exacto en 24/24 instancias**
-  (ratio = 1.000 siempre) -- estos grafos son pequenos y faciles para un
-  metodo clasico simple.
-- **QAOA p=1 optimizado da un ratio promedio de 0.740**, y **nunca supera**
-  al annealing clasico en ninguna de las 24 instancias.
-- Los parametros FIJOS que el dataset original usaba (0.7, 0.4, sin
-  optimizar) dan resultados peores todavia que el QAOA optimizado -- una
-  limitacion adicional honesta: los circuitos QAOA de este proyecto nunca
-  tuvieron sus parametros ajustados, asi que su "ganancia real" reportada
-  en otras partes del repositorio corresponde a ese caso no optimizado.
+- **Simulated annealing matches the exact optimum in 24/24 instances** (ratio =
+  1.000 always) -- these graphs are small and easy for a simple classical
+  method.
+- **Optimized QAOA p=1 gives an average ratio of 0.740**, and **never beats**
+  classical annealing in any of the 24 instances.
+- The FIXED parameters the original dataset used (0.7, 0.4, not optimized) give
+  results even worse than optimized QAOA -- an additional honest limitation: the
+  QAOA circuits of this project never had their parameters tuned, so their
+  "actual gain" reported elsewhere in the repository corresponds to that
+  unoptimized case.
 
-Ver `qaoa_vs_classical_ground_state.png` para la curva completa por
-densidad y tamano.
+See `qaoa_vs_classical_ground_state.png` for the full curve by density and size.
 
-## Por que se reporta asi, sin suavizarlo
+## Why it is reported this way, without softening it
 
-Este es exactamente el resultado esperado y bien documentado en la
-literatura de QAOA (p=1 en grafos aleatorios pequenos rara vez supera a un
-buen heuristico clasico) -- no es una falla del proyecto, es la firma
-conocida de que QAOA de profundidad baja no ofrece ventaja en instancias
-de este tamano. Se declara aqui explicitamente porque es relevante para
-cualquiera que use este repositorio para decidir si vale la pena correr
-QAOA en instancias parecidas: en este rango de tamano, un annealer clasico
-simple ya resuelve el problema exactamente.
+This is exactly the expected, well-documented result in the QAOA literature (p=1
+on small random graphs rarely beats a good classical heuristic) -- it is not a
+failure of the project, it is the known signature that low-depth QAOA offers no
+advantage on instances of this size. It is declared here explicitly because it is
+relevant to anyone using this repository to decide whether it is worth running
+QAOA on similar instances: in this size range, a simple classical annealer
+already solves the problem exactly.
 
-## Extension: profundidad p=1,2,3 (`qaoa_depth_sweep_experiment.py`)
+## Extension: depth p=1,2,3 (`qaoa_depth_sweep_experiment.py`)
 
-¿El patron se mantiene al aumentar la profundidad? Se probo p=1,2,3 sobre
-9 grafos (subconjunto mas chico por costo de optimizacion). Resultado:
-el ratio de aproximacion mejora ligeramente con la profundidad (0.708 en
-p=1 -> 0.738 en p=3, promedio), pero **QAOA no supera al annealing clasico
-en NINGUNA de las 27 instancias probadas (0/27), en ninguna profundidad**.
-Ver `qaoa_depth_sweep.png`.
+Does the pattern hold as depth increases? p=1,2,3 was tried on 9 graphs (a
+smaller subset because of the optimization cost). Result: the approximation
+ratio improves slightly with depth (0.708 at p=1 -> 0.738 at p=3, average), but
+**QAOA does not beat classical annealing in ANY of the 27 instances tried (0/27),
+at any depth**. See `qaoa_depth_sweep.png`.
 
-## Reproducir
+## Reproduce
 
 ```
 python3 qaoa_ising_ground_state_experiment.py

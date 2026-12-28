@@ -1,55 +1,53 @@
 """
-regime_decision.py -- formaliza la decision QEM vs FTQC (con un aviso
-explicito de la BRECHA de QEC que este proyecto no resuelve) como un
-problema de OPTIMIZACION CON RESTRICCIONES, en vez de una comparacion ad
-hoc caso por caso (que es lo que hacia `decide_regime()` en
-`comparative_benchmark_multi.py` hasta ahora: comparaba tiempo esperado
-QEM vs FTQC con una regla if/else, sin una formulacion explicita del
-problema que se esta resolviendo).
+regime_decision.py -- formalizes the QEM vs FTQC decision (with an explicit
+notice of the QEC GAP that this project does not solve) as a CONSTRAINED
+OPTIMIZATION problem, instead of an ad hoc case-by-case comparison (which is
+what `decide_regime()` in `comparative_benchmark_multi.py` did before: it
+compared the expected time of QEM vs FTQC with an if/else rule, without an
+explicit statement of the problem being solved).
 
-IMPORTANTE, para ser honestos sobre que tipo de contribucion es esto: a
-diferencia de las Proposiciones 1 y 2 del paper (afirmaciones matematicas
-demostradas), esto NO es un teorema -- es una FORMALIZACION /
-DEFINICION de un problema de decision, construida sobre piezas que este
-proyecto ya valido por separado (el estimador FTQC propio con fabricas de
-Litinski, las mediciones empiricas de exito de QEM via simulacion
-ruidosa real, y el certificado estructural de simulabilidad clasica de
-las Proposiciones 1-2). El valor no es una prueba nueva, es hacer
-EXPLICITO y AUDITABLE el criterio de decision que antes vivia implicito
-en un if/else.
+IMPORTANT, to be honest about the kind of contribution this is: unlike
+Propositions 1 and 2 of the paper (proved mathematical statements), this is
+NOT a theorem -- it is a FORMALIZATION / DEFINITION of a decision problem,
+built on pieces this project already validated separately (our own FTQC
+estimator with Litinski factories, the empirical measurements of QEM success
+through actual noisy simulation, and the structural certificate of classical
+simulability of Propositions 1-2). The value is not a new proof; it is making
+EXPLICIT and AUDITABLE the decision criterion that used to be implicit in an
+if/else.
 
 ------------------------------------------------------------------------
-DEFINICION (problema de decision QEM-vs-FTQC, con brecha de QEC declarada)
+DEFINITION (QEM-vs-FTQC decision problem, with a declared QEC gap)
 ------------------------------------------------------------------------
-Dado un circuito con perfil P = (n, tcount, tw, ef) [qubits, T-count,
-treewidth estatico, fraccion de entrelazamiento final -- Proposiciones 1
-y 2], un contexto de hardware (p_2q, presupuesto fisico de qubits B) y un
-umbral de confiabilidad objetivo epsilon_target in (0,1]:
+Given a circuit with profile P = (n, tcount, tw, ef) [qubits, T-count,
+static treewidth, final entanglement fraction -- Propositions 1 and 2], a
+hardware context (p_2q, physical qubit budget B) and a target reliability
+threshold epsilon_target in (0,1]:
 
-  regimen* = argmin_{r in {QEM, QEC parcial, FTQC}} Costo(r)
-             sujeto a   Confiabilidad(r) >= epsilon_target
-                    y   Costo(r) <= B
+  regime* = argmin_{r in {QEM, partial QEC, FTQC}} Cost(r)
+            subject to  Reliability(r) >= epsilon_target
+                   and  Cost(r) <= B
 
-  donde:
-    Costo(QEM)          = n                          (qubits fisicos, sin overhead de codigo)
-    Confiabilidad(QEM)  = exito medido empiricamente  (simulate_expectation, NO una formula -- una medicion)
-    Costo(FTQC)         = physicalQubits              (open_resource_estimator + fabricas de Litinski, ESTE proyecto)
-    Confiabilidad(FTQC) = 1 - error_budget            (parametro de diseño; se logra POR CONSTRUCCION si es factible)
+  where:
+    Cost(QEM)         = n                         (physical qubits, no code overhead)
+    Reliability(QEM)  = empirically measured success (simulate_expectation, NOT a formula -- a measurement)
+    Cost(FTQC)        = physicalQubits            (open_resource_estimator + Litinski factories, THIS project)
+    Reliability(FTQC) = 1 - error_budget          (design parameter; met BY CONSTRUCTION if feasible)
 
-  Si el conjunto factible es vacio (ni QEM alcanza epsilon_target, ni
-  FTQC cabe en el presupuesto B), se reporta una BRECHA CUANTIFICADA en
-  vez de forzar una respuesta: este es exactamente el espacio que un
-  codigo de correccion de errores PARCIAL (QEC intermedio, ni NISQ+QEM ni
-  FTQC completo) tendria que llenar -- espacio que este proyecto no tiene
-  herramienta para estimar todavia, y se declara asi en vez de forzar una
-  respuesta con el estimador equivocado.
+  If the feasible set is empty (QEM does not reach epsilon_target and FTQC
+  does not fit in the budget B), a QUANTIFIED GAP is reported instead of
+  forcing an answer: this is exactly the space that a PARTIAL error
+  correction code (intermediate QEC, neither NISQ+QEM nor full FTQC) would
+  have to fill -- a space this project had no tool to estimate when this was
+  written, and it is declared as such instead of forcing an answer with the
+  wrong estimator.
 
-  ADEMAS, antes de resolver el problema de arriba, se consulta el
-  certificado de simulabilidad clasica (Proposiciones 1-2): si es
-  positivo (tw<=20 Y ef<50%), se antepone un aviso de "verificar atajo
-  clasico antes de gastar CUALQUIER recurso cuantico" -- no fuerza la
-  decision (es de confianza baja, como se declaro en las Proposiciones),
-  pero se muestra siempre primero.
+  IN ADDITION, before solving the problem above, the classical simulability
+  certificate (Propositions 1-2) is consulted: if it is positive (tw<=20 AND
+  ef<50%), a notice "check for a classical shortcut before spending ANY
+  quantum resource" comes first -- it does not force the decision (its
+  confidence is low, as declared in the Propositions), but it is always shown
+  first.
 """
 import json
 from numbers import Integral
@@ -63,16 +61,16 @@ from .advisor import profile_circuit
 from .partial_qec import sweep_partial_qec
 
 
-# presupuesto fisico de referencia: el mayor procesador superconductor
-# real publicamente reportado a la fecha de este proyecto (IBM "Condor",
-# 1,121 qubits fisicos, anunciado diciembre 2023) -- se declara como
-# ORDEN DE MAGNITUD de lo alcanzable HOY, no como limite fisico teorico;
-# ver bibitem ibmcondor2023 en el paper
+# reference physical budget: the largest real superconducting processor
+# publicly reported at the time of this project (IBM "Condor", 1,121 physical
+# qubits, announced December 2023) -- declared as an ORDER OF MAGNITUDE of
+# what is reachable TODAY, not as a theoretical physical limit; see bibitem
+# ibmcondor2023 in the paper
 DEFAULT_PHYSICAL_QUBIT_BUDGET = 1121
 
-# umbral de confiabilidad por defecto: coincide con el veredicto ya usado
-# en el dashboard ("success>=50% -> usable hoy") -- declarado, no
-# calibrado contra una aplicacion real con requisito de precision propio
+# default reliability threshold: matches the verdict already used in the
+# dashboard ("success>=50% -> usable today") -- declared, not calibrated
+# against a real application with its own accuracy requirement
 DEFAULT_RELIABILITY_TARGET = 0.5
 DEFAULT_FTQC_ERROR_BUDGET = 1e-2
 
@@ -111,7 +109,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     # ``circuit``: the pyzx circuit (basic gates) already parsed from
     # ``qasm_path``, passed on to the treewidth certificate so it does not
     # parse the file again.
-    # paso 0: aviso de atajo clasico (Proposiciones 1-2), consultivo, no vinculante
+    # step 0: classical-shortcut notice (Propositions 1-2), advisory, not binding
     tw_cert = treewidth_simulability_certificate(qasm_path, verbose=False, circuit=circuit)
     # Same duplicated-work pattern as Bug 1 (see advisor.recommend_techniques):
     # reuse a profile the caller already computed instead of re-parsing.
@@ -121,7 +119,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         tw_cert["best_treewidth_upper_bound"] <= 20 and ef is not None and ef < 0.5
     )
 
-    # candidato QEM: costo = qubits fisicos usados directamente, sin overhead de codigo
+    # QEM candidate: cost = physical qubits used directly, no code overhead
     cost_qem = num_qubits
     reliability_qem = qem_success_fraction
     qem_meets_target = reliability_qem >= reliability_target
@@ -143,18 +141,18 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         ftqc_infeasible_reason = None
         ftqc_feasible_in_budget = cost_ftqc <= physical_qubit_budget
     else:
-        # p_fisico >= umbral (o ni d=51 alcanza): no hay costo FTQC que
-        # reportar. Antes esto tumbaba la funcion con KeyError.
+        # p_phys >= threshold (or not even d=51 is enough): there is no FTQC
+        # cost to report. This used to crash the function with a KeyError.
         cost_ftqc = None
         ftqc_infeasible_reason = ftqc["reason"]
         ftqc_feasible_in_budget = False
-    # FTQC solo es candidato si su confiabilidad de diseño alcanza el objetivo
-    # (antes se aceptaba aunque reliability_target > 1 - error_budget)
+    # FTQC is only a candidate if its design reliability reaches the target
+    # (it used to be accepted even when reliability_target > 1 - error_budget)
     ftqc_meets_target = reliability_ftqc >= reliability_target
 
-    # QEC parcial siempre compite: una distancia menor puede cumplir el
-    # objetivo con menos qubits aunque FTQC quepa en el presupuesto. Ver
-    # partial_qec.py para el metodo y sus limites declarados.
+    # partial QEC always competes: a smaller distance can meet the target with
+    # fewer qubits even if FTQC fits in the budget. See partial_qec.py for the
+    # method and its declared limits.
     partial_target = reliability_target + synthesis_failure_bound
     if partial_target > 1.0:
         # The best possible logical reliability is 1.0, so after the
@@ -179,29 +177,29 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
             point["logical_reliability"] = point["reliability"]
             point["reliability"] = max(0.0, point["logical_reliability"] - synthesis_failure_bound)
 
-    # (nombre, costo, desempate): a igual costo gana la garantia mas fuerte
+    # (name, cost, tie-break): at equal cost the stronger guarantee wins
     feasible = []
     if qem_meets_target and cost_qem <= physical_qubit_budget:
         feasible.append(("QEM", cost_qem, 2))
     if ftqc_feasible_in_budget and ftqc_meets_target:
         feasible.append(("FTQC", cost_ftqc, 0))
     if partial_qec.get("feasible"):
-        feasible.append((f"QEC_PARCIAL (d={partial_qec['chosen_d']})",
+        feasible.append((f"PARTIAL_QEC (d={partial_qec['chosen_d']})",
                          partial_qec["cost_qubits"], 1))
 
     gap_report = None
     if feasible:
         regime, cost, _ = min(feasible, key=lambda option: option[1:])
     else:
-        regime = "BRECHA_SIN_CERRAR (ni QEM, ni QEC parcial, ni FTQC alcanzan la restriccion)"
+        regime = "GAP (neither QEM, partial QEC nor FTQC meets the constraint)"
         cost = None
     if not any(name in ("QEM", "FTQC") for name, _, _ in feasible):
         gap_report = {
-            "gap_de_confiabilidad_QEM": max(0.0, reliability_target - reliability_qem),
-            "gap_de_qubits_QEM": max(0, cost_qem - physical_qubit_budget),
-            "gap_de_qubits_FTQC": (max(0, cost_ftqc - physical_qubit_budget)
+            "qem_reliability_shortfall": max(0.0, reliability_target - reliability_qem),
+            "qem_qubit_overrun": max(0, cost_qem - physical_qubit_budget),
+            "ftqc_qubit_overrun": (max(0, cost_ftqc - physical_qubit_budget)
                                     if cost_ftqc is not None else None),
-            "qec_parcial_mejor_intento": partial_qec.get("best_attempt"),
+            "best_partial_qec_attempt": partial_qec.get("best_attempt"),
         }
 
     result = {
@@ -225,9 +223,9 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         "gap_report": gap_report,
     }
     if verbose:
-        flag = " [AVISO: posible atajo clasico -- verificar antes de gastar recursos cuanticos]" if classical_shortcut_flag else ""
+        flag = " [NOTICE: possible classical shortcut -- check before spending quantum resources]" if classical_shortcut_flag else ""
         print(f"  {qasm_path:40s} QEM(n={cost_qem},rel={reliability_qem:.2f}) "
-              f"FTQC(n={_fmt(cost_ftqc)},factible={ftqc_feasible_in_budget}) -> {regime}{flag}")
+              f"FTQC(n={_fmt(cost_ftqc)},feasible={ftqc_feasible_in_budget}) -> {regime}{flag}")
     return result
 
 
@@ -254,11 +252,11 @@ def run_over_dashboard_data(dashboard_json_path: str = "dashboard_data.json",
 
 
 if __name__ == "__main__":
-    print(f"Formalizando la decision QEM-vs-FTQC como optimizacion con restricciones "
-          f"(perfil de hardware: superconductor_ibm, presupuesto={DEFAULT_PHYSICAL_QUBIT_BUDGET} "
-          f"qubits fisicos, umbral de confiabilidad={DEFAULT_RELIABILITY_TARGET}):\n")
+    print(f"Formalizing the QEM-vs-FTQC decision as a constrained optimization "
+          f"(hardware profile: superconductor_ibm, budget={DEFAULT_PHYSICAL_QUBIT_BUDGET} "
+          f"physical qubits, reliability target={DEFAULT_RELIABILITY_TARGET}):\n")
     results = run_over_dashboard_data()
-    print("\nResumen:")
+    print("\nSummary:")
     for c, r in results.items():
         print(f"  {c:40s} -> {r['chosen_regime']}"
-              + (f"  (brecha: {r['gap_report']})" if r["gap_report"] else ""))
+              + (f"  (gap: {r['gap_report']})" if r["gap_report"] else ""))

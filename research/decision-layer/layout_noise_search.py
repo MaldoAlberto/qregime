@@ -1,27 +1,25 @@
 """
-ETAPA 0 (nueva, antes de estimar QEM o FTQC): buscar, entre varias
-configuraciones REALES de transpilacion (no una heuristica de calibracion
-aislada -- ver mas abajo por que esa fallo), la que da el MENOR error
-fisico efectivo medido para ESTE circuito en ESTE backend.
+STAGE 0 (new, before estimating QEM or FTQC): search, among several REAL
+transpilation configurations (not an isolated calibration heuristic -- see
+below why that one failed), for the one that gives the LOWEST measured
+effective physical error for THIS circuit on THIS backend.
 
-Por que esto y no una heuristica de "elegir la region mejor calibrada":
-se probo eso primero (buscar el subgrafo de 16 qubits con menor error
-promedio de enlace) y dio PEOR resultado que una busqueda multi-semilla
-del transpilador completo (2,071,530 vs 470,970 qubits fisicos finales
-en el circuito de prueba) -- la calidad de calibracion de una region NO
-predice el error real una vez que se rutea el circuito ahi (una region
-bien calibrada en promedio puede forzar mas SWAPs si su topologia no
-encaja con el grafo de interaccion del circuito, y esos SWAPs adicionales
-pesan mas que la ganancia de calibracion). La busqueda conjunta
-layout+ruteo (que SabreLayout ya hace internamente, de forma distinta con
-cada semilla) es la que hay que explorar, no una metrica de calibracion
-por separado.
+Why this and not a "pick the best calibrated region" heuristic: that was tried
+first (finding the 16-qubit subgraph with the lowest average link error) and
+gave a WORSE result than a multi-seed search with the full transpiler
+(2,071,530 vs 470,970 final physical qubits on the test circuit) -- the
+calibration quality of a region does NOT predict the real error once the
+circuit is routed there (a region that is well calibrated on average can force
+more SWAPs if its topology does not match the circuit's interaction graph, and
+those extra SWAPs outweigh the calibration gain). What has to be explored is
+the joint layout+routing search (which SabreLayout already does internally,
+differently with each seed), not a separate calibration metric.
 
-Este modulo simplemente prueba N semillas del transpilador real
-(optimization_level=3, que ya activa SabreLayout con refinamiento
-iterativo) y se queda con la que da el menor avg_error MEDIDO (no
-estimado) sobre el circuito real ya transpilado -- el mismo
-real_two_qubit_error_rate que el resto del proyecto ya usa para todo.
+This module simply tries N seeds of the real transpiler (optimization_level=3,
+which already enables SabreLayout with iterative refinement) and keeps the one
+with the lowest MEASURED (not estimated) avg_error on the real, already
+transpiled circuit -- the same real_two_qubit_error_rate the rest of the
+project already uses for everything.
 """
 import time
 
@@ -44,12 +42,12 @@ def find_best_layout(qasm_path: str, backend, n_trials: int = 20,
                     "num_2q_gates": n2q, "shot_time_s": shot_time_s,
                     "transpiled_circuit": transpiled}
         if verbose:
-            print(f"    semilla={seed:2d}  2q_gates={n2q:5d}  avg_error={avg_error:.5f}"
-                  f"{'  <- mejor hasta ahora' if best['seed'] == seed else ''}")
+            print(f"    seed={seed:2d}  2q_gates={n2q:5d}  avg_error={avg_error:.5f}"
+                  f"{'  <- best so far' if best['seed'] == seed else ''}")
 
     if verbose:
-        print(f"  mejor semilla: {best['seed']}  avg_error={best['avg_error']:.5f}  "
-              f"({n_trials} configuraciones probadas en {time.time()-t0:.1f}s)")
+        print(f"  best seed: {best['seed']}  avg_error={best['avg_error']:.5f}  "
+              f"({n_trials} configurations tried in {time.time()-t0:.1f}s)")
     return best
 
 
@@ -61,7 +59,7 @@ if __name__ == "__main__":
     qasm_path = sys.argv[1] if len(sys.argv) > 1 else "shor_like_sequential.qasm"
     backend = FakeTorino()
 
-    print(f"Buscando la mejor configuracion de layout/ruteo para {qasm_path} ({20} semillas)...")
+    print(f"Searching for the best layout/routing configuration for {qasm_path} ({20} seeds)...")
     best = find_best_layout(qasm_path, backend, n_trials=20, verbose=True)
 
     from qasm_hypergraph import load_qasm_circuit, resource_report
@@ -70,5 +68,5 @@ if __name__ == "__main__":
 
     az = estimate_with_azure_qre(num_logical_qubits=nq, tcount=tcount,
                                    p_phys=max(best["avg_error"], 1e-6))
-    print(f"\n  con la mejor configuracion encontrada: d={az['logicalQubit']['codeDistance']}  "
-          f"qubits_fisicos={az['physicalCounts']['physicalQubits']:,}")
+    print(f"\n  with the best configuration found: d={az['logicalQubit']['codeDistance']}  "
+          f"physical_qubits={az['physicalCounts']['physicalQubits']:,}")

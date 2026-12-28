@@ -1,73 +1,70 @@
-# Guia de validacion: tecnica x familia de algoritmo x metrica
+# Validation guide: technique x algorithm family x metric
 
-Tabla estilo Metriq, pero construida sobre experimentos propios ejecutados
-en este proyecto (codigo en `techniques/`, `qec/`, `decision-layer/`), no
-sobre resultados enviados por la comunidad.
+A Metriq-style table, but built on our own experiments run in this project
+(code in `techniques/`, `qec/`, `decision-layer/`), not on results submitted by
+the community.
 
-## CORRECCION IMPORTANTE (verificacion posterior, mismo dia)
+## IMPORTANT CORRECTION (later check, same day)
 
-Una version anterior de este documento reportaba **82.9%** de precision
-leave-one-family-out para `spectral_sparsifiability` como predictor de si
-ZX-calculus ayuda. Al re-verificar con un script limpio sobre el dataset
-completo (98 instancias, 9 familias) y el mismo protocolo honesto (LOFO),
-la cifra correcta es **70.4%** -- y ese 70.4% es EXACTAMENTE igual a la
-precision de un baseline trivial que simplemente asume "SI ayuda" por
-defecto (salvo el filtro exacto tcount_frac==0). Es decir: ninguna de las
-features probadas en este proyecto (spectral_sparsifiability, grado
-maximo del grafo, costo de contraccion de red tensorial, razon de angulos
-de rotacion distintos, y varias combinaciones) supera de forma honesta ese
-baseline trivial. Se corrige aqui explicitamente en vez de dejar la cifra
-inflada -- el 82.9% original probablemente mezclo precision de
-entrenamiento (sin held-out) con precision LOFO real.
+An earlier version of this document reported **82.9%** leave-one-family-out
+accuracy for `spectral_sparsifiability` as a predictor of whether ZX-calculus
+helps. When re-checked with a clean script on the full dataset (98 instances,
+9 families) and the same honest protocol (LOFO), the correct figure is
+**70.4%** -- and that 70.4% is EXACTLY equal to the accuracy of a trivial
+baseline that simply assumes "it DOES help" by default (except for the exact
+filter tcount_frac==0). That is: none of the features tried in this project
+(spectral_sparsifiability, maximum degree of the graph, tensor-network
+contraction cost, ratio of distinct rotation angles, and several combinations)
+honestly beats that trivial baseline. It is corrected here explicitly instead
+of leaving the inflated figure -- the original 82.9% probably mixed training
+accuracy (without held-out data) with real LOFO accuracy.
 
-| Metodo | Precision honesta (LOFO, 98 instancias) | Nota |
+| Method | Honest accuracy (LOFO, 98 instances) | Note |
 | --- | --- | --- |
-| Baseline mayoria (asumir SI salvo tcount_frac==0) | **70.4%** | El techo real disponible hoy |
-| Umbral fijo tcount_frac > 0.10 (regla original) | 70.4% | Empata con el baseline trivial |
-| Regresion logistica: spectral_sparsifiability | 70.4% | Empata con el baseline trivial |
-| Arbol de decision (tcount_frac + max_degree) | 49.0% | Peor que el baseline trivial (sobreajuste) |
-| Regresion logistica (tcount_frac + max_degree) | 59.2% | Peor que el baseline trivial |
-| Costo de contraccion tensorial (log2_flops) solo | 59.2% | Peor que el baseline trivial |
-| Arbol (tcount_frac + max_degree + spectral_sparsifiability) | 67.3% | El mejor modelo combinado encontrado, aun asi peor que el baseline |
+| Majority baseline (assume YES unless tcount_frac==0) | **70.4%** | The real ceiling available today |
+| Fixed threshold tcount_frac > 0.10 (original rule) | 70.4% | Ties with the trivial baseline |
+| Logistic regression: spectral_sparsifiability | 70.4% | Ties with the trivial baseline |
+| Decision tree (tcount_frac + max_degree) | 49.0% | Worse than the trivial baseline (overfitting) |
+| Logistic regression (tcount_frac + max_degree) | 59.2% | Worse than the trivial baseline |
+| Tensor contraction cost (log2_flops) alone | 59.2% | Worse than the trivial baseline |
+| Tree (tcount_frac + max_degree + spectral_sparsifiability) | 67.3% | The best combined model found, still worse than the baseline |
 
-**Conclusion honesta**: el unico filtro EXACTO (no probabilistico) es
-`tcount_frac == 0` (no hay margen no-Clifford, ZX-calculus no puede
-ayudar, siempre correcto). Fuera de eso, la mejor estrategia disponible
-hoy es asumir que SI ayuda por defecto, con una **advertencia de baja
-confianza** para circuitos que muestran el patron estructural de QAOA
-(grado maximo alto + dispersion espectral moderada-alta) -- el unico caso
-sistematico donde ese default falla (0/24 instancias QAOA se benefician,
-en todos los metodos probados esta sesion, sin excepcion).
+**Honest conclusion**: the only EXACT (non-probabilistic) filter is
+`tcount_frac == 0` (there is no non-Clifford margin, ZX-calculus cannot help,
+always correct). Beyond that, the best strategy available today is to assume it
+DOES help by default, with a **low-confidence warning** for circuits that show
+the structural pattern of QAOA (high maximum degree + moderate-to-high spectral
+sparsity) -- the only systematic case where that default fails (0/24 QAOA
+instances benefit, with every method tried, without exception).
 
-## Ganancia real de ZX-calculus por familia (full_reduce, `techniques/zx_calculus`)
+## Actual ZX-calculus gain by family (full_reduce, `techniques/zx_calculus`)
 
-| Familia | # instancias | Ganancia T-count (promedio) | Rango |
+| Family | # instances | T-count gain (average) | Range |
 | --- | --- | --- | --- |
 | QPE | 5 | 77.5% | 60.0% - 90.5% |
 | QFT | 10 | 45.3% | 22.2% - 55.6% |
-| Adder (Cuccaro) | 7 | 42.9% | 42.9% (constante) |
+| Adder (Cuccaro) | 7 | 42.9% | 42.9% (constant) |
 | ToffoliChain | 7 | 21.7% | 14.3% - 25.7% |
 | VQEansatz | 12 | 21.0% | 15.8% - 25.2% |
 | Grover | 5 | 18.4% | 0.0% - 38.5% |
 | Random | 21 | 15.3% | 7.4% - 22.3% |
-| GHZ | 7 | 0.0% | 0.0% (trivial, sin T-gates) |
-| **QAOA** | 24 | **0.0%** | 0.0% (constante, en las 24 instancias) |
+| GHZ | 7 | 0.0% | 0.0% (trivial, no T gates) |
+| **QAOA** | 24 | **0.0%** | 0.0% (constant, in all 24 instances) |
 
-## Otras 6 tecnicas: medidas solo en 4 circuitos de referencia (no en las 9 familias completas)
+## The other 6 techniques: measured only on 4 reference circuits (not on the full 9 families)
 
-| Tecnica | QFT10 | Sumador8 | QAOA/farm | random8 | Medido en mas familias |
+| Technique | QFT10 | Adder8 | QAOA/farm | random8 | Measured on more families |
 | --- | --- | --- | --- | --- | --- |
-| Teletransportacion RZZ | Ayuda (grado prom. bajo) | Ayuda | Depende del grado | Ayuda | No todavia |
-| AND-gate + descomputo por medicion | Sin ancillas candidatas claras | Ancillas reales, requiere verificar reuso a mano | Sin ancillas candidatas | Variable | No todavia |
-| QCP acotado (n_pcm=4) | Fraccion rastreable parcial | Fraccion rastreable parcial | Entrelaza globalmente (0%) | Fraccion rastreable parcial | No todavia |
-| Circuit cutting (`find_cuts` real) | No medido | 2 cortes / 256x overhead | 18-46 cortes / 1e17-1e44x overhead | No medido | No todavia |
-| RQAOA (reproduccion de correlacion) | No aplica | No aplica | r=-0.95 (opuesto a la hipotesis inicial) | No aplica | No todavia |
-| Rondas RQAOA-style (extension propia) | 20-28 rondas (n_pcm=4-8) | 20-28 rondas | 22-33 rondas | Baja con presupuesto mayor | No todavia |
+| RZZ teleportation | Helps (low avg. degree) | Helps | Depends on the degree | Helps | Not yet |
+| AND gate + measurement-based uncomputation | No clear candidate ancillas | Real ancillas, reuse must be checked by hand | No candidate ancillas | Variable | Not yet |
+| Bounded QCP (n_pcm=4) | Partial trackable fraction | Partial trackable fraction | Entangles globally (0%) | Partial trackable fraction | Not yet |
+| Circuit cutting (real `find_cuts`) | Not measured | 2 cuts / 256x overhead | 18-46 cuts / 1e17-1e44x overhead | Not measured | Not yet |
+| RQAOA (correlation reproduction) | Does not apply | Does not apply | r=-0.95 (opposite of the initial hypothesis) | Does not apply | Not yet |
+| RQAOA-style rounds (our extension) | 20-28 rounds (n_pcm=4-8) | 20-28 rounds | 22-33 rounds | Drops with a larger budget | Not yet |
 
-## Simulabilidad clasica (nuevo)
+## Classical simulability (new)
 
-Ver `techniques/tensor_network_simulability/` (costo de contraccion vs
-spectral_sparsifiability, r=0.16, y vs ganancia ZX-calculus, r=0.66 con
-solo 9 puntos -- exploratorio) y `techniques/qaoa_ising_ground_state/`
-(QAOA p=1,2,3 nunca supera a simulated annealing clasico, 0/27 instancias
-en el barrido de profundidad).
+See `techniques/tensor_network_simulability/` (contraction cost vs
+spectral_sparsifiability, r=0.16, and vs ZX-calculus gain, r=0.66 with only 9
+points -- exploratory) and `techniques/qaoa_ising_ground_state/` (QAOA p=1,2,3
+never beats classical simulated annealing, 0/27 instances in the depth sweep).

@@ -141,7 +141,7 @@ def test_synthesis_bound_above_remaining_target_returns_gap(monkeypatch):
         circuit=object(), synthesis_failure_bound=0.8,
     )
 
-    assert result["chosen_regime"].startswith("BRECHA")
+    assert result["chosen_regime"].startswith("GAP")
     assert result["ftqc_feasible_in_budget"] is False
-    assert result["gap_report"]["qec_parcial_mejor_intento"] is None
+    assert result["gap_report"]["best_partial_qec_attempt"] is None
 

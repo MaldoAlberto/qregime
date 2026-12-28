@@ -1,21 +1,20 @@
 """
-Genera un dataset mas grande de circuitos (para reemplazar las 4 muestras
-"a mano" con algo que un metodo clasico de aprendizaje pueda calibrar de
-verdad), y mide para cada uno:
-  - las features estructurales baratas de technique_advisor.profile_circuit
-  - el GROUND TRUTH real de si ZX-calculus (full_reduce de PyZX) redujo el
-    T-count de forma sustancial, corriendo la tecnica de verdad (no
-    asumido) sobre el mismo basis gates real usado en el resto de la
-    sesion.
+Generates a larger dataset of circuits (to replace the 4 hand-made samples with
+something a classical learning method can really be calibrated on), and measures
+for each one:
+  - the cheap structural features of technique_advisor.profile_circuit
+  - the actual GROUND TRUTH of whether ZX-calculus (PyZX's full_reduce) reduced
+    the T-count substantially, by really running the technique (not assumed) on
+    the same real basis gates used in the rest of the project.
 
-Familias generadas (variando tamano/densidad, no solo 1 instancia cada
-una, para tener variacion real dentro de cada familia):
-  - QFT para n en [3,4,...,12]
-  - Sumador Cuccaro (CDKMRippleCarryAdder) para n en [2,3,...,8] bits
-  - QAOA de 1 capa sobre grafos aleatorios, n en [6,8,...,16], densidad
-    en [0.2, 0.4, 0.6, 0.8]
-  - Circuitos aleatorios (qiskit random_circuit), n en [4,6,...,16],
-    profundidad en [8, 16, 24]
+Families generated (varying size/density, not just 1 instance each, to have
+real variation within each family):
+  - QFT for n in [3,4,...,12]
+  - Cuccaro adder (CDKMRippleCarryAdder) for n in [2,3,...,8] bits
+  - 1-layer QAOA on random graphs, n in [6,8,...,16], density in
+    [0.2, 0.4, 0.6, 0.8]
+  - Random circuits (qiskit random_circuit), n in [4,6,...,16], depth in
+    [8, 16, 24]
 """
 
 import warnings
@@ -40,8 +39,8 @@ def to_real_basis_pyzx(qc: QuantumCircuit):
 
 
 def measure_zx_gain(qc: QuantumCircuit) -> float:
-    """% de reduccion de T-count real por ZX-calculus, mismo basis real
-    que el resto de la sesion (Parte 4 del reporte)."""
+    """Actual % T-count reduction by ZX-calculus, same real basis as the rest
+    of the project (Part 4 of the report)."""
     before = to_real_basis_pyzx(qc)
     before_metrics = resource_report(before)
     tcount_before = before_metrics["tcount"]
@@ -59,8 +58,8 @@ def measure_zx_gain(qc: QuantumCircuit) -> float:
 
 
 def profile_qc(qc: QuantumCircuit) -> dict:
-    """Igual que technique_advisor.profile_circuit pero partiendo de un
-    QuantumCircuit ya en memoria (evita escribir/leer qasm por cada uno)."""
+    """Same as technique_advisor.profile_circuit but starting from a
+    QuantumCircuit already in memory (avoids writing/reading qasm for each one)."""
     from qasm_hypergraph import CircuitHypergraph
 
     pyzx_c = zx.Circuit.from_qasm(qasm2.dumps(qc)).to_basic_gates()
@@ -135,11 +134,11 @@ def build_dataset():
                   f"tcount_frac={features['tcount_frac']:.3f} avg_deg={features['avg_degree']:.1f} "
                   f"-> ZX gain={gain:6.1f}%")
         except Exception as e:
-            print(f"{name}: SALTADO ({e})")
+            print(f"{name}: SKIPPED ({e})")
 
     with open("circuit_dataset.json", "w") as f:
         json.dump(rows, f, indent=2)
-    print(f"\n{len(rows)} circuitos guardados en circuit_dataset.json")
+    print(f"\n{len(rows)} circuits saved in circuit_dataset.json")
     return rows
 
 

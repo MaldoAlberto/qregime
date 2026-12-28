@@ -1,32 +1,30 @@
-# ZX-calculus (reduccion de T-count)
+# ZX-calculus (T-count reduction)
 
-Codigo: `zx_reduction.py` (wrapper de `pyzx.full_reduce`), `build_circuit_dataset.py`
-+ `build_circuit_dataset_v2.py` (98 circuitos reales, 9 familias), `pre_vs_post_zx_check.py`
-(chequeo barato de gadgets alineados vs `full_reduce` completo).
+Code: `zx_reduction.py` (wrapper of `pyzx.full_reduce`), `build_circuit_dataset.py`
++ `build_circuit_dataset_v2.py` (98 real circuits, 9 families),
+`pre_vs_post_zx_check.py` (cheap check of aligned gadgets vs the full
+`full_reduce`).
 
-**Resultado principal**: ganancia real medida por familia en `../../benchmarks/README.md`.
-**Corregido tras re-verificacion**: ninguna feature probada (incluyendo
-`spectral_sparsifiability`) supera de forma honesta (leave-one-family-out,
-98 instancias) al baseline trivial de asumir "SI ayuda" por defecto
-(70.4% ambos -- una version anterior de este documento citaba 82.9% para
-spectral_sparsifiability, cifra que no se reprodujo en una re-verificacion
-limpia y se corrige aqui). Ver `../../benchmarks/README.md` para la tabla
-completa de metodos probados.
+**Main result**: actual gain measured by family in `../../benchmarks/README.md`.
+**Corrected after re-checking**: no feature tried (including
+`spectral_sparsifiability`) honestly beats (leave-one-family-out, 98 instances)
+the trivial baseline of assuming "it DOES help" by default (70.4% both -- an
+earlier version of this document quoted 82.9% for spectral_sparsifiability, a
+figure that was not reproduced in a clean re-check and is corrected here). See
+`../../benchmarks/README.md` for the full table of methods tried.
 
-Falla completamente en QAOA (0% de ganancia real en las 24 instancias
-probadas, sin excepcion, explicado por el teorema de fusion de gadgets de
-fase de Kissinger & van de Wetering, arXiv:1903.10477 -- los gadgets de
-QAOA no comparten soporte exacto de qubits). Ningun metodo probado esta
-sesion (incluyendo costo de contraccion de red tensorial, ver
-`../tensor_network_simulability/`) distingue este caso de forma confiable
--- se maneja en `../../decision-layer/technique_advisor.py` como una
-advertencia de baja confianza, no como una clasificacion binaria.
+It fails completely on QAOA (0% actual gain on the 24 instances tried, without
+exception, explained by the phase-gadget fusion theorem of Kissinger & van de
+Wetering, arXiv:1903.10477 -- QAOA's gadgets do not share exact qubit support).
+No method tried (including the tensor-network contraction cost, see
+`../tensor_network_simulability/`) separates this case reliably -- it is handled
+in `../../decision-layer/technique_advisor.py` as a low-confidence warning, not
+as a binary classification.
 
-`phase_polynomial_parity_check.py` **NO se usa en produccion**: es una
-reimplementacion propia del algebra GF(2) de polinomios de fase que, al
-verificarse con un chequeo de equivalencia unitaria real, resulto
-incorrecta (diferencia maxima 1.35 entre el circuito original y el
-"optimizado") por compuertas Clifford en base X intercaladas. Se deja en
-el repositorio como registro honesto de un intento que no funciono, no
-como una herramienta recomendada -- usar `full_reduce()` de pyzx
-directamente en su lugar.
+`phase_polynomial_parity_check.py` is **NOT used in production**: it is our own
+reimplementation of the GF(2) algebra of phase polynomials which, when checked
+with a real unitary equivalence check, turned out to be incorrect (maximum
+difference 1.35 between the original circuit and the "optimized" one) because of
+interleaved X-basis Clifford gates. It is left in the repository as an honest
+record of an attempt that did not work, not as a recommended tool -- use pyzx's
+`full_reduce()` directly instead.

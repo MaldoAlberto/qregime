@@ -1,11 +1,11 @@
 """
-Etapa 1 del pipeline: circuito QASM -> hipergrafo -> métricas de recursos.
+Stage 1 of the pipeline: QASM circuit -> hypergraph -> resource metrics.
 
-Representación de hipergrafo: los qubits son nodos, y cada compuerta es una
-hiperarista que conecta el subconjunto de qubits sobre los que actúa (tamaño
-1 para compuertas de un qubit, 2 para CNOT/CZ, 3+ para Toffoli, etc.). Esto
-es más general que un grafo simple de interacción y preserva el orden
-temporal de aplicación (necesario para calcular profundidad).
+Hypergraph representation: qubits are nodes, and each gate is a hyperedge
+connecting the subset of qubits it acts on (size 1 for one-qubit gates, 2 for
+CNOT/CZ, 3+ for Toffoli, etc.). This is more general than a simple
+interaction graph and preserves the order in time in which gates are applied
+(needed to compute depth).
 """
 
 import pyzx as zx
@@ -15,7 +15,7 @@ from ._qasm import load_pyzx
 
 
 def gate_qubits(gate):
-    """Extrae el conjunto de qubits sobre los que actúa una compuerta de pyzx."""
+    """Extract the set of qubits a pyzx gate acts on."""
     qubits = []
     for attr in ("target", "control", "ctrl1", "ctrl2"):
         if hasattr(gate, attr):
@@ -25,10 +25,10 @@ def gate_qubits(gate):
 
 class CircuitHypergraph:
     """
-    Hipergrafo de un circuito cuántico.
+    Hypergraph of a quantum circuit.
 
     - nodes: qubits (0..n-1)
-    - hyperedges: lista ordenada de {qubits, gate_type, index}
+    - hyperedges: ordered list of {qubits, gate_type, index}
     """
 
     def __init__(self, circuit: zx.Circuit):
@@ -46,12 +46,11 @@ class CircuitHypergraph:
 
     def interaction_graph(self) -> nx.Graph:
         """
-        Colapsa el hipergrafo a un grafo simple ponderado: una arista por cada
-        par de qubits que interactúa vía una compuerta de 2 qubits, con peso
-        = número de veces que interactúan. Este es el grafo "lógico" que
-        alimenta la etapa de layout (igual estructura que usamos con los
-        Hamiltonianos de Ising, pero viniendo de un circuito real en vez de
-        un problema de optimización).
+        Collapse the hypergraph to a simple weighted graph: one edge for each
+        pair of qubits that interact through a two-qubit gate, with weight =
+        number of times they interact. This is the "logical" graph that feeds
+        the layout stage (the same structure used with Ising Hamiltonians,
+        but coming from a real circuit instead of an optimization problem).
         """
         g = nx.Graph()
         g.add_nodes_from(range(self.num_qubits))
@@ -66,9 +65,9 @@ class CircuitHypergraph:
 
     def compute_depth_metrics(self):
         """
-        Calcula profundidad total y profundidad de compuertas de 2 qubits
-        vía layering: cada compuerta se agenda en la capa
-        max(capa_actual_de_sus_qubits) + 1.
+        Compute the total depth and the two-qubit-gate depth by layering:
+        each gate is scheduled in layer
+        max(current_layer_of_its_qubits) + 1.
         """
         last_layer = [0] * self.num_qubits
         last_layer_2q = [0] * self.num_qubits
@@ -98,7 +97,7 @@ def load_qasm_circuit(path: str) -> zx.Circuit:
 
 
 def resource_report(circuit: zx.Circuit, hypergraph: "CircuitHypergraph" = None) -> dict:
-    """Perfil de métricas de recursos: profundidad, compuertas, T-count.
+    """Resource-metric profile: depth, gates, T-count.
 
     ``hypergraph``: a :class:`CircuitHypergraph` already built from this same
     ``circuit``, to avoid building it twice."""
@@ -125,13 +124,13 @@ if __name__ == "__main__":
     circuit = load_qasm_circuit(path)
     hg = CircuitHypergraph(circuit)
 
-    print(f"Circuito: {path}")
-    print(f"Hiperaristas (compuertas): {len(hg.hyperedges)}")
+    print(f"Circuit: {path}")
+    print(f"Hyperedges (gates): {len(hg.hyperedges)}")
     ig = hg.interaction_graph()
-    print(f"Grafo de interacción: {ig.number_of_nodes()} qubits, "
-          f"{ig.number_of_edges()} pares interactuantes")
+    print(f"Interaction graph: {ig.number_of_nodes()} qubits, "
+          f"{ig.number_of_edges()} interacting pairs")
 
     report = resource_report(circuit)
-    print("\nMétricas de recursos:")
+    print("\nResource metrics:")
     for k, v in report.items():
         print(f"  {k}: {v}")

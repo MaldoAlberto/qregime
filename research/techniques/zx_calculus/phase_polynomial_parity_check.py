@@ -1,29 +1,27 @@
 """
-Implementacion directa (no pyzx, algebra lineal sobre GF(2)) del criterio
-EXACTO de fusion de polinomios de fase -- el metodo de Amy, Maslov, Mosca
+Direct implementation (not pyzx; linear algebra over GF(2)) of the EXACT
+phase-polynomial fusion criterion -- the method of Amy, Maslov, Mosca
 ("Polynomial-Time T-Depth Optimization of Clifford+T Circuits via Matroid
-Partitioning", 2014, la base de la herramienta `t-par`), que NO es una
-aproximacion ni una heuristica: es un calculo algebraico determinista.
+Partitioning", 2014, the basis of the `t-par` tool), which is NOT an
+approximation or a heuristic: it is a deterministic algebraic calculation.
 
-Idea: dentro de un bloque de circuito compuesto solo por CNOT y rotaciones-Z
-(sin Hadamard, que cambia de base y "rompe" el bloque), cada rotacion-Z que
-actua sobre el qubit q en realidad esta rotando la PARIDAD acumulada de q
-(el XOR de que qubits de entrada contribuyeron a el via los CNOTs previos),
-no el qubit q "puro". Dos rotaciones-Z se pueden fusionar en una sola
-(sumando sus angulos) si y solo si tienen EXACTAMENTE la misma paridad en
-el momento en que se aplican -- sin importar que tan lejos esten una de
-otra en el circuito, y SIN necesitar ningun pivoting/reestructuracion
-heuristica del diagrama. Esto es lo que `gadget_simp` de pyzx SI puede
-perder (solo fusiona lo que ya esta adyacente en su representacion de
-grafo), pero el algebra lineal nunca pierde, porque no depende de la forma
-del diagrama intermedio.
+Idea: inside a circuit block made only of CNOTs and Z rotations (without
+Hadamard, which changes basis and "breaks" the block), each Z rotation acting
+on qubit q is really rotating the accumulated PARITY of q (the XOR of which
+input qubits contributed to it through the previous CNOTs), not the "pure"
+qubit q. Two Z rotations can be fused into one (adding their angles) if and only
+if they have EXACTLY the same parity at the moment they are applied -- however
+far apart they are in the circuit, and WITHOUT any heuristic
+pivoting/restructuring of the diagram. This is what pyzx's `gadget_simp` CAN
+miss (it only fuses what is already adjacent in its graph representation), but
+linear algebra never misses it, because it does not depend on the shape of the
+intermediate diagram.
 
-Limitacion declarada: esto solo aplica DENTRO de un bloque CNOT+RZ (entre
-compuertas H, que cambian de base Z<->X y rompen la validez del rastreo
-de paridad). Un circuito con muchos H intercalados (como el Toffoli
-descompuesto, o QFT con H en cada qubit) queda partido en varios bloques,
-y solo se fusiona DENTRO de cada bloque -- exactamente como una
-implementacion real de t-par lo haria.
+Declared limitation: this only applies WITHIN a CNOT+RZ block (between H gates,
+which change basis Z<->X and break the validity of the parity tracking). A
+circuit with many interleaved H gates (like the decomposed Toffoli, or QFT with
+an H on each qubit) is split into several blocks, and fusion only happens WITHIN
+each block -- exactly as a real t-par implementation would do.
 """
 
 import warnings
@@ -35,12 +33,11 @@ import pyzx as zx
 
 def parity_blocks(circuit: zx.Circuit):
     """
-    Recorre las compuertas y devuelve una lista de bloques. Cada bloque es
-    una lista de (paridad: frozenset(qubits), angulo) para cada rotacion-Z
-    encontrada, con la paridad acumulada de CNOTs DENTRO de ese bloque
-    (todos los bloques arrancan con paridad = {q} para cada qubit q, es
-    decir, se reinicia en cada H -- una aproximacion conservadora y
-    correcta: no se intenta rastrear a traves de un cambio de base).
+    Goes through the gates and returns a list of blocks. Each block is a list of
+    (parity: frozenset(qubits), angle) for each Z rotation found, with the parity
+    accumulated from the CNOTs WITHIN that block (every block starts with parity =
+    {q} for each qubit q, i.e. it is reset at each H -- a conservative and correct
+    approximation: no attempt is made to track across a basis change).
     """
     n = circuit.qubits
     blocks = []
@@ -59,17 +56,17 @@ def parity_blocks(circuit: zx.Circuit):
         qs = gate_qubits(gate)
 
         if name == "HAD":
-            # cambio de base -- cerrar el bloque actual y reiniciar paridad
+            # basis change -- close the current block and reset the parity
             if current_block:
                 blocks.append(current_block)
             current_block = []
             q = qs[0]
-            parity[q] = frozenset([q])  # se reinicia (conservador y correcto)
+            parity[q] = frozenset([q])  # reset (conservative and correct)
 
         elif name in ("CNOT", "CZ"):
-            # CNOT: la paridad del target se vuelve XOR con la del control.
-            # CZ es diagonal, no cambia parity para efectos de rotaciones-Z
-            # posteriores -- se ignora aqui (no rompe ni modifica bloques)
+            # CNOT: the target's parity becomes the XOR with the control's.
+            # CZ is diagonal, it does not change the parity for later Z
+            # rotations -- it is ignored here (it neither breaks nor modifies blocks)
             if name == "CNOT":
                 c, t = gate.control, gate.target
                 parity[t] = parity[t].symmetric_difference(parity[c])
@@ -85,27 +82,26 @@ def parity_blocks(circuit: zx.Circuit):
             current_block.append((parity[q], p % 2.0))
 
         elif name in ("NOT", "XPhase"):
-            # Pauli-X puro (fase multiplo de 1.0): no es una rotacion, no
-            # cuenta como no-Clifford, se ignora igual que antes.
-            # XPhase con angulo arbitrario (p.ej. el mezclador RX de QAOA,
-            # o el RY de un ansatz VQE ya descompuesto a ZPhase-XPhase-
-            # ZPhase): BUG CORREGIDO -- antes se ignoraba por completo y
-            # desaparecia del conteo "despues", inflando artificialmente
-            # la ganancia calculada (la fusion en base-X necesitaria su
-            # propio rastreo de paridad dual, que NO se implementa aqui;
-            # lo honesto es contarla como no-fusionable en este analisis,
-            # no borrarla del conteo)
+            # Pure Pauli-X (phase multiple of 1.0): it is not a rotation and
+            # does not count as non-Clifford; it is ignored as before.
+            # XPhase with an arbitrary angle (e.g. QAOA's RX mixer, or the RY
+            # of a VQE ansatz already decomposed into ZPhase-XPhase-ZPhase):
+            # BUG FIXED -- it used to be ignored completely and disappeared
+            # from the "after" count, artificially inflating the computed gain
+            # (fusion in the X basis would need its own dual parity tracking,
+            # which is NOT implemented here; the honest thing is to count it as
+            # non-fusable in this analysis, not to drop it from the count)
             phase = getattr(gate, "phase", None)
             if phase is not None:
                 p = float(phase) % 2.0
                 is_clifford = abs(p % 0.5) < 1e-9 or abs((p % 0.5) - 0.5) < 1e-9
                 if not is_clifford:
-                    unique_key = frozenset([f"__X_BASIS_NOFUSE__{id(gate)}"])  # unico -> nunca coincide con otro
+                    unique_key = frozenset([f"__X_BASIS_NOFUSE__{id(gate)}"])  # unique -> never matches another one
                     current_block.append((unique_key, p))
 
         else:
-            # cualquier otra compuerta desconocida: cerrar el bloque para
-            # no arriesgar una fusion invalida
+            # any other unknown gate: close the block so as not to risk an
+            # invalid fusion
             if current_block:
                 blocks.append(current_block)
             current_block = []
@@ -117,10 +113,10 @@ def parity_blocks(circuit: zx.Circuit):
 
 def exact_phase_poly_tcount_after_fusion(circuit: zx.Circuit) -> int:
     """
-    Cuenta cuantas rotaciones no-Clifford quedarian tras fusionar TODAS las
-    que comparten paridad EXACTA dentro de cada bloque (algebra lineal
-    exacta, sin heuristica). Una rotacion Clifford (multiplo de 0.5, es
-    decir 0, pi/2, pi, 3pi/2) no cuenta como "T-like"; el resto si.
+    Counts how many non-Clifford rotations would remain after fusing ALL those that
+    share EXACT parity within each block (exact linear algebra, no heuristics). A
+    Clifford rotation (multiple of 0.5, i.e. 0, pi/2, pi, 3pi/2) does not count as
+    "T-like"; the rest do.
     """
     blocks = parity_blocks(circuit)
     total_after = 0
@@ -129,8 +125,8 @@ def exact_phase_poly_tcount_after_fusion(circuit: zx.Circuit) -> int:
         for parity, phase in block:
             groups[parity] = (groups[parity] + phase) % 2.0
         for parity, total_phase in groups.items():
-            # es Clifford (y por tanto no cuenta como no-Clifford) si el
-            # angulo combinado es multiplo de 0.5 (en unidades de pi)
+            # it is Clifford (and so does not count as non-Clifford) if the
+            # combined angle is a multiple of 0.5 (in units of pi)
             if abs(total_phase % 0.5) > 1e-9 and abs((total_phase % 0.5) - 0.5) > 1e-9:
                 total_after += 1
     return total_after
@@ -143,7 +139,7 @@ if __name__ == "__main__":
     from qiskit import qasm2
     from qasm_hypergraph import resource_report
 
-    print(f"{'circuito':26s} {'T-count antes':>14s} {'ganancia REAL (full_reduce)':>28s} {'ganancia ALGEBRA LINEAL':>24s}")
+    print(f"{'circuit':26s} {'T-count before':>14s} {'ACTUAL gain (full_reduce)':>28s} {'LINEAR ALGEBRA gain':>24s}")
     for gen in (gen1, gen2):
         for name, qc in gen():
             qasm_str = qasm2.dumps(qc)

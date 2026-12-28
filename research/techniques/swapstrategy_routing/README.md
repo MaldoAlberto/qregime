@@ -1,13 +1,13 @@
-# SwapStrategy vs SabreSwap (ruteo)
+# SwapStrategy vs SabreSwap (routing)
 
-Codigo: `swapstrategy_density_sweep.py`. Compara SWAP-count real segun
-densidad del grafo de interaccion.
+Code: `swapstrategy_density_sweep.py`. Compares the real SWAP count by density of
+the interaction graph.
 
-**Resultado**: SwapStrategy es constante (~120 SWAPs) en todo el barrido
-(densidad 0.15-1.00); SabreSwap va de 18 a 274 SWAPs y luego BAJA a 132 en
-densidad=1.0 -- una anomalia real, reproducida en dos corridas
-independientes con grafos distintos, y todavia sin explicacion.
+**Result**: SwapStrategy is constant (~120 SWAPs) over the whole sweep (density
+0.15-1.00); SabreSwap goes from 18 to 274 SWAPs and then DROPS to 132 at
+density=1.0 -- a real anomaly, reproduced in two independent runs with different
+graphs, and still unexplained.
 
-**Dos bugs de conteo reales, corregidos en esta sesion**: basis_gates
-forzado y decompose(reps>=1) sintetizaban SWAP->3xCX antes de contar,
-escondiendo el conteo real de SWAPs de ambos metodos por separado.
+**Two real counting bugs, already fixed**: forced basis_gates and
+decompose(reps>=1) synthesized SWAP->3xCX before counting, separately hiding the
+real SWAP count of both methods.

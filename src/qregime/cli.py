@@ -42,8 +42,19 @@ def _cmd_profile(args):
     return 0
 
 
+def _measured_memory(args):
+    values = (args.suppression, args.logical_error, args.logical_error_distance)
+    if all(v is None for v in values):
+        return None
+    if any(v is None for v in values):
+        raise ValueError("--suppression, --logical-error and --logical-error-distance "
+                         "must be given together")
+    return api.MeasuredMemory(*values)
+
+
 def _cmd_decide(args):
     t0 = time.time()
+    memory = _measured_memory(args)
     r = api.decide_regime(args.qasm, hardware=args.hardware,
                           physical_qubit_budget=args.budget,
                           reliability_target=args.target,
@@ -51,7 +62,8 @@ def _cmd_decide(args):
                           use_calibration=not args.no_calibration,
                           calibration=args.calibration,
                           synthesis_error=None if args.synthesis_error == 0 else args.synthesis_error,
-                          synthesis_method=args.synthesis_method)
+                          synthesis_method=args.synthesis_method,
+                          measured_memory=memory)
     recs = api.recommend(args.qasm, circuit_profile=r["profile"])
     elapsed = time.time() - t0
     if args.json:
@@ -75,6 +87,9 @@ def _cmd_decide(args):
               f"{_fmt_int(syn['tcount'])} {count_label}"
               + (f" ({eps:.1e} per rotation)" if eps else ""))
     print(f"Hardware  {r['hardware']}  (p_2q = {r['p_2q']}, noise model {r['noise_model']})")
+    if memory:
+        print(f"          measured memory: Lambda = {memory.suppression:g}, logical error "
+              f"{memory.logical_error_per_round:g} per round at d={memory.distance}")
     print(f"Budget    {_fmt_int(r['physical_qubit_budget'])} physical qubits, "
           f"reliability target {r['reliability_target']:.0%}\n")
 
@@ -128,9 +143,10 @@ def _cmd_decide(args):
         if g["qem_qubit_overrun"] > 0:
             qem_msg.append(f"overruns the budget by {_fmt_int(g['qem_qubit_overrun'])} qubits")
         print(f"   QEM {' and '.join(qem_msg)}; {ftqc_msg}")
-        best = api.best_within_budget(p["num_qubits"], max(r["synthesis"]["tcount"], 1), r["p_2q"],
+        best = api.best_within_budget(p["num_qubits"], max(r["synthesis"]["tcount"], 1),
+                                      r["p_2q_depolarizing"],
                                       r["physical_qubit_budget"],
-                                      noise_model=r["noise_model"],
+                                      noise_model=memory or r["noise_model"],
                                       synthesis_failure_bound=r["synthesis"]["outcome_error_bound"])
         if best.get("realizable"):
             print(f"   Best reachable within budget: d={best['code_distance']}, "
@@ -142,8 +158,8 @@ def _cmd_decide(args):
     parts = ", ".join(
         f"{m} {_fmt_int(v['physical_qubits']) if v['feasible'] else 'infeasible'}"
         for m, v in band["per_model"].items())
-    print(f"   FTQC across noise models: {parts}.")
-    if band["near_threshold"]:
+    print(f"   FTQC across {'fitted ' if memory else ''}noise models: {parts}.")
+    if band["near_threshold"] and not memory:
         print("   Warning: p_2q is above half of at least one fitted threshold; "
               "the noise model, not the fit, dominates the uncertainty.")
     if r["classical_shortcut_advisory"]:
@@ -190,6 +206,13 @@ def main(argv=None) -> int:
                             "rotation, as pyzx does")
     p_dec.add_argument("--synthesis-method", choices=["formula", "gridsynth"], default="formula",
                        help="fitted gridsynth cost (default) or run pygridsynth per angle")
+    p_dec.add_argument("--suppression", type=float, metavar="LAMBDA",
+                       help="error suppression factor of a surface-code memory measured on the "
+                            "device, used instead of the fitted noise model")
+    p_dec.add_argument("--logical-error", type=float, metavar="EPS",
+                       help="logical error per round of that memory, in one basis")
+    p_dec.add_argument("--logical-error-distance", type=int, metavar="D",
+                       help="code distance at which --logical-error was measured")
     p_dec.add_argument("--json", action="store_true")
     p_dec.set_defaults(func=_cmd_decide)
 

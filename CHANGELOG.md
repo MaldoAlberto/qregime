@@ -2,12 +2,41 @@
 
 Changes for each qregime version are listed here.
 
-## 0.2.2 (unreleased)
+## 0.3.0 (2026-12-28)
 
-Packaging only; the model and its results are those of 0.2.1.
+### Added
+
+- `examples/use_cases.py`: five small problems checked against exact answers on
+  calibrated noise models, and four problems of useful size priced with the
+  surface-code estimator. The README now says what a `QEM` answer guarantees.
+- **Measured error suppression.** `decide_regime(..., measured_memory=...)`,
+  `estimate_ftqc(..., noise_model=...)` and `best_within_budget(...,
+  noise_model=...)` accept a `MeasuredMemory`: the suppression factor of a
+  surface-code memory measured on the device, with its logical error at one
+  distance. It replaces the fitted noise model. In the CLI: `--suppression`,
+  `--logical-error` and `--logical-error-distance`.
+
+### Changed
 
 - GitHub releases are published to PyPI (`.github/workflows/publish.yml`).
 - README links are absolute, so they work on the PyPI page.
+- The author email is no longer in the package metadata.
+- The research scripts, logs and figures under `research/` are now in English.
+  `README_research_log_es.md` is now `RESEARCH_LOG.md`, and
+  `research/make_figures.py` redraws the figures from the stored results.
+- **English only.** The recommendation `reason` strings, printed messages, code
+  comments and docstrings of the package are now in English, and the Spanish
+  README is gone.
+- Internal names changed with them: `advisor.recommend_techniques` uses the keys
+  of the public `recommend` (`recommended`, `reason`), `regime` returns
+  `PARTIAL_QEC` and `GAP`, and `resources.uncertainty_band` uses `optimistic` and
+  `pessimistic`. Names returned by the public API did not change.
+
+### Fixed
+
+- The CLI's "best reachable within budget" line used the average gate infidelity
+  instead of the depolarizing probability, so it was too optimistic. The
+  decision itself was not affected.
 
 ## 0.2.1 (2026-12-23)
 

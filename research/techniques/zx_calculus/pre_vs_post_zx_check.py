@@ -1,24 +1,23 @@
 """
-Comparativa: sistema de decision PREVIO (barato, chequeo directo de
-fusion de gadgets de fase, SIN reestructurar el diagrama) vs sistema
-POSTERIOR (full_reduce completo, que ademas usa "pivoting" para CREAR
-fusiones que no existian en el diagrama original).
+Comparison: a PRIOR decision system (cheap, a direct check of phase-gadget
+fusion, WITHOUT restructuring the diagram) vs a POSTERIOR one (the full
+full_reduce, which also uses "pivoting" to CREATE fusions that did not exist in
+the original diagram).
 
-Motivacion (pregunta del usuario): en vez de aproximar con ML si ZX-calculus
-va a ayudar (lo que fallo en generalizar en QAOA/VQE-ansatz, ver Parte 9),
-usar directamente el criterio analitico real que la literatura ya describe
-(Kissinger-van de Wetering 2019): dos gadgets de fase se fusionan si actuan
-sobre el MISMO conjunto de vecinos. PyZX expone esto como un paso propio y
-barato (`gadget_simp` / `merge_phase_gadgets_for_apply`), separado del
-`full_reduce` completo (que ademas usa `pivot_gadget_simp` para reestructurar
-el diagrama y crear fusiones nuevas que no existian de entrada -- la parte
-cara/heuristica).
+Motivation: instead of approximating with ML whether ZX-calculus will help
+(which failed to generalize on QAOA/VQE-ansatz, see Part 9), use directly the
+real analytic criterion the literature already describes (Kissinger-van de
+Wetering 2019): two phase gadgets fuse if they act on the SAME set of neighbors.
+PyZX exposes this as its own cheap step (`gadget_simp` /
+`merge_phase_gadgets_for_apply`), separate from the full `full_reduce` (which
+also uses `pivot_gadget_simp` to restructure the diagram and create new fusions
+that did not exist at the start -- the expensive/heuristic part).
 
-Pregunta que se responde empiricamente: el chequeo barato (¿hay gadgets ya
-alineados?) ¿predice bien si vale la pena pagar el costo de full_reduce? ¿O
-la reestructuracion por pivoting aporta una fraccion sustancial de la
-ganancia total, de forma que un chequeo "previo" subestimaria sistematicamente
-el beneficio real?
+Question answered empirically: does the cheap check (are there gadgets already
+aligned?) predict well whether paying the cost of full_reduce is worth it? Or
+does the restructuring through pivoting contribute a substantial fraction of the
+total gain, so that a "prior" check would systematically underestimate the real
+benefit?
 """
 
 import warnings
@@ -50,27 +49,27 @@ def tcount_of_qasm_str(qasm_str, basis_normalize=True):
 
 def measure_pre_and_post(original_qasm_str):
     """
-    original_qasm_str: el circuito YA en el basis nativo de PyZX (el que se
-    le pasa a full_reduce en el resto de la sesion).
+    original_qasm_str: the circuit ALREADY in PyZX's native basis (the one passed to
+    full_reduce in the rest of the project).
     """
     tcount_before = tcount_of_qasm_str(original_qasm_str)
     if tcount_before == 0:
         return None
 
-    # --- sistema PREVIO: solo fusionar gadgets ya alineados, SIN pivoting ---
+    # --- PRIOR system: only fuse gadgets already aligned, WITHOUT pivoting ---
     t0 = time.perf_counter()
     g_pre = zx.Circuit.from_qasm(original_qasm_str).to_graph()
-    zx.simplify.interior_clifford_simp(g_pre)   # limpieza Clifford basica (barata, garantizada)
-    zx.simplify.gadget_simp(g_pre)              # SOLO fusion directa de gadgets alineados
+    zx.simplify.interior_clifford_simp(g_pre)   # basic Clifford cleanup (cheap, guaranteed)
+    zx.simplify.gadget_simp(g_pre)              # ONLY direct fusion of aligned gadgets
     t_pre = time.perf_counter() - t0
     try:
         c_pre = zx.extract_circuit(g_pre.copy())
         tcount_pre = resource_report(zx.Circuit.from_qasm(c_pre.to_qasm()))["tcount"] \
             if False else tcount_of_qasm_str(c_pre.to_qasm(), basis_normalize=True)
     except Exception:
-        tcount_pre = tcount_before  # extraccion fallo -> tratar como "sin ganancia utilizable"
+        tcount_pre = tcount_before  # extraction failed -> treat as "no usable gain"
 
-    # --- sistema POSTERIOR: full_reduce completo (incluye pivoting) ---
+    # --- POSTERIOR system: the full full_reduce (includes pivoting) ---
     t0 = time.perf_counter()
     g_post = zx.Circuit.from_qasm(original_qasm_str).to_graph()
     zx.simplify.full_reduce(g_post, quiet=True)
@@ -97,8 +96,8 @@ if __name__ == "__main__":
 
     circuits = generate_circuits()
     results = []
-    print(f"{'circuito':26s} {'T antes':>8s} {'ganancia PREVIA':>16s} {'ganancia POSTERIOR':>19s} "
-          f"{'t_previo':>9s} {'t_posterior':>11s} {'previo predice bien':>20s}")
+    print(f"{'circuit':26s} {'T before':>8s} {'PRIOR gain':>16s} {'POSTERIOR gain':>19s} "
+          f"{'t_prior':>9s} {'t_posterior':>11s} {'prior predicts well':>20s}")
     for name, qc in circuits:
         qasm_str = _qasm2.dumps(qc)
         r = measure_pre_and_post(qasm_str)
@@ -107,7 +106,7 @@ if __name__ == "__main__":
         r["name"] = name
         results.append(r)
         print(f"{name:26s} {r['tcount_before']:8d} {r['gain_pre_pct']:15.1f}% {r['gain_post_pct']:18.1f}% "
-              f"{r['time_pre_s']:8.3f}s {r['time_post_s']:10.3f}s {'SI' if r['pre_predicts_post_well'] else 'NO':>20s}")
+              f"{r['time_pre_s']:8.3f}s {r['time_post_s']:10.3f}s {'YES' if r['pre_predicts_post_well'] else 'NO':>20s}")
 
     with open("pre_vs_post_zx_results.json", "w") as f:
         json.dump(results, f, indent=2)
@@ -115,5 +114,5 @@ if __name__ == "__main__":
     n = len(results)
     ok = sum(1 for r in results if r["pre_predicts_post_well"])
     speedup = sum(r["time_post_s"] for r in results) / max(sum(r["time_pre_s"] for r in results), 1e-9)
-    print(f"\nN={n}  el chequeo previo predice bien (dif<5pp) en {ok}/{n} ({100*ok/n:.1f}%)")
-    print(f"velocidad: el chequeo previo es {speedup:.1f}x mas rapido en promedio que full_reduce")
+    print(f"\nN={n}  the prior check predicts well (diff<5pp) in {ok}/{n} ({100*ok/n:.1f}%)")
+    print(f"speed: the prior check is {speedup:.1f}x faster on average than full_reduce")

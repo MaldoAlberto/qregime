@@ -1,11 +1,10 @@
-# Circuit cutting (particionado real)
+# Circuit cutting (real partitioning)
 
-Codigo: `circuit_cutting_experiment.py`, usando `qiskit_addon_cutting.find_cuts`
-real (no simulado). Resultados medidos: Sumador8 = 2 cortes / 256x overhead
-de muestreo QPD; QAOA/farm = 18-44 cortes / 1e17-1e43x overhead segun el
-tamano del subcircuito permitido.
+Code: `circuit_cutting_experiment.py`, using the real (not simulated)
+`qiskit_addon_cutting.find_cuts`. Measured results: Adder8 = 2 cuts / 256x QPD
+sampling overhead; QAOA/farm = 18-44 cuts / 1e17-1e43x overhead depending on the
+subcircuit size allowed.
 
-**Nota de implementacion**: el parametro `qubits_per_subcircuit` afecta
-criticamente el resultado -- un valor muy restrictivo da muchos mas cortes
-de los estructuralmente necesarios (bug real encontrado y corregido en esta
-sesion).
+**Implementation note**: the `qubits_per_subcircuit` parameter affects the
+result critically -- a very restrictive value gives many more cuts than are
+structurally necessary (a real bug, found and fixed).

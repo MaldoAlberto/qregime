@@ -1,57 +1,56 @@
 """
-qasm_tool.py -- el punto de entrada UNICO que integra todo lo construido
-en este proyecto en una sola herramienta: perfilado, recomendacion de
-tecnicas, factibilidad de conectividad y estimacion de recursos FTQC, a
-partir de UN SOLO INPUT (un archivo QASM) y UN PERFIL DE HARDWARE
-explicito y minimo -- sin generar codigo especifico de ningun vendor y
-sin asumir arquitectura superconductora en ningun punto de este modulo.
+qasm_tool.py -- the SINGLE entry point that integrates everything built in
+this project into one tool: profiling, technique recommendation, connectivity
+feasibility and FTQC resource estimation, from A SINGLE INPUT (a QASM file)
+and an explicit, minimal HARDWARE PROFILE -- without generating code specific
+to any vendor and without assuming a superconducting architecture anywhere in
+this module.
 
-MOTIVACION (por que este archivo existe): cada pieza (technique_advisor,
-graph_layout_search, open_resource_estimator, pipeline_v2) se construyo y
-valido por separado a lo largo de este proyecto. Este modulo no repite esa
-logica -- la ORQUESTA, y hace explicito, en un solo lugar, cual es el
-UNICO punto donde el hardware entra al analisis: el HardwareProfile de
-abajo. Todo lo demas (perfilado del circuito, deteccion de patrones,
-recomendaciones de reduccion) ya opera solo sobre el QASM, sin ningun
-parametro de hardware -- eso se verifica aqui, no se supone.
+MOTIVATION (why this file exists): each piece (technique_advisor,
+graph_layout_search, open_resource_estimator, pipeline_v2) was built and
+validated separately over the course of this project. This module does not
+repeat that logic -- it ORCHESTRATES it, and makes explicit, in one place, the
+ONLY point where hardware enters the analysis: the HardwareProfile below.
+Everything else (circuit profiling, pattern detection, reduction
+recommendations) already works on the QASM alone, with no hardware parameter
+-- this is checked here, not assumed.
 
-QUE SI GENERALIZA (validado en este archivo, con datos publicados reales,
-no solo argumentado):
-  - profile_circuit() y recommend_techniques() (technique_advisor.py):
-    100% agnosticos -- ninguna de sus funciones recibe un backend o un
-    parametro de hardware. Se comprueba con `inspect.signature`.
-  - estimate_open_ftqc_with_factories() (open_resource_estimator.py):
-    su unico parametro de hardware es un escalar (p_phys). Esta sesion
-    ya lo corrio con 3 tasas de error de 2 qubits PUBLICADAS de 3
-    arquitecturas reales distintas (superconductor IBM, trapped-ion
-    Quantinuum H2, trapped-ion IonQ/Oxford Ionics) sin cambiar una linea
-    de codigo -- ver validate_across_architectures() abajo.
+WHAT DOES GENERALIZE (validated in this file with real published data, not
+only argued):
+  - profile_circuit() and recommend_techniques() (technique_advisor.py): 100%
+    agnostic -- none of their functions receives a backend or a hardware
+    parameter. Checked with `inspect.signature`.
+  - estimate_open_ftqc_with_factories() (open_resource_estimator.py): its only
+    hardware parameter is a scalar (p_phys). It has been run with 3 PUBLISHED
+    two-qubit error rates from 3 different real architectures (IBM
+    superconducting, Quantinuum H2 trapped-ion, IonQ/Oxford Ionics
+    trapped-ion) without changing a line of code -- see
+    validate_across_architectures() below.
 
-QUE NO GENERALIZA AUTOMATICAMENTE (declarado, no oculto):
-  - graph_layout_search.py asume un objeto `backend` de Qiskit con
-    coupling_map + calibracion -- una abstraccion pensada para hardware
-    de conectividad FIJA Y LIMITADA (superconductores, y neutros atrapados
-    en trampas fijas). Para conectividad all-to-all (trapped-ion) la
-    pregunta de factibilidad estructural es TRIVIAL (grado maximo del
-    hardware = N-1, siempre >= el del circuito) -- se modela aqui como un
-    caso explicito, no se fuerza el codigo original a aceptarlo.
-  - Computacion fotonica basada en medicion (MBQC/cluster-state) NO se
-    puede representar como un circuito QASM de compuertas de forma que
-    conserve el costo de recursos real -- es un modelo computacional
-    distinto (estados de recursos + medicion adaptativa). Alimentar un
-    QASM de compuertas a este pipeline y reportar un numero para
-    "hardware fotonico" seria enganoso; por eso esta herramienta declara
-    ese caso como NO SOPORTADO en vez de convertirlo silenciosamente.
-  - El ajuste de umbral p_th=0.74% (fit_own_threshold_model.py) viene de
-    una simulacion Stim con un modelo de ruido depolarizing/Pauli. Al
-    reusar ese mismo p_th con un p_phys de trapped-ion, se asume
-    implicitamente que el canal de error dominante de esa arquitectura
-    tambien es aproximadamente Pauli/depolarizing -- razonable como
-    primera aproximacion (es el supuesto estandar de la mayoria de
-    literatura de codigos de superficie), pero NO una re-derivacion
-    especifica de trapped-ion (que tiene mecanismos de error propios:
-    fugas, calentamiento del ion, crosstalk de puerta global) -- se
-    declara como aproximacion, no como resultado re-verificado por canal.
+WHAT DOES NOT GENERALIZE AUTOMATICALLY (declared, not hidden):
+  - graph_layout_search.py assumes a Qiskit `backend` object with a
+    coupling_map + calibration -- an abstraction meant for hardware with FIXED
+    AND LIMITED connectivity (superconductors, and neutral atoms held in fixed
+    traps). For all-to-all connectivity (trapped-ion) the structural
+    feasibility question is TRIVIAL (maximum hardware degree = N-1, always >=
+    that of the circuit) -- it is modeled here as an explicit case; the
+    original code is not forced to accept it.
+  - Measurement-based photonic computing (MBQC/cluster-state) can NOT be
+    represented as a gate-level QASM circuit in a way that preserves the real
+    resource cost -- it is a different computational model (resource states +
+    adaptive measurement). Feeding gate-level QASM to this pipeline and
+    reporting a number for "photonic hardware" would be misleading; this tool
+    therefore declares that case UNSUPPORTED instead of converting it
+    silently.
+  - The threshold fit p_th=0.74% (fit_own_threshold_model.py) comes from a
+    Stim simulation with a depolarizing/Pauli noise model. Reusing that same
+    p_th with a trapped-ion p_phys implicitly assumes that the dominant error
+    channel of that architecture is also roughly Pauli/depolarizing --
+    reasonable as a first approximation (it is the standard assumption in most
+    of the surface-code literature), but NOT a trapped-ion-specific
+    re-derivation (which has its own error mechanisms: leakage, ion heating,
+    global-gate crosstalk) -- it is declared as an approximation, not as a
+    result re-verified per channel.
 """
 import inspect
 from dataclasses import dataclass, field
@@ -87,16 +86,16 @@ def circuit_interaction_graph(qasm_path: str):
 
 @dataclass
 class HardwareProfile:
-    """El UNICO lugar donde entra informacion de hardware especifico a
-    esta herramienta. Todo lo demas en el pipeline es agnostico por
-    construccion (ver verify_architecture_agnostic_layers() abajo)."""
+    """The ONLY place where specific hardware information enters this tool.
+    Everything else in the pipeline is agnostic by construction (see
+    verify_architecture_agnostic_layers() below)."""
     name: str
-    p_2q: float  # tasa de error de compuerta de 2 qubits, medida o publicada
+    p_2q: float  # two-qubit gate error rate, measured or published
     connectivity: str  # "all_to_all" | "limited"
-    max_hw_degree: Optional[int] = None  # requerido solo si connectivity=="limited"
-    source: str = ""  # cita/procedencia del numero de p_2q, siempre declarada
-    # modelo de ruido de circuito con el que se ajusto el umbral del surface
-    # code para esta arquitectura (ver resources.NOISE_MODELS)
+    max_hw_degree: Optional[int] = None  # required only if connectivity=="limited"
+    source: str = ""  # citation/origin of the p_2q number, always declared
+    # circuit noise model used to fit the surface-code threshold for this
+    # architecture (see resources.NOISE_MODELS)
     noise_model: str = "sd6"
     # what p_2q measures: "average" gate infidelity or "process"
     # (entanglement) infidelity; see resources.stim_error_rate
@@ -114,11 +113,11 @@ class HardwareProfile:
         if self.connectivity == "limited" and self.max_hw_degree is None:
             raise ValueError(
                 f"HardwareProfile '{self.name}': connectivity='limited' "
-                "requiere max_hw_degree explicito (no se asume un valor).")
+                "needs an explicit max_hw_degree (no value is assumed).")
 
 
-# Perfiles reales, publicados, usados en esta sesion -- cada uno con su
-# fuente citada, ninguno inventado:
+# Real, published profiles used in this project -- each with its source cited,
+# none invented:
 HARDWARE_PROFILES = {
     "superconductor_ibm": HardwareProfile(
         name="Superconducting (IBM heavy-hex)",
@@ -185,10 +184,10 @@ HARDWARE_PROFILES = {
 
 
 def verify_architecture_agnostic_layers(verbose: bool = True) -> dict:
-    """Comprueba, por inspeccion de firma (no por lectura del docstring),
-    que profile_circuit y recommend_techniques NO reciben ningun
-    parametro de hardware -- es la evidencia de que esas dos capas ya son
-    agnosticas, en vez de simplemente afirmarlo."""
+    """Check, by inspecting signatures (not by reading the docstring), that
+    profile_circuit and recommend_techniques receive NO hardware parameter --
+    this is the evidence that those two layers are already agnostic, instead
+    of simply claiming it."""
     sig_profile = inspect.signature(profile_circuit)
     sig_recommend = inspect.signature(recommend_techniques)
     sig_estimator = inspect.signature(estimate_open_ftqc_with_factories)
@@ -199,30 +198,30 @@ def verify_architecture_agnostic_layers(verbose: bool = True) -> dict:
         "estimator_hardware_param_is_scalar": "p_phys" in sig_estimator.parameters,
     }
     if verbose:
-        print("Verificacion por firma (no por afirmacion):")
+        print("Checked by signature (not by claim):")
         print(f"  profile_circuit({', '.join(result['profile_circuit_params'])}) "
-              f"-- 0 parametros de hardware")
+              f"-- 0 hardware parameters")
         print(f"  recommend_techniques({', '.join(result['recommend_techniques_params'])}) "
-              f"-- 0 parametros de hardware")
-        print(f"  estimate_open_ftqc_with_factories(...) -- unico parametro de "
-              f"hardware es el escalar 'p_phys': {result['estimator_hardware_param_is_scalar']}")
+              f"-- 0 hardware parameters")
+        print(f"  estimate_open_ftqc_with_factories(...) -- the only hardware "
+              f"parameter is the scalar 'p_phys': {result['estimator_hardware_param_is_scalar']}")
     return result
 
 
 def structural_feasibility_generic(qasm_path: str, hw: HardwareProfile, verbose: bool = True) -> dict:
-    """Version generalizada de structural_feasibility() (graph_layout_search.py)
-    que no requiere un objeto backend de Qiskit -- solo el HardwareProfile.
-    Para connectivity=='all_to_all' la respuesta es trivial por construccion
-    (se declara asi, no se ejecuta VF2 sin necesidad)."""
+    """Generalized version of structural_feasibility() (graph_layout_search.py)
+    that does not need a Qiskit backend object -- only the HardwareProfile.
+    For connectivity=='all_to_all' the answer is trivial by construction (it
+    is declared so; VF2 is not run needlessly)."""
     interaction = circuit_interaction_graph(qasm_path)
     max_deg_circuit = max((interaction.degree(n) for n in interaction.node_indices()), default=0)
 
     if hw.connectivity == "all_to_all":
         feasible = True
-        note = "conectividad all-to-all: cualquier grafo de interaccion cabe por construccion (grado maximo posible = N-1)"
+        note = "all-to-all connectivity: any interaction graph fits by construction (largest possible degree = N-1)"
     else:
         feasible = max_deg_circuit <= hw.max_hw_degree
-        note = f"grado_max_circuito={max_deg_circuit} vs grado_max_hardware={hw.max_hw_degree}"
+        note = f"circuit_max_degree={max_deg_circuit} vs hardware_max_degree={hw.max_hw_degree}"
 
     result = {
         "hardware": hw.name,
@@ -232,40 +231,38 @@ def structural_feasibility_generic(qasm_path: str, hw: HardwareProfile, verbose:
         "note": note,
     }
     if verbose:
-        print(f"  [{hw.name}] factibilidad estructural: {feasible} ({note})")
+        print(f"  [{hw.name}] structural feasibility: {feasible} ({note})")
     return result
 
 
 def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
                           seed: int = 42, verbose: bool = True) -> dict:
     """
-    Complemento EMPIRICO (no solo analitico) a estimate_open_ftqc_with_factories():
-    corre una simulacion RUIDOSA real (matriz de densidad exacta hasta 10
-    qubits; por encima, Qiskit Aer si esta instalado o trayectorias numpy;
-    None si el trabajo excede el limite) y
-    mide que fraccion de los shots cae en el SOPORTE IDEAL del circuito
-    (el conjunto de bitstrings con probabilidad no nula en la ejecucion sin
-    ruido, calculado una sola vez con un statevector exacto). Esta es la
-    misma metrica que un circuito real tipo Shor usaria para decidir exito:
-    no exige el bitstring EXACTO, exige caer en el conjunto de resultados
-    validos.
+    EMPIRICAL (not only analytic) complement to
+    estimate_open_ftqc_with_factories(): runs an actual NOISY simulation
+    (exact density matrix up to 10 qubits; above that, Qiskit Aer if installed
+    or numpy trajectories; None if the work exceeds the limit) and measures
+    what fraction of the shots falls in the IDEAL SUPPORT of the circuit (the
+    set of bitstrings with non-zero probability in the noiseless run, computed
+    once with an exact statevector). This is the same metric a real Shor-like
+    circuit would use to decide success: it does not require the EXACT
+    bitstring, it requires landing in the set of valid outcomes.
 
-    ``success_fraction_measured`` es ``simulate.distribution_quality`` (1 =
-    distribucion ideal, 0 = bitstrings al azar); ``None`` si la salida ideal
-    es uniforme. ``support_probability`` es la fraccion en el soporte.
+    ``success_fraction_measured`` is ``simulate.distribution_quality`` (1 =
+    ideal distribution, 0 = random bitstrings); ``None`` if the ideal output is
+    uniform. ``support_probability`` is the fraction in the support.
 
-    LIMITACION DECLARADA (a proposito, no oculta): el modelo de ruido usado
-    aqui es un canal depolarizing generico de 2 qubits, con probabilidad
-    p_2q tomada DIRECTAMENTE del HardwareProfile -- no es una calibracion
-    real completa (no incluye error de lectura, error de 1 qubit,
-    decoherencia T1/T2 dependiente del tiempo de compuerta, ni
-    correlaciones espaciales). Para el perfil "superconductor_ibm" existe
-    una calibracion real mas completa en otras partes de este proyecto
-    (graph_layout_search.py, manual_em_stack.py, via AerSimulator.from_backend);
-    aqui se usa la MISMA aproximacion simplificada para los 3 perfiles, a
-    proposito, para que la comparacion entre arquitecturas sea
-    consistente (mismo tipo de ruido, solo cambia la magnitud p_2q) en vez
-    de mezclar un modelo completo con dos aproximados.
+    DECLARED LIMITATION (on purpose, not hidden): the noise model used here is
+    a generic two-qubit depolarizing channel, with probability p_2q taken
+    DIRECTLY from the HardwareProfile -- it is not a complete real calibration
+    (it does not include readout error, one-qubit error, T1/T2 decoherence
+    depending on gate time, or spatial correlations). For the
+    "superconductor_ibm" profile a more complete real calibration exists in
+    other parts of this project (graph_layout_search.py, manual_em_stack.py,
+    through AerSimulator.from_backend); the SAME simplified approximation is
+    used here for the 3 profiles, on purpose, so that the comparison between
+    architectures is consistent (same type of noise, only the magnitude p_2q
+    changes) instead of mixing one complete model with two approximate ones.
     """
     import numpy as np
 
@@ -316,13 +313,13 @@ def simulate_expectation(qasm_path: str, hw: HardwareProfile, shots: int = 150,
         "successes": successes,
         "success_fraction_measured": success_fraction,
         "support_probability": float(noisy[support].sum()),
-        "noise_model": "depolarizing generico de 2 qubits, magnitud p_2q del "
-                        "HardwareProfile -- ver limitacion declarada en docstring",
+        "noise_model": "generic two-qubit depolarizing, magnitude p_2q from the "
+                        "HardwareProfile -- see the limitation declared in the docstring",
     }
     if verbose:
-        shown = "sin informacion" if success_fraction is None else f"{success_fraction*100:.2f}%"
-        print(f"  [simulacion ruidosa, {engine}] {hw.name}: exito = "
-              f"{shown} (soporte ideal de {int(support.sum())} bitstrings)")
+        shown = "uninformative" if success_fraction is None else f"{success_fraction*100:.2f}%"
+        print(f"  [noisy simulation, {engine}] {hw.name}: success = "
+              f"{shown} (ideal support of {int(support.sum())} bitstrings)")
     return result
 
 
@@ -358,10 +355,10 @@ def _aer_distribution(qasm_path, lam, shots, seed, size):
 
 def validate_expectations_across_architectures(qasm_path: str = "shor_like_sequential.qasm",
                                                 shots: int = 150) -> dict:
-    """Corre simulate_expectation() para las 3 arquitecturas publicadas,
-    misma semilla y mismo numero de shots, SIN CAMBIAR CODIGO entre ellas
-    -- el resultado empirico analogo a validate_across_architectures()
-    (que solo corria la estimacion analitica de recursos FTQC)."""
+    """Run simulate_expectation() for the 3 published architectures, with the
+    same seed and number of shots, WITHOUT CHANGING CODE between them -- the
+    empirical counterpart of validate_across_architectures() (which only ran
+    the analytic FTQC resource estimate)."""
     results = {}
     for key, hw in HARDWARE_PROFILES.items():
         results[key] = simulate_expectation(qasm_path, hw, shots=shots, verbose=True)
@@ -370,26 +367,24 @@ def validate_expectations_across_architectures(qasm_path: str = "shor_like_seque
 
 def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = True,
                      simulate: bool = False, shots: int = 150) -> dict:
-    """LA HERRAMIENTA: un solo QASM + una sola clave de perfil de hardware
-    -> un reporte consolidado de perfilado, recomendaciones, factibilidad
-    estructural, estimacion ANALITICA de recursos FTQC (con fabricas) y,
-    opcionalmente (`simulate=True`), una expectativa EMPIRICA obtenida por
-    simulacion ruidosa real (ver simulate_expectation() arriba) -- las dos
-    cosas responden preguntas distintas: la estimacion analitica dice
-    cuantos qubits fisicos requeriria correr esto en FTQC; la simulacion
-    dice que pasaria si se corriera HOY, tal cual, sin QEC, en cada
-    arquitectura."""
+    """THE TOOL: a single QASM + a single hardware-profile key -> one
+    consolidated report with profiling, recommendations, structural
+    feasibility, ANALYTIC FTQC resource estimation (with factories) and,
+    optionally (`simulate=True`), an EMPIRICAL expectation obtained by actual
+    noisy simulation (see simulate_expectation() above) -- the two answer
+    different questions: the analytic estimate says how many physical qubits
+    running this under FTQC would require; the simulation says what would
+    happen if it were run TODAY, as is, without QEC, on each architecture."""
     hw = HARDWARE_PROFILES[hardware_profile_key]
     if verbose:
-        print(f"=== analizando {qasm_path} para {hw.name} ===")
-        print(f"    (p_2q={hw.p_2q*100:.4f}%, fuente: {hw.source})")
+        print(f"=== analyzing {qasm_path} for {hw.name} ===")
+        print(f"    (p_2q={hw.p_2q*100:.4f}%, source: {hw.source})")
 
     profile = profile_circuit(qasm_path)
-    # BUG REAL CORREGIDO (esta sesion): antes se llamaba
-    # recommend_techniques(qasm_path) sola, que volvia a calcular
-    # profile_circuit() internamente por segunda vez -- se le pasa el
-    # `profile` ya calculado arriba para evitar ese trabajo duplicado
-    # (dominaba la latencia del circuito insignia de este proyecto).
+    # BUG FIXED: recommend_techniques(qasm_path) used to be called alone, which
+    # computed profile_circuit() internally a second time -- the `profile`
+    # already computed above is passed to avoid that duplicated work (it
+    # dominated the latency of this project's flagship circuit).
     recs = recommend_techniques(qasm_path, profile=profile)[1]
     feas = structural_feasibility_generic(qasm_path, hw, verbose=verbose)
 
@@ -424,8 +419,8 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
     }
     if verbose and est_no_reuse.get("feasible"):
         print(f"    d={est_no_reuse['codeDistance']}  "
-              f"qubits(sin reuso)={est_no_reuse['physicalQubits']:,}  "
-              f"qubits(con reuso)={est_with_reuse['physicalQubits']:,}")
+              f"qubits(no reuse)={est_no_reuse['physicalQubits']:,}  "
+              f"qubits(with reuse)={est_with_reuse['physicalQubits']:,}")
 
     if simulate:
         report["simulated_expectation_today"] = simulate_expectation(
@@ -436,11 +431,11 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
 
 def validate_across_architectures(qasm_path: str = "shor_like_sequential.qasm",
                                    simulate: bool = False) -> dict:
-    """Corre analyze_circuit() para las 3 arquitecturas reales publicadas
-    en HARDWARE_PROFILES, SIN CAMBIAR NINGUNA LINEA de codigo del pipeline
-    -- esto es lo que se entiende por 'agnostico de hardware' aqui: no una
-    afirmacion, sino esta funcion, ejecutada. Con simulate=True, agrega la
-    expectativa empirica de simulate_expectation() para cada arquitectura."""
+    """Run analyze_circuit() for the 3 real published architectures in
+    HARDWARE_PROFILES, WITHOUT CHANGING ANY LINE of the pipeline code -- this
+    is what 'hardware-agnostic' means here: not a claim, but this function,
+    executed. With simulate=True, adds the empirical expectation of
+    simulate_expectation() for each architecture."""
     results = {}
     for key in HARDWARE_PROFILES:
         results[key] = analyze_circuit(qasm_path, key, verbose=True, simulate=simulate)
@@ -449,12 +444,12 @@ def validate_across_architectures(qasm_path: str = "shor_like_sequential.qasm",
 
 
 if __name__ == "__main__":
-    print("PASO 1: verificar (por firma, no por afirmacion) que las capas de "
-          "perfilado y recomendacion son agnosticas de hardware\n")
+    print("STEP 1: check (by signature, not by claim) that the profiling and "
+          "recommendation layers are hardware-agnostic\n")
     verify_architecture_agnostic_layers()
     print()
 
-    print("PASO 2: correr la MISMA herramienta (estimacion analitica + "
-          "simulacion ruidosa real), sin cambios, sobre 3 arquitecturas "
-          "reales publicadas distintas\n")
+    print("STEP 2: run the SAME tool (analytic estimate + actual noisy "
+          "simulation), unchanged, on 3 different real published "
+          "architectures\n")
     validate_across_architectures(simulate=True)

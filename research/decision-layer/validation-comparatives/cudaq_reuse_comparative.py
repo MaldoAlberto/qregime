@@ -1,28 +1,25 @@
 """
-cudaq_reuse_comparative.py -- COMPARATIVA DE VALIDACION EXTERNA, no una
-dependencia de qasm_tool.py ni de ningun modulo del nucleo de este
-proyecto.
+cudaq_reuse_comparative.py -- EXTERNAL VALIDATION COMPARISON, not a dependency
+of qasm_tool.py or of any core module of this project.
 
-PROPOSITO: responder, con codigo ejecutado (no con lectura de
-documentacion), si CUDA-Q Logical (NVIDIA) realiza reuso temporal de
-qubits logicos via medicion/reset -- la misma pregunta que motivo la
-metrica `max_concurrent_qubits` y el reuso implementado en
-`open_resource_estimator.py`. Este script prueba dos formas razonables de
-pedirselo a CUDA-Q y mide, con su propio `logical_qubits_peak`, si alguna
-reduce el pico de qubits.
+PURPOSE: to answer, with executed code (not by reading documentation), whether
+CUDA-Q Logical (NVIDIA) reuses logical qubits in time through
+measurement/reset -- the same question that motivated the
+`max_concurrent_qubits` metric and the reuse implemented in
+`open_resource_estimator.py`. This script tries two reasonable ways of asking
+CUDA-Q for it and measures, with its own `logical_qubits_peak`, whether either
+one lowers the qubit peak.
 
-RESULTADO (verificado, no supuesto): en ambos casos, `logical_qubits_peak`
-reporta 6 (el total declarado), NO 3 (el maximo concurrente real de este
-circuito de dos fases) -- CUDA-Q Logical, via su API estandar de kernel,
-NO detecta ni aprovecha automaticamente el reuso temporal. Ver
-Section~qubit-reuse del paper para el hallazgo completo y las citas de
-literatura que confirman que esto tampoco esta resuelto en otras
-herramientas publicadas.
+RESULT (checked, not assumed): in both cases, `logical_qubits_peak` reports 6
+(the declared total), NOT 3 (the real concurrent maximum of this two-phase
+circuit) -- CUDA-Q Logical, through its standard kernel API, does NOT detect or
+exploit reuse in time automatically. See Section~qubit-reuse of the paper for
+the full finding and the literature citations confirming that this is not
+solved in other published tools either.
 
-REQUIERE: `pip install cudaq --break-system-packages` (paquete de NVIDIA,
-no necesario para ejecutar qasm_tool.py ni ningun otro modulo del
-nucleo de este proyecto -- ver la seccion "Dependencies and vendor
-independence" del paper).
+REQUIRES: `pip install cudaq --break-system-packages` (an NVIDIA package, not
+needed to run qasm_tool.py or any other core module of this project -- see the
+"Dependencies and vendor independence" section of the paper).
 """
 import cudaq
 import cudaq.logical as cql
@@ -30,9 +27,9 @@ import cudaq.logical as cql
 
 @cudaq.kernel
 def two_phase_circuit():
-    """Circuito de prueba de dos fases SIN solapamiento: los qubits 0,1,2
-    solo se usan en la fase 1, los qubits 3,4,5 solo en la fase 2 -- el
-    maximo concurrente REAL es 3, no 6, si hubiera reuso temporal."""
+    """Two-phase test circuit WITHOUT overlap: qubits 0,1,2 are used only in
+    phase 1, qubits 3,4,5 only in phase 2 -- the REAL concurrent maximum is 3, not
+    6, if there were reuse in time."""
     q = cudaq.qvector(6)
     h(q[0]); h(q[1]); h(q[2])
     x.ctrl(q[0], q[1]); x.ctrl(q[1], q[2])
@@ -42,9 +39,8 @@ def two_phase_circuit():
 
 @cudaq.kernel
 def two_phase_with_measure():
-    """Misma prueba, pero con mz() explicito al final de la fase 1 --
-    para descartar que el reuso simplemente necesitara una medicion
-    explicita para activarse."""
+    """Same test, but with an explicit mz() at the end of phase 1 -- to rule
+    out that reuse simply needed an explicit measurement to be triggered."""
     q = cudaq.qvector(6)
     h(q[0]); h(q[1]); h(q[2])
     x.ctrl(q[0], q[1]); x.ctrl(q[1], q[2])
@@ -57,20 +53,20 @@ def run_comparative():
     cudaq.set_target(cql.targets.estimator)
     results = {}
     for label, kernel in [
-        ("sin mz() explicito", two_phase_circuit),
-        ("con mz() explicito tras fase 1", two_phase_with_measure),
+        ("without explicit mz()", two_phase_circuit),
+        ("with explicit mz() after phase 1", two_phase_with_measure),
     ]:
         estimate = cudaq.estimate(kernel)
         logical = cql.estimate.LogicalEstimate.from_annotations(estimate.annotations)
         results[label] = logical.logical_qubits_peak
         print(f"  [{label}] logical_qubits_peak = {logical.logical_qubits_peak} "
-              f"(esperado SI hubiera reuso automatico: 3; declarado: 6)")
+              f"(expected IF there were automatic reuse: 3; declared: 6)")
     return results
 
 
 if __name__ == "__main__":
-    print("Comparativa de validacion externa: ¿CUDA-Q Logical reusa qubits "
-          "logicos automaticamente via su API estandar de kernel?\n")
+    print("External validation comparison: does CUDA-Q Logical reuse logical "
+          "qubits automatically through its standard kernel API?\n")
     r = run_comparative()
     reused = any(v == 3 for v in r.values())
-    print(f"\n¿Algun caso mostro reuso automatico (peak=3)? {'SI' if reused else 'NO'}")
+    print(f"\nDid any case show automatic reuse (peak=3)? {'YES' if reused else 'NO'}")

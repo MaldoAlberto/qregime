@@ -3,294 +3,274 @@
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{multirow}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{caption}
 \usepackage{times}
+\renewcommand{\ttdefault}{cmtt}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 \captionsetup{font=footnotesize,labelfont=bf}
 
-\title{\vspace{-1.2cm}\textbf{¿QEM, QEC o FTQC? Un marco de decisión empírico basado en\\
-técnicas de reducción de circuitos y su validación contra el estado del arte}}
-\author{\footnotesize Sesión de investigación en cómputo cuántico \\[-2pt]
+\title{\vspace{-1.2cm}\textbf{QEM, QEC or FTQC? An empirical decision framework based on\\
+circuit-reduction techniques and its validation against the state of the art}}
+\author{\footnotesize Quantum computing research session \\[-2pt]
 \footnotesize \texttt{alberto.maldo1312@gmail.com}}
-\date{\footnotesize 26 de septiembre de 2026}
+\date{\footnotesize September 26, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 \noindent
-Decidir si un circuito cuántico dado debe ejecutarse bajo mitigación de
-errores cuánticos (QEM), corrección de errores (QEC) o tolerancia a fallos
-completa (FTQC) depende críticamente de qué técnica de reducción/optimización
-de circuito se aplique antes de esa decisión --- una dependencia que rara vez
-se hace explícita. Este trabajo construye y valida empíricamente un
-\emph{pipeline} de decisión (\texttt{pipeline\_v2}/\texttt{decide\_regime})
-que normaliza todas las técnicas comparadas al mismo \emph{basis gate set}
-real de un backend antes de medir T-count, conteo de compuertas de 2 qubits y
-profundidad, evitando así una clase de error metodológico (T-count
-artificialmente nulo) que documentamos y corregimos. Sobre 4 familias de
-circuito y 3 técnicas de preparación (sin reducir, \texttt{transpile}
-optimization\_level=3, cálculo-ZX \texttt{full\_reduce}) encontramos un caso
-límite genuino en el que el cálculo-ZX hace que FTQC gane en tiempo esperado
-(hasta 212$\times$), aunque la restricción de presupuesto de qubits físicos
-sigue bloqueando FTQC en términos absolutos. Extendemos el análisis a seis
-técnicas adicionales de reducción basadas en mediciones intermedias y
-estructura de circuito (des-cómputo por medición de puertas AND, propagación
-de constantes cuántica acotada validada contra BQCP, corte de circuitos,
-RQAOA, y enrutamiento por \texttt{SwapStrategy}), validamos tres métricas
-propias contra números publicados (dentro de 10--25 puntos porcentuales en
-todos los casos comparables), y reportamos honestamente dos resultados
-negativos: que encadenar cálculo-ZX con teletransportación de puertas
-\emph{empeora} la conectividad del circuito en 3 de 4 casos, y que la
-intuición de "qubits de control con mayor grado de interacción son más
-predecibles" resultó ser exactamente la opuesta de lo medido ($r=-0.95$).
+Deciding whether a given quantum circuit should run under quantum error
+mitigation (QEM), error correction (QEC) or full fault tolerance (FTQC)
+depends critically on which circuit reduction/optimization technique is
+applied before that decision --- a dependence that is rarely made explicit.
+This work builds and validates empirically a decision \emph{pipeline}
+(\texttt{pipeline\_v2}/\texttt{decide\_regime}) that normalizes all the
+techniques compared to the same real \emph{basis gate set} of a backend before
+measuring T-count, two-qubit gate count and depth, thus avoiding a class of
+methodological error (an artificially zero T-count) that we document and
+correct. On 4 circuit families and 3 preparation techniques (unreduced,
+\texttt{transpile} optimization\_level=3, ZX-calculus \texttt{full\_reduce}) we
+find a genuine borderline case in which ZX-calculus makes FTQC win in expected
+time (up to 212$\times$), although the physical qubit budget constraint still
+blocks FTQC in absolute terms. We extend the analysis to six additional
+reduction techniques based on mid-circuit measurements and circuit structure
+(measurement-based uncomputation of AND gates, bounded quantum constant
+propagation validated against BQCP, circuit cutting, RQAOA, and
+\texttt{SwapStrategy} routing), validate three of our own metrics against
+published numbers (within 10--25 percentage points in all comparable cases),
+and honestly report two negative results: that chaining ZX-calculus with gate
+teleportation \emph{worsens} the circuit connectivity in 3 of 4 cases, and that
+the intuition that ``control qubits with a higher interaction degree are more
+predictable'' turned out to be exactly the opposite of what was measured
+($r=-0.95$).
 \end{abstract}
 
-\section{Introducción}
-La pregunta de si un algoritmo cuántico dado debe correr bajo QEM (mitigación,
-sin qubits lógicos), QEC (corrección con overhead moderado) o FTQC completo
-(overhead grande pero error arbitrariamente bajo) suele tratarse como una
-propiedad fija del hardware disponible. En este trabajo mostramos que es, en
-cambio, una función del circuito \emph{después} de aplicarle una técnica de
-reducción --- y que la técnica elegida puede cambiar la decisión. Motivado por
-esto, esta sesión de investigación evaluó de forma acumulativa nueve técnicas
-de reducción/transformación de circuitos, siempre exigiendo (a) una
-implementación real o una reproducción fiel del mecanismo publicado, (b)
-verificación numérica cuando aplica, y (c) comparación cuantitativa contra
-números del estado del arte cuando existen. Este artículo consolida esos
-resultados.
+\section{Introduction}
+The question of whether a given quantum algorithm should run under QEM
+(mitigation, without logical qubits), QEC (correction with moderate overhead) or
+full FTQC (large overhead but arbitrarily low error) is usually treated as a
+fixed property of the available hardware. In this work we show that it is,
+instead, a function of the circuit \emph{after} a reduction technique has been
+applied to it --- and that the technique chosen can change the decision.
+Motivated by this, this research session evaluated nine circuit
+reduction/transformation techniques cumulatively, always requiring (a) a real
+implementation or a faithful reproduction of the published mechanism, (b)
+numerical verification when applicable, and (c) quantitative comparison against
+state-of-the-art numbers when they exist. This article consolidates those
+results.
 
-\section{Técnicas evaluadas y estado del arte}
-La Tabla~\ref{tab:sota} resume las nueve técnicas evaluadas, su fuente
-publicada, y la herramienta de referencia usada para validarlas (propia o de
-terceros).
+\section{Techniques evaluated and state of the art}
+Table~\ref{tab:sota} summarizes the nine techniques evaluated, their published
+source, and the reference tool used to validate them (our own or third-party).
 
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{Técnicas evaluadas y su validación contra el estado del arte.}
+\caption{Techniques evaluated and their validation against the state of the art.}
 \label{tab:sota}
 \begin{tabular}{p{1.55cm}p{2.5cm}p{3.4cm}}
 \toprule
-\textbf{Técnica} & \textbf{Referencia} & \textbf{Validación} \\
+\textbf{Technique} & \textbf{Reference} & \textbf{Validation} \\
 \midrule
-Cálculo-ZX & Duncan et al.\ 2020; PyZX & \texttt{full\_reduce()} real (PyZX) \\
-Teletp.\ de puerta & Gottesman--Chuang 1999 & verificación numérica propia \\
-Des-cómputo AND & Gidney 2018; Jones 2013 & verificación numérica propia (fid.=1.0) \\
-QCP acotado & Chen et al., ICCS 2025 & reproducción propia (\texttt{qcp\_bounded\_tracker.py}) \\
-BQCP & arXiv:2606.02018 (2026) & código real de terceros (GitHub) \\
-Corte de circuitos & Qiskit \texttt{addon-cutting} & paquete real (\texttt{find\_cuts}) \\
-RQAOA & Bravyi et al.\ 2019 & \texttt{OpenQAOA} real (Entropica Labs) \\
-SwapStrategy & Qiskit \texttt{Commuting2qGate\allowbreak Router} & pase real de Qiskit \\
-Azure QRE & Microsoft QRE & API real de estimación \\
+ZX-calculus & Duncan et al.\ 2020; PyZX & real \texttt{full\_reduce()} (PyZX) \\
+Gate telep.\ & Gottesman--Chuang 1999 & our own numerical verification \\
+AND uncomp.\ & Gidney 2018; Jones 2013 & our own numerical verification (fid.=1.0) \\
+Bounded QCP & Chen et al., ICCS 2025 & our own reproduction (\texttt{qcp\_bounded\_tracker.py}) \\
+BQCP & arXiv:2606.02018 (2026) & real third-party code (GitHub) \\
+Circuit cutting & Qiskit \texttt{addon-cutting} & real package (\texttt{find\_cuts}) \\
+RQAOA & Bravyi et al.\ 2019 & real \texttt{OpenQAOA} (Entropica Labs) \\
+SwapStrategy & Qiskit \texttt{Commuting2qGate\allowbreak Router} & real Qiskit pass \\
+Azure QRE & Microsoft QRE & real estimation API \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Metodología: normalización al basis gates real}
-Un error metodológico recurrente en este tipo de comparaciones es medir
-T-count sobre una base de compuertas sintética (p.\ ej.\ \texttt{u3}), donde
-una fase no-Clifford arbitraria queda oculta dentro de una compuerta genérica
-y el T-count aparente cae a 0 sin que el circuito realmente lo permita.
-Corregimos esto normalizando \emph{las tres técnicas} comparadas (sin
-reducir, \texttt{transpile} nivel 3, cálculo-ZX) al mismo basis gates real de
-un backend IBM Heron (\texttt{FakeTorino}: \texttt{cz, rz, sx, x}) antes de
-perfilar cualquier métrica --- así \texttt{rz} con fase arbitraria es la
-única fuente de no-Clifford, y es visible tanto para el perfilado como para
-el cálculo posterior de error/tiempo reales de 2 qubits que usa
+\section{Methodology: normalization to the real basis gates}
+A recurring methodological error in this type of comparison is measuring T-count
+on a synthetic gate basis (e.g.\ \texttt{u3}), where an arbitrary non-Clifford
+phase is hidden inside a generic gate and the apparent T-count falls to 0 without
+the circuit really allowing it. We correct this by normalizing \emph{the three
+techniques} compared (unreduced, \texttt{transpile} level 3, ZX-calculus) to the
+same real basis gates of an IBM Heron backend (\texttt{FakeTorino}: \texttt{cz,
+rz, sx, x}) before profiling any metric --- so \texttt{rz} with an arbitrary phase
+is the only source of non-Cliffordness, and it is visible both to the profiling
+and to the later calculation of real two-qubit error/time used by
 \texttt{decide\_regime()}.
 
-La decisión de régimen compara, en la misma unidad de tiempo esperado:
+The regime decision compares, in the same unit of expected time:
 \[
-t_{\text{QEM}} = t_{\text{shot}} \cdot \frac{1}{F_{\text{esperada}}^2}
+t_{\text{QEM}} = t_{\text{shot}} \cdot \frac{1}{F_{\text{expected}}^2}
 \qquad\text{vs.}\qquad
 t_{\text{FTQC}} = \text{runtime}_{\text{Azure QRE}}
 \]
-sujeto a una restricción dura de factibilidad: si los qubits físicos que pide
-FTQC exceden el presupuesto disponible, la decisión es QEM sin importar el
-tiempo.
+subject to a hard feasibility constraint: if the physical qubits FTQC requires
+exceed the available budget, the decision is QEM regardless of time.
 
-\section{Resultados}
+\section{Results}
 
-\subsection{Caso límite: el cálculo-ZX puede hacer ganar a FTQC en tiempo}
-La Figura~\ref{fig:regime} muestra el tiempo esperado (escala log) de QEM y
-FTQC para las 4 familias de circuito, comparando la versión sin reducir
-(\emph{baseline}) contra la versión reducida con cálculo-ZX. En la versión
-baseline, QEM gana siempre por varios órdenes de magnitud. Tras cálculo-ZX,
-FTQC pasa a ganar en \emph{tiempo} en las 4 familias (hasta 212$\times$ más
-rápido en QAOA/farm) --- el único de los tres métodos de preparación probados
-donde esto ocurre. Sin embargo, la restricción de presupuesto de qubits
-físicos sigue bloqueando FTQC como opción viable en términos absolutos en
-todos los casos: el resultado es un caso límite genuino (la ventaja de
-tiempo existe) pero no una recomendación práctica de cambiar de régimen.
+\subsection{Borderline case: ZX-calculus can make FTQC win in time}
+Figure~\ref{fig:regime} shows the expected time (log scale) of QEM and FTQC for
+the 4 circuit families, comparing the unreduced version (\emph{baseline}) with the
+version reduced with ZX-calculus. In the baseline version, QEM always wins by
+several orders of magnitude. After ZX-calculus, FTQC goes on to win in \emph{time}
+in the 4 families (up to 212$\times$ faster on QAOA/farm) --- the only one of the
+three preparation methods tried where this happens. However, the physical qubit
+budget constraint still blocks FTQC as a viable option in absolute terms in all
+cases: the result is a genuine borderline case (the time advantage exists) but not
+a practical recommendation to change regime.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/fig3_regime_case.pdf}
-\caption{Tiempo esperado QEM vs.\ FTQC, antes y después de cálculo-ZX, para
-4 familias de circuito (escala log).}
+\caption{Expected time QEM vs.\ FTQC, before and after ZX-calculus, for
+4 circuit families (log scale).}
 \label{fig:regime}
 \end{figure}
 
-\subsection{Validación cuantitativa contra el estado del arte}
-La Figura~\ref{fig:lit} compara nuestras métricas medidas contra los rangos
-publicados. La reducción de T-count por cálculo-ZX que medimos (16--53\%,
-promedio 34.5\%) queda por debajo del rango publicado (51--75\%,
-Kissinger--van~de~Wetering 2020), consistente con que \texttt{full\_reduce()}
-por sí solo (sin post-procesamiento adicional de extracción de circuito
-específico del \emph{paper}) es una cota inferior razonable. La reducción de
-profundidad por teletransportación de puertas RZZ (17.5\% promedio) cae
-dentro del rango publicado (10--25\%). El des-cómputo de puertas AND por
-medición reproduce exactamente el 50\% de reducción de T-count reportado por
-Gidney (2018) para el paso de des-cómputo, verificado numéricamente con
-fidelidad exacta (20 estados aleatorios, ambas ramas de medición). El
-incremento de conteo de compuertas de 2 qubits que observamos tras
-cálculo-ZX (un efecto aparentemente contraintuitivo) está documentado de
-forma independiente en la literatura (arXiv:2311.08881), por lo que no se
-trata de un artefacto de nuestra implementación.
+\subsection{Quantitative validation against the state of the art}
+Figure~\ref{fig:lit} compares our measured metrics with the published ranges. The
+T-count reduction by ZX-calculus we measure (16--53\%, average 34.5\%) is below the
+published range (51--75\%, Kissinger--van~de~Wetering 2020), consistent with
+\texttt{full\_reduce()} alone (without the additional circuit-extraction
+post-processing specific to the paper) being a reasonable lower bound. The depth
+reduction by RZZ gate teleportation (17.5\% average) falls within the published
+range (10--25\%). The measurement-based uncomputation of AND gates reproduces
+exactly the 50\% T-count reduction reported by Gidney (2018) for the uncomputation
+step, verified numerically with exact fidelity (20 random states, both measurement
+branches). The increase in two-qubit gate count we observe after ZX-calculus (an
+apparently counterintuitive effect) is documented independently in the literature
+(arXiv:2311.08881), so it is not an artifact of our implementation.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/fig2_technique_vs_literature.pdf}
-\caption{Comparación de nuestras métricas medidas contra rangos publicados.}
+\caption{Comparison of our measured metrics with published ranges.}
 \label{fig:lit}
 \end{figure}
 
-\subsection{Las técnicas no siempre se combinan bien}
-Se probó empíricamente si encadenar cálculo-ZX seguido de
-teletransportación de puertas produce una reducción acumulada mayor que
-aplicar cada técnica por separado. El resultado fue negativo: encadenarlas
-infla el grado de interacción del grafo del circuito entre +35\% y +141\% en
-3 de 4 familias, en vez de reducirlo. Esto valida (post-hoc, no por diseño
-original) la arquitectura de \texttt{pipeline\_v2.py}, que ya mantenía ramas
-separadas por régimen en vez de una cadena de técnicas.
+\subsection{The techniques do not always combine well}
+We tested empirically whether chaining ZX-calculus followed by gate teleportation
+gives a larger cumulative reduction than applying each technique separately. The
+result was negative: chaining them inflates the interaction degree of the circuit
+graph by between +35\% and +141\% in 3 of 4 families, instead of reducing it. This
+validates (post hoc, not by original design) the architecture of
+\texttt{pipeline\_v2.py}, which already kept separate branches per regime instead of
+a chain of techniques.
 
-\subsection{Propagación de constantes cuántica (QCP/BQCP): resultado negativo}
-Implementamos una versión acotada de \emph{Quantum Constant Propagation}
-(Chen et al., ICCS 2025) con un tamaño máximo de grupo rastreado
-($n_{\text{pcm}}$) y un atajo de "control clásico" para evitar inflar grupos
-innecesariamente. Sobre nuestras 4 familias de circuito (con entradas puestas
-en superposición genuina vía H+S, evitando el caso degenerado de entrada
-clásica), la fracción de qubits con estado conocido permanece en 0\% para
-$n_{\text{pcm}} \le 8$--16, y solo salta a 100\% cuando el grupo rastreado
-cubre el circuito completo --- es decir, sin una utilidad práctica intermedia
-en estos circuitos. Validamos este hallazgo negativo con el código real de
-BQCP (\emph{Branch-Aware QCP}, arXiv:2606.02018), que en nuestros 4 circuitos
-estáticos obtiene 0.0\%, 0.3\%, 0.0\% y 2.2\% de compuertas eliminadas,
-frente a 3.6--4.3\% en su propio generador de circuitos dinámicos (para el
-que fue diseñado). La Figura~\ref{fig:bqcp} muestra ambos conjuntos.
+\subsection{Quantum constant propagation (QCP/BQCP): a negative result}
+We implemented a bounded version of \emph{Quantum Constant Propagation} (Chen et
+al., ICCS 2025) with a maximum tracked group size ($n_{\text{pcm}}$) and a
+``classical control'' shortcut to avoid inflating groups unnecessarily. On our 4
+circuit families (with inputs put in genuine superposition through H+S, avoiding the
+degenerate case of a classical input), the fraction of qubits with a known state
+stays at 0\% for $n_{\text{pcm}} \le 8$--16, and only jumps to 100\% when the tracked
+group covers the complete circuit --- that is, without any practical intermediate
+usefulness on these circuits. We validated this negative finding with the real code
+of BQCP (\emph{Branch-Aware QCP}, arXiv:2606.02018), which on our 4 static circuits
+obtains 0.0\%, 0.3\%, 0.0\% and 2.2\% of gates removed, against 3.6--4.3\% on its own
+generator of dynamic circuits (for which it was designed). Figure~\ref{fig:bqcp}
+shows both sets.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/fig4_bqcp.pdf}
-\caption{Reducción de compuertas por BQCP: circuitos estáticos propios (rojo)
-vs.\ circuitos dinámicos de BQCP (azul).}
+\caption{Gate reduction by BQCP: our own static circuits (red)
+vs.\ BQCP's dynamic circuits (blue).}
 \label{fig:bqcp}
 \end{figure}
 
-\subsection{Corte de circuitos: viable solo si el grafo es separable}
-Usando el paquete real \texttt{qiskit-addon-cutting}, encontramos que el
-\emph{overhead} de muestreo depende críticamente de si el grafo de
-interacción del circuito admite un corte de tamaño pequeño. Sumador8 (grafo
-en cadena, altamente separable) necesita solo 2 cortes con un
-\emph{overhead} de $256\times$ --- tratable. QAOA/farm (grafo denso de 17
-qubits, 39 aristas) requiere 18--44 cortes según la estrategia, con
-\emph{overhead} de $10^{17}$--$10^{43}\times$ --- astronómicamente
-intratable. La conclusión es que la \emph{separabilidad estructural} del
-grafo de interacción, no solo el número de qubits, es el predictor correcto
-de si el corte de circuitos es viable.
+\subsection{Circuit cutting: viable only if the graph is separable}
+Using the real \texttt{qiskit-addon-cutting} package, we find that the sampling
+\emph{overhead} depends critically on whether the interaction graph of the circuit
+admits a small cut. Adder8 (chain graph, highly separable) needs only 2 cuts with an
+\emph{overhead} of $256\times$ --- tractable. QAOA/farm (dense graph of 17 qubits, 39
+edges) requires 18--44 cuts depending on the strategy, with an \emph{overhead} of
+$10^{17}$--$10^{43}\times$ --- astronomically intractable. The conclusion is that the
+\emph{structural separability} of the interaction graph, not only the number of
+qubits, is the right predictor of whether circuit cutting is viable.
 
-\subsection{RQAOA: la intuición sobre "qubits de control" era incorrecta}
-Se propuso la hipótesis de que las aristas con mayor grado de interacción
-(qubits más "centrales") tendrían correlaciones $\langle Z_iZ_j\rangle$ más
-confiables/deterministas, permitiendo tratarlas como controles fijos. Usando
-\texttt{OpenQAOA} (RQAOA real, Bravyi et al.\ 2019) medimos esto
-directamente: la correlación entre la suma de grados de una arista y la
-magnitud de $|\langle Z_iZ_j\rangle|$ resultó fuertemente
-\emph{negativa} ($r=-0.95$, Figura~\ref{fig:rqaoa}) --- exactamente lo
-opuesto de la hipótesis. Las aristas de \emph{bajo} grado son las más
-confiables de fijar primero, no las de alto grado. Reportamos esto como
-resultado empírico honesto, no como confirmación de la idea original.
+\subsection{RQAOA: the intuition about ``control qubits'' was wrong}
+The hypothesis was proposed that edges with a higher interaction degree (more
+``central'' qubits) would have more reliable/deterministic $\langle Z_iZ_j\rangle$
+correlations, allowing them to be treated as fixed controls. Using
+\texttt{OpenQAOA} (real RQAOA, Bravyi et al.\ 2019) we measured this directly: the
+correlation between the sum of degrees of an edge and the magnitude of $|\langle
+Z_iZ_j\rangle|$ was strongly \emph{negative} ($r=-0.95$, Figure~\ref{fig:rqaoa}) ---
+exactly the opposite of the hypothesis. \emph{Low}-degree edges are the most reliable
+to fix first, not high-degree ones. We report this as an honest empirical result, not
+as a confirmation of the original idea.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/fig5_rqaoa_correlation.pdf}
-\caption{Correlación $|\langle Z_iZ_j\rangle|$ vs.\ suma de grados de la
-arista en QAOA/farm ($r=-0.95$).}
+\caption{Correlation $|\langle Z_iZ_j\rangle|$ vs.\ sum of degrees of the
+edge in QAOA/farm ($r=-0.95$).}
 \label{fig:rqaoa}
 \end{figure}
 
-\subsection{SwapStrategy vs.\ SabreSwap: un cruce dependiente de densidad}
-Se comparó el enrutamiento estructurado de Qiskit
-(\texttt{SwapStrategy}/\texttt{Commuting2qGateRouter}, para circuitos con
-compuertas de 2 qubits mutuamente conmutables como QAOA) contra el
-enrutamiento heurístico genérico \texttt{SabreSwap}, sobre grafos aleatorios
-de 17 qubits con densidad creciente. El costo de \texttt{SwapStrategy} se
-mantiene esencialmente constante ($\sim$120 SWAPs, profundidad 54--63)
-independientemente de la densidad, mientras que \texttt{SabreSwap} escala
-con la densidad (Figura~\ref{fig:density}). El cruce ocurre antes en
-profundidad (densidad~$\approx$0.30) que en conteo de SWAPs
-(densidad~$\approx$0.45--0.60): para grafos suficientemente densos,
-\texttt{SwapStrategy} gana en ambas métricas; para grafos dispersos,
-\texttt{SabreSwap} es mejor en las dos.
+\subsection{SwapStrategy vs.\ SabreSwap: a density-dependent crossing}
+We compared Qiskit's structured routing
+(\texttt{SwapStrategy}/\texttt{Commuting2qGateRouter}, for circuits with mutually
+commuting two-qubit gates such as QAOA) with the generic heuristic routing
+\texttt{SabreSwap}, on random 17-qubit graphs of increasing density. The cost of
+\texttt{SwapStrategy} stays essentially constant ($\sim$120 SWAPs, depth 54--63)
+independently of the density, while \texttt{SabreSwap} scales with the density
+(Figure~\ref{fig:density}). The crossing happens earlier in depth
+(density~$\approx$0.30) than in SWAP count (density~$\approx$0.45--0.60): for
+sufficiently dense graphs, \texttt{SwapStrategy} wins in both metrics; for sparse
+graphs, \texttt{SabreSwap} is better in both.
 
-Nota de honestidad metodológica: se observa una caída anómala en el conteo
-de SWAPs de \texttt{SabreSwap} entre densidad 0.80 (274 SWAPs) y densidad
-1.00/grafo completo (132 SWAPs) --- lo contrario de lo esperado si la
-tendencia fuera monótona. No se ha investigado la causa raíz de esta caída;
-una hipótesis plausible es que un grafo completo, al ser totalmente
-simétrico, elimina la variabilidad estructural que hace difícil a la
-heurística de Sabre encontrar una solución cercana al óptimo, pero esto no
-se ha verificado y se reporta como observación abierta, no como conclusión.
+A note of methodological honesty: an anomalous drop is observed in the SWAP count of
+\texttt{SabreSwap} between density 0.80 (274 SWAPs) and density 1.00/complete graph
+(132 SWAPs) --- the opposite of what would be expected if the trend were monotonic.
+The root cause of this drop has not been investigated; a plausible hypothesis is that
+a complete graph, being fully symmetric, removes the structural variability that makes
+it hard for Sabre's heuristic to find a solution close to the optimum, but this has not
+been verified and is reported as an open observation, not as a conclusion.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/fig1_density_sweep.pdf}
-\caption{SWAPs (a) y profundidad (b) vs.\ densidad del grafo, para
-\texttt{SwapStrategy} (constante) y \texttt{SabreSwap} (creciente, con una
-anomalía en densidad=1.0).}
+\caption{SWAPs (a) and depth (b) vs.\ graph density, for
+\texttt{SwapStrategy} (constant) and \texttt{SabreSwap} (increasing, with an
+anomaly at density=1.0).}
 \label{fig:density}
 \end{figure}
 
-\section{Discusión}
-Un patrón transversal emerge de las nueve técnicas: la utilidad de cada una
-depende de una propiedad \emph{estructural} medible del circuito o de su
-grafo de interacción --- no de su tamaño en qubits o compuertas por sí solo.
-El cálculo-ZX ayuda cuando el T-count relativo es alto; el des-cómputo por
-medición ayuda cuando existen ancillas de vida corta con un patrón AND
-explícito; el corte de circuitos ayuda cuando el grafo admite cortes
-pequeños (separabilidad); RQAOA se beneficia de fijar primero las aristas de
-\emph{bajo} grado, no de alto grado; y \texttt{SwapStrategy} gana quando la
-densidad de interacción es alta. Esto motiva directamente el diseño de
-\texttt{technique\_advisor.py}: un evaluador automático que mide estas
-propiedades estructurales (grado promedio/máximo, fracción de T-gates,
-candidatos a ancilla, fracción conocida de QCP) y emite recomendaciones
-SI/NO calibradas empíricamente en esta sesión, en vez de aplicar todas las
-técnicas indiscriminadamente.
+\section{Discussion}
+A common pattern emerges from the nine techniques: the usefulness of each one depends
+on a measurable \emph{structural} property of the circuit or of its interaction graph
+--- not on its size in qubits or gates alone. ZX-calculus helps when the relative
+T-count is high; measurement-based uncomputation helps when there are short-lived
+ancillas with an explicit AND pattern; circuit cutting helps when the graph admits small
+cuts (separability); RQAOA benefits from fixing \emph{low}-degree edges first, not
+high-degree ones; and \texttt{SwapStrategy} wins when the interaction density is high.
+This directly motivates the design of \texttt{technique\_advisor.py}: an automatic
+evaluator that measures these structural properties (average/maximum degree, T-gate
+fraction, ancilla candidates, known QCP fraction) and issues YES/NO recommendations
+calibrated empirically in this session, instead of applying all the techniques
+indiscriminately.
 
-\section{Conclusión}
-Este trabajo no reivindica superioridad de ninguna técnica sobre el estado
-del arte publicado; de hecho, en tres métricas comparables nuestras cifras
-quedan dentro o por debajo de los rangos publicados. La contribución es una
-capa de \emph{decisión} que: (1) corrige un error metodológico
-recurrente (T-count oculto por normalización a basis gates sintéticos); (2)
-cuantifica cuándo la elección de técnica de reducción cambia la decisión
-QEM/FTQC; (3) identifica qué propiedad estructural del circuito predice la
-utilidad de cada técnica, validado empíricamente y no solo por intuición
---- incluyendo dos casos donde la intuición inicial resultó incorrecta
-(encadenamiento de técnicas, y grado de qubit en RQAOA); y (4) deja
-documentada, sin ocultar, una anomalía sin explicar (caída de SWAPs de Sabre
-en el grafo completo) para trabajo futuro.
+\section{Conclusion}
+This work does not claim superiority of any technique over the published state of the
+art; in fact, in three comparable metrics our figures are within or below the published
+ranges. The contribution is a \emph{decision} layer that: (1) corrects a recurring
+methodological error (T-count hidden by normalization to synthetic basis gates); (2)
+quantifies when the choice of reduction technique changes the QEM/FTQC decision; (3)
+identifies which structural property of the circuit predicts the usefulness of each
+technique, validated empirically and not only by intuition --- including two cases where
+the initial intuition was wrong (chaining of techniques, and qubit degree in RQAOA); and
+(4) leaves documented, without hiding it, an unexplained anomaly (the drop in Sabre's
+SWAPs on the complete graph) for future work.
 
-\section*{Reproducibilidad}
-Todo el código, datos y figuras de este artículo provienen de ejecuciones
-reales sobre PyZX, Qiskit, \texttt{qiskit-ibm-runtime} (\texttt{FakeTorino}),
-\texttt{qiskit-addon-cutting}, OpenQAOA, y el código público de BQCP
-(\url{https://github.com/1nnocenzo/bqcp}). Ningún número reportado es
-estimado a mano.
+\section*{Reproducibility}
+All the code, data and figures of this article come from real runs on PyZX, Qiskit,
+\texttt{qiskit-ibm-runtime} (\texttt{FakeTorino}), \texttt{qiskit-addon-cutting},
+OpenQAOA, and the public code of BQCP (\url{https://github.com/1nnocenzo/bqcp}). No
+reported number is estimated by hand.
 
 \begin{thebibliography}{9}
 \footnotesize
@@ -329,7 +309,7 @@ ZIB, ``QOBLIB: Quantum Optimization Benchmark Library,''
 \url{https://github.com/ZIB-AOPT/QOBLIB}.
 
 \bibitem{azureqre}
-Microsoft, ``Azure Quantum Resource Estimator,'' documentación técnica,
+Microsoft, ``Azure Quantum Resource Estimator,'' technical documentation,
 2024.
 \end{thebibliography}
 

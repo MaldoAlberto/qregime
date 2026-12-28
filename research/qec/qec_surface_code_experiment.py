@@ -1,27 +1,26 @@
 """
-QEC real (no estimacion de recursos): simulacion de un codigo de superficie
-rotado con circuito real (Stim) y decodificador real (PyMatching, Minimum
-Weight Perfect Matching sobre el grafo de deteccion), midiendo la tasa de
-error LOGICO real via Monte Carlo, barriendo distancia de codigo (d) y tasa
-de error fisico (p).
+Actual QEC (not resource estimation): simulation of a rotated surface code
+with a real circuit (Stim) and a real decoder (PyMatching, Minimum Weight
+Perfect Matching on the detection graph), measuring the actual LOGICAL error
+rate by Monte Carlo while sweeping code distance (d) and physical error rate
+(p).
 
-Por que esto cierra una brecha declarada del proyecto: hasta ahora, todo lo
-relacionado a "FTQC" en esta sesion pasaba por Azure QRE como estimador de
-recursos (qubits fisicos, runtime) a partir de un modelo de error fisico
-asumido -- nunca se generaba ni se decodificaba un codigo de correccion de
-errores real. Aqui SI se construye el circuito de sindromes (Stim), se
-inyecta ruido de circuito realista (depolarizing + medicion con error), y
-se decodifica con un algoritmo real (MWPM via PyMatching) para medir,
-experimentalmente, la tasa de error logico -- no asumida de una tabla, sino
-observada en simulacion.
+Why this closes a declared gap of the project: until now, everything related
+to "FTQC" went through Azure QRE as a resource estimator (physical qubits,
+runtime) starting from an assumed physical error model -- a real
+error-correcting code was never generated or decoded. Here the syndrome
+circuit IS built (Stim), realistic circuit noise is injected (depolarizing +
+faulty measurement), and it is decoded with a real algorithm (MWPM through
+PyMatching) to measure the logical error rate experimentally -- not assumed
+from a table, but observed in simulation.
 
-Limitacion declarada: esto es simulacion clasica de un codigo estabilizador
-(Stim es un simulador de circuitos Clifford, EXACTO para este tipo de
-circuito, no una aproximacion) -- no es ejecutar en hardware real, y el
-modelo de ruido es depolarizado uniforme, no el perfil de ruido especifico
-de un backend real (a diferencia de pipeline_v2.py, que si usa error rates
-reales de FakeTorino para la parte QEM). Combinar ambos (ruido real de
-backend + decodificador real) queda como extension futura, no se hace aqui.
+Declared limitation: this is a classical simulation of a stabilizer code (Stim
+is a Clifford circuit simulator, EXACT for this type of circuit, not an
+approximation) -- it is not running on real hardware, and the noise model is
+uniform depolarizing, not the specific noise profile of a real backend (unlike
+pipeline_v2.py, which does use real FakeTorino error rates for the QEM part).
+Combining both (real backend noise + real decoder) is left as a future
+extension; it is not done here.
 """
 
 import warnings
@@ -35,10 +34,9 @@ import pymatching
 
 def build_surface_code_circuit(distance: int, rounds: int, p_physical: float):
     """
-    Codigo de superficie rotado (memoria Z), usando el generador de tareas
-    de Stim (stim.Circuit.generated), que construye el circuito de
-    sindromes REAL (compuertas CX/CZ/H de un round de estabilizadores +
-    mediciones), no una aproximacion analitica.
+    Rotated surface code (Z memory), using Stim's task generator
+    (stim.Circuit.generated), which builds the REAL syndrome circuit (CX/CZ/H
+    gates of a stabilizer round + measurements), not an analytic approximation.
     """
     circuit = stim.Circuit.generated(
         "surface_code:rotated_memory_z",
@@ -55,17 +53,17 @@ def build_surface_code_circuit(distance: int, rounds: int, p_physical: float):
 def logical_error_rate(distance: int, rounds: int, p_physical: float,
                         num_shots: int = 20000, seed: int = 0):
     """
-    Monte Carlo real: muestrea `num_shots` corridas del circuito de
-    sindromes con ruido, decodifica cada una con PyMatching (MWPM sobre el
-    grafo de deteccion que Stim deriva automaticamente del circuito), y
-    cuenta cuantas veces el decodificador se equivoca sobre el valor
-    logico real -- esa fraccion ES la tasa de error logico medida.
+    Actual Monte Carlo: samples `num_shots` runs of the noisy syndrome circuit,
+    decodes each one with PyMatching (MWPM on the detection graph Stim derives
+    automatically from the circuit), and counts how often the decoder is wrong
+    about the real logical value -- that fraction IS the measured logical error
+    rate.
     """
     circuit = build_surface_code_circuit(distance, rounds, p_physical)
 
-    # el grafo de deteccion (que combinaciones de detectores corresponden
-    # a que error, y su peso) se deriva EXACTAMENTE del circuito -- no se
-    # aproxima a mano
+    # the detection graph (which detector combinations correspond to which
+    # error, and its weight) is derived EXACTLY from the circuit -- it is not
+    # approximated by hand
     dem = circuit.detector_error_model(decompose_errors=True)
     matcher = pymatching.Matching.from_detector_error_model(dem)
 
@@ -79,8 +77,8 @@ def logical_error_rate(distance: int, rounds: int, p_physical: float,
     num_errors = int(np.sum(predicted != actual))
     p_logical = num_errors / num_shots
 
-    # error estandar binomial, para saber si la diferencia entre puntos es
-    # real o ruido estadistico del propio Monte Carlo
+    # binomial standard error, to know whether the difference between points is
+    # real or statistical noise of the Monte Carlo itself
     se = np.sqrt(p_logical * (1 - p_logical) / num_shots) if 0 < p_logical < 1 else 1.0 / num_shots
 
     return {
@@ -92,19 +90,18 @@ def logical_error_rate(distance: int, rounds: int, p_physical: float,
 
 def run_threshold_sweep():
     """
-    Barrido real: para cada distancia de codigo, la tasa de error logico
-    debe CAER al aumentar d cuando p_fisico esta por debajo del umbral del
-    codigo, y SUBIR (o quedar plana) por encima del umbral -- esta es la
-    firma experimental clasica de un codigo de correccion de errores
-    funcionando, y es lo que se mide aqui, no se asume.
+    Actual sweep: for each code distance, the logical error rate must FALL as d
+    increases when p_physical is below the code threshold, and RISE (or stay flat)
+    above the threshold -- this is the classic experimental signature of a working
+    error-correcting code, and it is what is measured here, not assumed.
     """
     distances = [3, 5, 7]
     p_values = [0.001, 0.003, 0.005, 0.008, 0.01, 0.02, 0.05, 0.08, 0.10]
     results = []
 
-    print(f"{'d':>3s} {'p_fisico':>10s} {'p_logico':>12s} {'stderr':>10s} {'errores/shots':>16s}")
+    print(f"{'d':>3s} {'p_physical':>10s} {'p_logical':>12s} {'stderr':>10s} {'errores/shots':>16s}")
     for d in distances:
-        rounds = d  # convencion estandar: rounds = distance para memoria
+        rounds = d  # standard convention: rounds = distance for a memory
         for p in p_values:
             r = logical_error_rate(d, rounds, p, num_shots=20000, seed=hash((d, p)) % (2**31))
             results.append(r)
@@ -114,9 +111,9 @@ def run_threshold_sweep():
     with open("qec_surface_code_results.json", "w") as f:
         json.dump(results, f, indent=2)
 
-    # deteccion honesta del cruce (umbral aproximado): el p donde d=7 deja
-    # de tener MENOR p_logico que d=3 (si nunca cruza en el rango barrido,
-    # se declara explicitamente en vez de inventar un numero)
+    # honest detection of the crossing (approximate threshold): the p at which d=7
+    # stops having a LOWER p_logical than d=3 (if it never crosses in the swept
+    # range, this is declared explicitly instead of inventing a number)
     by_p = {}
     for r in results:
         by_p.setdefault(r["p_physical"], {})[r["distance"]] = r["p_logical"]
@@ -128,14 +125,14 @@ def run_threshold_sweep():
             crossover_found = p
             break
 
-    print(f"\n{len(results)} puntos simulados y guardados en qec_surface_code_results.json")
+    print(f"\n{len(results)} points simulated and saved in qec_surface_code_results.json")
     if crossover_found is not None:
-        print(f"Umbral aproximado observado: por encima de p~{crossover_found:.3f}, "
-              f"aumentar distancia (d=7) deja de reducir el error logico frente a d=3.")
+        print(f"Approximate observed threshold: above p~{crossover_found:.3f}, "
+              f"increasing the distance (d=7) no longer reduces the logical error relative to d=3.")
     else:
-        print("En el rango de p barrido (0.001-0.10), aumentar distancia SIEMPRE redujo "
-              "el error logico -- el umbral real del codigo esta fuera de este rango o "
-              "no se alcanzo suficiente resolucion estadistica para verlo con 20000 shots.")
+        print("In the swept range of p (0.001-0.10), increasing the distance ALWAYS reduced "
+              "the logical error -- the real threshold of the code is outside this range or "
+              "there was not enough statistical resolution to see it with 20000 shots.")
 
     return results, crossover_found
 

@@ -1,63 +1,57 @@
 """
-partial_qec_sweep.py -- primer intento de llenar la BRECHA que
-`regime_decision.py` reporta explicitamente (ni QEM ni FTQC-completo
-alcanzan la restriccion, para circuitos como `shor_like_sequential.qasm`)
-en vez de solo señalarla.
+partial_qec_sweep.py -- first attempt at filling the GAP that
+`regime_decision.py` reports explicitly (neither QEM nor full FTQC meets the
+constraint, for circuits such as `shor_like_sequential.qasm`) instead of only
+pointing it out.
 
-LA IDEA, explicada simple: el estimador FTQC de este proyecto
-(`open_resource_estimator.py`) SOLO sabe resolver "dame la distancia d
-minima que hace el error logico casi cero" (`solve_min_distance()`, con
-un objetivo de error muy estricto repartido entre tcount compuertas).
-Eso es codigo de superficie COMPLETO -- el extremo caro. El otro extremo
-que ya existe (QEM) es "sin codigo en absoluto" -- cero overhead, pero
-sin proteccion.
+THE IDEA, in simple terms: this project's FTQC estimator
+(`open_resource_estimator.py`) can ONLY solve "give me the smallest distance d
+that makes the logical error almost zero" (`solve_min_distance()`, with a very
+strict error target split among tcount gates). That is the FULL surface code
+-- the expensive end. The other end that already exists (QEM) is "no code at
+all" -- zero overhead, but no protection.
 
-Lo que falta -- QEC PARCIAL -- es el punto intermedio: un codigo de
-distancia PEQUEÑA que no llega a suprimir el error a niveles de
-tolerancia a fallas completa, pero SI reduce el error logico por debajo
-del error fisico crudo, a un costo de qubits mucho menor que la
-distancia completa. Las piezas para calcularlo YA EXISTEN en el
-proyecto -- `physical_qubits_per_logical(d)` y
-`logical_failure_rate(d, p_phys, fit)`, ambas ya validadas
-contra Stim+PyMatching -- solo nunca se habian usado para BARRER d desde
-abajo en vez de resolver para un solo d objetivo.
+What is missing -- PARTIAL QEC -- is the middle ground: a SMALL-distance code
+that does not suppress the error to fully fault-tolerant levels, but DOES
+reduce the logical error below the raw physical error, at a much lower qubit
+cost than the full distance. The pieces to compute it ALREADY EXIST in the
+project -- `physical_qubits_per_logical(d)` and
+`logical_failure_rate(d, p_phys, fit)`, both already validated against
+Stim+PyMatching -- they had just never been used to SWEEP d from below instead
+of solving for a single target d.
 
-METODO: para cada d IMPAR de 3 a d_max, calcular:
-  costo(d)        = qubits de datos (formula ya validada) + qubits de
-                     fabrica de Litinski AL MISMO d (declarado: usar el
-                     mismo d para datos y fabrica es una simplificacion;
-                     en principio podrian ser distintos, ver limitacion
-                     abajo)
-  p_logico(d)     = tasa de error logico predicha por NUESTRO ajuste
-                     propio (Stim+PyMatching), no un numero de un paper
-  confiabilidad(d) = (1 - p_logico(d))^(n*max(tcount, 1)) -- probabilidad de
-                     que ninguno de los n parches falle durante los intervalos
-                     logicos estimados. Circuitos Clifford-only cuentan un
-                     intervalo minimo, igual que en el estimador FTQC.
+METHOD: for each ODD d from 3 to d_max, compute:
+  cost(d)         = data qubits (already validated formula) + Litinski
+                    factory qubits AT THE SAME d (declared: using the same d
+                    for data and factory is a simplification; in principle
+                    they could differ, see the limitation below)
+  p_logical(d)    = logical error rate predicted by OUR OWN fit
+                    (Stim+PyMatching), not a number from a paper
+  reliability(d)  = (1 - p_logical(d))^(n*max(tcount, 1)) -- probability that
+                    none of the n patches fails during the estimated logical
+                    intervals. Clifford-only circuits count at least one
+                    interval, as in the FTQC estimator.
 
-Se reporta el d de MENOR COSTO (equivalente al d mas pequeño, porque el
-costo es monotono creciente en d) que alcanza confiabilidad >= epsilon.
-Si NINGUN d en el rango barrido lo logra, se reporta explicitamente que
-ni siquiera QEC parcial cierra la brecha con este modelo -- otra vez, no
-se fuerza una respuesta.
+The LOWEST-COST d that reaches reliability >= epsilon is reported (equivalent
+to the smallest d, because the cost grows monotonically with d). If NO d in
+the swept range does, it is reported explicitly that not even partial QEC
+closes the gap with this model -- again, no answer is forced.
 
-LIMITACION DECLARADA (importante, la misma honestidad que el resto del
-proyecto): esto NO es un modelo de un esquema de QEC parcial real y
-publicado (codigos concatenados pequeños, codigos de subsistema, qubits
-bosonicos tipo cat/GKP) -- es una EXTRAPOLACION del mismo modelo de
-codigo de superficie que ya se uso y valido para FTQC completo, evaluado
-a distancias mas pequeñas de las que se disenio para operar. El ajuste
-propio (A, p_th) se calibro con Stim+PyMatching en el mismo rango de d
-que ya se usa para FTQC completo (ver `fit_own_threshold_model.py`); no
-se ha verificado por separado que la formula siga siendo precisa a
-distancias pequeñas (d=3,5) fuera de ese rango de calibracion -- se
-reporta el resultado igual, pero con esta advertencia explicita, en vez
-de aparentar mas certeza de la que hay.
+DECLARED LIMITATION (important, with the same honesty as the rest of the
+project): this is NOT a model of a real, published partial-QEC scheme (small
+concatenated codes, subsystem codes, cat/GKP-type bosonic qubits) -- it is an
+EXTRAPOLATION of the same surface-code model already used and validated for
+full FTQC, evaluated at smaller distances than it was designed to operate at.
+Our own fit (A, p_th) was calibrated with Stim+PyMatching over the same range
+of d already used for full FTQC (see `fit_own_threshold_model.py`); it has not
+been checked separately that the formula stays accurate at small distances
+(d=3,5) outside that calibration range -- the result is reported anyway, but
+with this explicit warning, instead of appearing more certain than it is.
 """
 from numbers import Integral
 
 from .resources import (
-    code_points, _load_fit, DEFAULT_NOISE_MODEL,
+    code_points, error_over_threshold, _load_fit, DEFAULT_NOISE_MODEL, NO_SUPPRESSION,
     _finite_real, _validate_resource_counts,
 )
 
@@ -89,9 +83,11 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
         num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget,
         reliability_target)
     fit = _load_fit(noise_model)
-    if p_phys >= fit["p_th"]:
-        return {"feasible": False, "reason": f"p_fisico ({p_phys}) >= umbral ajustado "
-                f"({fit['p_th']:.4f}) -- ningun d ayuda, ni QEC parcial ni completo"}
+    if error_over_threshold(p_phys, fit) >= 1:
+        if "measured" in fit:
+            return {"feasible": False, "reason": NO_SUPPRESSION}
+        return {"feasible": False, "reason": f"p_phys ({p_phys}) >= fitted threshold "
+                f"({fit['p_th']:.4f}) -- no distance helps, for partial or full QEC"}
 
     rows = list(code_points(num_logical_qubits, tcount, p_phys, fit, d_max))
     chosen = min((r for r in rows if r["reliability"] >= reliability_target
@@ -99,39 +95,39 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
                  key=lambda r: r["cost_qubits"], default=None)
 
     if verbose:
-        print(f"  Barrido de distancia (n={num_logical_qubits}, tcount={tcount}, p_phys={p_phys}):")
+        print(f"  Distance sweep (n={num_logical_qubits}, tcount={tcount}, p_phys={p_phys}):")
         for r in rows[:8]:
-            print(f"    d={r['d']:3d}  costo={r['cost_qubits']:>8,}  "
-                  f"p_logico/tile-ciclo={r['p_logical_per_tile_cycle']:.2e}  "
-                  f"confiabilidad~{r['reliability']*100:6.2f}%")
+            print(f"    d={r['d']:3d}  cost={r['cost_qubits']:>8,}  "
+                  f"p_logical/tile-cycle={r['p_logical_per_tile_cycle']:.2e}  "
+                  f"reliability~{r['reliability']*100:6.2f}%")
         if len(rows) > 8:
-            print(f"    ... ({len(rows)-8} puntos mas, hasta d={d_max})")
+            print(f"    ... ({len(rows)-8} more points, up to d={d_max})")
 
     if chosen:
         result = {"feasible": True, "chosen_d": chosen["d"], "cost_qubits": chosen["cost_qubits"],
                    "factory_protocol": chosen["factory_protocol"],
                    "reliability": chosen["reliability"],
-                   "reduction_vs_full_ftqc_note": "ver estimate_open_ftqc_with_factories() para el d de tolerancia a fallas completa con el mismo circuito"}
+                   "reduction_vs_full_ftqc_note": "see estimate_open_ftqc_with_factories() for the fully fault-tolerant d of the same circuit"}
         if verbose:
-            print(f"  -> QEC PARCIAL FACTIBLE: d={chosen['d']}, costo={chosen['cost_qubits']:,} qubits, "
-                  f"confiabilidad~{chosen['reliability']*100:.2f}% (umbral={reliability_target*100:.0f}%, "
-                  f"presupuesto={physical_qubit_budget:,})")
+            print(f"  -> PARTIAL QEC FEASIBLE: d={chosen['d']}, cost={chosen['cost_qubits']:,} qubits, "
+                  f"reliability~{chosen['reliability']*100:.2f}% (target={reliability_target*100:.0f}%, "
+                  f"budget={physical_qubit_budget:,})")
     else:
         best = max(rows, key=lambda r: r["reliability"]) if rows else None
         result = {"feasible": False,
-                   "reason": "ningun d en el rango barrido alcanza el umbral de confiabilidad dentro del presupuesto",
+                   "reason": "no distance in the swept range reaches the reliability target within the budget",
                    "best_attempt": best}
         if verbose:
-            print(f"  -> QEC PARCIAL NO CIERRA LA BRECHA con este modelo. Mejor intento: "
-                  f"d={best['d']}, costo={best['cost_qubits']:,}, confiabilidad~{best['reliability']*100:.2f}%")
+            print(f"  -> PARTIAL QEC DOES NOT CLOSE THE GAP with this model. Best attempt: "
+                  f"d={best['d']}, cost={best['cost_qubits']:,}, reliability~{best['reliability']*100:.2f}%")
     return result
 
 
 _CONFIDENCE_QUARTILE_LABELS = [
-    (0.25, "confianza BAJA (cuartil 1, 0-25%) -- no usable como esta, ni siquiera de forma exploratoria"),
-    (0.50, "confianza BAJA-MODERADA (cuartil 2, 25-50%) -- exploratorio, no tolerante a fallas"),
-    (0.75, "confianza MODERADA (cuartil 3, 50-75%) -- usable con reservas para resultados no-criticos"),
-    (1.01, "confianza ALTA (cuartil 4, 75-100%) -- cerca de tolerancia a fallas completa"),
+    (0.25, "LOW confidence (quartile 1, 0-25%) -- not usable as is, not even for exploration"),
+    (0.50, "LOW-MODERATE confidence (quartile 2, 25-50%) -- exploratory, not fault tolerant"),
+    (0.75, "MODERATE confidence (quartile 3, 50-75%) -- usable with care for non-critical results"),
+    (1.01, "HIGH confidence (quartile 4, 75-100%) -- close to full fault tolerance"),
 ]
 
 
@@ -139,24 +135,24 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
                                       physical_qubit_budget: int, d_max: int = 51,
                                       verbose: bool = True,
                                       noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
-    """A diferencia de `sweep_partial_qec` (que exige un umbral de
-    confiabilidad Y un presupuesto, y falla si ninguna combinacion
-    cumple ambos), esta funcion responde una pregunta distinta y mas
-    honesta cuando el presupuesto es duro e innegociable (p.ej. "estos
-    son los qubits fisicos que hay, punto"): de TODOS los `d` que
-    efectivamente caben en el presupuesto (sin exigir ningun umbral de
-    confiabilidad de entrada), ¿cual es el de MEJOR confiabilidad
-    posible? Y en vez de declarar binariamente "no alcanza", se reporta
-    en que CUARTIL de confianza cae ese mejor punto realizable -- una
-    respuesta cuantificada y honesta ("no es tolerante a fallas, pero
-    esta en el cuartil X de confianza") en vez de un solo bit de
-    pasa/no-pasa."""
+    """Unlike `sweep_partial_qec` (which requires a reliability threshold AND
+    a budget, and fails if no combination meets both), this function answers
+    a different and more honest question when the budget is hard and
+    non-negotiable (e.g. "these are the physical qubits there are, period"):
+    of ALL the `d` that actually fit in the budget (with no reliability
+    threshold required up front), which one has the BEST possible
+    reliability? And instead of declaring a binary "not enough", it reports
+    the confidence QUARTILE that best realizable point falls in -- a
+    quantified and honest answer ("it is not fault tolerant, but it is in
+    confidence quartile X") instead of a single pass/fail bit."""
     (num_logical_qubits, tcount, p_phys, d_max,
      physical_qubit_budget, _) = _validate_partial_qec_inputs(
         num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget)
     fit = _load_fit(noise_model)
-    if p_phys >= fit["p_th"]:
-        return {"realizable": False, "reason": f"p_fisico >= umbral ajustado ({fit['p_th']:.4f})"}
+    if error_over_threshold(p_phys, fit) >= 1:
+        if "measured" in fit:
+            return {"realizable": False, "reason": NO_SUPPRESSION}
+        return {"realizable": False, "reason": f"p_phys >= fitted threshold ({fit['p_th']:.4f})"}
 
     # Highest reliability among the affordable points; the cheapest on a tie.
     best = max((r for r in code_points(num_logical_qubits, tcount, p_phys, fit, d_max)
@@ -165,12 +161,12 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
 
     if best is None:
         result = {"realizable": False,
-                   "reason": f"ni siquiera d=3 (el minimo con codigo real) cabe en el presupuesto de "
-                             f"{physical_qubit_budget:,} qubits -- el presupuesto es insuficiente para "
-                             f"CUALQUIER codigo de superficie sobre {num_logical_qubits} qubits logicos, "
-                             f"sin importar la distancia"}
+                   "reason": f"not even d=3 (the smallest real code) fits in the budget of "
+                             f"{physical_qubit_budget:,} qubits -- the budget is too small for "
+                             f"ANY surface code on {num_logical_qubits} logical qubits, "
+                             f"whatever the distance"}
         if verbose:
-            print(f"  -> NO REALIZABLE: {result['reason']}")
+            print(f"  -> NOT REALIZABLE: {result['reason']}")
         return result
 
     quartile_label = next(lbl for cutoff, lbl in _CONFIDENCE_QUARTILE_LABELS if best["reliability"] < cutoff)
@@ -178,18 +174,18 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
         "realizable": True, "chosen_d": best["d"], "cost_qubits": best["cost_qubits"],
         "factory_protocol": best["factory_protocol"],
         "reliability": best["reliability"], "confidence_quartile": quartile_label,
-        "declared_honestly": "esto NO es tolerancia a fallas -- es el mejor punto que el presupuesto "
-                              "permite, reportado con su nivel de confianza real, no redondeado hacia arriba",
+        "declared_honestly": "this is NOT fault tolerance -- it is the best point the budget "
+                              "allows, reported with its real confidence level, not rounded up",
     }
     if verbose:
-        print(f"  Mejor d realizable dentro de {physical_qubit_budget:,} qubits: d={best['d']} "
-              f"(costo={best['cost_qubits']:,}), confiabilidad~{best['reliability']*100:.2f}%")
+        print(f"  Best realizable d within {physical_qubit_budget:,} qubits: d={best['d']} "
+              f"(cost={best['cost_qubits']:,}), reliability~{best['reliability']*100:.2f}%")
         print(f"  -> {quartile_label}")
     return result
 
 
 if __name__ == "__main__":
-    print("Circuito insignia de este proyecto (la brecha que regime_decision.py reporto sin resolver):\n")
+    print("This project's flagship circuit (the gap that regime_decision.py reported as unsolved):\n")
     r = sweep_partial_qec(num_logical_qubits=16, tcount=3930, p_phys=0.0032,
                            reliability_target=0.5, physical_qubit_budget=1121)
-    print(f"\nResultado: {r}")
+    print(f"\nResult: {r}")

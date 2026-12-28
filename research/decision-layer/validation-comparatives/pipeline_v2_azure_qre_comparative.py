@@ -1,32 +1,32 @@
 """
-Pipeline v2.1 -- corrige la inconsistencia que encontró full_benchmark.py:
-la decisión de "¿aplico ZX-calculus?" ahora usa la MISMA lógica de tiempo
-real + factibilidad de qubits que case_study.py, no el motor viejo de
-proxies ilustrativos (ftqc_advisor.recommend_strategy). Antes había dos
-cerebros de decisión desincronizados; ahora hay uno solo.
+Pipeline v2.1 -- fixes the inconsistency found by full_benchmark.py: the "do I
+apply ZX-calculus?" decision now uses the SAME real-time + qubit-feasibility
+logic as case_study.py, not the old engine of illustrative proxies
+(ftqc_advisor.recommend_strategy). There used to be two decision brains out of
+sync; now there is only one.
 
-Requiere un backend REAL (no un número de presupuesto arbitrario), porque
-calcular el tiempo de QEM necesita las duraciones y tasas de error de
-compuerta reales de un dispositivo específico -- exactamente lo que
-case_study.py ya hacía. pipeline_v2 ahora ES esa misma lógica, reorganizada
-como el flujo principal del producto.
+It requires a REAL backend (not an arbitrary budget number), because computing
+the QEM time needs the real gate durations and error rates of a specific
+device -- exactly what case_study.py already did. pipeline_v2 now IS that same
+logic, reorganized as the main flow of the product.
 
-  1. QASM -> perfil de métricas del circuito ORIGINAL (normalizado).
-  2. Transpilar al backend real -> tiempo de QEM real (shot real x
-     1/fidelidad²) y tasa de error real de 2 qubits de ESTE circuito en
-     ESTE hardware.
-  3. Azure QRE (local) sobre el circuito ORIGINAL (sin reducir) -> tiempo
-     y qubits de FTQC "de línea base", antes de gastar el costo de ZX.
-  4. Decisión: si FTQC no es factible en qubits, o QEM es más rápido en
-     tiempo real -> régimen QEM, NO se aplica ZX-calculus.
-     Si FTQC es factible Y más rápido -> régimen FTQC/Híbrido, SÍ se
-     aplica ZX-calculus (reduce T-count, lo cual solo puede ayudar al
-     costo de FTQC ya elegido) y se recalcula Azure QRE con el circuito
-     reducido para el número final.
+  1. QASM -> metric profile of the ORIGINAL (normalized) circuit.
+  2. Transpile to the real backend -> real QEM time (real shot x
+     1/fidelity²) and real two-qubit error rate of THIS circuit on THIS
+     hardware.
+  3. Azure QRE (local) on the ORIGINAL (unreduced) circuit -> "baseline"
+     FTQC time and qubits, before paying the cost of ZX.
+  4. Decision: if FTQC is not feasible in qubits, or QEM is faster in real
+     time -> QEM regime, ZX-calculus is NOT applied.
+     If FTQC is feasible AND faster -> FTQC/Hybrid regime, ZX-calculus IS
+     applied (it reduces the T-count, which can only help the already chosen
+     FTQC cost) and Azure QRE is recomputed with the reduced circuit for the
+     final number.
 
-No se usa el layout GNN+Sinkhorn en este pipeline: en la prueba con SABRE
-real (swap_validation.py) perdió consistentemente contra SabreLayout, así
-que incluirlo en el producto sería venderlo como una ventaja que no existe.
+The GNN+Sinkhorn layout is not used in this pipeline: in the test with real
+SABRE (swap_validation.py) it lost consistently against SabreLayout, so
+including it in the product would be selling it as an advantage that does not
+exist.
 """
 
 import sys
@@ -41,17 +41,15 @@ from zx_reduction import zx_reduce
 def estimate_with_azure_qre(num_logical_qubits: int, tcount: int, p_phys: float = 1e-3,
                              error_budget: float = 1e-2):
     """
-    Estimación de recursos FTQC real, vía el motor de Azure QRE (local).
+    Actual FTQC resource estimate, through the Azure QRE engine (local).
 
-    BUG REAL corregido en esta sesión: `p_phys` se calculaba (la tasa de
-    error real de 2 qubits del circuito transpileado a ESTE backend) y se
-    pasaba a esta función, pero nunca se usaba -- la llamada a Azure QRE
-    siempre usaba el perfil generico fijo "qubit_gate_ns_e3", sin importar
-    que tan bueno o malo fuera el hardware real medido. Ahora se construye
-    un perfil de qubit CUSTOM con `p_phys` en las tres tasas de error
-    relevantes (compuerta de 1q, compuerta de 2q, medicion), para que la
-    estimacion de FTQC de verdad dependa del hardware real, igual que ya
-    hacia la parte QEM de este mismo pipeline.
+    BUG FIXED: `p_phys` was computed (the real two-qubit error rate of the circuit
+    transpiled to THIS backend) and passed to this function, but never used -- the
+    Azure QRE call always used the fixed generic profile "qubit_gate_ns_e3",
+    however good or bad the real measured hardware was. A CUSTOM qubit profile is
+    now built with `p_phys` in the three relevant error rates (1q gate, 2q gate,
+    measurement), so that the FTQC estimate really depends on the real hardware, as
+    the QEM part of this same pipeline already did.
     """
     logical_counts = est.LogicalCounts({
         "numQubits": num_logical_qubits, "tCount": tcount,
@@ -74,24 +72,22 @@ def estimate_with_azure_qre(num_logical_qubits: int, tcount: int, p_phys: float 
 
 def cross_validate_logical_error_rate(azure_result, num_shots: int = 5000, verbose: bool = True):
     """
-    Cierra la brecha declarada entre la parte de estimacion de recursos
-    (Azure QRE, un MODELO analitico de la tasa de error logico) y la parte
-    de simulacion real construida en esta sesion (Stim + PyMatching, una
-    MEDICION Monte Carlo real de un surface code rotado).
+    Closes the declared gap between the resource-estimation part (Azure QRE, an
+    analytic MODEL of the logical error rate) and the actual simulation part built
+    in this project (Stim + PyMatching, a real Monte Carlo MEASUREMENT of a rotated
+    surface code).
 
-    Toma la distancia de codigo y la tasa de error fisico que Azure QRE ya
-    eligio internamente para este circuito, y corre NUESTRA propia
-    simulacion real a esos mismos parametros -- para ver si el modelo
-    analitico de Azure y la medicion directa coinciden en orden de
-    magnitud, en vez de asumir que el estimador de recursos es correcto
-    sin verificarlo contra nada.
+    It takes the code distance and physical error rate Azure QRE already chose
+    internally for this circuit, and runs OUR own actual simulation at those same
+    parameters -- to see whether Azure's analytic model and the direct measurement
+    agree in order of magnitude, instead of assuming the resource estimator is
+    correct without checking it against anything.
 
-    Limitacion declarada: nuestra simulacion usa ruido depolarizado
-    uniforme (no el modelo de ruido detallado de circuito que usa
-    internamente Azure QRE), y con `num_shots` moderado la resolucion
-    estadistica es limitada para tasas de error logico muy bajas (por
-    debajo de ~1/num_shots no se puede medir un solo evento) -- se reporta
-    el error estandar junto con el valor, nunca solo el numero.
+    Declared limitation: our simulation uses uniform depolarizing noise (not the
+    detailed circuit noise model Azure QRE uses internally), and with a moderate
+    `num_shots` the statistical resolution is limited for very low logical error
+    rates (below ~1/num_shots not a single event can be measured) -- the standard
+    error is reported next to the value, never the number alone.
     """
     from qec_surface_code_experiment import logical_error_rate
 
@@ -99,17 +95,17 @@ def cross_validate_logical_error_rate(azure_result, num_shots: int = 5000, verbo
     azure_p_logical = azure_result["logicalQubit"]["logicalErrorRate"]
     p_phys = azure_result["physicalCounts"]["breakdown"].get("logicalErrorRateInputPhysicalErrorRate")
 
-    # Azure no siempre expone el p_phys de entrada en el breakdown bajo ese
-    # nombre exacto -- si no esta disponible, se usa el que el llamador ya
-    # conoce (pasado explicitamente), nunca se inventa un numero
+    # Azure does not always expose the input p_phys in the breakdown under that
+    # exact name -- if it is not available, the one the caller already knows
+    # (passed explicitly) is used; a number is never invented
     sim = logical_error_rate(distance=d, rounds=d,
                               p_physical=p_phys if p_phys else 1e-3,
                               num_shots=num_shots, seed=hash(d) % 2**31)
 
     if verbose:
-        print(f"    Azure QRE (modelo analitico): distancia={d}, p_logico={azure_p_logical:.2e}")
-        print(f"    Stim+PyMatching (medicion real, {num_shots} shots): "
-              f"p_logico={sim['p_logical']:.2e} +/- {sim['p_logical_stderr']:.2e}")
+        print(f"    Azure QRE (analytic model): distance={d}, p_logical={azure_p_logical:.2e}")
+        print(f"    Stim+PyMatching (real measurement, {num_shots} shots): "
+              f"p_logical={sim['p_logical']:.2e} +/- {sim['p_logical_stderr']:.2e}")
 
     return {"distance": d, "azure_p_logical": azure_p_logical,
             "measured_p_logical": sim["p_logical"], "measured_stderr": sim["p_logical_stderr"],
@@ -119,9 +115,9 @@ def cross_validate_logical_error_rate(azure_result, num_shots: int = 5000, verbo
 def print_azure_report(result):
     pc = result["physicalCounts"]
     lq = result["logicalQubit"]
-    print(f"    distancia de código: {lq['codeDistance']}")
-    print(f"    qubits físicos totales: {pc['physicalQubits']:,}")
-    print(f"    runtime estimado: {result['physicalCountsFormatted']['runtime']}")
+    print(f"    code distance: {lq['codeDistance']}")
+    print(f"    total physical qubits: {pc['physicalQubits']:,}")
+    print(f"    estimated runtime: {result['physicalCountsFormatted']['runtime']}")
 
 
 def run_pipeline_v2(qasm_path: str, backend, budget_multiplier: int = 50, verbose: bool = True,
@@ -130,22 +126,22 @@ def run_pipeline_v2(qasm_path: str, backend, budget_multiplier: int = 50, verbos
     from layout_noise_search import find_best_layout
 
     if verbose:
-        print(f"{'='*70}\nETAPA 0: busqueda de layout/ruteo -- {layout_search_trials} configuraciones "
-              f"reales de transpilador, quedarse con el MENOR error fisico medido\n{'='*70}")
-        print(f"  motivacion (hallazgo real de esta sesion): el error fisico efectivo depende "
-              f"muchisimo de que enlaces del backend termina usando el circuito (en FakeTorino, "
-              f"la razon peor/mejor enlace calibrado es de 669x). Una heuristica que elige la region "
-              f"'mejor calibrada en promedio' e ignora el ruteo dio PEOR resultado que probar varias "
-              f"semillas completas del transpilador (2.07M vs 470K qubits fisicos en la prueba que "
-              f"motivo esto) -- asi que se prueban configuraciones completas, no solo calibracion.")
+        print(f"{'='*70}\nSTAGE 0: layout/routing search -- {layout_search_trials} configurations "
+              f"transpiler configurations, keep the one with the LOWEST measured physical error\n{'='*70}")
+        print(f"  motivation (a real finding of this project): the effective physical error depends "
+              f"very strongly on which backend links the circuit ends up using (on FakeTorino, "
+              f"the worst/best calibrated link ratio is 669x). A heuristic that picks the region "
+              f"'best calibrated on average' and ignores routing gave a WORSE result than trying several "
+              f"full transpiler seeds (2.07M vs 470K physical qubits in the test that "
+              f"motivated this) -- so complete configurations are tried, not only calibration.")
     best_layout = find_best_layout(qasm_path, backend, n_trials=layout_search_trials,
                                      optimization_level=3, verbose=verbose)
     if verbose:
-        print(f"  -> mejor semilla={best_layout['seed']}  avg_error={best_layout['avg_error']:.5f} "
-              f"(vs. una sola configuracion fija, que es lo que este pipeline hacia antes)")
+        print(f"  -> best seed={best_layout['seed']}  avg_error={best_layout['avg_error']:.5f} "
+              f"(vs. a single fixed configuration, which is what this pipeline did before)")
 
     if verbose:
-        print(f"\n{'='*70}\nETAPA 1: perfil del circuito ORIGINAL (sin reducir) -- {qasm_path} en {backend.name}\n{'='*70}")
+        print(f"\n{'='*70}\nSTAGE 1: profile of the ORIGINAL (unreduced) circuit -- {qasm_path} en {backend.name}\n{'='*70}")
     circuit = load_qasm_circuit(qasm_path)
     normalized = circuit.to_basic_gates()
     profile_metrics = resource_report(normalized)
@@ -170,25 +166,25 @@ def run_pipeline_v2(qasm_path: str, backend, budget_multiplier: int = 50, verbos
     ftqc_feasible = ftqc_qubits_baseline <= physical_budget
 
     if verbose:
-        print(f"\n{'='*70}\nETAPA 2: decisión de régimen (tiempo real, ANTES de aplicar ZX)\n{'='*70}")
+        print(f"\n{'='*70}\nSTAGE 2: regime decision (real time, BEFORE applying ZX)\n{'='*70}")
         print(f"  QEM  : {qem_time_s:.3e} s")
-        print(f"  FTQC (circuito sin reducir): {ftqc_time_baseline_s:.3e} s, "
-              f"{ftqc_qubits_baseline:,} qubits ({'factible' if ftqc_feasible else 'NO factible'} "
-              f"con presupuesto {physical_budget:,})")
+        print(f"  FTQC (unreduced circuit): {ftqc_time_baseline_s:.3e} s, "
+              f"{ftqc_qubits_baseline:,} qubits ({'feasible' if ftqc_feasible else 'NOT feasible'} "
+              f"with a budget of {physical_budget:,})")
 
     apply_ftqc_path = ftqc_feasible and ftqc_time_baseline_s < qem_time_s
 
     if not apply_ftqc_path:
         if verbose:
-            reason = "FTQC no factible en qubits" if not ftqc_feasible else "QEM es más rápido en tiempo real"
-            print(f"\n  Régimen: QEM  (razón: {reason})")
-            print(f"\n{'='*70}\nETAPA 3: régimen QEM -> probar con y sin ZX-calculus, quedarse con la mejor profundidad\n{'='*70}")
+            reason = "FTQC not feasible in qubits" if not ftqc_feasible else "QEM is faster in real time"
+            print(f"\n  Regime: QEM  (reason: {reason})")
+            print(f"\n{'='*70}\nSTAGE 3: QEM regime -> try with and without ZX-calculus, keep the best depth\n{'='*70}")
             print(
-                "  No vamos a FTQC, así que el T-count no importa por sí solo -- pero ZX-calculus"
-                " puede, en casos raros y específicos del backend, reducir la profundidad NISQ de"
-                " todas formas (real_backend_validation.py encontró esto una vez de varios casos)."
-                " Como probar ambas opciones es barato frente a ejecutar el circuito de verdad,"
-                " se comparan directamente en vez de asumir una regla fija."
+                "  We are not going to FTQC, so the T-count does not matter by itself -- but ZX-calculus"
+                " can, in rare, backend-specific cases, reduce the NISQ depth"
+                " anyway (real_backend_validation.py found this once in several cases)."
+                " Since trying both options is cheap compared with really running the circuit,"
+                " they are compared directly instead of assuming a fixed rule."
             )
         original_qc = QuantumCircuit.from_qasm_file(qasm_path)
         t_no_zx = transpile(original_qc, backend=backend, optimization_level=1, seed_transpiler=0)
@@ -202,24 +198,24 @@ def run_pipeline_v2(qasm_path: str, backend, budget_multiplier: int = 50, verbos
         final_depth = min(depth_no_zx, depth_with_zx)
 
         if verbose:
-            print(f"\n  profundidad sin ZX: {depth_no_zx}   profundidad con ZX: {depth_with_zx}")
-            print(f"  -> se usa {'CON' if zx_applied_in_qem else 'SIN'} ZX-calculus "
-                  f"(profundidad final: {final_depth})")
+            print(f"\n  depth without ZX: {depth_no_zx}   depth with ZX: {depth_with_zx}")
+            print(f"  -> using ZX-calculus: {'WITH' if zx_applied_in_qem else 'WITHOUT'} ZX-calculus "
+                  f"(final depth: {final_depth})")
 
         return {"regime": "QEM", "qem_time_s": qem_time_s, "zx_applied": zx_applied_in_qem,
                 "final_depth": final_depth,
                 "ftqc_qubits_baseline": ftqc_qubits_baseline, "ftqc_feasible": ftqc_feasible}
 
     if verbose:
-        print(f"\n  Régimen: FTQC/Híbrido  (FTQC es factible y más rápido en tiempo real)")
-        print(f"\n{'='*70}\nETAPA 3: SÍ se aplica ZX-calculus (T-count reducido ayuda al costo ya elegido)\n{'='*70}")
+        print(f"\n  Regime: FTQC/Hybrid  (FTQC is feasible and faster in real time)")
+        print(f"\n{'='*70}\nSTAGE 3: ZX-calculus IS applied (a lower T-count helps the already chosen cost)\n{'='*70}")
     reduced = zx_reduce(circuit)
     reduced_metrics = resource_report(reduced)
     if verbose:
         print(f"  T-count: {profile_metrics['tcount']} -> {reduced_metrics['tcount']}")
 
     if verbose:
-        print(f"\n{'='*70}\nETAPA 4: estimación de recursos FTQC final (Azure QRE, circuito reducido)\n{'='*70}")
+        print(f"\n{'='*70}\nSTAGE 4: final FTQC resource estimate (Azure QRE, reduced circuit)\n{'='*70}")
     azure_final = estimate_with_azure_qre(
         num_logical_qubits=reduced_metrics["num_qubits"], tcount=reduced_metrics["tcount"],
         p_phys=max(avg_error, 1e-6),
@@ -228,7 +224,7 @@ def run_pipeline_v2(qasm_path: str, backend, budget_multiplier: int = 50, verbos
         print_azure_report(azure_final)
 
     if verbose:
-        print(f"\n{'='*70}\nETAPA 5: validacion cruzada -- modelo de Azure QRE vs simulacion real (Stim+PyMatching)\n{'='*70}")
+        print(f"\n{'='*70}\nSTAGE 5: cross-validation -- Azure QRE model vs real simulation (Stim+PyMatching)\n{'='*70}")
     cross_check = cross_validate_logical_error_rate(azure_final, num_shots=5000, verbose=verbose)
 
     return {

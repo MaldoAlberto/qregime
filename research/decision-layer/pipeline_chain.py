@@ -1,21 +1,20 @@
 """
-Extension propuesta #10 de esta sesion: encadenar las tecnicas en vez de
-evaluarlas por separado sobre el circuito completo. Primero se evalua si
-circuit cutting real (qiskit-addon-cutting) es factible (overhead de
-muestreo por debajo de un presupuesto declarado); si lo es, se particiona
-el circuito en subcircuitos REALES (via `partition_problem`, no una
-simulacion de la particion) y se corre technique_advisor + pipeline_v2 en
-CADA subcircuito por separado, en vez de una sola vez sobre el circuito
-entero.
+Chaining the techniques instead of evaluating them separately on the complete
+circuit. First it is checked whether real circuit cutting
+(qiskit-addon-cutting) is feasible (sampling overhead below a declared
+budget); if so, the circuit is partitioned into REAL subcircuits (through
+`partition_problem`, not a simulation of the partition) and technique_advisor +
+pipeline_v2 are run on EACH subcircuit separately, instead of once on the whole
+circuit.
 
-Limitacion declarada y verificada empiricamente: `partition_problem` no
-siempre produce mas de 1 fragmento aunque `find_cuts` haya encontrado
-varios cortes -- se probo con Sumador8 (structuralmente en cadena, 2 cortes
-reportados) y el particionador automatico lo dejo como 1 solo bloque, pero
-con QAOA/farm (grafo denso, 46 cortes) SI produjo 3 fragmentos reales (9,
-7 y 1 qubits). Esto se reporta tal cual -- no se fuerza una particion que
-la libreria no encontro, y el caso de 1 solo fragmento simplemente reduce
-al comportamiento actual (analizar el circuito completo), sin romper nada.
+Declared limitation, checked empirically: `partition_problem` does not always
+produce more than 1 fragment even if `find_cuts` found several cuts -- it was
+tried with Adder8 (structurally a chain, 2 cuts reported) and the automatic
+partitioner left it as a single block, but with QAOA/farm (dense graph, 46
+cuts) it DID produce 3 real fragments (9, 7 and 1 qubits). This is reported as
+is -- a partition the library did not find is not forced, and the
+single-fragment case simply reduces to the current behavior (analyzing the
+complete circuit), without breaking anything.
 """
 
 import warnings
@@ -27,7 +26,7 @@ from qiskit_addon_cutting import find_cuts, OptimizationParameters, DeviceConstr
 from technique_advisor import profile_circuit, recommend_techniques
 
 
-CUTTING_OVERHEAD_BUDGET = 1e6  # presupuesto declarado de sobrecosto de muestreo
+CUTTING_OVERHEAD_BUDGET = 1e6  # declared budget for the sampling overhead
 
 
 def check_cutting_feasibility(qc: QuantumCircuit):
@@ -37,14 +36,14 @@ def check_cutting_feasibility(qc: QuantumCircuit):
     try:
         cut_circuit, metadata = find_cuts(qc, opt, constraints)
     except Exception as e:
-        return {"feasible": False, "reason": f"find_cuts fallo: {e}", "cut_circuit": None}
+        return {"feasible": False, "reason": f"find_cuts failed: {e}", "cut_circuit": None}
 
     overhead = metadata.get("sampling_overhead", float("inf"))
     num_cuts = len(metadata.get("cuts", []))
     feasible = overhead < CUTTING_OVERHEAD_BUDGET
     return {"feasible": feasible, "overhead": overhead, "num_cuts": num_cuts,
             "cut_circuit": cut_circuit,
-            "reason": f"overhead={overhead:.2e} {'<' if feasible else '>='} presupuesto {CUTTING_OVERHEAD_BUDGET:.0e}"}
+            "reason": f"overhead={overhead:.2e} {'<' if feasible else '>='} budget {CUTTING_OVERHEAD_BUDGET:.0e}"}
 
 
 def run_chained_pipeline(qasm_path: str, verbose: bool = True):
@@ -52,24 +51,24 @@ def run_chained_pipeline(qasm_path: str, verbose: bool = True):
     cut_check = check_cutting_feasibility(qc)
 
     if verbose:
-        print(f"{'='*70}\nPaso 1: factibilidad de circuit cutting\n{'='*70}")
+        print(f"{'='*70}\nStep 1: circuit cutting feasibility\n{'='*70}")
         print(f"  {cut_check['reason']}")
 
-    subcircuits = {0: qc}  # por defecto: el circuito completo, sin particion
+    subcircuits = {0: qc}  # by default: the complete circuit, unpartitioned
     if cut_check["feasible"]:
         try:
             partitioned = partition_problem(circuit=cut_check["cut_circuit"])
             if len(partitioned.subcircuits) > 1:
                 subcircuits = dict(partitioned.subcircuits)
                 if verbose:
-                    print(f"  Particion real obtenida: {len(subcircuits)} subcircuitos "
+                    print(f"  Real partition obtained: {len(subcircuits)} subcircuits "
                           f"({', '.join(str(sc.num_qubits) + 'q' for sc in subcircuits.values())})")
             elif verbose:
-                print("  find_cuts encontro cortes, pero el particionador automatico "
-                      "no separo el circuito en mas de 1 bloque -- se analiza completo")
+                print("  find_cuts found cuts, but the automatic partitioner "
+                      "did not split the circuit into more than 1 block -- it is analyzed whole")
         except Exception as e:
             if verbose:
-                print(f"  partition_problem fallo ({e}) -- se analiza el circuito completo")
+                print(f"  partition_problem failed ({e}) -- the complete circuit is analyzed")
 
     results = {}
     for label, frag in subcircuits.items():
@@ -81,22 +80,22 @@ def run_chained_pipeline(qasm_path: str, verbose: bool = True):
                 f.write(qasm2.dumps(frag))
         except Exception as e:
             if verbose:
-                print(f"  fragmento {label}: no se pudo exportar a QASM ({e}), se omite")
+                print(f"  fragment {label}: could not be exported to QASM ({e}), skipped")
             continue
 
         if verbose:
-            print(f"\n{'='*70}\nPaso 2 -- fragmento {label} ({frag.num_qubits} qubits, {len(frag.data)} compuertas)\n{'='*70}")
+            print(f"\n{'='*70}\nStep 2 -- fragment {label} ({frag.num_qubits} qubits, {len(frag.data)} gates)\n{'='*70}")
         try:
             p, recs = recommend_techniques(frag_qasm_path)
         except Exception as e:
             if verbose:
-                print(f"  perfil/recomendacion fallo en este fragmento ({e}) -- se omite")
+                print(f"  profile/recommendation failed on this fragment ({e}) -- skipped")
             continue
         results[label] = {"profile": p, "recommendations": recs}
         if verbose:
             for tech, r in recs.items():
-                marca = r["recomendada"]
-                print(f"  [{marca!s:>11s}] {tech}")
+                mark = r["recommended"]
+                print(f"  [{mark!s:>11s}] {tech}")
 
     return {"cutting_check": {k: v for k, v in cut_check.items() if k != "cut_circuit"},
             "num_fragments_analyzed": len(results), "fragment_results": results}
