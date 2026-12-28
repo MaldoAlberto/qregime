@@ -3,9 +3,9 @@
 **QEM, QEC or FTQC? A validated, open decision layer for quantum circuits.**
 
 [![CI](https://github.com/MaldoAlberto/qregime/actions/workflows/ci.yml/badge.svg)](https://github.com/MaldoAlberto/qregime/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](paper/v2/qregime_v2.pdf)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/MaldoAlberto/qregime/blob/main/LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://github.com/MaldoAlberto/qregime/blob/main/pyproject.toml)
+[![Paper](https://img.shields.io/badge/paper-PDF-lightgrey.svg)](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf)
 
 Before you run a quantum circuit, someone has to decide how errors will be
 handled: **mitigate** them on raw physical qubits (QEM), **correct** them with a
@@ -58,7 +58,7 @@ Regime comparison:
 surface-code distance helps this circuit. How much better
 would the hardware have to be? Sweeping the error rate answers that:
 
-![Physical qubits needed vs. two-qubit error rate](docs/error_rate_sweep.png)
+![Physical qubits needed vs. two-qubit error rate](https://raw.githubusercontent.com/MaldoAlberto/qregime/main/docs/error_rate_sweep.png)
 
 Partial QEC starts to work below ~0.18%, full fault tolerance below ~0.14%, and
 they get affordable (under 20,000 qubits) only below ~0.05% and ~0.03%.
@@ -66,7 +66,7 @@ they get affordable (under 20,000 qubits) only below ~0.05% and ~0.03%.
 On trapped-ion hardware at 0.1% the same circuit is within reach, and sweeping
 the qubit budget shows what each extra qubit buys:
 
-![Best reachable reliability vs. physical-qubit budget](docs/budget_staircase.png)
+![Best reachable reliability vs. physical-qubit budget](https://raw.githubusercontent.com/MaldoAlberto/qregime/main/docs/budget_staircase.png)
 
 Partial error correction reaches 58% reliability at 17,100 physical qubits (d=15),
 51% of the cost of full fault tolerance (33,516 at d=21). Both include the routing
@@ -83,7 +83,7 @@ first paper's figures predate this correction and use 3,930; they also count log
 errors in one basis only, about half the rate used here (checked with Stim in
 `research/qec/validate_partial_qec.py`). On 99.99%-fidelity
 hardware the same circuit needs no error correction at all (see the
-[tutorial](tutorial/qregime_tutorial_v2.ipynb)).
+[tutorial](https://github.com/MaldoAlberto/qregime/blob/main/tutorial/qregime_tutorial_v2.ipynb)).
 
 ## Quickstart
 
@@ -122,7 +122,7 @@ qregime.estimate_zne_cost(0.5, precision=0.01)       # ZNE shots from unmitigate
 If a surface-code memory was measured on your device, pass it. The two-qubit
 error alone does not predict error suppression well: on five published
 processors no single threshold fits
-([details](research/case_studies/PUBLISHED_LAMBDA.md)).
+([details](https://github.com/MaldoAlberto/qregime/blob/main/research/case_studies/PUBLISHED_LAMBDA.md)).
 
 ```python
 memory = qregime.MeasuredMemory(suppression=2.14,               # Lambda, per distance step of 2
@@ -152,7 +152,7 @@ final answer is accurate enough for your problem. In
 target, but only five of those nine meet the tolerance of their problem. Check
 your own tolerance, or raise `reliability_target`.
 
-Then work through **[the updated tutorial](tutorial/qregime_tutorial_v2.ipynb)**
+Then work through **[the updated tutorial](https://github.com/MaldoAlberto/qregime/blob/main/tutorial/qregime_tutorial_v2.ipynb)**
 for the full analysis with current synthesis estimates, or run
 `python examples/demo.py` for a one-screen comparison of six circuits.
 `python examples/use_cases.py` checks finance, materials, chemistry, pricing and search
@@ -189,8 +189,8 @@ rerun, not from a vendor service.
   arbitrary-angle corrections) cannot be ingested yet, by this tool or by the
   ZX-calculus prototype we tested.
 
-The current cost model, its validation and its limits are in **[the new paper](paper/v2/qregime_v2.pdf)**.
-The [first paper](paper/paper_en.pdf) covers the reduction experiments and every
+The current cost model, its validation and its limits are in **[the new paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf)**.
+The [first paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/paper_en.pdf) covers the reduction experiments and every
 correction up to September 2026. Its QEC costs predate the corrected model.
 
 ## Why this is open source
@@ -198,7 +198,7 @@ correction up to September 2026. Its QEC costs predate the corrected model.
 1. **Decisions this expensive should be auditable.** Choosing a regime decides
    how much hardware to build, rent or wait for. Other open
    estimators exist, such as Azure's and Qualtran, and we
-   [compare against them](research/comparison/EXTERNAL_ESTIMATORS.md). Here
+   [compare against them](https://github.com/MaldoAlberto/qregime/blob/main/research/comparison/EXTERNAL_ESTIMATORS.md). Here
    every threshold, formula and assumption is in the code, with its source,
    and can be challenged.
 2. **Our main result is only credible if you can rerun it.** This project
@@ -223,7 +223,7 @@ correction up to September 2026. Its QEC costs predate the corrected model.
 ## Contributing
 
 Contributions of any size are welcome, from a typo to a new hardware profile.
-Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
+Good places to start (details in [CONTRIBUTING.md](https://github.com/MaldoAlberto/qregime/blob/main/CONTRIBUTING.md)):
 
 - add a hardware profile for a device you know, with its published source;
 - a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the first paper's discussion);
@@ -232,8 +232,8 @@ Good places to start (details in [CONTRIBUTING.md](CONTRIBUTING.md)):
 
 ## Citing
 
-If you use `qregime` or its results, please cite the [new paper](paper/v2/qregime_v2.pdf); GitHub's "Cite this
-repository" button uses [CITATION.cff](CITATION.cff).
+If you use `qregime` or its results, please cite the [new paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf); GitHub's "Cite this
+repository" button uses [CITATION.cff](https://github.com/MaldoAlberto/qregime/blob/main/CITATION.cff).
 
 ## Repository layout
 
@@ -249,4 +249,4 @@ docs/            figures and the dissemination kit
 
 ## License
 
-[Apache 2.0](LICENSE), the same license as Qiskit, PyZX and Stim.
+[Apache 2.0](https://github.com/MaldoAlberto/qregime/blob/main/LICENSE), the same license as Qiskit, PyZX and Stim.

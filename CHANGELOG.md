@@ -2,7 +2,7 @@
 
 Changes for each qregime version are listed here.
 
-## Unreleased
+## 0.3.0 (2026-12-28)
 
 ### Added
 
@@ -18,6 +18,9 @@ Changes for each qregime version are listed here.
 
 ### Changed
 
+- GitHub releases are published to PyPI (`.github/workflows/publish.yml`).
+- README links are absolute, so they work on the PyPI page.
+- The author email is no longer in the package metadata.
 - The research scripts, logs and figures under `research/` are now in English.
   `README_research_log_es.md` is now `RESEARCH_LOG.md`, and
   `research/make_figures.py` redraws the figures from the stored results.
