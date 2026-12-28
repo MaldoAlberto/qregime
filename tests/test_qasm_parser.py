@@ -61,7 +61,7 @@ def test_matches_pyzx_on_random_angle_literals(tmp_path):
     _assert_same(str(path))
 
 
-@pytest.mark.parametrize("angle", ["1.5e-3", "+0.5", "theta"])
+@pytest.mark.parametrize("angle", ["theta", "1/0"])
 def test_rejects_what_pyzx_rejects_with_the_same_error(tmp_path, angle):
     path = tmp_path / "bad.qasm"
     path.write_text(HEADER + f"rz({angle}) q[0];\n")

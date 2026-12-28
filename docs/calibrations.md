@@ -103,7 +103,10 @@ today's devices.
 | `readout.p01`, `.p10` | P(read 1 given 0), P(read 0 given 1); one number or a per-qubit list |
 | `idle` | either `t1`, `t2` in seconds (per-qubit lists allowed, with durations in seconds), or `memory_error_per_layer`: dephasing per qubit per two-qubit layer, with durations in layers |
 
-Missing sections mean no error of that kind. Errors are average gate
+Missing sections mean no error of that kind, and a missing `connectivity`
+means all-to-all. The report then says which parts were assumed ideal
+(`reliability_source`, and `not_specified` in the calibration result). To
+state on purpose that an error is zero, write 0. Errors are average gate
 infidelities. As in Qiskit Aer, the part of a gate's error that relaxation
 during the gate already explains is not counted twice.
 

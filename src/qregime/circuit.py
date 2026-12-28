@@ -161,15 +161,25 @@ class Circuit:
 
     # -- expansion to U and CX ---------------------------------------------
 
-    def expand(self, inst: Instruction) -> list:
-        """``inst`` as a list of ("U", (q,), (theta, phi, lam)) and ("CX", (c, t), ())."""
+    def expand(self, inst: Instruction, keep=frozenset()) -> list:
+        """``inst`` as a list of ("U", (q,), (theta, phi, lam)) and ("CX", (c, t), ()).
+
+        Standard-library gates named in ``keep`` are left whole, as
+        (name, qubits, params). A gate the file redefines is always expanded.
+        """
         out: list = []
-        self._expand(inst.name, list(inst.params), list(inst.qubits), out, depth=0, gate_stack=())
+        self._expand(inst.name, list(inst.params), list(inst.qubits), out, depth=0, gate_stack=(),
+                     keep=keep)
         return out
 
-    def _expand(self, name, params, qubits, out, depth, gate_stack):
+    def _expand(self, name, params, qubits, out, depth, gate_stack, keep=frozenset()):
         if depth > 64:
             raise QASMError(f"gate {name!r}: definitions nest too deeply (recursive?)")
+        if name in keep and self.gate_defs.get(name) is _qelib1_library().get(name, self):
+            if len(out) >= MAX_EXPANDED_GATE_OPS:
+                raise QASMError(f"gate expansion exceeds {MAX_EXPANDED_GATE_OPS} operations")
+            out.append((name, tuple(qubits), tuple(params)))
+            return
         if name == "U":
             if len(out) >= MAX_EXPANDED_GATE_OPS:
                 raise QASMError(f"gate expansion exceeds {MAX_EXPANDED_GATE_OPS} operations")
@@ -194,7 +204,8 @@ class Circuit:
             if sub_name == "barrier":
                 continue
             self._expand(sub_name, [_evaluate(p, env) for p in sub_params],
-                         [binding[a] for a in sub_qargs], out, depth + 1, gate_stack + (name,))
+                         [binding[a] for a in sub_qargs], out, depth + 1, gate_stack + (name,),
+                         keep)
 
     def basis_ops(self, gates_only: bool = True) -> list:
         """Every gate expanded into U/CX, in order, each tagged with the index

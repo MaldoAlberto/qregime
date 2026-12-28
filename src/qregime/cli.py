@@ -7,7 +7,7 @@ import math
 import sys
 import time
 
-from . import api, calibration
+from . import __version__, api, calibration
 
 
 def _fmt_int(x):
@@ -173,6 +173,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="qregime",
         description="QEM, QEC or FTQC? Decide the error-handling regime for a quantum circuit.")
+    parser.add_argument("--version", action="version", version=f"qregime {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_hw = sub.add_parser("hardware", help="list built-in hardware profiles")
