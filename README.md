@@ -145,9 +145,18 @@ either to set it. Magic-state distillation errors are charged to the error
 budget, with a second distillation level when one is not enough. Layout,
 feed-forward, measurement time and ion transport are still excluded.
 
+**What a `QEM` answer means.** Enough of the ideal signal survives the noise to
+meet the reliability target within the budget. It does not promise that the
+final answer is accurate enough for your problem. In
+`examples/use_cases.py`, nine of ten small runs get `QEM` with the default 50%
+target, but only five of those nine meet the tolerance of their problem. Check
+your own tolerance, or raise `reliability_target`.
+
 Then work through **[the updated tutorial](tutorial/qregime_tutorial_v2.ipynb)**
 for the full analysis with current synthesis estimates, or run
 `python examples/demo.py` for a one-screen comparison of six circuits.
+`python examples/use_cases.py` checks finance, materials, chemistry, pricing and search
+demos against exact answers, and prices four problems of useful size.
 
 ## What is behind the numbers
 
