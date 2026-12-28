@@ -22,7 +22,7 @@ and shipped in src/qregime/data/threshold_fit_<noise>.json. This script checks:
 
 Run (about 2-3 minutes):
 
-    pip install 'qregime[deltakit]'
+    pip install 'qregime[deltakit] @ git+https://github.com/MaldoAlberto/qregime.git'
     python examples/deltakit_crosscheck.py
 """
 from __future__ import annotations
@@ -40,7 +40,8 @@ try:
     from deltakit.explorer.codes import RotatedPlanarCode, css_code_memory_circuit
     from deltakit.explorer.qpu import SI1000Noise, ToyNoise
 except ImportError as exc:  # pragma: no cover
-    raise SystemExit("This example needs Deltakit: pip install 'qregime[deltakit]'") from exc
+    raise SystemExit("This example needs Deltakit: pip install "
+                     "'qregime[deltakit] @ git+https://github.com/MaldoAlberto/qregime.git'") from exc
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "research", "qec"))
 import fit_threshold_deltakit as fitter  # noqa: E402  (same measure/fit code as the shipped fits)

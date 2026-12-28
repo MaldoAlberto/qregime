@@ -27,7 +27,7 @@ fused reset (rounds of ~1.59 us). Decoding: PyMatching (MWPM). The paper finds
 exact ML decoding fails 0.69-0.86 times as often as MWPM, so MWPM numbers are
 expected to sit somewhat above the measured ML ones.
 
-    pip install 'qregime[deltakit]'
+    pip install 'qregime[deltakit] @ git+https://github.com/MaldoAlberto/qregime.git'
     python research/case_studies/ibm_nighthawk_2026.py      # writes ibm_nighthawk_2026_results.json
 """
 from __future__ import annotations

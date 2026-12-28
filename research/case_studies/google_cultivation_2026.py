@@ -22,7 +22,7 @@ This script asks:
      at the paper's simulated noise strength (SI1000, p = 2.3e-3)? Deltakit's
      SI1000Noise has a leakage parameter pL (arXiv:2411.10343).
 
-    pip install 'qregime[deltakit]'
+    pip install 'qregime[deltakit] @ git+https://github.com/MaldoAlberto/qregime.git'
     python research/case_studies/google_cultivation_2026.py   # writes google_cultivation_2026_results.json
 
 The leakage scan is the only part that needs Deltakit and does not depend on
