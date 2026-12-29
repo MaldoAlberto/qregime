@@ -2,7 +2,7 @@
 
 Changes for each qregime version are listed here.
 
-## Unreleased
+## 0.3.1 (2026-12-28)
 
 ### Added
 
@@ -30,6 +30,8 @@ Changes for each qregime version are listed here.
 
 - Large OpenQASM files are read faster: plain gate calls no longer go through
   the general parser.
+- Releases are uploaded to PyPI only if the repository variable
+  `PUBLISH_TO_PYPI` is `true`. It is not set yet.
 
 ### Fixed
 

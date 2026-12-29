@@ -27,7 +27,7 @@ from .api import (
 )
 from .qasm_export import safe_qasm2_dumps, to_plain_decimal_qasm
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "profile", "recommend", "estimate_ftqc", "estimate_ftqc_band", "estimate_zne_cost",
