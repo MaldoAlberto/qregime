@@ -6,6 +6,18 @@ Changes for each qregime version are listed here.
 
 ### Added
 
+- Dynamic circuits: `profile` and `decide_regime` accept mid-circuit
+  measurement, `reset` and `if(c==k)`. On a calibrated device, small circuits
+  are simulated exactly, one density matrix per classical outcome. For error
+  correction, each mid-circuit measurement or reset takes the time of a T gate
+  (`mid_circuit_measurements`). `readout.duration` is a new optional
+  calibration field.
+- `t_supply="best"` (`--t-supply best`): partial QEC and FTQC can use several
+  distillation factories and magic state cultivation, alone or feeding 15-to-1
+  distillation. Cultivation costs are the simulated ones of arXiv:2611.41716 at
+  p = 1e-3 and are not used above that error rate. For 100 logical qubits and a
+  million T gates at p = 1e-3 (`sd6`) the estimate falls from 479,682 to 207,500
+  physical qubits. The default does not change.
 - `qregime --version`.
 - `research/qec/crosscheck_stim.py`: the surface-code fits checked against
   circuits built with Stim alone. At 18 points outside the fitting grid, the
@@ -14,8 +26,16 @@ Changes for each qregime version are listed here.
   two-qubit error), which the simulation takes as ideal. Before, it did so
   without saying it.
 
+### Changed
+
+- Large OpenQASM files are read faster: plain gate calls no longer go through
+  the general parser.
+
 ### Fixed
 
+- Circuits of more than 100,000 basic operations are accepted again. A limit
+  against small files that expand without bound, added in 0.2.0,
+  also rejected large files. It now grows with the size of the file.
 - Circuits with angles in scientific notation or with functions
   (`rz(1e-3)`, `rz(sin(0.5))`), and with the `qelib1.inc` gates `c3x`, `c4x`,
   `c3sqrtx`, `rccx`, `rc3x` and `u0`, no longer fail with a `TypeError`.

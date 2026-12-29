@@ -10,10 +10,9 @@ Azure QRE or any NVIDIA/cuQuantum estimator. Every constant comes from:
       simulation already uses (extracted empirically from
       stim.Circuit.generated("surface_code:rotated_memory_z", distance=d)):
       num_qubits(d) = 2*d^2 + 3*d - 1.
-  (c) a simplified runtime model, declared as such: each T gate is assumed to
-      be consumed sequentially in d code cycles (the standard rule of thumb
-      in the lattice-surgery literature), without optimizing the parallelism
-      of magic-state factories (unlike Litinski 2019, which does) -- this
+  (c) a simplified runtime model, declared as such: T gates are consumed one
+      after another, by default from a single factory. ``t_supply="best"``
+      also tries several factories and magic state cultivation -- this
       gives an UPPER (slower) bound on the real time, declared as such and
       never presented as a more accurate prediction than Azure QRE.
 
@@ -143,6 +142,16 @@ def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
             "research/qec/fit_threshold_deltakit.py to generate A and p_th.")
     with open(path) as fh:
         return json.load(fh)
+
+
+def validate_t_supply(t_supply) -> None:
+    if t_supply not in T_SUPPLIES:
+        raise ValueError(f"t_supply must be one of {T_SUPPLIES}, got {t_supply!r}")
+
+
+def validate_mid_circuit_measurements(count) -> None:
+    if isinstance(count, bool) or not isinstance(count, Integral) or count < 0:
+        raise ValueError("mid_circuit_measurements must be a non-negative integer")
 
 
 def stim_error_rate(error: float, metric: str = "average") -> float:
@@ -278,10 +287,106 @@ class DataBlock:
 DATA_BLOCKS = (DataBlock("compact", 9), DataBlock("intermediate", 5), DataBlock("fast", 1))
 
 
+T_SUPPLIES = ("distillation", "best")
+
+
+@dataclass(frozen=True)
+class CultivationPoint:
+    """A simulated cost of magic state cultivation at p = 1e-3, grown to a
+    surface code of ``distance``: arXiv:2611.41716, Appendix F and Fig. 20.
+    ``qubit_rounds`` is the expected volume per accepted state, retries
+    included. The authors simulate Y states and double their error rate."""
+    t_error: float
+    qubit_rounds: float
+    distance: int
+
+    @property
+    def rounds_per_state(self) -> float:
+        """Mean rounds between states from one patch of ``distance``."""
+        return CULTIVATION_SLACK * self.qubit_rounds / physical_qubits_per_logical(self.distance)
+
+    def patch_qubits(self, d: int) -> int:
+        return physical_qubits_per_logical(max(d, self.distance))
+
+
+CULTIVATION_MAX_P = 1e-3    # no data above it, and the cost rises steeply there
+CULTIVATION_SLACK = 1.5     # imperfect packing of attempts: same paper, Section V
+CULTIVATION_POINTS = {
+    "si1000": CultivationPoint(t_error=2.66e-6, qubit_rounds=9.99e3, distance=15),
+    "sd6": CultivationPoint(t_error=2.65e-6, qubit_rounds=6.14e3, distance=13),
+}
+
+
+def _cultivation_point(p_phys: float, fit: dict):
+    """Cultivation data that bounds the cost at ``p_phys``, or None above 1e-3.
+
+    Below 1e-3 the values at 1e-3 are kept, which is pessimistic. ``toy`` and
+    measured memories use the SI1000 point: every channel of ``toy`` is at
+    most as noisy as the one in SI1000.
+    """
+    if p_phys > CULTIVATION_MAX_P:
+        return None
+    return CULTIVATION_POINTS["sd6" if fit.get("noise_model") == "sd6" else "si1000"]
+
+
+@dataclass(frozen=True)
+class _TSupply:
+    """``copies`` equal sources of T states working in parallel."""
+    name: str
+    copies: int
+    tiles: int          # tiles that can fail, all copies
+    qubits: int         # all copies
+    cycles: float       # code cycles per state of one copy
+    first: float        # code cycles until the first state
+    t_error: float
+
+
+def _distillation(protocol, copies, d, p_phys) -> _TSupply:
+    cycles = protocol.cycles_per_state(p_phys)
+    tiles = copies * protocol.tiles
+    return _TSupply(protocol.name, copies, tiles, tiles * physical_qubits_per_logical(d),
+                    cycles, cycles, protocol.output_error(p_phys))
+
+
+def _all_supplies(d, p_phys, fit, consume):
+    """Distillation, cultivation, and one round of distillation fed with
+    cultivated states, each with every useful number of copies: up to the
+    point where the data block sets the pace."""
+    def copies(cycles):
+        return range(1, max(1, math.ceil(cycles / consume)) + 1)
+
+    for protocol in DISTILLATION_PROTOCOLS:
+        for k in copies(protocol.cycles_per_state(p_phys)):
+            yield _distillation(protocol, k, d, p_phys)
+    point = _cultivation_point(p_phys, fit)
+    if point is None:
+        return
+    cultivate, patch = point.rounds_per_state / d, point.patch_qubits(d)
+    for k in copies(cultivate):
+        yield _TSupply("cultivation", k, k, k * patch, cultivate, cultivate, point.t_error)
+    block = DISTILLATION_PROTOCOLS[0]
+    cycles = block.cycles_per_state(point.t_error)
+    # patches that prepare the next 15 inputs while the block distills
+    feeders = math.ceil(15 * cultivate / block.code_cycles)
+    for k in copies(cycles):
+        yield _TSupply("cultivation + 15-to-1", k, k * (block.tiles + feeders),
+                       k * (block.qubits(d) + feeders * patch), cycles,
+                       block.code_cycles + cycles, block.output_error(point.t_error))
+
+
 def code_points(num_logical_qubits: int, tcount: int, p_phys: float, fit: dict,
                 d_max: int = 51, num_factories: int = 1, rounds_per_tgate: int = None,
-                with_factories: bool = True):
-    """Every layout qregime considers: distance x data block x distillation protocol.
+                with_factories: bool = True, t_supply: str = "distillation",
+                mid_circuit_measurements: int = 0):
+    """Every layout qregime considers: distance x data block x source of T states.
+
+    ``t_supply="distillation"`` uses ``num_factories`` distillation factories.
+    ``"best"`` ignores that number and also tries more factories and magic
+    state cultivation (``_all_supplies``).
+
+    ``mid_circuit_measurements`` (resets included) are logical measurements
+    that later operations wait for. Each takes the time of one T gate on the
+    data block, or one code cycle in a circuit without T gates.
 
     One T state is consumed at a time. It is ready every ``cycles_per_state /
     num_factories`` code cycles and takes the block's ``code_cycles`` to
@@ -294,31 +399,42 @@ def code_points(num_logical_qubits: int, tcount: int, p_phys: float, fit: dict,
     ``failure_bound`` adds all the failure probabilities (union bound);
     ``reliability`` multiplies the survival probabilities.
     """
-    if tcount == 0:
-        options = [(None, None)]
-    else:
-        options = [(block, protocol) for block in DATA_BLOCKS
-                   for protocol in (DISTILLATION_PROTOCOLS if with_factories else (None,))]
+    def options(d):
+        if tcount == 0:
+            yield None, None, 1.0
+            return
+        for block in DATA_BLOCKS:
+            consume = rounds_per_tgate / d if rounds_per_tgate else block.code_cycles
+            if not with_factories:
+                yield block, None, consume
+            elif t_supply == "best":
+                for supply in _all_supplies(d, p_phys, fit, consume):
+                    yield block, supply, consume
+            else:
+                for protocol in DISTILLATION_PROTOCOLS:
+                    yield block, _distillation(protocol, num_factories, d, p_phys), consume
+
     for d in range(3, d_max + 1, 2):
         p_logical = logical_failure_rate(d, p_phys, fit)
-        for block, protocol in options:
+        for block, supply, consume in options(d):
             data_tiles = block.tiles(num_logical_qubits) if block else num_logical_qubits
-            factory_tiles = num_factories * protocol.tiles if protocol else 0
             cycles = 1.0
             if block:
-                consume = rounds_per_tgate / d if rounds_per_tgate else block.code_cycles
-                produce = protocol.cycles_per_state(p_phys) if protocol else 0.0
-                cycles = produce + (tcount - 1) * max(consume, produce / num_factories) + consume
-            exposure = (data_tiles + factory_tiles) * cycles
-            distilled = protocol.output_error(p_phys) if protocol else 0.0
+                first, produce = (supply.first, supply.cycles / supply.copies) if supply else (0.0, 0.0)
+                cycles = first + (tcount - 1) * max(consume, produce) + consume
+            cycles += mid_circuit_measurements * consume
+            exposure = (data_tiles + (supply.tiles if supply else 0)) * cycles
+            distilled = supply.t_error if supply else 0.0
+            factory_qubits = supply.qubits if supply else 0
             tile = physical_qubits_per_logical(d)
             yield {
                 "d": d,
                 "data_block": block.name if block else None,
-                "factory_protocol": protocol.name if protocol else None,
+                "factory_protocol": supply.name if supply else None,
+                "num_factories": supply.copies if supply else 0,
                 "data_qubits": data_tiles * tile,
-                "factory_qubits": factory_tiles * tile,
-                "cost_qubits": (data_tiles + factory_tiles) * tile,
+                "factory_qubits": factory_qubits,
+                "cost_qubits": data_tiles * tile + factory_qubits,
                 "code_cycles": cycles,
                 "tile_cycles": exposure,
                 "p_logical_per_tile_cycle": p_logical,
@@ -329,7 +445,9 @@ def code_points(num_logical_qubits: int, tcount: int, p_phys: float, fit: dict,
 
 
 def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_time_s,
-              rounds_per_tgate, noise_model, num_factories, with_factories) -> dict:
+              rounds_per_tgate, noise_model, num_factories, with_factories,
+              t_supply="distillation", mid_circuit_measurements=0) -> dict:
+    validate_mid_circuit_measurements(mid_circuit_measurements)
     (num_logical_qubits, tcount, p_phys, error_budget,
      two_qubit_gate_time_s, rounds_per_tgate) = _estimator_inputs(
          num_logical_qubits, tcount, p_phys, error_budget,
@@ -345,7 +463,8 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
                            f"no code of this type helps at this error rate")}
     points = list(code_points(num_logical_qubits, tcount, p_phys, fit,
                               num_factories=num_factories, rounds_per_tgate=rounds_per_tgate,
-                              with_factories=with_factories))
+                              with_factories=with_factories, t_supply=t_supply,
+                              mid_circuit_measurements=mid_circuit_measurements))
     if all(r["distillation_error_total"] >= error_budget for r in points):
         return {"feasible": False, "fit_used": fit,
                 "reason": "magic-state distillation error exceeds the error budget, "
@@ -372,7 +491,13 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
         assumptions.append("no T gates: modeled as one logical operation without routing space (a lower bound)")
     else:
         assumptions.append(f"{best['data_block']} data block of Litinski 2019, routing space included; T gates run one after another")
-    if best["factory_protocol"]:
+    if mid_circuit_measurements:
+        assumptions.append(f"{mid_circuit_measurements} mid-circuit measurements and resets run one after "
+                           "another, each as long as a T gate on the data block; decoding is instantaneous")
+    if best["factory_protocol"] and best["factory_protocol"].startswith("cultivation"):
+        assumptions.append(f"T states from {best['num_factories']} x {best['factory_protocol']}, "
+                           "with the simulated error and cost at p = 1e-3 of arXiv:2611.41716 (App. F)")
+    elif best["factory_protocol"]:
         assumptions.append(f"magic states use {best['factory_protocol']} distillation with injected error p_phys")
     elif tcount:
         assumptions.append("magic states arrive on demand and free of error: factories NOT included")
@@ -392,7 +517,7 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
         "failure_bound": best["failure_bound"],
         "fit_used": fit,
         "assumptions": assumptions,
-        "_factory": (best["factory_protocol"], best["factory_qubits"]),
+        "_factory": (best["factory_protocol"], best["factory_qubits"], best["num_factories"]),
     }
 
 
@@ -424,7 +549,9 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
                                        rounds_per_tgate: int = None,
                                        num_factories: int = 1,
                                        verbose: bool = False,
-                                       noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                                       noise_model: str = DEFAULT_NOISE_MODEL,
+                                       t_supply: str = "distillation",
+                                       mid_circuit_measurements: int = 0) -> dict:
     """
     Cheapest data block, distillation protocol and code distance whose total
     failure probability fits ``error_budget`` (see :func:`code_points`).
@@ -436,20 +563,24 @@ def estimate_open_ftqc_with_factories(num_logical_qubits: int, tcount: int,
     to have the same error. ``rounds_per_tgate`` replaces the QEC rounds that
     the data block needs to consume one T state. ``two_qubit_gate_time_s``
     defaults to a generic 50 ns scenario; supply a measured device duration
-    for a hardware-specific estimate.
+    for a hardware-specific estimate. ``t_supply="best"`` also tries more
+    factories and magic state cultivation, and chooses their number itself.
     """
+    validate_t_supply(t_supply)
     if isinstance(num_factories, bool) or not isinstance(num_factories, Integral) \
             or num_factories < 0:
         raise ValueError("num_factories must be a non-negative integer")
     num_factories = int(num_factories)
     if tcount > 0 and num_factories == 0:
         raise ValueError("num_factories must be positive when tcount is non-zero")
+    if t_supply == "best" and num_factories != 1:
+        raise ValueError("t_supply='best' chooses the number of factories: leave num_factories at 1")
     result = _estimate(num_logical_qubits, tcount, p_phys, error_budget,
-                       two_qubit_gate_time_s, rounds_per_tgate, noise_model, num_factories, True)
+                       two_qubit_gate_time_s, rounds_per_tgate, noise_model, num_factories, True,
+                       t_supply, mid_circuit_measurements)
     if not result["feasible"]:
         return result
-    protocol, factory_qubits = result.pop("_factory")
-    used = num_factories if protocol else 0
+    protocol, factory_qubits, used = result.pop("_factory")
     result.update(codeDistanceUsedForFactory=result["codeDistance"],
                   factoryProtocol=protocol, numFactories=used,
                   qubitsPerFactory_litinski2019=factory_qubits // used if used else 0,
