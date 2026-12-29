@@ -1,6 +1,7 @@
 # Publishes to PyPI when a GitHub release is published. Uses PyPI trusted
 # publishing, so there is no token: the publisher must be registered on
 # pypi.org (project qregime, this repository, publish.yml, environment pypi).
+# The upload runs only if the repository variable PUBLISH_TO_PYPI is "true".
 name: Publish
 
 on:
@@ -32,6 +33,7 @@ jobs:
           path: dist/
   publish:
     needs: build
+    if: vars.PUBLISH_TO_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
