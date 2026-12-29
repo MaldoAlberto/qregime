@@ -113,6 +113,8 @@ qregime.decide_regime("small.qasm", simulate_mitigation=True)["qem"]["mitigation
 qregime.recommend("my_circuit.qasm")                 # which reductions to try
 qregime.estimate_ftqc(16, tcount=66_313, p_phys=0.001,  # synthesized T-count
                       noise_model="toy")
+qregime.estimate_ftqc(100, 10**6, 0.001, noise_model="sd6",
+                      t_supply="best")               # also parallel factories and cultivation
 qregime.estimate_ftqc_band(16, 66_313, 0.001)        # same, under every noise model
 qregime.best_within_budget(16, 66_313, 0.001, 5_000, # best point under a hard budget
                            noise_model="toy")
@@ -187,9 +189,12 @@ rerun, not from a vendor service.
   families: they generalize across scale, not across structure.
 - Optimized QAOA at depth 1-3 never beat classical simulated annealing on any
   of 27 MaxCut instances.
-- Dynamic circuits (mid-circuit measurement with classically controlled
-  arbitrary-angle corrections) cannot be ingested yet, by this tool or by the
-  ZX-calculus prototype we tested.
+- Dynamic circuits (mid-circuit measurement, reset, `if(c==k)`) work in
+  `profile` and `decide_regime` only. Every conditional gate is counted as
+  executed. Reliability is simulated exactly up to 10 qubits and 10 classical
+  bits measured before the end (fewer for the largest circuits); beyond that
+  it is a proxy. The reduction techniques and simulated ZNE do not cover them,
+  and feed-forward and decoder latency are not modeled.
 
 The current cost model, its validation and its limits are in **[the new paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/v2/qregime_v2.pdf)**.
 The [first paper](https://github.com/MaldoAlberto/qregime/blob/main/paper/paper_en.pdf) covers the reduction experiments and every
@@ -230,7 +235,7 @@ Good places to start (details in [CONTRIBUTING.md](https://github.com/MaldoAlber
 - add a hardware profile for a device you know, with its published source;
 - a mechanism-based ZX-calculus predictor from phase-polynomial parities (the idea is in the first paper's discussion);
 - validate partial QEC beyond single-patch memories: lattice surgery, factories, correlated errors;
-- support for dynamic circuits.
+- reduction techniques and error mitigation for dynamic circuits.
 
 ## Citing
 

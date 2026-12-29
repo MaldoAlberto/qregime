@@ -8,6 +8,7 @@ import sys
 import time
 
 from . import __version__, api, calibration
+from .resources import T_SUPPLIES
 
 
 def _fmt_int(x):
@@ -63,8 +64,9 @@ def _cmd_decide(args):
                           calibration=args.calibration,
                           synthesis_error=None if args.synthesis_error == 0 else args.synthesis_error,
                           synthesis_method=args.synthesis_method,
-                          measured_memory=memory)
-    recs = api.recommend(args.qasm, circuit_profile=r["profile"])
+                          measured_memory=memory, t_supply=args.t_supply)
+    dynamic = r.get("dynamic")
+    recs = {} if dynamic else api.recommend(args.qasm, circuit_profile=r["profile"])
     elapsed = time.time() - t0
     if args.json:
         print(json.dumps({"decision": r, "recommendations": recs}, indent=2, default=str))
@@ -75,6 +77,10 @@ def _cmd_decide(args):
     count_label = "T-count proxy" if p.get("rotation_count", 0) else "T-count"
     print(f"          {p['num_qubits']} qubits, {p['num_gates']} gates, "
           f"{count_label} {p['tcount']}")
+    if dynamic:
+        print(f"          dynamic: {dynamic['mid_circuit_measurements']} mid-circuit measurements, "
+              f"{dynamic['resets']} resets, {dynamic['conditional_operations']} conditional operations "
+              "(all counted as executed)")
     syn = r["synthesis"]
     if syn["rotations"]:
         eps = syn.get("epsilon_per_rotation")
@@ -93,7 +99,7 @@ def _cmd_decide(args):
     print(f"Budget    {_fmt_int(r['physical_qubit_budget'])} physical qubits, "
           f"reliability target {r['reliability_target']:.0%}\n")
 
-    print("Techniques worth trying:")
+    print("Techniques worth trying:" if recs else "Techniques: not analysed for dynamic circuits")
     for name, rec in recs.items():
         mark = {True: "yes ", False: "no  "}.get(rec["recommended"], "WARN")
         print(f"  [{mark}] {name}")
@@ -119,14 +125,18 @@ def _cmd_decide(args):
     pq = r["partial_qec"]
     if pq["feasible"]:
         print(f"  pQEC  {_fmt_int(pq['cost_qubits']):>10s} qubits   reliability {pq['reliability']:.1%}"
-              f"   (d={pq['code_distance']}, cheapest that meets the target)")
+              f"   (d={pq['code_distance']}, cheapest that meets the target"
+              + (f"; T states: {pq['factory_protocol']}" if args.t_supply == "best"
+                 and pq["factory_protocol"] else "") + ")")
     else:
         print("  pQEC  does not meet the target within the budget")
     if f["cost_qubits"] is None:
         print(f"  FTQC  not feasible: {f['infeasible_reason']}")
     else:
         print(f"  FTQC  {_fmt_int(f['cost_qubits']):>10s} qubits   fits budget: {f['fits_budget']}"
-              + ("" if f["meets_target"] else "   (design reliability below target)"))
+              + ("" if f["meets_target"] else "   (design reliability below target)")
+              + (f"   (T states: {f['factory_protocol']})" if args.t_supply == "best"
+                 and f["factory_protocol"] else ""))
 
     print(f"\n=> Regime: {r['regime']}", end="")
     if r["cost_physical_qubits"] is not None:
@@ -147,6 +157,10 @@ def _cmd_decide(args):
                                       r["p_2q_depolarizing"],
                                       r["physical_qubit_budget"],
                                       noise_model=memory or r["noise_model"],
+                                      t_supply=args.t_supply,
+                                      mid_circuit_measurements=(
+                                          dynamic["mid_circuit_measurements"] + dynamic["resets"]
+                                          if dynamic else 0),
                                       synthesis_failure_bound=r["synthesis"]["outcome_error_bound"])
         if best.get("realizable"):
             print(f"   Best reachable within budget: d={best['code_distance']}, "
@@ -207,6 +221,10 @@ def main(argv=None) -> int:
                             "rotation, as pyzx does")
     p_dec.add_argument("--synthesis-method", choices=["formula", "gridsynth"], default="formula",
                        help="fitted gridsynth cost (default) or run pygridsynth per angle")
+    p_dec.add_argument("--t-supply", choices=T_SUPPLIES, default="distillation",
+                       help="how QEC gets its T states: one distillation factory (default), or "
+                            "the cheapest of one or more factories and magic state cultivation "
+                            "(cultivation needs an error rate of at most 0.1%%)")
     p_dec.add_argument("--suppression", type=float, metavar="LAMBDA",
                        help="error suppression factor of a surface-code memory measured on the "
                             "device, used instead of the fitted noise model")

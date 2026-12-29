@@ -190,6 +190,7 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
 
     monkeypatch.setattr(cli.api, "best_within_budget", best_within_budget)
     args = types.SimpleNamespace(
+        t_supply="distillation",
         qasm="unused.qasm", hardware="test", budget=100, target=0.9,
         zne=False, no_calibration=True, calibration=None,
         synthesis_error=1e-3, synthesis_method="formula", json=False,

@@ -41,6 +41,7 @@ from __future__ import annotations
 import json
 import math
 import os
+from dataclasses import replace
 from numbers import Integral, Real
 from typing import Optional, Union
 
@@ -270,6 +271,7 @@ class Calibration:
         ro = _section(data, "readout")
         self.p01 = _per_qubit(ro.get("p01"), n, "readout.p01")
         self.p10 = _per_qubit(ro.get("p10"), n, "readout.p10")
+        self.readout_duration = _duration(ro.get("duration", 0.0), "readout.duration")
 
         idle = _section(data, "idle")
         # With a per-layer memory error, durations count layers, not seconds.
@@ -349,13 +351,30 @@ class Calibration:
 # compilation: logical circuit -> native ops on a set of physical qubits
 # --------------------------------------------------------------------------
 
-def _logical_ops(circ, native: str) -> list:
+def _logical_ops(circ, native: str, steps=None) -> list:
     """("1q", (q,), U) and ("2q", (a, b), M, name) ops on logical qubits.
+
+    ``steps``, for dynamic circuits: the (instruction, condition) pairs to use
+    instead of ``circ.gates()``. They add ("measure", (q,), clbit, condition),
+    ("reset", (q,), condition), and "c1q" and "c2q": gates that end in their
+    condition, (first classical bit, size, value).
 
     CX is rewritten into the native entangler (CZ: H CZ H; RZZ: one
     rzz(pi/2) plus single-qubit rotations); top-level ``rzz`` gates stay a
     single native gate when the device's native gate is rzz.
     """
+    if steps is not None:
+        ops = []
+        for inst, condition in steps:
+            if inst.name == "measure":
+                ops.append(("measure", inst.qubits, inst.clbits[0], condition))
+            elif inst.name == "reset":
+                ops.append(("reset", inst.qubits, condition))
+            else:
+                gates = _logical_ops(replace(circ, instructions=[inst]), native)
+                ops += gates if condition is None else [
+                    ("c" + op[0],) + op[1:] + (condition,) for op in gates]
+        return ops
     ops = []
     for inst in circ.gates():
         if native == "rzz" and inst.name == "rzz":
@@ -493,18 +512,20 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
     return region, True
 
 
-def compile_to_device(circ, cal: Calibration, layout: Optional[list] = None) -> dict:
+def compile_to_device(circ, cal: Calibration, layout: Optional[list] = None, steps=None) -> dict:
     """Native, fused ops on local slots 0..n-1 (slot k = physical qubit
-    ``physical[k]``), plus the final position of every logical qubit."""
+    ``physical[k]``), plus the final position of every logical qubit.
+    ``steps`` as in :func:`_logical_ops`. The SWAPs that a conditional gate
+    needs always run, so the layout does not depend on the outcomes."""
     import rustworkx as rx
 
     n = circ.num_qubits
     if n > cal.num_qubits:
         raise ValueError(f"{n} qubits do not fit on {cal.name} ({cal.num_qubits} qubits)")
-    ops = _logical_ops(circ, cal.native)
+    ops = _logical_ops(circ, cal.native, steps)
     pairs: dict = {}
     for op in ops:
-        if op[0] == "2q":
+        if len(op[1]) == 2:
             key = (min(op[1]), max(op[1]))
             pairs[key] = pairs.get(key, 0) + 1
     edges = cal.edges                     # a layout given by the user is taken as is
@@ -539,8 +560,8 @@ def compile_to_device(circ, cal: Calibration, layout: Optional[list] = None) -> 
 
     routed = []
     for op in ops:
-        if op[0] == "1q":
-            routed.append(("1q", (pos[op[1][0]],), op[2]))
+        if len(op[1]) == 1:
+            routed.append((op[0], (pos[op[1][0]],)) + tuple(op[2:]))
             continue
         a, b = op[1]
         while not adjacent(pos[a], pos[b]):
@@ -672,9 +693,14 @@ def _run(compiled: dict, cal: Calibration, n: int, dm) -> None:
     def relax(slot, duration):
         pending[slot] += duration
 
+    written: dict = {}                    # classical bit -> time it is known
     for op in compiled["ops"]:
         slots = op[1]
-        if op[0] == "1q":
+        dynamic = op[0] not in ("1q", "2q")
+        condition = op[-1] if dynamic else None
+        if op[0] in ("measure", "reset"):
+            error, duration, dims = 0.0, cal.readout_duration, 2
+        elif len(slots) == 1:
             p = phys[slots[0]]
             pulses = _pulses(cal, op[2])
             duration = pulses * cal.sq_duration[p]
@@ -685,10 +711,20 @@ def _run(compiled: dict, cal: Calibration, n: int, dm) -> None:
             error, duration = cal.two_qubit(pa, pb)
             dims = 4
         start = max(t[s] for s in slots)
+        if condition is not None:
+            first, size, _ = condition
+            start = max([start] + [written.get(c, 0.0) for c in range(first, first + size)])
         for s in slots:
             relax(s, start - t[s])
             flush(s)
-        if op[0] == "1q":
+        if dynamic:
+            dm.when(condition)
+        if op[0] == "measure":
+            dm.measure(slots[0], op[2], cal.p01[phys[slots[0]]], cal.p10[phys[slots[0]]])
+            written[op[2]] = start + duration
+        elif op[0] == "reset":
+            dm.reset(slots[0], cal.p01[phys[slots[0]]], cal.p10[phys[slots[0]]])
+        elif len(slots) == 1:
             dm.apply_1q(op[2], slots[0])
         else:
             # 4x4 matrices are in the basis |slot1 slot0>
@@ -704,6 +740,8 @@ def _run(compiled: dict, cal: Calibration, n: int, dm) -> None:
         lam = _depolarizing_param(error, dims, f_relax)
         if lam > 0:
             dm.depolarize(slots, lam)
+        if dynamic:
+            dm.when(None)
         for s in slots:
             relax(s, duration)
             t[s] = start + duration

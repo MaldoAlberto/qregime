@@ -75,7 +75,7 @@ def bare_points(n, tcount, p, fit, d_max=D_MAX, **_):
         rate = resources.logical_failure_rate(d, p, fit)
         for f in resources.DISTILLATION_PROTOCOLS:
             t_error = f.output_error(p)
-            yield {"d": d, "data_block": "bare", "factory_protocol": f.name,
+            yield {"d": d, "data_block": "bare", "factory_protocol": f.name, "num_factories": 1,
                    "data_qubits": n * 2 * d * d, "factory_qubits": f.qubits(d),
                    "cost_qubits": (n + f.tiles) * 2 * d * d, "code_cycles": tcount * 12,
                    "tile_cycles": n * tcount, "p_logical_per_tile_cycle": rate,

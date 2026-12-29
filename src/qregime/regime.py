@@ -87,7 +87,9 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
                           verbose: bool = True, profile: dict = None,
                           noise_model: str = DEFAULT_NOISE_MODEL,
                           circuit=None,
-                          synthesis_failure_bound: float = 0.0) -> dict:
+                          synthesis_failure_bound: float = 0.0,
+                          t_supply: str = "distillation",
+                          mid_circuit_measurements: int = 0) -> dict:
     num_qubits, tcount, p_phys = _validate_resource_counts(num_qubits, tcount, p_phys)
     qem_success_fraction = _finite_real("qem_success_fraction", qem_success_fraction)
     reliability_target = _finite_real("reliability_target", reliability_target)
@@ -130,7 +132,8 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
     if logical_error_budget > 0:
         ftqc = estimate_open_ftqc_with_factories(
             num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
-            error_budget=logical_error_budget, verbose=False, noise_model=noise_model,
+            error_budget=logical_error_budget, verbose=False, noise_model=noise_model, t_supply=t_supply,
+            mid_circuit_measurements=mid_circuit_measurements,
         )
     else:
         ftqc = {"feasible": False,
@@ -167,7 +170,8 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
             num_logical_qubits=num_qubits, tcount=tcount, p_phys=p_phys,
             reliability_target=partial_target,
             physical_qubit_budget=physical_qubit_budget,
-            verbose=False, noise_model=noise_model,
+            verbose=False, noise_model=noise_model, t_supply=t_supply,
+            mid_circuit_measurements=mid_circuit_measurements,
         )
     # The sweep reports code-only reliability. Convert it to a conservative
     # end-to-end lower bound that also includes synthesis error.

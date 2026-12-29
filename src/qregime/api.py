@@ -41,6 +41,7 @@ from .resources import (
     MeasuredMemory,
     _finite_real,
     estimate_open_ftqc_with_factories,
+    validate_t_supply,
 )
 from .synthesis import DEFAULT_SYNTHESIS_ERROR, synthesized_tcount
 from .tool import HARDWARE_PROFILES, HardwareProfile, analyze_circuit, simulate_expectation
@@ -57,34 +58,46 @@ MAX_QUBITS_FOR_SIMULATION = 20
 MAX_INFORMATIVE_SUPPORT_FRACTION = 0.5
 
 @contextlib.contextmanager
-def _gate_only_qasm(qasm_path: str):
-    """Yield a path to a measurement-free copy of ``qasm_path``.
+def _gate_only_qasm(qasm_path: str, allow_dynamic: bool = False):
+    """Yield a path to a measurement-free copy of ``qasm_path``, and None or,
+    for a dynamic circuit, ``(circuit, dynamic.summary)``.
 
     The analysis layers (pyzx parsing, the QCP tracker, the statevector
     simulation) only understand unitary gates, yet almost every real QASM
     file ends in ``measure`` statements. Final measurements and barriers are
     dropped here, since they do not change the regime decision. Mid-circuit
-    measurements and resets do change it (dynamic circuits), so those still
-    raise an explicit error instead of being silently removed.
+    measurements, resets and conditions do change it (dynamic circuits). With
+    ``allow_dynamic`` the copy then has every gate, conditional ones included,
+    and the caller must account for the rest; otherwise it is an error.
     """
     from . import circuit as _circuit
+    from . import dynamic as _dynamic
 
+    found = None
     try:
         loaded = _circuit.load(qasm_path)
         if loaded.num_qubits == 0:
             raise ValueError(f"{qasm_path}: the circuit declares no qubits")
-        stripped = _circuit.strip_final_measurements(loaded)
+        loaded = _dynamic.drop_idle_resets(loaded)
+        dynamic = _dynamic.summary(loaded)
+        if dynamic is None:
+            stripped = _circuit.strip_final_measurements(loaded)
+        elif allow_dynamic:
+            stripped, found = _dynamic.static_counterpart(loaded), (loaded, dynamic)
+        else:
+            raise ValueError(f"{qasm_path}: dynamic circuits (mid-circuit measurement, reset, if) are "
+                             "only supported by profile and decide_regime")
     except _circuit.QASMError as e:
         raise ValueError(f"{qasm_path}: {e}") from None
     if stripped is None:
-        yield qasm_path
+        yield qasm_path, found
         return
     fd, tmp_path = tempfile.mkstemp(suffix=".qasm", dir=os.path.dirname(os.path.abspath(qasm_path))
                                     if _has_relative_include(stripped) else None)
     try:
         with os.fdopen(fd, "w") as f:
             f.write(stripped)
-        yield tmp_path
+        yield tmp_path, found
     finally:
         os.remove(tmp_path)
 
@@ -126,9 +139,17 @@ def profile(qasm_path: str) -> dict:
     sparsifiability, the diagonal-cost-layer motif fraction (the signal
     behind Proposition 1 of the paper), and the final-state entanglement
     fraction (``None`` above 20 qubits).
+
+    For a dynamic circuit the counts include every conditional gate, and
+    ``"dynamic"`` gives the mid-circuit measurements, resets and conditional
+    operations. The entanglement fraction is ``None``: there is no single
+    final state.
     """
-    with _gate_only_qasm(qasm_path) as path:
-        return profile_circuit(path)
+    with _gate_only_qasm(qasm_path, allow_dynamic=True) as (path, found):
+        prof = profile_circuit(path)
+    if found:
+        prof.update(final_state_entanglement_fraction=None, dynamic=found[1])
+    return prof
 
 
 def recommend(qasm_path: str, circuit_profile: Optional[dict] = None) -> dict:
@@ -139,7 +160,7 @@ def recommend(qasm_path: str, circuit_profile: Optional[dict] = None) -> dict:
     Pass a ``circuit_profile`` you already computed with :func:`profile` to
     avoid recomputing it (this was the cause of a 4x slowdown, fixed in v0.1).
     """
-    with _gate_only_qasm(qasm_path) as path:
+    with _gate_only_qasm(qasm_path) as (path, _):
         _, recs = recommend_techniques(path, profile=circuit_profile)
     return recs
 
@@ -149,7 +170,9 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
                   noise_model: str = DEFAULT_NOISE_MODEL,
                   two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
                   rounds_per_tgate: Optional[int] = None,
-                  num_factories: int = 1) -> dict:
+                  num_factories: int = 1,
+                  t_supply: str = "distillation",
+                       mid_circuit_measurements: int = 0) -> dict:
     """Physical-qubit and runtime estimate for full fault tolerance.
 
     Rotated surface code, with code distance chosen from this project's own
@@ -166,12 +189,21 @@ def estimate_ftqc(num_logical_qubits: int, tcount: int, p_phys: float,
     measured on the device. Runtime defaults to a 50 ns two-qubit gate scenario; pass the target
     hardware duration explicitly for a device-specific time estimate. T gates
     run one after another, at the pace of the slower of factory and data block.
+
+    ``t_supply="best"`` also tries several factories and magic state
+    cultivation, alone or feeding 15-to-1 distillation, and keeps the cheapest.
+    Cultivation uses simulated costs published for p = 1e-3
+    (arXiv:2611.41716), so it is only considered for ``p_phys <= 1e-3``.
+
+    ``mid_circuit_measurements``: mid-circuit measurements and resets of a
+    dynamic circuit; each takes as long as a T gate on the data block.
     """
     r = estimate_open_ftqc_with_factories(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
         error_budget=error_budget, two_qubit_gate_time_s=two_qubit_gate_time_s,
         rounds_per_tgate=rounds_per_tgate, num_factories=num_factories,
-        verbose=False, noise_model=noise_model)
+        verbose=False, noise_model=noise_model, t_supply=t_supply,
+            mid_circuit_measurements=mid_circuit_measurements)
     return r
 
 
@@ -184,7 +216,9 @@ def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
                        error_budget: float = DEFAULT_FTQC_ERROR_BUDGET,
                        *, two_qubit_gate_time_s: float = DEFAULT_TWO_QUBIT_GATE_TIME_S,
                        rounds_per_tgate: Optional[int] = None,
-                       num_factories: int = 1) -> dict:
+                       num_factories: int = 1,
+                       t_supply: str = "distillation",
+                       mid_circuit_measurements: int = 0) -> dict:
     """:func:`estimate_ftqc` under every fitted noise model, as a range.
 
     The threshold differs by ~2x between noise models (0.40-0.85%), which
@@ -204,7 +238,9 @@ def estimate_ftqc_band(num_logical_qubits: int, tcount: int, p_phys: float,
         r = estimate_ftqc(
             num_logical_qubits, tcount, p_phys, error_budget, noise_model=model,
             two_qubit_gate_time_s=two_qubit_gate_time_s,
-            rounds_per_tgate=rounds_per_tgate, num_factories=num_factories)
+            rounds_per_tgate=rounds_per_tgate, num_factories=num_factories,
+            t_supply=t_supply,
+            mid_circuit_measurements=mid_circuit_measurements)
         per_model[model] = {
             "feasible": r["feasible"],
             "code_distance": r.get("codeDistance"),
@@ -242,7 +278,9 @@ def _infeasible_ftqc_band(p_phys: float, reason: str) -> dict:
 def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
                        physical_qubit_budget: int,
                        noise_model: str = DEFAULT_NOISE_MODEL,
-                       synthesis_failure_bound: float = 0.0) -> dict:
+                       synthesis_failure_bound: float = 0.0,
+                       t_supply: str = "distillation",
+                       mid_circuit_measurements: int = 0) -> dict:
     """Best reliability reachable under a hard physical-qubit budget.
 
     Instead of a pass/fail answer, returns the largest affordable code
@@ -251,7 +289,7 @@ def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
     subtracted from the logical reliability to report an end-to-end lower
     bound.
     Proposition 3 of the paper proves that this answer can only improve as
-    the budget grows.
+    the budget grows. ``t_supply`` as in :func:`estimate_ftqc`.
 
     Limitation: small code distances are an extrapolation of a threshold model
     calibrated for full fault tolerance, not a validated partial-QEC scheme.
@@ -263,7 +301,8 @@ def best_within_budget(num_logical_qubits: int, tcount: int, p_phys: float,
     raw = best_feasible_within_hard_budget(
         num_logical_qubits=num_logical_qubits, tcount=tcount, p_phys=p_phys,
         physical_qubit_budget=physical_qubit_budget, verbose=False,
-        noise_model=noise_model)
+        noise_model=noise_model, t_supply=t_supply,
+            mid_circuit_measurements=mid_circuit_measurements)
     if not raw.get("realizable"):
         return {"realizable": False, "reason": raw.get("reason")}
     logical_reliability = raw["reliability"]
@@ -293,7 +332,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
                   synthesis_method: str = "formula",
                   two_qubit_gate_time_s: Optional[float] = None,
-                  measured_memory: Optional[MeasuredMemory] = None) -> dict:
+                  measured_memory: Optional[MeasuredMemory] = None,
+                  t_supply: str = "distillation") -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -349,6 +389,15 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     sets the error of the injected magic states and the QEM simulation is
     unchanged. ``report["ftqc_noise_band"]`` keeps the fitted models.
 
+    Dynamic circuits (mid-circuit measurement, reset, ``if``) are accepted.
+    Gates are counted as if every conditional one ran. On a calibrated device
+    the QEM reliability of a small circuit is that of its classical bits,
+    simulated exactly; otherwise it is a proxy from the two-qubit and readout
+    errors. ``report["dynamic"]`` has the counts, or None. See ``dynamic.py``.
+
+    ``t_supply="best"`` lets partial QEC and FTQC use several factories and
+    magic state cultivation; see :func:`estimate_ftqc`.
+
     ``report["ftqc"]["runtime_s"]`` uses ``two_qubit_gate_time_s`` if given,
     else the calibration's median two-qubit duration. It is ``None`` when
     neither exists (the Quantinuum calibrations count layers, not seconds).
@@ -370,6 +419,7 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
     if measured_memory is not None and not isinstance(measured_memory, MeasuredMemory):
         raise ValueError("measured_memory must be a qregime.MeasuredMemory")
+    validate_t_supply(t_supply)
     hw = HARDWARE_PROFILES[hardware]
     calibration = calibration if calibration is not None else hw.calibration
     if two_qubit_gate_time_s is not None:
@@ -378,29 +428,47 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
             raise ValueError("two_qubit_gate_time_s must be positive")
     elif calibration is not None:
         two_qubit_gate_time_s = _calibration.load(calibration).two_qubit_gate_time_s
-    with _gate_only_qasm(qasm_path) as path:
+    with _gate_only_qasm(qasm_path, allow_dynamic=True) as (path, found):
         calibrated = None
         if qem_success_fraction is None and use_calibration:
-            calibrated = (_calibration.success_fraction(path, calibration) if calibration
+            from . import dynamic as _dynamic
+            calibrated = (_dynamic.success_fraction(found[0], calibration) if calibration and found
+                          else _calibration.success_fraction(path, calibration) if calibration
                           else {"available": False,
                                 "reason": f"no calibration for profile {hardware!r}"})
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
                                 qem_success_fraction, shots, calibrated,
                                 synthesis_error, synthesis_method, two_qubit_gate_time_s,
-                                measured_memory)
+                                measured_memory, t_supply,
+                                dynamic=found and found[1],
+                                readout_error=_mean_readout_error(calibration)
+                                if use_calibration else None)
         if simulate_mitigation:
             report["qem"]["mitigation"]["simulated"] = (
-                simulate_zne(path, calibration) if calibration
+                {"available": False, "reason": "not supported for dynamic circuits"} if found
+                else simulate_zne(path, calibration) if calibration
                 else {"available": False, "reason": f"no calibration for profile {hardware!r}"})
     report["qasm_path"] = qasm_path
     return report
 
 
+def _mean_readout_error(calibration) -> Optional[float]:
+    if calibration is None:
+        return None
+    cal = _calibration.load(calibration)
+    return (sum(cal.p01) + sum(cal.p10)) / (2 * cal.num_qubits)
+
+
 def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                    qem_success_fraction, shots, calibrated=None,
                    synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula",
-                   two_qubit_gate_time_s=None, measured_memory=None):
+                   two_qubit_gate_time_s=None, measured_memory=None,
+                   t_supply="distillation", dynamic=None, readout_error=None):
     prof, circuit = profile_circuit_and_parse(qasm_path)
+    mid_circuit = 0
+    if dynamic:
+        prof.update(final_state_entanglement_fraction=None, dynamic=dynamic)
+        mid_circuit = dynamic["mid_circuit_measurements"] + dynamic["resets"]
     if synthesis_error is None:
         synthesis = {"tcount": prof["tcount"], "method": "none (pyzx count, one T per rotation)",
                      "exact_t": prof["exact_tcount"], "rotations": prof["rotation_count"],
@@ -441,6 +509,13 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         if calibrated["not_specified"]:
             qem_source += ("; the calibration does not specify "
                            f"{', '.join(calibrated['not_specified'])}: assumed ideal")
+    elif dynamic:
+        qem_success_fraction = proxy * (1 - (readout_error or 0.0)) ** mid_circuit
+        qem_source = ("analytic_proxy (1-p_2q)^two_qubit_count"
+                      + (" x (1-p_readout)^mid_circuit_measurements" if readout_error is not None else
+                         ", without measurement errors")
+                      + "; every conditional gate counted"
+                      + (f"; not simulated: {calibrated['reason']}" if calibrated else ""))
     elif prof["num_qubits"] <= MAX_QUBITS_FOR_SIMULATION:
         sim = simulate_expectation(qasm_path, hw, shots=shots, verbose=False)
         support_fraction = (sim["ideal_support_size"] / 2 ** prof["num_qubits"]
@@ -475,6 +550,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         reliability_target=reliability_target,
         physical_qubit_budget=physical_qubit_budget,
         verbose=False, profile=prof, noise_model=measured_memory or hw.noise_model, circuit=circuit,
+        t_supply=t_supply, mid_circuit_measurements=mid_circuit,
         synthesis_failure_bound=synthesis_failure_bound)
 
     regime = raw["chosen_regime"]
@@ -489,7 +565,8 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
     if logical_error_budget > 0:
         band = estimate_ftqc_band(
             prof["num_qubits"], ftqc_tcount, hw.p_depolarizing, error_budget=logical_error_budget,
-            two_qubit_gate_time_s=two_qubit_gate_time_s or DEFAULT_TWO_QUBIT_GATE_TIME_S)
+            two_qubit_gate_time_s=two_qubit_gate_time_s or DEFAULT_TWO_QUBIT_GATE_TIME_S,
+            t_supply=t_supply, mid_circuit_measurements=mid_circuit)
         if two_qubit_gate_time_s is None:
             for model in band["per_model"].values():
                 model["runtime_s"] = None  # no device duration: do not report the generic one
@@ -508,6 +585,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "p_2q_depolarizing": hw.p_depolarizing,
         "noise_model": "measured" if measured_memory else hw.noise_model,
         "measured_memory": asdict(measured_memory) if measured_memory else None,
+        "dynamic": dynamic,
         "regime": regime,
         "cost_physical_qubits": raw["chosen_cost_qubits"],
         "qem": {"cost_qubits": raw["cost_qem_qubits"],
@@ -525,6 +603,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                  "factory_protocol": ftqc.get("factoryProtocol"),
                  "runtime_s": runtime_s,
                  "two_qubit_gate_time_s": two_qubit_gate_time_s},
+        "t_supply": t_supply,
         "physical_qubit_budget": physical_qubit_budget,
         "reliability_target": reliability_target,
         "gap": gap,
@@ -556,7 +635,7 @@ def analyze(qasm_path: str, hardware: str = "superconductor_ibm",
     feasibility on the hardware's connectivity, and FTQC estimates with and
     without qubit reuse. With ``simulate=True`` it also runs the noisy
     simulation (only practical up to ~20 qubits)."""
-    with _gate_only_qasm(qasm_path) as path:
+    with _gate_only_qasm(qasm_path) as (path, _):
         return analyze_circuit(path, hardware, verbose=False,
                                simulate=simulate, shots=shots)
 

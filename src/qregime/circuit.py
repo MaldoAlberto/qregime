@@ -62,17 +62,15 @@ class _Tok:
     end: int
 
 
-def _tokenize(text: str, source: str) -> list:
-    tokens, pos = [], 0
-    while pos < len(text):
-        m = _TOKEN.match(text, pos)
-        if m is None:
-            line = text.count("\n", 0, pos) + 1
-            raise QASMError(f"{source}:{line}: unexpected character {text[pos]!r}")
-        if m.lastgroup != "ws":
-            tokens.append(_Tok(m.lastgroup, m.group(), m.start(), m.end()))
-        pos = m.end()
-    return tokens
+# A whole gate call with literal numbers on one or two indexed qubits, such as
+# "rz(0.3) q[4];". Almost every line of a large file has this form, so the
+# parser reads it in one match; anything else goes through the tokens.
+_PLAIN_CALL = re.compile(
+    r"\s*([a-z][A-Za-z0-9_]*)\s*(?:\(([\d.eE+\-,\s]*)\))?\s*"
+    r"\b([A-Za-z_][A-Za-z0-9_]*)\[(\d+)\]\s*(?:,\s*([A-Za-z_][A-Za-z0-9_]*)\[(\d+)\]\s*)?;")
+_PLAIN_NUMBER = re.compile(r"\s*(-?)((?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?)\s*")
+_KEYWORDS = frozenset({"include", "qreg", "creg", "gate", "opaque", "measure", "reset",
+                       "barrier", "if"})
 
 
 # --------------------------------------------------------------------------
@@ -129,6 +127,9 @@ class Instruction:
     qubits: tuple
     params: tuple = ()
     statement: int = -1     # index into Circuit.statements (source span)
+    clbits: tuple = ()      # measure: the classical bit written
+    condition: tuple = ()   # if: (first classical bit, size, value)
+    body: tuple = ()        # if: the instructions it controls
 
 
 @dataclass
@@ -211,6 +212,9 @@ class Circuit:
         """Every gate expanded into U/CX, in order, each tagged with the index
         of the top-level instruction it came from: (kind, qubits, params, index)."""
         ops = []
+        # The limit stops a small file from expanding into a huge circuit. A
+        # large file may expand in proportion to its own length.
+        limit = max(MAX_EXPANDED_GATE_OPS, 4 * len(self.text))
         for k, inst in enumerate(self.instructions):
             if inst.name in NON_UNITARY:
                 if gates_only:
@@ -218,8 +222,8 @@ class Circuit:
                 ops.append((inst.name, inst.qubits, inst.params, k))
                 continue
             for kind, qubits, params in self.expand(inst):
-                if len(ops) >= MAX_EXPANDED_GATE_OPS:
-                    raise QASMError(f"circuit expansion exceeds {MAX_EXPANDED_GATE_OPS} operations")
+                if len(ops) >= limit:
+                    raise QASMError(f"circuit expansion exceeds {limit} operations")
                 ops.append((kind, qubits, params, k))
         return ops
 
@@ -235,7 +239,8 @@ class _Parser:
         self.base_dir = os.path.realpath(base_dir) if base_dir else None
         self.include_root = os.path.realpath(include_root or base_dir) if (include_root or base_dir) else None
         self.include_stack = tuple(os.path.realpath(path) for path in include_stack)
-        self.toks = _tokenize(text, source)
+        self.toks: list = []    # read on demand, up to position ``pos``
+        self.pos = 0
         self.i = 0
         self.qregs: dict = {}
         self.cregs: dict = {}
@@ -248,6 +253,14 @@ class _Parser:
     # token helpers
     def _peek(self, k=0):
         j = self.i + k
+        while j >= len(self.toks) and self.pos < len(self.text):
+            m = _TOKEN.match(self.text, self.pos)
+            if m is None:
+                line = self.text.count("\n", 0, self.pos) + 1
+                raise QASMError(f"{self.source}:{line}: unexpected character {self.text[self.pos]!r}")
+            if m.lastgroup != "ws":
+                self.toks.append(_Tok(m.lastgroup, m.group(), m.start(), m.end()))
+            self.pos = m.end()
         return self.toks[j] if j < len(self.toks) else None
 
     def _error(self, msg, tok=None):
@@ -373,10 +386,49 @@ class _Parser:
             if version != "2.0":
                 self._error(f"only OpenQASM 2.0 is supported, found version {version}")
             self._expect(";")
-        while self._peek() is not None:
+        while True:
+            while self._plain_call():
+                pass
+            if self._peek() is None:
+                break
             start = self._peek().start
             kind = self._statement()
             self.statements.append((start, self.toks[self.i - 1].end, kind))
+
+    def _plain_call(self) -> bool:
+        """Read one ``_PLAIN_CALL`` if it comes next and is valid. If not, read
+        nothing: the general path then handles it or reports the error."""
+        if self.i < len(self.toks):
+            return False
+        m = _PLAIN_CALL.match(self.text, self.pos)
+        if m is None:
+            return False
+        name, numbers, reg_a, index_a, reg_b, index_b = m.groups()
+        gate = self.gate_defs.get(name)
+        if gate is None or name in _KEYWORDS:
+            return False
+        params = ()
+        if numbers is not None:
+            literals = [_PLAIN_NUMBER.fullmatch(x) for x in numbers.split(",")]
+            if None in literals:
+                return False
+            params = tuple(-float(x[2]) if x[1] else float(x[2]) for x in literals)
+            if not all(map(math.isfinite, params)):
+                return False
+        qubits = []
+        for reg, index in ((reg_a, index_a), (reg_b, index_b)):
+            if reg is not None:
+                offset, size = self.qregs.get(reg, (0, 0))
+                if len(index) > 9 or int(index) >= size:
+                    return False
+                qubits.append(offset + int(index))
+        if (len(params), len(qubits)) != (len(gate.params), len(gate.qargs)) \
+                or len(set(qubits)) != len(qubits):
+            return False
+        self.instructions.append(Instruction(name, tuple(qubits), params, len(self.statements)))
+        self.statements.append((m.start(1), m.end(), "call"))
+        self.pos = m.end()
+        return True
 
     def _statement(self):
         tok = self._peek()
@@ -423,7 +475,8 @@ class _Parser:
             if len(q) != len(c):
                 self._error("measure: quantum and classical registers differ in size")
             sid = len(self.statements)
-            self.instructions += [Instruction("measure", (qa,), (), sid) for qa in q]
+            self.instructions += [Instruction("measure", (qa,), (), sid, clbits=(ca,))
+                                  for qa, ca in zip(q, c)]
             return "measure"
         if word == "reset":
             self._next()
@@ -445,15 +498,24 @@ class _Parser:
         if word == "if":
             self._next()
             self._expect("(")
-            self._ident()
+            reg_tok = self._peek()
+            reg = self._ident()
+            if reg not in self.cregs:
+                self._error(f"{reg!r} is not a classical register", reg_tok)
             self._expect("==")
-            self._int()
+            condition = self.cregs[reg] + (self._int(),)
             self._expect(")")
             first = len(self.instructions)
-            self._statement()
+            if self._statement() not in ("call", "measure", "reset"):
+                self._error("if can only control a gate, a measurement or a reset", tok)
+            body = tuple(self.instructions[first:])
+            controlled = range(condition[0], condition[0] + condition[1])
+            if len(body) > 1 and any(c in controlled for inst in body for c in inst.clbits):
+                self._error("if: measuring a register into the register it tests is not supported", tok)
             touched = sorted({q for inst in self.instructions[first:] for q in inst.qubits})
             del self.instructions[first:]
-            self.instructions.append(Instruction("if", tuple(touched), (), len(self.statements)))
+            self.instructions.append(Instruction("if", tuple(touched), (), len(self.statements),
+                                                 condition=condition, body=body))
             return "if"
         self._gate_call()
         return "call"
@@ -608,8 +670,8 @@ def strip_final_measurements(circ: Circuit) -> Optional[str]:
         later.update(inst.qubits)
     if blocking:
         raise QASMError(
-            f"mid-circuit {'/'.join(sorted(blocking))} found. Dynamic circuits are not "
-            "supported yet; only final measurements are accepted.")
+            f"mid-circuit {'/'.join(sorted(blocking))} found: this is a dynamic circuit, "
+            "not a list of gates")
     return to_qasm(circ, gates_only=True)
 
 

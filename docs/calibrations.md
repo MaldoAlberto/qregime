@@ -101,6 +101,7 @@ today's devices.
 | `two_qubit.zz_overrotation` | optional coherent error: an extra `rzz(angle)` after every two-qubit gate |
 | `pairs[...].swap_angle`, `.conditional_phase` | optional coherent error per coupler: an fSim(θ, φ) after each native gate, as in Cirq's Google noise model. When set, that pair's `error` is the incoherent part only |
 | `readout.p01`, `.p10` | P(read 1 given 0), P(read 0 given 1); one number or a per-qubit list |
+| `readout.duration` | optional, same unit as the gate durations. Used only for dynamic circuits, where other qubits wait during a measurement or reset. The bundled calibrations do not have it, and the report says so |
 | `idle` | either `t1`, `t2` in seconds (per-qubit lists allowed, with durations in seconds), or `memory_error_per_layer`: dephasing per qubit per two-qubit layer, with durations in layers |
 
 Missing sections mean no error of that kind, and a missing `connectivity`

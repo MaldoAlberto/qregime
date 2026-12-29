@@ -52,6 +52,7 @@ from numbers import Integral
 
 from .resources import (
     code_points, error_over_threshold, _load_fit, DEFAULT_NOISE_MODEL, NO_SUPPRESSION,
+    validate_t_supply, validate_mid_circuit_measurements,
     _finite_real, _validate_resource_counts,
 )
 
@@ -77,11 +78,15 @@ def _validate_partial_qec_inputs(num_logical_qubits, tcount, p_phys, d_max,
 def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
                        reliability_target: float, physical_qubit_budget: int,
                        d_max: int = 51, verbose: bool = True,
-                       noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                       noise_model: str = DEFAULT_NOISE_MODEL,
+                       t_supply: str = "distillation",
+                       mid_circuit_measurements: int = 0) -> dict:
     (num_logical_qubits, tcount, p_phys, d_max,
      physical_qubit_budget, reliability_target) = _validate_partial_qec_inputs(
         num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget,
         reliability_target)
+    validate_t_supply(t_supply)
+    validate_mid_circuit_measurements(mid_circuit_measurements)
     fit = _load_fit(noise_model)
     if error_over_threshold(p_phys, fit) >= 1:
         if "measured" in fit:
@@ -89,7 +94,8 @@ def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
         return {"feasible": False, "reason": f"p_phys ({p_phys}) >= fitted threshold "
                 f"({fit['p_th']:.4f}) -- no distance helps, for partial or full QEC"}
 
-    rows = list(code_points(num_logical_qubits, tcount, p_phys, fit, d_max))
+    rows = list(code_points(num_logical_qubits, tcount, p_phys, fit, d_max, t_supply=t_supply,
+                            mid_circuit_measurements=mid_circuit_measurements))
     chosen = min((r for r in rows if r["reliability"] >= reliability_target
                   and r["cost_qubits"] <= physical_qubit_budget),
                  key=lambda r: r["cost_qubits"], default=None)
@@ -134,7 +140,9 @@ _CONFIDENCE_QUARTILE_LABELS = [
 def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phys: float,
                                       physical_qubit_budget: int, d_max: int = 51,
                                       verbose: bool = True,
-                                      noise_model: str = DEFAULT_NOISE_MODEL) -> dict:
+                                      noise_model: str = DEFAULT_NOISE_MODEL,
+                       t_supply: str = "distillation",
+                       mid_circuit_measurements: int = 0) -> dict:
     """Unlike `sweep_partial_qec` (which requires a reliability threshold AND
     a budget, and fails if no combination meets both), this function answers
     a different and more honest question when the budget is hard and
@@ -148,6 +156,8 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
     (num_logical_qubits, tcount, p_phys, d_max,
      physical_qubit_budget, _) = _validate_partial_qec_inputs(
         num_logical_qubits, tcount, p_phys, d_max, physical_qubit_budget)
+    validate_t_supply(t_supply)
+    validate_mid_circuit_measurements(mid_circuit_measurements)
     fit = _load_fit(noise_model)
     if error_over_threshold(p_phys, fit) >= 1:
         if "measured" in fit:
@@ -155,7 +165,8 @@ def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phy
         return {"realizable": False, "reason": f"p_phys >= fitted threshold ({fit['p_th']:.4f})"}
 
     # Highest reliability among the affordable points; the cheapest on a tie.
-    best = max((r for r in code_points(num_logical_qubits, tcount, p_phys, fit, d_max)
+    best = max((r for r in code_points(num_logical_qubits, tcount, p_phys, fit, d_max, t_supply=t_supply,
+                            mid_circuit_measurements=mid_circuit_measurements)
                 if r["cost_qubits"] <= physical_qubit_budget),
                key=lambda r: (r["reliability"], -r["cost_qubits"]), default=None)
 

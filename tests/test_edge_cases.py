@@ -32,12 +32,13 @@ def test_final_measurements_are_accepted(ghz):
     assert r["profile"]["num_qubits"] == 3
 
 
-def test_mid_circuit_measurement_is_rejected_explicitly(tmp_path):
+def test_mid_circuit_measurement_is_never_dropped_silently(tmp_path):
     path = tmp_path / "dyn.qasm"
     path.write_text(GHZ.replace("barrier q;\nmeasure q -> c;",
                                 "measure q[0] -> c[0];\nh q[0];"))
+    assert qregime.profile(str(path))["dynamic"]["mid_circuit_measurements"] == 1
     with pytest.raises(ValueError, match="mid-circuit"):
-        qregime.profile(str(path))
+        qregime.recommend(str(path))
 
 
 def test_clifford_only_circuit_does_not_crash(ghz):
