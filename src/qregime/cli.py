@@ -27,7 +27,7 @@ def _synthesis_error_arg(value):
 
 def _cmd_hardware(_args):
     for key, hw in api.HARDWARE_PROFILES.items():
-        print(f"{key:28s} p_2q={hw.p_2q:<8g} noise={hw.noise_model:<7s} "
+        print(f"{key:28s} p_2q={hw.p_2q:<8g} noise={'measured' if hw.use_measured_memory else hw.noise_model:<8s} "
               f"connectivity={hw.connectivity:<11s} calibration={hw.calibration or '-':<16s} "
               f"{hw.name}")
     return 0
@@ -45,12 +45,27 @@ def _cmd_profile(args):
 
 def _measured_memory(args):
     values = (args.suppression, args.logical_error, args.logical_error_distance)
+    if args.measured_memory is not None:
+        if any(v is not None for v in values):
+            raise ValueError("give --measured-memory or --suppression, not both")
+        return api.published_memory(args.measured_memory)
     if all(v is None for v in values):
         return None
     if any(v is None for v in values):
         raise ValueError("--suppression, --logical-error and --logical-error-distance "
                          "must be given together")
     return api.MeasuredMemory(*values)
+
+
+def _robustness_text(regime, robustness):
+    if robustness["robust"] is None:
+        return "Robustness: not checked, the measured memory has no uncertainty interval."
+    if robustness["robust"]:
+        return f"Robust: the same regime with all {robustness['total']} error models."
+    others = ", ".join(f"{name}: {s['regime']}" for name, s in robustness["scenarios"].items()
+                       if s["regime"].split(" ")[0] != regime.split(" ")[0])
+    return (f"NOT robust: {robustness['agree']} of {robustness['total']} error models agree "
+            f"({others}).")
 
 
 def _cmd_decide(args):
@@ -64,8 +79,10 @@ def _cmd_decide(args):
                           calibration=args.calibration,
                           synthesis_error=None if args.synthesis_error == 0 else args.synthesis_error,
                           synthesis_method=args.synthesis_method,
-                          measured_memory=memory, t_supply=args.t_supply,
+                          measured_memory=args.measured_memory or memory, t_supply=args.t_supply,
                           noise_model=args.noise_model)
+    if memory is None and r.get("measured_memory"):       # the profile's own
+        memory = api.MeasuredMemory(**r["measured_memory"])
     dynamic = r.get("dynamic")
     recs = {} if dynamic else api.recommend(args.qasm, circuit_profile=r["profile"])
     elapsed = time.time() - t0
@@ -177,6 +194,7 @@ def _cmd_decide(args):
     if band["near_threshold"] and not memory:
         print("   Warning: p_2q is above half of at least one fitted threshold; "
               "the noise model, not the fit, dominates the uncertainty.")
+    print(f"   {_robustness_text(r['regime'], r['robustness'])}")
     for warning in r["warnings"]:
         print(f"   Warning: {warning}.")
     if r["classical_shortcut_advisory"]:
@@ -230,6 +248,9 @@ def main(argv=None) -> int:
                        help="how QEC gets its T states: one distillation factory (default), or "
                             "the cheapest of one or more factories and magic state cultivation "
                             "(cultivation needs an error rate of at most 0.1%%)")
+    p_dec.add_argument("--measured-memory", metavar="NAME", default=None,
+                       help="published surface-code memory instead of the noise model: "
+                            + ", ".join(sorted(api.PUBLISHED_MEMORIES)))
     p_dec.add_argument("--suppression", type=float, metavar="LAMBDA",
                        help="error suppression factor of a surface-code memory measured on the "
                             "device, used instead of the fitted noise model")

@@ -37,10 +37,11 @@ def test_stored_decisions_are_reproduced(chip):
 def test_rule_matches_decide_regime():
     p, lam, _, eps, d = study.CHIPS["google_willow"]
     path = os.path.join(HERE, "..", "examples", "circuits", "shor_like_sequential.qasm")
-    for model, memory in (("fit", None), ("measured", MeasuredMemory(lam, eps, d))):
+    for model, memory in (("fit", {"noise_model": "si1000"}),
+                          ("measured", {"measured_memory": MeasuredMemory(lam, eps, d)})):
         r = qregime.decide_regime(path, hardware="superconductor_google_willow",
                                   physical_qubit_budget=1_000_000, qem_success_fraction=0.0,
-                                  measured_memory=memory)
+                                  **memory)
         circuit = {"n": r["profile"]["num_qubits"], "t": r["synthesis"]["tcount"],
                    "rotations": r["synthesis"]["rotations"], "two_qubit": 10 ** 9}
         costs = study.qec_costs(circuit, p, study.models("google_willow")[model])

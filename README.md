@@ -133,9 +133,21 @@ qregime.decide_regime("my_circuit.qasm", measured_memory=memory,
                       physical_qubit_budget=1_000_000)
 ```
 
+Five published measurements are included, with their sources, in
+`qregime.PUBLISHED_MEMORIES`: `measured_memory="google_willow"`, or
+`--measured-memory google_willow` in the CLI. The `superconductor_google_willow`
+profile uses its own by default; `noise_model="si1000"` (`--noise-model si1000`)
+goes back to the fitted model.
+
 The result extrapolates the measured suppression to larger distances and
-assumes that both logical bases fail equally. It does not carry the
-uncertainty of the measurement: run it again at both ends of the interval.
+assumes that both logical bases fail equally. Pass the uncertainty as
+`suppression_interval=(low, high)` to check the decision at both ends.
+
+`report["robustness"]` says whether the regime depends on the error model. It
+repeats the decision with every fitted noise model, with the 1% threshold that
+Azure and Qualtran use, and with the memory published for the processor, if
+any. Agreement does not prove the decision right: all of them are models, and
+the QEM reliability is the same in each.
 
 `qem.reliability_metric` identifies what the returned QEM fraction measures;
 for example, `output_distribution_quality` compares output distributions (1 =

@@ -79,48 +79,12 @@ def _fmt(x):
     return f"{x:,}" if isinstance(x, int) else str(x)
 
 
-def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
-                          p_phys: float, qem_success_fraction: float,
-                          error_budget: float = DEFAULT_FTQC_ERROR_BUDGET,
-                          reliability_target: float = DEFAULT_RELIABILITY_TARGET,
-                          physical_qubit_budget: int = DEFAULT_PHYSICAL_QUBIT_BUDGET,
-                          verbose: bool = True, profile: dict = None,
-                          noise_model: str = DEFAULT_NOISE_MODEL,
-                          circuit=None,
-                          synthesis_failure_bound: float = 0.0,
-                          t_supply: str = "distillation",
-                          mid_circuit_measurements: int = 0) -> dict:
-    num_qubits, tcount, p_phys = _validate_resource_counts(num_qubits, tcount, p_phys)
-    qem_success_fraction = _finite_real("qem_success_fraction", qem_success_fraction)
-    reliability_target = _finite_real("reliability_target", reliability_target)
-    if not 0.0 <= qem_success_fraction <= 1.0:
-        raise ValueError("qem_success_fraction must be in [0, 1]")
-    if not 0.0 <= reliability_target <= 1.0:
-        raise ValueError("reliability_target must be in [0, 1]")
-    error_budget = _finite_real("error_budget", error_budget)
-    if not 0.0 < error_budget < 1.0:
-        raise ValueError("error_budget must be a finite probability in (0, 1)")
-    synthesis_failure_bound = _finite_real("synthesis_failure_bound", synthesis_failure_bound)
-    if not 0.0 <= synthesis_failure_bound < 1.0:
-        raise ValueError("synthesis_failure_bound must be in [0, 1)")
-    if (isinstance(physical_qubit_budget, bool)
-            or not isinstance(physical_qubit_budget, Integral)
-            or physical_qubit_budget < 0):
-        raise ValueError("physical_qubit_budget must be a non-negative integer")
-    physical_qubit_budget = int(physical_qubit_budget)
-    # ``circuit``: the pyzx circuit (basic gates) already parsed from
-    # ``qasm_path``, passed on to the treewidth certificate so it does not
-    # parse the file again.
-    # step 0: classical-shortcut notice (Propositions 1-2), advisory, not binding
-    tw_cert = treewidth_simulability_certificate(qasm_path, verbose=False, circuit=circuit)
-    # Same duplicated-work pattern as Bug 1 (see advisor.recommend_techniques):
-    # reuse a profile the caller already computed instead of re-parsing.
-    prof = profile if profile is not None else profile_circuit(qasm_path)
-    ef = prof.get("final_state_entanglement_fraction")
-    classical_shortcut_flag = (
-        tw_cert["best_treewidth_upper_bound"] <= 20 and ef is not None and ef < 0.5
-    )
-
+def compare_regimes(num_qubits, tcount, p_phys, qem_success_fraction, reliability_target,
+                    physical_qubit_budget, error_budget=DEFAULT_FTQC_ERROR_BUDGET,
+                    synthesis_failure_bound=0.0, noise_model=DEFAULT_NOISE_MODEL,
+                    t_supply="distillation", mid_circuit_measurements=0) -> dict:
+    """The decision rule itself: cheapest of QEM, partial QEC and FTQC that
+    meets the target within the budget, from counts that are already validated."""
     # QEM candidate: cost = physical qubits used directly, no code overhead
     cost_qem = num_qubits
     reliability_qem = qem_success_fraction
@@ -206,11 +170,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
             "best_partial_qec_attempt": partial_qec.get("best_attempt"),
         }
 
-    result = {
-        "qasm_path": qasm_path,
-        "classical_shortcut_advisory": classical_shortcut_flag,
-        "treewidth_static": tw_cert["best_treewidth_upper_bound"],
-        "entanglement_fraction": ef,
+    return {
         "cost_qem_qubits": cost_qem,
         "reliability_qem_measured": reliability_qem,
         "qem_meets_target": qem_meets_target,
@@ -219,17 +179,72 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
         "ftqc_meets_target": ftqc_meets_target,
         "ftqc_infeasible_reason": ftqc_infeasible_reason,
         "ftqc_estimate": ftqc,
-        "physical_qubit_budget": physical_qubit_budget,
-        "reliability_target": reliability_target,
         "chosen_regime": regime,
         "chosen_cost_qubits": cost,
         "partial_qec": partial_qec,
         "gap_report": gap_report,
     }
+
+
+def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
+                          p_phys: float, qem_success_fraction: float,
+                          error_budget: float = DEFAULT_FTQC_ERROR_BUDGET,
+                          reliability_target: float = DEFAULT_RELIABILITY_TARGET,
+                          physical_qubit_budget: int = DEFAULT_PHYSICAL_QUBIT_BUDGET,
+                          verbose: bool = True, profile: dict = None,
+                          noise_model: str = DEFAULT_NOISE_MODEL,
+                          circuit=None,
+                          synthesis_failure_bound: float = 0.0,
+                          t_supply: str = "distillation",
+                          mid_circuit_measurements: int = 0) -> dict:
+    num_qubits, tcount, p_phys = _validate_resource_counts(num_qubits, tcount, p_phys)
+    qem_success_fraction = _finite_real("qem_success_fraction", qem_success_fraction)
+    reliability_target = _finite_real("reliability_target", reliability_target)
+    if not 0.0 <= qem_success_fraction <= 1.0:
+        raise ValueError("qem_success_fraction must be in [0, 1]")
+    if not 0.0 <= reliability_target <= 1.0:
+        raise ValueError("reliability_target must be in [0, 1]")
+    error_budget = _finite_real("error_budget", error_budget)
+    if not 0.0 < error_budget < 1.0:
+        raise ValueError("error_budget must be a finite probability in (0, 1)")
+    synthesis_failure_bound = _finite_real("synthesis_failure_bound", synthesis_failure_bound)
+    if not 0.0 <= synthesis_failure_bound < 1.0:
+        raise ValueError("synthesis_failure_bound must be in [0, 1)")
+    if (isinstance(physical_qubit_budget, bool)
+            or not isinstance(physical_qubit_budget, Integral)
+            or physical_qubit_budget < 0):
+        raise ValueError("physical_qubit_budget must be a non-negative integer")
+    physical_qubit_budget = int(physical_qubit_budget)
+    # ``circuit``: the pyzx circuit (basic gates) already parsed from
+    # ``qasm_path``, passed on to the treewidth certificate so it does not
+    # parse the file again.
+    # step 0: classical-shortcut notice (Propositions 1-2), advisory, not binding
+    tw_cert = treewidth_simulability_certificate(qasm_path, verbose=False, circuit=circuit)
+    # Same duplicated-work pattern as Bug 1 (see advisor.recommend_techniques):
+    # reuse a profile the caller already computed instead of re-parsing.
+    prof = profile if profile is not None else profile_circuit(qasm_path)
+    ef = prof.get("final_state_entanglement_fraction")
+    classical_shortcut_flag = (
+        tw_cert["best_treewidth_upper_bound"] <= 20 and ef is not None and ef < 0.5
+    )
+
+    c = compare_regimes(num_qubits, tcount, p_phys, qem_success_fraction, reliability_target,
+                        physical_qubit_budget, error_budget, synthesis_failure_bound,
+                        noise_model, t_supply, mid_circuit_measurements)
+
+    result = {
+        "qasm_path": qasm_path,
+        "classical_shortcut_advisory": classical_shortcut_flag,
+        "treewidth_static": tw_cert["best_treewidth_upper_bound"],
+        "entanglement_fraction": ef,
+        **c,
+        "physical_qubit_budget": physical_qubit_budget,
+        "reliability_target": reliability_target,
+    }
     if verbose:
         flag = " [NOTICE: possible classical shortcut -- check before spending quantum resources]" if classical_shortcut_flag else ""
-        print(f"  {qasm_path:40s} QEM(n={cost_qem},rel={reliability_qem:.2f}) "
-              f"FTQC(n={_fmt(cost_ftqc)},feasible={ftqc_feasible_in_budget}) -> {regime}{flag}")
+        print(f"  {qasm_path:40s} QEM(n={c['cost_qem_qubits']},rel={c['reliability_qem_measured']:.2f}) "
+              f"FTQC(n={_fmt(c['cost_ftqc_qubits'])},feasible={c['ftqc_feasible_in_budget']}) -> {c['chosen_regime']}{flag}")
     return result
 
 

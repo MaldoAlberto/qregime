@@ -27,6 +27,7 @@ import json
 import math
 from numbers import Integral, Real
 import os
+from typing import Optional
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
@@ -37,6 +38,10 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 #   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, measurement p): trapped ions
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
+# The 1% threshold that Azure's resource estimator and Qualtran use by default,
+# to see whether a decision depends on it. Not a fit of ours, so it is not in
+# NOISE_MODELS. A is halved because logical_failure_rate adds the two bases.
+REFERENCE_FITS = {"threshold_1pct": {"noise_model": "threshold_1pct", "A": 0.03 / 2, "p_th": 0.01}}
 DEFAULT_TWO_QUBIT_GATE_TIME_S = 50e-9
 GATE_STEPS_PER_QEC_CYCLE = 6  # steps per stabilizer round (standard)
 
@@ -98,10 +103,12 @@ class MeasuredMemory:
     falls when the distance grows by two. ``logical_error_per_round`` is the
     error of one basis measured at ``distance``. Other distances are
     extrapolated with Lambda, and both bases are assumed to fail equally.
+    ``suppression_interval`` is the optional (low, high) uncertainty of Lambda.
     """
     suppression: float
     logical_error_per_round: float
     distance: int
+    suppression_interval: Optional[tuple] = None
 
     def __post_init__(self):
         for name in ("suppression", "logical_error_per_round"):
@@ -113,6 +120,15 @@ class MeasuredMemory:
         if isinstance(self.distance, bool) or not isinstance(self.distance, Integral) \
                 or self.distance < 2:
             raise ValueError("distance must be an integer >= 2")
+        if self.suppression_interval is not None:
+            try:
+                low, high = (_finite_real("suppression_interval", v)
+                             for v in self.suppression_interval)
+            except (TypeError, ValueError):
+                raise ValueError("suppression_interval must be two finite numbers") from None
+            if not 0.0 < low <= self.suppression <= high:
+                raise ValueError("suppression_interval must contain suppression")
+            object.__setattr__(self, "suppression_interval", (low, high))
 
     def failure_rate(self, d: int) -> float:
         """Failure rate of a logical qubit over d rounds, in either basis."""
@@ -133,6 +149,8 @@ def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
     """Error model for a name in ``NOISE_MODELS`` or a :class:`MeasuredMemory`."""
     if isinstance(noise_model, MeasuredMemory):
         return {"noise_model": "measured", "measured": noise_model}
+    if noise_model in REFERENCE_FITS:
+        return REFERENCE_FITS[noise_model]
     if noise_model not in NOISE_MODELS:
         raise ValueError(f"unknown noise model {noise_model!r}; options: {NOISE_MODELS}")
     path = os.path.join(_DATA_DIR, f"threshold_fit_{noise_model}.json")
@@ -483,7 +501,8 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
     assumptions = [
         f"every tile can fail during the whole schedule (Litinski 2019, Eq. 11); logical error extrapolated from "
         + (f"a memory measured at d={fit['measured'].distance}" if measured else
-           f"this project's own fit (chi2/dof={fit['chi2_per_dof']:.1f})"),
+           f"this project's own fit (chi2/dof={fit['chi2_per_dof']:.1f})" if "chi2_per_dof" in fit else
+           f"a reference threshold of {fit['p_th']:.0%}"),
         f"QEC cycle time = {GATE_STEPS_PER_QEC_CYCLE} steps x two_qubit_gate_time_s ({two_qubit_gate_time_s*1e9:.0f} ns by default if not supplied)",
         "decoder latency, defects and the connections between data block and factories are not modeled",
     ]

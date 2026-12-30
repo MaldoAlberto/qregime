@@ -432,6 +432,11 @@ def _fuse(ops) -> list:
     return out
 
 
+# States the embedding search may visit before the router takes over: a few
+# seconds. Without a limit, a circuit that does not fit can take forever.
+MAX_EMBEDDING_STATES = 1_000_000
+
+
 def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20000,
                    ops_per_qubit=None):
     """Physical qubit for each logical qubit. Embeds the interaction graph
@@ -491,8 +496,11 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
             sub.add_edges_from_no_data([(index[a], index[b]) for (a, b) in pairs
                                         if a in index and b in index])
             candidates = []
-            for k, mapping in enumerate(rx.vf2_mapping(coupling, sub, subgraph=True,
-                                                       induced=False, id_order=False)):
+            # an odd cycle never fits on a bipartite lattice; VF2 would search it all
+            fits = rx.is_bipartite(sub) or not rx.is_bipartite(coupling)
+            for k, mapping in enumerate(rx.vf2_mapping(
+                    coupling, sub, subgraph=True, induced=False, id_order=False,
+                    call_limit=MAX_EMBEDDING_STATES) if fits else ()):
                 if k >= max_mappings:
                     break
                 assignment = {nodes[log]: phys for phys, log in mapping.items()}
@@ -959,6 +967,72 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
                       success_fraction=fidelity * readout,
                       success_fraction_readout_mitigated=fidelity)
     return result
+
+
+class _ErrorBudget:
+    """Adds up what ``_run`` would apply: log-probabilities that no two-qubit,
+    single-qubit or relaxation error happens. Same channels as ``_Program``."""
+
+    def __init__(self):
+        self.log = {"two_qubit_gates": 0.0, "single_qubit_gates": 0.0, "relaxation": 0.0}
+        self.used = set()
+
+    def apply_1q(self, m, q):
+        self.used.add(q)
+
+    def apply_2q(self, m, q0, q1):
+        self.used.update((q0, q1))
+
+    def _event(self, source, p):
+        self.log[source] += math.log1p(-min(p, 1 - 1e-15))
+
+    def depolarize(self, qubits, lam):
+        d2 = 4 ** len(qubits)
+        self._event("two_qubit_gates" if len(qubits) == 2 else "single_qubit_gates",
+                    lam * (d2 - 1) / d2)
+
+    def relax(self, q, duration, t1, t2):
+        if q not in self.used:            # still |0>: relaxation does nothing
+            return
+        prog = _Program()
+        prog.relax(q, duration, t1, t2)
+        for step in prog.steps:
+            self._event("relaxation", step[2])
+
+
+def error_budget(qasm_path_or_circuit, calibration, layout: Optional[list] = None) -> dict:
+    """Estimated reliability of a circuit too large to simulate: the probability
+    that no gate, relaxation or readout error happens on the calibrated device.
+
+    The circuit is compiled and scheduled as in :func:`success_fraction`, so
+    routing and idle times count. An error does not always change the output,
+    so the estimate is usually below the simulated reliability
+    (research/calibrations/validate_error_budget.py). Coherent errors of the
+    calibration are left out. ``no_error`` splits the result by source.
+    """
+    circ = (qasm_path_or_circuit if isinstance(qasm_path_or_circuit, _circuit.Circuit)
+            else _circuit.load(qasm_path_or_circuit))
+    cal = load(calibration)
+    if "two-qubit error" in cal.not_specified:
+        return {"available": False, "reason": f"{cal.name} does not state every two-qubit error"}
+    if circ.num_qubits > cal.num_qubits:
+        return {"available": False, "reason": f"{circ.num_qubits} qubits do not fit on {cal.name} "
+                                              f"({cal.num_qubits} qubits)"}
+    try:
+        compiled = compile_to_device(circ, cal, layout)
+    except ValueError as error:           # e.g. no connected region of that size
+        return {"available": False, "reason": str(error)}
+    budget = _ErrorBudget()
+    _run(compiled, cal, circ.num_qubits, budget)
+    p01, p10 = _readout(compiled, cal)
+    budget.log["readout"] = sum(math.log1p(-min((a + b) / 2, 1 - 1e-15)) for a, b in zip(p01, p10))
+    return {"available": True,
+            "device_model": f"{cal.name} calibration",
+            "not_specified": list(cal.not_specified),
+            "coherent_errors_left_out": bool(cal.zz_overrotation or cal.coherent_2q),
+            "two_qubit_gates": sum(1 for op in compiled["ops"] if op[0] == "2q"),
+            "no_error": {source: math.exp(v) for source, v in budget.log.items()},
+            "success_fraction": math.exp(sum(budget.log.values()))}
 
 
 def zne_values(qasm_path_or_circuit, calibration, scale_factors=(1, 2, 3),

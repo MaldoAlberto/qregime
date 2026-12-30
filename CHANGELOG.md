@@ -20,9 +20,35 @@ Changes for each qregime version are listed here.
 - `analyze` no longer fails on a circuit without gates.
 - The `superconductor_ibm` profile now says where its 0.32% comes from: one
   transpiled circuit, not the device median (0.42%). The value is unchanged.
+- The search for a layout on a calibrated device is bounded. A circuit whose
+  couplings do not fit, such as a ring of 15 qubits on a square lattice, could
+  run without end.
+
+### Changed
+
+- **`superconductor_google_willow` uses the memory measured on Willow** (Lambda
+  2.14 at distance 7, neural-network decoder) instead of the `si1000` fit. Many
+  decisions change from GAP to partial QEC, because the fit puts the chip above
+  threshold and the experiment does not. Use `noise_model="si1000"` for the
+  results of 0.3.1. The Nighthawk profile keeps the fit: its memory reaches
+  distance 5 only and varies between patches of the chip.
+- **QEM reliability above 20 qubits.** With a device calibration it is now the
+  probability that no gate, idle or readout error happens in the compiled
+  circuit (`calibration.error_budget`), instead of `(1-p_2q)^two_qubit_count`.
+  It is lower, so some decisions change from QEM to another regime. Against the
+  simulation on 40 smaller cases its mean error is 0.05 and it never exceeds the
+  simulated value; the old proxy has 0.16 and always exceeds it
+  (`research/calibrations/validate_error_budget.py`). The proxy stays for
+  profiles without calibration and circuits that do not fit on the device.
 
 ### Added
 
+- `robustness` in the `decide_regime` report: the regime under every fitted
+  noise model, the 1% threshold of Azure and Qualtran, and the memory published
+  for the processor, and whether they all agree. The CLI prints it.
+- `PUBLISHED_MEMORIES`: error suppression measured on five processors, with
+  sources. `measured_memory` accepts their names, also as `--measured-memory`.
+  `MeasuredMemory` has an optional `suppression_interval`.
 - `noise_model` in `decide_regime` and `--noise-model` in the CLI.
 - `warnings` in the `decide_regime` report: a circuit wider than the calibrated
   device, two-qubit gates that the QEC cost leaves out, and a noise model or

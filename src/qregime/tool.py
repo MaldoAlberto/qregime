@@ -103,6 +103,11 @@ class HardwareProfile:
     # vendor-neutral device calibration (qregime.calibration) used for the
     # exact calibrated QEM simulation; None when no calibration is published
     calibration: Optional[str] = None
+    # error-corrected memory published for this kind of processor
+    # (qregime.published). It checks the decision; with use_measured_memory it
+    # also replaces noise_model in decide_regime
+    measured_memory: Optional[str] = None
+    use_measured_memory: bool = False
 
     @property
     def p_depolarizing(self) -> float:
@@ -143,13 +148,15 @@ HARDWARE_PROFILES = {
         p_2q=0.0029, connectivity="limited", max_hw_degree=4,
         source="qiskit-ibm-runtime 0.52.1 FakeMiami snapshot of ibm_miami (2026-04-17): "
                "120 qubits, square lattice, median CZ error 2.9e-3",
-        noise_model="si1000", calibration="ibm_miami"),
+        noise_model="si1000", calibration="ibm_miami",
+        measured_memory="ibm_nighthawk"),
     "superconductor_google_willow": HardwareProfile(
         name="Superconducting (Google Willow, square grid)",
         p_2q=0.0033, connectivity="limited", max_hw_degree=4,
         source="Google Willow spec sheet (Dec 9, 2024), chip 1: mean simultaneous CZ "
                "error 0.33%, 105 qubits, 4-way typical connectivity",
-        noise_model="si1000", calibration="google_willow"),
+        noise_model="si1000", calibration="google_willow",
+        measured_memory="google_willow", use_measured_memory=True),
     "superconductor_iqm_garnet": HardwareProfile(
         name="Superconducting (IQM Garnet, square lattice)",
         p_2q=0.005, connectivity="limited", max_hw_degree=4,

@@ -217,6 +217,14 @@ QEC and FTQC estimates and of the proxy (the median over its couplers). It does
 not say which threshold fit suits the device: choose it with `noise_model=` or
 `--noise-model`. Otherwise the hardware profile's is used, with a warning.
 
+**Above 20 qubits** there is no simulation. `calibration.error_budget` compiles
+and schedules the circuit on the device and gives the probability that no gate,
+idle or readout error happens. In 40 cases of 6 to 12 qubits it was 0.05 below
+the simulated reliability on average, 0.20 at most, and never above it. That it
+stays as close for larger circuits is not tested. The built-in router is simple,
+so circuits that need many SWAPs may do better with a good transpiler. Coherent
+errors are left out.
+
 **The error of `superconductor_ibm`.** Its `p_2q` of 0.32% is not the typical
 error of IBM Torino. It is the mean over the gates that one circuit (Shor-like,
 16 qubits) used in the best of 20 transpilations. The median of the `ibm_torino`
