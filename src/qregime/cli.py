@@ -64,7 +64,8 @@ def _cmd_decide(args):
                           calibration=args.calibration,
                           synthesis_error=None if args.synthesis_error == 0 else args.synthesis_error,
                           synthesis_method=args.synthesis_method,
-                          measured_memory=memory, t_supply=args.t_supply)
+                          measured_memory=memory, t_supply=args.t_supply,
+                          noise_model=args.noise_model)
     dynamic = r.get("dynamic")
     recs = {} if dynamic else api.recommend(args.qasm, circuit_profile=r["profile"])
     elapsed = time.time() - t0
@@ -176,6 +177,8 @@ def _cmd_decide(args):
     if band["near_threshold"] and not memory:
         print("   Warning: p_2q is above half of at least one fitted threshold; "
               "the noise model, not the fit, dominates the uncertainty.")
+    for warning in r["warnings"]:
+        print(f"   Warning: {warning}.")
     if r["classical_shortcut_advisory"]:
         print("   Advisory: low treewidth and low entanglement -- check for a classical "
               "tensor-network shortcut before spending quantum resources.")
@@ -208,6 +211,8 @@ def main(argv=None) -> int:
                        help="device calibration: a bundled name "
                             f"({', '.join(calibration.available())}) or a JSON file "
                             "(default: the hardware profile's own)")
+    p_dec.add_argument("--noise-model", choices=list(api.NOISE_MODELS), default=None,
+                       help="threshold fit for QEC and FTQC (default: the hardware profile's)")
     p_dec.add_argument("--no-calibration", action="store_true",
                        help="use the depolarizing model even when a device calibration "
                             "is available")

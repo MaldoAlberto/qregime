@@ -212,6 +212,19 @@ calibration.success_fraction("circuit.qasm", "ibm_boston")    # just the simulat
 qregime decide circuit.qasm --calibration my_device.json --zne
 ```
 
+A calibration other than the profile's own also sets the two-qubit error of the
+QEC and FTQC estimates and of the proxy (the median over its couplers). It does
+not say which threshold fit suits the device: choose it with `noise_model=` or
+`--noise-model`. Otherwise the hardware profile's is used, with a warning.
+
+**The error of `superconductor_ibm`.** Its `p_2q` of 0.32% is not the typical
+error of IBM Torino. It is the mean over the gates that one circuit (Shor-like,
+16 qubits) used in the best of 20 transpilations. The median of the `ibm_torino`
+calibration is 0.42%, so the QEC and FTQC estimates and the proxy of this
+profile are optimistic for the device. The value stays to reproduce the papers,
+also with `calibration="ibm_torino"`. For new decisions on IBM devices use
+`superconductor_ibm_heron`, which takes the device median.
+
 Export scripts for other sources are in
 [`research/calibrations/`](../research/calibrations/): Google devices
 through `cirq-google` (`pip install "qregime[google] @ git+https://github.com/MaldoAlberto/qregime.git"`) and IQM devices

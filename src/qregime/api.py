@@ -19,7 +19,7 @@ import contextlib
 import math
 import os
 import tempfile
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from numbers import Integral
 from typing import Optional
 
@@ -78,10 +78,14 @@ def _gate_only_qasm(qasm_path: str, allow_dynamic: bool = False):
         loaded = _circuit.load(qasm_path)
         if loaded.num_qubits == 0:
             raise ValueError(f"{qasm_path}: the circuit declares no qubits")
-        loaded = _dynamic.drop_idle_resets(loaded)
+        as_written = loaded
+        loaded = _dynamic.drop_idle_resets(as_written)
         dynamic = _dynamic.summary(loaded)
         if dynamic is None:
             stripped = _circuit.strip_final_measurements(loaded)
+            if stripped is None and loaded is not as_written:
+                # nothing left to strip, but the file still has the idle resets
+                stripped = _circuit.to_qasm(loaded, gates_only=True)
         elif allow_dynamic:
             stripped, found = _dynamic.static_counterpart(loaded), (loaded, dynamic)
         else:
@@ -95,7 +99,7 @@ def _gate_only_qasm(qasm_path: str, allow_dynamic: bool = False):
     fd, tmp_path = tempfile.mkstemp(suffix=".qasm", dir=os.path.dirname(os.path.abspath(qasm_path))
                                     if _has_relative_include(stripped) else None)
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(stripped)
         yield tmp_path, found
     finally:
@@ -333,7 +337,8 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   synthesis_method: str = "formula",
                   two_qubit_gate_time_s: Optional[float] = None,
                   measured_memory: Optional[MeasuredMemory] = None,
-                  t_supply: str = "distillation") -> dict:
+                  t_supply: str = "distillation",
+                  noise_model: Optional[str] = None) -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -382,6 +387,15 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     ``synthesis_error=None`` uses pyzx's count instead, one T gate per
     rotation, which undercounts any circuit with rotations.
 
+    A ``calibration`` other than the profile's own also sets the two-qubit
+    error of the QEC and FTQC estimates and of the proxy: the median over its
+    couplers. ``report["p_2q_source"]`` says which one was used. A calibration
+    does not determine the noise model of the threshold fit; ``noise_model``
+    (one of ``NOISE_MODELS``) replaces the profile's.
+
+    ``report["warnings"]`` lists what may make the answer misleading, such as
+    a circuit wider than the calibrated device.
+
     ``measured_memory``, a :class:`MeasuredMemory`, replaces the profile's
     fitted noise model by the error suppression of a surface-code memory
     measured on the device. The two-qubit error alone does not predict that
@@ -420,7 +434,28 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     if measured_memory is not None and not isinstance(measured_memory, MeasuredMemory):
         raise ValueError("measured_memory must be a qregime.MeasuredMemory")
     validate_t_supply(t_supply)
+    if noise_model is not None:
+        if noise_model not in NOISE_MODELS:
+            raise ValueError(f"noise_model must be one of {tuple(NOISE_MODELS)}, got {noise_model!r}")
+        if measured_memory is not None:
+            raise ValueError("give noise_model or measured_memory, not both")
     hw = HARDWARE_PROFILES[hardware]
+    warnings = []
+    p_2q_source = "hardware profile"
+    if use_calibration and calibration is not None and calibration != hw.calibration:
+        calibration = _calibration.load(calibration)
+        if calibration.two_qubit_error is None:
+            warnings.append(f"calibration {calibration.name} does not state every two-qubit error: "
+                            f"QEC, FTQC and the proxy use the profile's {hw.p_2q:g}")
+        else:
+            hw = replace(hw, p_2q=calibration.two_qubit_error, error_metric="average")
+            p_2q_source = f"calibration {calibration.name} (median)"
+            if noise_model is None and measured_memory is None:
+                warnings.append(f"noise model {hw.noise_model} comes from the hardware profile, "
+                                f"not from calibration {calibration.name}; set noise_model if the "
+                                "device is of another kind")
+    if noise_model is not None:
+        hw = replace(hw, noise_model=noise_model)
     calibration = calibration if calibration is not None else hw.calibration
     if two_qubit_gate_time_s is not None:
         two_qubit_gate_time_s = _finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
@@ -449,7 +484,25 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                 else simulate_zne(path, calibration) if calibration
                 else {"available": False, "reason": f"no calibration for profile {hardware!r}"})
     report["qasm_path"] = qasm_path
+    report["p_2q_source"] = p_2q_source
+    report["warnings"] = warnings + _decision_warnings(report, calibration)
     return report
+
+
+def _decision_warnings(report: dict, calibration) -> list:
+    warnings = []
+    prof = report["profile"]
+    if calibration is not None:
+        device = _calibration.load(calibration)
+        if prof["num_qubits"] > device.num_qubits:
+            warnings.append(f"the circuit has {prof['num_qubits']} qubits and the calibrated device "
+                            f"{device.name} has {device.num_qubits}: QEM cannot run on it as is")
+    qec_available = report["partial_qec"]["feasible"] or report["ftqc"]["cost_qubits"] is not None
+    if qec_available and prof["two_qubit_count"] > report["synthesis"]["tcount"]:
+        warnings.append(f"QEC and FTQC count time by T gates only: the {prof['two_qubit_count']} "
+                        "two-qubit gates are assumed absorbed into the logical measurements. "
+                        "If they run as gates, the cost and the logical error are higher")
+    return warnings
 
 
 def _mean_readout_error(calibration) -> Optional[float]:

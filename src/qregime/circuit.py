@@ -34,6 +34,9 @@ MAX_REGISTER_BITS = 10_000
 MAX_INCLUDE_DEPTH = 32
 MAX_INCLUDE_BYTES = 1_000_000
 MAX_EXPANDED_GATE_OPS = 100_000
+# Both keep parsing and evaluating an expression within Python's recursion limit.
+MAX_EXPRESSION_DEPTH = 32
+MAX_EXPRESSION_TOKENS = 500
 _QELIB_PATH = os.path.realpath(os.path.join(_DATA, "qelib1.inc"))
 
 
@@ -242,6 +245,7 @@ class _Parser:
         self.toks: list = []    # read on demand, up to position ``pos``
         self.pos = 0
         self.i = 0
+        self.expr_depth = 0
         self.qregs: dict = {}
         self.cregs: dict = {}
         self.n_qubits = 0
@@ -317,6 +321,14 @@ class _Parser:
         return node
 
     def _unary(self):
+        if self.expr_depth >= MAX_EXPRESSION_DEPTH:
+            self._error(f"parameter expression nests deeper than {MAX_EXPRESSION_DEPTH} levels")
+        self.expr_depth += 1
+        node = self._signed_power()
+        self.expr_depth -= 1
+        return node
+
+    def _signed_power(self):
         if self._accept("-"):
             return ("neg", self._unary())
         if self._accept("+"):
@@ -350,7 +362,10 @@ class _Parser:
         if self._accept(closing):
             return items
         while True:
+            start = self.i
             items.append(self._expr())
+            if self.i - start > MAX_EXPRESSION_TOKENS:
+                self._error(f"parameter expression is longer than {MAX_EXPRESSION_TOKENS} tokens")
             if self._accept(closing):
                 return items
             self._expect(",")
@@ -605,12 +620,29 @@ class _Parser:
                                                  qubits, params, sid))
 
 
+def _not_utf8(path: str, error: UnicodeDecodeError) -> QASMError:
+    return QASMError(f"{os.path.basename(path)} is not UTF-8 text "
+                     f"(byte 0x{error.object[error.start]:02x}); save it as UTF-8")
+
+
+def read_text(path: str) -> str:
+    """The text of an OpenQASM file: UTF-8, with or without a byte order mark."""
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return f.read()
+    except UnicodeDecodeError as error:
+        raise _not_utf8(path, error) from None
+
+
 def _read_library(path: str, include_root: str, include_stack=()) -> dict:
     with open(path, "rb") as f:
         text = f.read(MAX_INCLUDE_BYTES + 1)
     if len(text) > MAX_INCLUDE_BYTES:
         raise QASMError(f"include file {os.path.basename(path)!r} exceeds {MAX_INCLUDE_BYTES} bytes")
-    text = text.decode("utf-8")
+    try:
+        text = text.decode("utf-8-sig")
+    except UnicodeDecodeError as error:
+        raise _not_utf8(path, error) from None
     p = _Parser(text, os.path.basename(path), os.path.dirname(path),
                 include_root=include_root, include_stack=include_stack)
     p.parse(top_level=False)
@@ -642,9 +674,7 @@ def parse(text: str, source: str = "<string>", base_dir: Optional[str] = None) -
 
 def load(path: str) -> Circuit:
     """Parse an OpenQASM 2 file."""
-    with open(path) as f:
-        text = f.read()
-    return parse(text, os.path.basename(path), os.path.dirname(os.path.abspath(path)))
+    return parse(read_text(path), os.path.basename(path), os.path.dirname(os.path.abspath(path)))
 
 
 def strip_final_measurements(circ: Circuit) -> Optional[str]:

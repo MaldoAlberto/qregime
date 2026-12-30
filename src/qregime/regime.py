@@ -235,7 +235,7 @@ def decide_regime_formal(qasm_path: str, tcount: int, num_qubits: int,
 
 def run_over_dashboard_data(dashboard_json_path: str = "dashboard_data.json",
                              hardware_key: str = "superconductor_ibm"):
-    with open(dashboard_json_path) as f:
+    with open(dashboard_json_path, encoding="utf-8-sig") as f:
         data = json.load(f)
     p_2q = data["hardware_profiles"][hardware_key]["p_2q"]
 

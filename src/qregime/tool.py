@@ -122,8 +122,9 @@ HARDWARE_PROFILES = {
     "superconductor_ibm": HardwareProfile(
         name="Superconducting (IBM heavy-hex)",
         p_2q=0.0032, connectivity="limited", max_hw_degree=3,
-        source="real FakeTorino calibration (heavy-hex, max degree 3), "
-               "used throughout the accompanying paper",
+        source="mean CZ error over the gates of one circuit (Shor-like, 16 qubits) in the "
+               "best of 20 transpilations to FakeTorino (heavy-hex, max degree 3); the "
+               "device median is 4.2e-3. Kept to reproduce the papers",
         noise_model="si1000", calibration="ibm_torino"),
     "trapped_ion_quantinuum_h2": HardwareProfile(
         name="Trapped-ion Quantinuum H2",
@@ -399,7 +400,7 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
     est_no_reuse = estimate_open_ftqc_with_factories(
         profile["num_qubits"], synthesis["tcount"], hw.p_depolarizing, noise_model=hw.noise_model, **timing)
     est_with_reuse = estimate_open_ftqc_with_factories(
-        profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_depolarizing,
+        max(profile["max_concurrent_qubits"], 1), synthesis["tcount"], hw.p_depolarizing,
         noise_model=hw.noise_model, **timing)
     if gate_time is None:       # unknown for this device: do not report the generic one
         for estimate in (est_no_reuse, est_with_reuse):

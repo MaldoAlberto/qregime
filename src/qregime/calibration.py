@@ -91,7 +91,7 @@ def available() -> list:
 
 
 def _load_file(path: str) -> "Calibration":
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         try:
             data = json.load(f)
         except ValueError as error:     # not JSON, or not text
@@ -321,6 +321,17 @@ class Calibration:
             return None
         durations = [duration for _, duration in self.tq_pairs.values()] or [self.tq_default[1]]
         return float(np.median(durations)) or None
+
+    @property
+    def two_qubit_error(self) -> Optional[float]:
+        """Median two-qubit error (average gate infidelity) over the device's
+        couplers, or ``None`` when the calibration does not state all of them."""
+        if "two-qubit error" in self.not_specified:
+            return None
+        errors = [error for error, _ in self.tq_pairs.values()]
+        couplers = self.num_qubits * (self.num_qubits - 1) // 2 if self.all_to_all else len(self.edges)
+        errors += [self.tq_default[0]] * (couplers - len(errors))
+        return float(np.median(errors)) if errors else self.tq_default[0]
 
     def two_qubit(self, a: int, b: int):
         pair = (min(a, b), max(a, b))

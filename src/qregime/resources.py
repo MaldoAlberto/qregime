@@ -140,7 +140,7 @@ def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
         raise RuntimeError(
             f"{os.path.basename(path)} does not exist -- first run "
             "research/qec/fit_threshold_deltakit.py to generate A and p_th.")
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 

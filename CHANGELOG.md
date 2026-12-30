@@ -2,6 +2,32 @@
 
 Changes for each qregime version are listed here.
 
+## Unreleased
+
+### Fixed
+
+- Circuits with a `reset` that does nothing (before the first gate or after the
+  last one) and no measurement no longer fail with
+  `unsupported gate type: Reset`.
+- Very long or deeply nested gate parameters give a clear error instead of
+  `RecursionError`. The limits are 500 tokens and 32 levels.
+- OpenQASM files are read as UTF-8 whatever the system locale, with or without
+  a byte order mark. A file in another encoding gives an error that names it.
+- Calibration JSON files are read the same way.
+- A calibration passed to `decide_regime` now also sets the two-qubit error of
+  the QEC and FTQC estimates and of the proxy. Before, they kept the hardware
+  profile's error. `p_2q_source` in the report says which one was used.
+- `analyze` no longer fails on a circuit without gates.
+- The `superconductor_ibm` profile now says where its 0.32% comes from: one
+  transpiled circuit, not the device median (0.42%). The value is unchanged.
+
+### Added
+
+- `noise_model` in `decide_regime` and `--noise-model` in the CLI.
+- `warnings` in the `decide_regime` report: a circuit wider than the calibrated
+  device, two-qubit gates that the QEC cost leaves out, and a noise model or
+  two-qubit error that does not come from the given calibration.
+
 ## 0.3.1 (2026-12-28)
 
 ### Added
