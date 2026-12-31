@@ -50,8 +50,9 @@ Changes for each qregime version are listed here.
 ### Added
 
 - A registered protocol to compare the predicted reliability with a real
-  processor (`research/hardware_validation`), and the first run, on `ibm_kingston`: 30 of 33
-  circuits are on the predicted side of 0.5. A second processor is still needed.
+  processor (`research/hardware_validation`), with runs on `ibm_kingston` and `ibm_fez`. The
+  circuits of 3 to 12 qubits meet the criteria on both processors; those of 24 to
+  100 qubits do not on `ibm_fez`.
 - `robustness` in the `decide_regime` report: the regime under every fitted
   noise model, the 1% threshold of Azure and Qualtran, and the memory published
   for the processor, and whether they all agree. The CLI prints it.

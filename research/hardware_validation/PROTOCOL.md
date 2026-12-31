@@ -1,7 +1,8 @@
 # Protocol: predicted against measured reliability on a real processor
 
-**Status: one of the two processors needed has run.** `ibm_kingston` meets the
-criteria ([RESULTS.md](RESULTS.md)). This protocol fixed the question and the pass
+**Status: run on two processors.** The small circuits meet the criteria on
+`ibm_kingston` and `ibm_fez`; the large ones only on `ibm_kingston`
+([RESULTS.md](RESULTS.md)). This protocol fixed the question and the pass
 criteria before any data existed.
 
 ## Question
