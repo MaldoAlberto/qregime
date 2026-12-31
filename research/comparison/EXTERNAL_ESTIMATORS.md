@@ -17,7 +17,7 @@ paper on three devices, qdk 1.35.0 and qualtran 0.7.0. Script:
 - **Superconducting devices:** the noise constants explain most of the gap. With
   Azure's constants our own layout falls to about a fifth of its cost.
 - **IBM at 0.4%:** the SI1000 threshold is 0.404%, so errors barely fall with
-  distance and qregime finds no code up to d = 51. Azure (threshold 1%) finds one for every circuit.
+  distance and qregime finds no code up to d = 501. Azure (threshold 1%) finds one for every circuit.
 
 ## Decisions
 
@@ -33,7 +33,7 @@ At Nighthawk's median error (0.16%, p = 0.2%) a 1% threshold implies an error
 suppression of 5.0 per distance step of two. SI1000 implies 2.0. The measured
 values are 1.68 (Z) and 1.85 (X) (arXiv:2610.23840). For the Shor-like circuit
 at the 1% budget, Azure answers d = 25 and Qualtran d = 27 to 29. With the
-measured suppression the paper finds that d = 85 is needed.
+measured suppression the paper finds that the logical errors alone need d = 85.
 
 This does not generalize. On four other processors the 1% threshold is closer to
 the measurement than the SI1000 threshold in three, and SI1000 is too pessimistic:

@@ -43,7 +43,7 @@ Techniques worth trying:
 Regime comparison:
   QEM           16 qubits   reliability 0.0%   (calibrated_simulation (ibm_torino: native gates, idle and readout errors; output distribution; 16 trajectories, +/-0.000))
   pQEC  does not meet the target within the budget
-  FTQC  not feasible: no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)
+  FTQC  not feasible: no code distance up to d=501 meets the logical error budget (p_2q is too close to the fitted threshold)
 
 => Regime: GAP
    QEM falls short by 50.0% reliability; FTQC is not feasible.

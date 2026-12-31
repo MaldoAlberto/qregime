@@ -49,12 +49,12 @@
    "attempts_per_accepted_state": 12.5,
    "cultivation_qubits": 14,
    "qregime_ftqc_at_p_sim_si1000": {
-    "feasible": false,
-    "codeDistance": null,
-    "physicalQubits": null,
-    "physicalQubitsForFactories": null,
-    "factoryProtocol": null,
-    "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    "feasible": true,
+    "codeDistance": 61,
+    "physicalQubits": 282796,
+    "physicalQubitsForFactories": 81862,
+    "factoryProtocol": "15-to-1",
+    "reason": null
    },
    "distance_needed_at_p_sim": 59,
    "data_qubits_at_distance_needed": 187974
@@ -74,12 +74,12 @@
    "attempts_per_accepted_state": 12.5,
    "cultivation_qubits": 14,
    "qregime_ftqc_at_p_sim_si1000": {
-    "feasible": false,
-    "codeDistance": null,
-    "physicalQubits": null,
-    "physicalQubitsForFactories": null,
-    "factoryProtocol": null,
-    "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    "feasible": true,
+    "codeDistance": 77,
+    "physicalQubits": 2407174,
+    "physicalQubitsForFactories": 2087008,
+    "factoryProtocol": "225-to-1",
+    "reason": null
    },
    "distance_needed_at_p_sim": 69,
    "data_qubits_at_distance_needed": 257094

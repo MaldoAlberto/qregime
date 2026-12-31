@@ -47,7 +47,6 @@ ERROR_BUDGET = 1e-2
 P_2Q = 1.6e-3          # Nighthawk r2 median CZ error, day 2 (Table 1)
 P_DEPOLARIZING = resources.stim_error_rate(P_2Q)  # as the SI1000 fit uses it
 BUDGETS = (10_000, 100_000, 1_000_000)
-D_SEARCH = 401         # the estimators stop at d=51; this search goes on
 
 
 def memory_model(*bases: tuple[float, float]):
@@ -91,11 +90,17 @@ def patched(failure):
 
 
 def distance_needed(tcount: int) -> dict | None:
-    """Cheapest layout whose logical errors alone fit the error budget, with
-    no limit at d=51. Call it inside ``patched``."""
-    return min((r for r in resources.code_points(N_LOGICAL, tcount, P_DEPOLARIZING, {}, D_SEARCH)
+    """Cheapest layout whose logical errors alone fit the error budget. Call it inside ``patched``."""
+    return min((r for r in resources.code_points(N_LOGICAL, tcount, P_DEPOLARIZING, {})
                 if r["failure_bound"] - r["distillation_error_total"] <= ERROR_BUDGET),
                key=lambda r: r["cost_qubits"], default=None)
+
+
+def half_success(tcount: int) -> dict | None:
+    """Cheapest layout with a 50% circuit success. Call it inside ``patched``."""
+    best = min((r for r in resources.code_points(N_LOGICAL, tcount, P_DEPOLARIZING, {})
+                if r["reliability"] >= 0.5), key=lambda r: r["cost_qubits"], default=None)
+    return best and {k: best[k] for k in ("d", "cost_qubits", "reliability")}
 
 
 def reliability_by_distance(failure, tcount: int, distances) -> list[float]:
@@ -108,7 +113,7 @@ def reliability_by_distance(failure, tcount: int, distances) -> list[float]:
 
 def project(failure, tcount: int) -> dict:
     with patched(failure):
-        needed = distance_needed(tcount)
+        needed, half = distance_needed(tcount), half_success(tcount)
         ftqc = qregime.estimate_ftqc(N_LOGICAL, tcount, P_DEPOLARIZING, error_budget=ERROR_BUDGET)
         budget = {b: qregime.best_within_budget(N_LOGICAL, tcount, P_DEPOLARIZING, b)
                   for b in BUDGETS}
@@ -117,7 +122,7 @@ def project(failure, tcount: int) -> dict:
                                                "dataBlock", "reason")},
             "distance_needed": needed["d"] if needed else None,
             "data_qubits_at_distance_needed": needed["data_qubits"] if needed else None,
-            "best_within_budget": budget}
+            "half_success": half, "best_within_budget": budget}
 
 
 def compute() -> dict:
@@ -138,7 +143,7 @@ def main():
             print(f"  {name:17s} "
                   + (f"FTQC d={f['codeDistance']}, {f['physicalQubits']:,} qubits"
                      if f["feasible"] else
-                     f"FTQC infeasible up to d=51; needs d={res['distance_needed']}, "
+                     f"FTQC infeasible; logical errors need d={res['distance_needed']}, "
                      f"{res['data_qubits_at_distance_needed'] or 0:,} data qubits"))
             for b, r in res["best_within_budget"].items():
                 print(f"      budget {b:>9,}: " + (

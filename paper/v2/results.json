@@ -1809,10 +1809,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 71,
+      "physical_qubits": 262132,
+      "runtime_s": 0.805297344,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -1851,10 +1851,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 71,
+      "physical_qubits": 262132,
+      "runtime_s": 0.805297344,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -1893,10 +1893,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 71,
+      "physical_qubits": 262132,
+      "runtime_s": 0.805297344,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -1937,10 +1937,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 79,
+      "physical_qubits": 2334134,
+      "runtime_s": 2.28817212,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -1979,10 +1979,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 79,
+      "physical_qubits": 2334134,
+      "runtime_s": 2.28817212,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2021,10 +2021,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 79,
+      "physical_qubits": 2334134,
+      "runtime_s": 2.28817212,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2065,10 +2065,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 79,
+      "physical_qubits": 2421508,
+      "runtime_s": 2.958722976,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2107,10 +2107,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 79,
+      "physical_qubits": 2421508,
+      "runtime_s": 2.958722976,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2149,10 +2149,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 79,
+      "physical_qubits": 2421508,
+      "runtime_s": 2.958722976,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2193,10 +2193,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 55,
+      "physical_qubits": 248050,
+      "runtime_s": 0.029561232,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2235,10 +2235,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 55,
+      "physical_qubits": 248050,
+      "runtime_s": 0.029561232,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2277,10 +2277,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 55,
+      "physical_qubits": 248050,
+      "runtime_s": 0.029561232,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2321,10 +2321,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 75,
+      "physical_qubits": 450000,
+      "runtime_s": 1.005802824,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2363,10 +2363,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 75,
+      "physical_qubits": 450000,
+      "runtime_s": 1.005802824,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2405,10 +2405,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 75,
+      "physical_qubits": 450000,
+      "runtime_s": 1.005802824,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2449,10 +2449,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 81,
+      "physical_qubits": 2663766,
+      "runtime_s": 3.506367912,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2491,10 +2491,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 81,
+      "physical_qubits": 2663766,
+      "runtime_s": 3.506367912,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2533,10 +2533,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 81,
+      "physical_qubits": 2663766,
+      "runtime_s": 3.506367912,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2577,10 +2577,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 89,
+      "physical_qubits": 3215926,
+      "runtime_s": 38.357803392,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2591,10 +2591,10 @@
       "p_over_p_th": 0.9895236073297735
      },
      "toy": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 57,
+      "physical_qubits": 1319094,
+      "runtime_s": 24.566233656,
       "p_over_p_th": 0.4723290869945185
      }
     },
@@ -2619,10 +2619,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 89,
+      "physical_qubits": 3215926,
+      "runtime_s": 38.357803392,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2633,10 +2633,10 @@
       "p_over_p_th": 0.9895236073297735
      },
      "toy": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 57,
+      "physical_qubits": 1319094,
+      "runtime_s": 24.566233656,
       "p_over_p_th": 0.4723290869945185
      }
     },
@@ -2661,10 +2661,10 @@
     },
     "band": {
      "sd6": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 89,
+      "physical_qubits": 3215926,
+      "runtime_s": 38.357803392,
       "p_over_p_th": 0.6129352464251461
      },
      "si1000": {
@@ -2675,10 +2675,10 @@
       "p_over_p_th": 0.9895236073297735
      },
      "toy": {
-      "feasible": false,
-      "code_distance": null,
-      "physical_qubits": null,
-      "runtime_s": null,
+      "feasible": true,
+      "code_distance": 57,
+      "physical_qubits": 1319094,
+      "runtime_s": 24.566233656,
       "p_over_p_th": 0.4723290869945185
      }
     },
@@ -3264,59 +3264,59 @@
    182476,
    197676,
    197676,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
+   213484,
+   213484,
+   229900,
+   229900,
+   246924,
+   246924,
+   264556,
+   264556,
+   282796,
+   301644,
+   301644,
+   321100,
+   341164,
+   341164,
+   361836,
+   383116,
+   405004,
+   427500,
+   427500,
+   450604,
+   474316,
+   523564,
+   549100,
+   575244,
+   601996,
+   629356,
+   685900,
+   715084,
+   775276,
+   837900,
+   870124,
+   936396,
+   1040364,
+   1112716,
+   1187500,
+   1304236,
+   1426444,
+   1554124,
+   1687276,
+   1873324,
+   2069100,
+   2327500,
+   2601100,
+   2949484,
+   3383596,
+   3916204,
+   4561900,
+   5337100,
+   6435756,
+   7831116,
+   9686124,
+   12343084,
+   16292044,
    null,
    null,
    null,
@@ -3501,82 +3501,82 @@
    1056006,
    1056006,
    1056006,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
+   1140454,
+   1140454,
+   1140454,
+   1228150,
+   1228150,
+   1228150,
+   1319094,
+   1319094,
+   1319094,
+   1413286,
+   1413286,
+   1510726,
+   1510726,
+   1510726,
+   1611414,
+   1611414,
+   1715350,
+   1715350,
+   1822534,
+   1822534,
+   1932966,
+   1932966,
+   2046646,
+   2046646,
+   2163574,
+   2283750,
+   2283750,
+   2407174,
+   2533846,
+   2533846,
+   2663766,
+   2796934,
+   2933350,
+   3073014,
+   3073014,
+   3215926,
+   3362086,
+   3511494,
+   3664150,
+   3820054,
+   3979206,
+   4307254,
+   4476150,
+   4648294,
+   4823686,
+   5184214,
+   5369350,
+   5749366,
+   6142374,
+   6343750,
+   6756246,
+   7181734,
+   7620214,
+   8302294,
+   8773254,
+   9504054,
+   10007494,
+   10787014,
+   11595766,
+   12719574,
+   13895350,
+   15123094,
+   16402806,
+   18075526,
+   19829446,
+   22041334,
+   24769654,
+   27657126,
+   31151974,
+   35812854,
+   41314966,
+   47765494,
+   56486374,
+   67253494,
+   81850006,
+   101906406,
    null,
    null,
    null,
@@ -3611,11 +3611,11 @@
  },
  "largest_p": {
   "partial": {
-   "any": 0.001785302734375,
+   "any": 0.003038330078125,
    "20000": 0.00047324218750000003
   },
   "full": {
-   "any": 0.0013958740234374998,
+   "any": 0.0029631103515624997,
    "20000": 0.00027043457031250003
   }
  },
@@ -5905,16 +5905,21 @@
   "projection": {
    "qregime_si1000": {
     "ftqc": {
-     "feasible": false,
-     "codeDistance": null,
-     "physicalQubits": null,
-     "physicalQubitsForFactories": null,
-     "factoryProtocol": null,
-     "dataBlock": null,
-     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+     "feasible": true,
+     "codeDistance": 61,
+     "physicalQubits": 1510726,
+     "physicalQubitsForFactories": 1309792,
+     "factoryProtocol": "225-to-1",
+     "dataBlock": "compact",
+     "reason": null
     },
     "distance_needed": 55,
     "data_qubits_at_distance_needed": 163350,
+    "half_success": {
+     "d": 43,
+     "cost_qubits": 140524,
+     "reliability": 0.5197465591763938
+    },
     "best_within_budget": {
      "10000": {
       "realizable": true,
@@ -5940,10 +5945,10 @@
      },
      "1000000": {
       "realizable": true,
-      "code_distance": 51,
-      "cost_physical_qubits": 197676,
-      "reliability": 0.944907083079113,
-      "logical_reliability": 0.944907083079113,
+      "code_distance": 101,
+      "cost_physical_qubits": 775276,
+      "reliability": 0.9816036741242662,
+      "logical_reliability": 0.9816036741242662,
       "synthesis_failure_bound": 0.0,
       "confidence_quartile": 4,
       "confidence_label": "high",
@@ -5963,6 +5968,11 @@
     },
     "distance_needed": 23,
     "data_qubits_at_distance_needed": 28566,
+    "half_success": {
+     "d": 19,
+     "cost_qubits": 27436,
+     "reliability": 0.6482372542547131
+    },
     "best_within_budget": {
      "10000": {
       "realizable": true,
@@ -6001,16 +6011,21 @@
    },
    "measured_ml": {
     "ftqc": {
-     "feasible": false,
-     "codeDistance": null,
-     "physicalQubits": null,
-     "physicalQubitsForFactories": null,
-     "factoryProtocol": null,
-     "dataBlock": null,
-     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+     "feasible": true,
+     "codeDistance": 93,
+     "physicalQubits": 3511494,
+     "physicalQubitsForFactories": 3044448,
+     "factoryProtocol": "225-to-1",
+     "dataBlock": "compact",
+     "reason": null
     },
     "distance_needed": 85,
     "data_qubits_at_distance_needed": 390150,
+    "half_success": {
+     "d": 67,
+     "cost_qubits": 341164,
+     "reliability": 0.5129081167954961
+    },
     "best_within_budget": {
      "10000": {
       "realizable": true,
@@ -6036,29 +6051,34 @@
      },
      "1000000": {
       "realizable": true,
-      "code_distance": 51,
-      "cost_physical_qubits": 197676,
-      "reliability": 4.864652514353788e-15,
-      "logical_reliability": 4.864652514353788e-15,
+      "code_distance": 113,
+      "cost_physical_qubits": 970444,
+      "reliability": 0.9815968817487648,
+      "logical_reliability": 0.9815968817487648,
       "synthesis_failure_bound": 0.0,
-      "confidence_quartile": 1,
-      "confidence_label": "low",
+      "confidence_quartile": 4,
+      "confidence_label": "high",
       "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
      }
     }
    },
    "measured_ml_low": {
     "ftqc": {
-     "feasible": false,
-     "codeDistance": null,
-     "physicalQubits": null,
-     "physicalQubitsForFactories": null,
-     "factoryProtocol": null,
-     "dataBlock": null,
-     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+     "feasible": true,
+     "codeDistance": 107,
+     "physicalQubits": 4648294,
+     "physicalQubitsForFactories": 4030048,
+     "factoryProtocol": "225-to-1",
+     "dataBlock": "compact",
+     "reason": null
     },
     "distance_needed": 97,
     "data_qubits_at_distance_needed": 508086,
+    "half_success": {
+     "d": 79,
+     "cost_qubits": 474316,
+     "reliability": 0.6300763476267637
+    },
     "best_within_budget": {
      "10000": {
       "realizable": true,
@@ -6084,29 +6104,34 @@
      },
      "1000000": {
       "realizable": true,
-      "code_distance": 51,
-      "cost_physical_qubits": 197676,
-      "reliability": 2.33175838289266e-75,
-      "logical_reliability": 2.33175838289266e-75,
+      "code_distance": 113,
+      "cost_physical_qubits": 970444,
+      "reliability": 0.9813210582527822,
+      "logical_reliability": 0.9813210582527822,
       "synthesis_failure_bound": 0.0,
-      "confidence_quartile": 1,
-      "confidence_label": "low",
+      "confidence_quartile": 4,
+      "confidence_label": "high",
       "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
      }
     }
    },
    "measured_ml_high": {
     "ftqc": {
-     "feasible": false,
-     "codeDistance": null,
-     "physicalQubits": null,
-     "physicalQubitsForFactories": null,
-     "factoryProtocol": null,
-     "dataBlock": null,
-     "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+     "feasible": true,
+     "codeDistance": 81,
+     "physicalQubits": 2663766,
+     "physicalQubitsForFactories": 2309472,
+     "factoryProtocol": "225-to-1",
+     "dataBlock": "compact",
+     "reason": null
     },
     "distance_needed": 75,
     "data_qubits_at_distance_needed": 303750,
+    "half_success": {
+     "d": 59,
+     "cost_qubits": 264556,
+     "reliability": 0.5533672854613662
+    },
     "best_within_budget": {
      "10000": {
       "realizable": true,
@@ -6132,13 +6157,13 @@
      },
      "1000000": {
       "realizable": true,
-      "code_distance": 51,
-      "cost_physical_qubits": 197676,
-      "reliability": 0.004145931800301517,
-      "logical_reliability": 0.004145931800301517,
+      "code_distance": 113,
+      "cost_physical_qubits": 970444,
+      "reliability": 0.9816035620590279,
+      "logical_reliability": 0.9816035620590279,
       "synthesis_failure_bound": 0.0,
-      "confidence_quartile": 1,
-      "confidence_label": "low",
+      "confidence_quartile": 4,
+      "confidence_label": "high",
       "note": "Not fault tolerance: the best point this budget allows, reported with its actual confidence, not rounded up."
      }
     }
@@ -6161,12 +6186,12 @@
    "attempts_per_accepted_state": 12.5,
    "cultivation_qubits": 14,
    "qregime_ftqc_at_p_sim_si1000": {
-    "feasible": false,
-    "codeDistance": null,
-    "physicalQubits": null,
-    "physicalQubitsForFactories": null,
-    "factoryProtocol": null,
-    "reason": "no code distance up to d=51 meets the logical error budget (p_2q is too close to the fitted threshold)"
+    "feasible": true,
+    "codeDistance": 77,
+    "physicalQubits": 2407174,
+    "physicalQubitsForFactories": 2087008,
+    "factoryProtocol": "225-to-1",
+    "reason": null
    },
    "distance_needed_at_p_sim": 69,
    "data_qubits_at_distance_needed": 257094

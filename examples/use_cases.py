@@ -27,6 +27,7 @@ import numpy as np
 import qregime
 from qregime import calibration as cal
 from qregime import circuit, simulate
+from qregime.resources import MAX_DISTANCE
 
 warnings.filterwarnings("ignore")
 DEVICES = ("ibm_boston", "quantinuum_helios")
@@ -295,7 +296,7 @@ def main():
         for label, options in ASSUMPTIONS:
             r = run_large(qubits, tcount, options)
             if not r["feasible"]:
-                print(f"  {label:27s} not possible with code distances up to 51")
+                print(f"  {label:27s} not possible with code distances up to {MAX_DISTANCE}")
                 continue
             late = r["runtime_s"] > deadline
             print(f"  {label:27s} {r['physicalQubits']:>12,} qubits, d={r['codeDistance']}, "

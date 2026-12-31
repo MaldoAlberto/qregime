@@ -34,7 +34,7 @@ N, T_PYZX, T_SYNTH = 16, 3930, 66313
 P_ION = 1e-3
 TARGET = 0.5
 stim = resources.stim_error_rate  # published average infidelity -> fit convention
-D_MAX = 51
+D_MAX = resources.MAX_DISTANCE
 
 
 def decide(job):
@@ -233,7 +233,8 @@ def write_numbers(res):
     many = [q["ratio"] for q in res["validation"] if q["blocks"] > 1]
     cult = res["cultivation"]["cultivation_instead_of_distillation"]
     proj = res["nighthawk"]["projection"]
-    best = {k: proj[k]["best_within_budget"][1_000_000]["reliability"] for k in proj}
+    half = {k: proj[k]["half_success"] for k in proj}
+    measured_at = dict(zip(res["nighthawk"]["d"], res["nighthawk"]["curves"]["measured_ml"]))
     last = res["corrections"][-1]
     first = res["corrections"][0]
     far = res["large_distance"]
@@ -260,8 +261,11 @@ def write_numbers(res):
         "ValMin": f"{min(one):.2f}", "ValMax": f"{max(one):.2f}", "ValCount": len(one),
         "ValWithin": sum(0.75 <= r <= 1.35 for r in one),
         "LongMin": f"{min(many):.2f}", "LongMax": f"{max(many):.2f}", "LongCount": len(many),
-        "NightBest": power(best["measured_ml"]), "NightHigh": f"{100 * best['measured_ml_high']:.1f}\\%",
-        "NightModelBest": f"{best['qregime_si1000']:.2f}",
+        "NightFitD": half["qregime_si1000"]["d"],
+        "NightFitQubits": num(half["qregime_si1000"]["cost_qubits"]),
+        "NightAtFit": power(measured_at[half["qregime_si1000"]["d"]]),
+        "NightHalfD": half["measured_ml"]["d"], "NightHalfQubits": num(half["measured_ml"]["cost_qubits"]),
+        "NightHalfDLow": half["measured_ml_high"]["d"], "NightHalfDHigh": half["measured_ml_low"]["d"],
         "OldModelRel": power(max(r["reliability"] for r in resources.code_points(
             N, T_SYNTH, P_ION, resources._load_fit("toy"), 11) if r["d"] == 11)),
         "FarCount": len(far), "FarSolid": len(solid),
@@ -359,7 +363,7 @@ def draw(res):
     ax.plot(n["d"], c["measured_ml"], color=BLUE, lw=1.6, label="Measured $\\Lambda$ (band: 95% interval)")
     ax.plot(n["d"], c["qregime_si1000"], color=ORANGE, lw=1.6, label="SI1000 fit")
     ax.plot(n["d"], c["deltakit_median"], color=AQUA, lw=1.6, label="Median calibration")
-    ax.axvline(D_MAX, color=MUTED, lw=0.8, ls=(0, (4, 3)))
+    ax.axhline(TARGET, color=MUTED, lw=0.8, ls=(0, (4, 3)))
     ax.set(xlim=(3, 89), ylim=(0, 1.04), xlabel="Code distance", ylabel="Success, logical errors only")
     ax.legend(loc="lower center", bbox_to_anchor=(0.46, 1.0), fontsize=6.5, ncol=2,
               columnspacing=1, handlelength=1.4)

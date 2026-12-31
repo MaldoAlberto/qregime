@@ -108,7 +108,7 @@ def compare_regimes(num_qubits, tcount, p_phys, qem_success_fraction, reliabilit
         ftqc_infeasible_reason = None
         ftqc_feasible_in_budget = cost_ftqc <= physical_qubit_budget
     else:
-        # p_phys >= threshold (or not even d=51 is enough): there is no FTQC
+        # p_phys >= threshold (or no distance is enough): there is no FTQC
         # cost to report. This used to crash the function with a KeyError.
         cost_ftqc = None
         ftqc_infeasible_reason = ftqc["reason"]

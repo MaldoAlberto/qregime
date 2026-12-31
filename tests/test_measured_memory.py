@@ -70,8 +70,8 @@ def test_no_suppression_means_no_code(suppression):
 
 
 def test_weak_suppression_reports_the_distance_limit():
-    r = qregime.estimate_ftqc(16, 66_313, 1e-3, noise_model=MeasuredMemory(1.05, 1e-2, 5))
-    assert not r["feasible"] and "up to 51" in r["reason"]
+    r = qregime.estimate_ftqc(16, 66_313, 1e-3, noise_model=MeasuredMemory(1.01, 1e-2, 5))
+    assert not r["feasible"] and "up to 501" in r["reason"]
 
 
 def test_decide_regime_uses_the_measurement():

@@ -10,7 +10,8 @@ of the logical error:
   low, high  the same at both ends of its 95% interval
 
 The rule is qregime's: the cheapest option that meets a 50% success within the
-budget. QEM's reliability is (1 - p)^(two-qubit gates), the same under every
+budget. The largest budget is also decided with targets of 10% and 90%
+("sensitivity" in the results). QEM's reliability is (1 - p)^(two-qubit gates), the same under every
 model; it ignores routing, idling and readout, so it favors QEM.
 
     python research/case_studies/decision_flips_2026.py        # seconds
@@ -34,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "decision_flips_2026_results.json")
 BUDGETS = (10_000, 100_000, 1_000_000)
 TARGET, ERROR_BUDGET = 0.5, 0.01
+TARGETS = (0.1, 0.5, 0.9)
 ONE_PCT = {"A": 0.03 / 2, "p_th": 0.01}   # qregime doubles A for the two bases
 
 #: p, then Lambda and its 95% interval, logical error per round, its distance.
@@ -56,23 +58,28 @@ def models(chip):
                for k, v in (("measured", lam), ("low", low), ("high", high))}}
 
 
-def qec_costs(circuit, p, fit):
+def qec_costs(circuit, p, fit, target=TARGET):
     """Cheapest partial-QEC and FTQC points, with no qubit budget."""
+    return qec_costs_by_target(circuit, p, fit, (target,))[target]
+
+
+def qec_costs_by_target(circuit, p, fit, targets=TARGETS):
     if resources.error_over_threshold(p, fit) >= 1:
-        return {"partial": None, "full": None}
+        return {t: {"partial": None, "full": None} for t in targets}
     synthesis = 2 * DEFAULT_SYNTHESIS_ERROR if circuit["rotations"] else 0.0
     points = list(resources.code_points(circuit["n"], circuit["t"], p, fit))
 
     def cheapest(ok):
         best = min(filter(ok, points), key=lambda c: c["cost_qubits"], default=None)
         return best and {"d": best["d"], "qubits": best["cost_qubits"]}
-    return {"partial": cheapest(lambda c: c["reliability"] >= TARGET + synthesis),
-            "full": cheapest(lambda c: c["failure_bound"] <= ERROR_BUDGET - synthesis)}
+    full = cheapest(lambda c: c["failure_bound"] <= ERROR_BUDGET - synthesis)
+    return {t: {"partial": cheapest(lambda c: c["reliability"] >= t + synthesis), "full": full}
+            for t in targets}
 
 
-def decide(circuit, p, costs, budget):
+def decide(circuit, p, costs, budget, target=TARGET):
     options = []
-    if (1 - p) ** circuit["two_qubit"] >= TARGET and circuit["n"] <= budget:
+    if (1 - p) ** circuit["two_qubit"] >= target and circuit["n"] <= budget:
         options.append((circuit["n"], 2, "QEM"))
     for rank, (key, name) in enumerate((("full", "FTQC"), ("partial", "PARTIAL_QEC"))):
         if costs[key] and costs[key]["qubits"] <= budget:
@@ -92,9 +99,12 @@ def main():
     print(out["circuits"], "circuits with T gates,", out["families"], "families")
     for chip, (p, *_rest) in CHIPS.items():
         fits = models(chip)
-        rows = {}
+        rows, at_target = {}, {t: [] for t in TARGETS}
         for name, c in circuits.items():
-            costs = {m: qec_costs(c, p, fit) for m, fit in fits.items()}
+            by_target = {m: qec_costs_by_target(c, p, fit) for m, fit in fits.items()}
+            for t, decided in at_target.items():
+                decided.append({m: decide(c, p, by_target[m][t], BUDGETS[-1], t) for m in fits})
+            costs = {m: by_target[m][TARGET] for m in fits}
             rows[name] = {"costs": costs, "decisions": {
                 m: [decide(c, p, costs[m], b) for b in BUDGETS] for m in fits}}
         summary = {}
@@ -120,7 +130,13 @@ def main():
             m: {"median": statistics.median(v), "min": min(v), "max": max(v), "circuits": len(v)}
             for m, v in ratios.items() if v}
         print("  partial cost / measured:", summary["partial_cost_over_measured"])
-        out["chips"][chip] = {"p": p, "summary": summary, "rows": rows}
+        sensitivity = {t: {
+            "need": sum(d["fit"] != "QEM" for d in decided),
+            "solved": {m: sum(d[m] not in ("QEM", "GAP") for d in decided) for m in fits},
+            "changed": {m: sum(d[m] != d["measured"] for d in decided) for m in ("fit", "one_pct")}}
+            for t, decided in at_target.items()}
+        print("  by target:", sensitivity)
+        out["chips"][chip] = {"p": p, "summary": summary, "sensitivity": sensitivity, "rows": rows}
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)
 

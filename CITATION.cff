@@ -19,7 +19,7 @@ keywords:
   - resource estimation
 preferred-citation:
   type: article
-  title: "Gate Error Is Not Enough to Choose Between Mitigating, Partially Correcting and Waiting"
+  title: "Gate Error Is Not Enough to Choose Between Running Unencoded, Partially Correcting and Waiting"
   authors:
     - family-names: "Maldonado"
       given-names: "Alberto"

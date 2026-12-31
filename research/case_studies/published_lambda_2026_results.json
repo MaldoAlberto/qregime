@@ -159,7 +159,10 @@
    "shor_like": {
     "si1000": null,
     "measured": {
-     "full": null,
+     "full": {
+      "d": 157,
+      "cost_qubits": 10007494
+     },
      "partial": {
       "d": 129,
       "cost_qubits": 6756246

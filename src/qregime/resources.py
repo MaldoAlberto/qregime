@@ -38,6 +38,10 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 #   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, measurement p): trapped ions
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
+# Largest code distance searched. It only keeps the search finite: the qubit
+# budget must be what limits an answer. With T gates, the smallest layout at
+# this distance takes 8 million physical qubits.
+MAX_DISTANCE = 501
 # The 1% threshold that Azure's resource estimator and Qualtran use by default,
 # to see whether a decision depends on it. Not a fit of ours, so it is not in
 # NOISE_MODELS. A is halved because logical_failure_rate adds the two bases.
@@ -210,7 +214,7 @@ def logical_failure_rate(d: int, p_phys: float, fit: dict) -> float:
 
 
 def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
-                        d_max: int = 51) -> int:
+                        d_max: int = MAX_DISTANCE) -> int:
     """Smallest ODD distance d>=3 whose logical error rate, as predicted by
     OUR fitted model, is <= the target. If p_phys >= p_th no d helps (above
     threshold, more distance makes it worse, not better) -- this is reported
@@ -393,7 +397,7 @@ def _all_supplies(d, p_phys, fit, consume):
 
 
 def code_points(num_logical_qubits: int, tcount: int, p_phys: float, fit: dict,
-                d_max: int = 51, num_factories: int = 1, rounds_per_tgate: int = None,
+                d_max: int = MAX_DISTANCE, num_factories: int = 1, rounds_per_tgate: int = None,
                 with_factories: bool = True, t_supply: str = "distillation",
                 mid_circuit_measurements: int = 0):
     """Every layout qregime considers: distance x data block x source of T states.
@@ -491,9 +495,9 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
                key=lambda r: (r["cost_qubits"], r["code_cycles"]), default=None)
     if best is None:
         return {"feasible": False, "fit_used": fit,
-                "reason": ("no code distance up to 51 meets the logical error budget "
+                "reason": (f"no code distance up to {MAX_DISTANCE} meets the logical error budget "
                            "with the measured error suppression") if measured else
-                          ("no code distance up to d=51 meets the logical error budget "
+                          (f"no code distance up to d={MAX_DISTANCE} meets the logical error budget "
                            "(p_2q is too close to the fitted threshold)")}
     d = best["d"]
     cycle_time_s = GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s

@@ -46,3 +46,19 @@ def test_rule_matches_decide_regime():
                    "rotations": r["synthesis"]["rotations"], "two_qubit": 10 ** 9}
         costs = study.qec_costs(circuit, p, study.models("google_willow")[model])
         assert r["regime"].split(" ")[0] == study.decide(circuit, p, costs, 1_000_000)
+
+
+def test_the_budget_limits_the_answers_not_the_distance():
+    """The smallest layout at the largest distance is beyond every budget."""
+    points = study.resources.code_points(1, 1, 1e-3, study.resources._load_fit("toy"))
+    last = min(c["cost_qubits"] for c in points if c["d"] == study.resources.MAX_DISTANCE)
+    assert last > 8 * max(study.BUDGETS)
+
+
+def test_stored_sensitivity():
+    circuits = [c for c in load("benchmark_counts.json")["circuits"].values() if c["t"]]
+    stored = load("decision_flips_2026_results.json")["chips"]["ibm_nighthawk"]["sensitivity"]
+    p = study.CHIPS["ibm_nighthawk"][0]
+    for target in study.TARGETS:
+        unencoded = sum((1 - p) ** c["two_qubit"] >= target for c in circuits)
+        assert stored[str(target)]["need"] == len(circuits) - unencoded

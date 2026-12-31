@@ -26,6 +26,12 @@ Changes for each qregime version are listed here.
 
 ### Changed
 
+- **Code distances up to 501 are searched, not 51.** The old limit, instead of
+  the qubit budget, could decide the answer: some circuits got GAP although a
+  larger code fitted the budget. It also changed results of the paper in
+  `paper/v2`, which are recomputed: on Nighthawk the measured suppression changes
+  5 decisions instead of 13, and on Zuchongzhi 9 instead of none. The paper
+  now shows the effect of the target reliability too.
 - **`superconductor_google_willow` uses the memory measured on Willow** (Lambda
   2.14 at distance 7, neural-network decoder) instead of the `si1000` fit. Many
   decisions change from GAP to partial QEC, because the fit puts the chip above

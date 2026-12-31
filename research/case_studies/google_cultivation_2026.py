@@ -58,7 +58,6 @@ INJECTION_ONLY_ERROR = 4.4e-3  # "4.4(2)e-3" without cultivation
 N_LOGICAL, TCOUNTS = 16, (3930, 66313)
 ERROR_BUDGET = 1e-2
 RELIABILITY_TARGET = 0.5       # qregime's default for partial QEC
-D_SEARCH = 401                 # the estimators stop at d=51; this search goes on
 
 # Cultivated T states: (output error, p, noise, fraction of attempts discarded).
 # "simulated" means simulated with a stand-in for the T state; see each paper.
@@ -83,7 +82,7 @@ LEAKAGE_SCAN = (0.0, 1e-4, 3e-4, 1e-3, 2.3e-3)
 def distance_needed(tcount: int, p: float) -> dict | None:
     """Cheapest layout whose logical errors alone fit the 1% budget."""
     fit = resources._load_fit("si1000")
-    return min((r for r in resources.code_points(N_LOGICAL, tcount, p, fit, D_SEARCH)
+    return min((r for r in resources.code_points(N_LOGICAL, tcount, p, fit)
                 if r["failure_bound"] - r["distillation_error_total"] <= ERROR_BUDGET),
                key=lambda r: r["cost_qubits"], default=None)
 

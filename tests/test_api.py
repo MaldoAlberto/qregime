@@ -52,9 +52,9 @@ def test_ftqc_estimate_for_the_paper_flagship():
     assert r["codeDistance"] == 15
     assert r["physicalQubits"] == 17100
     # Superconducting (p=0.32%, SI1000 fit, p_th ~0.40%): too close to
-    # threshold, no distance up to 51 meets the 1% error budget.
+    # threshold, only an enormous code meets the 1% error budget.
     r = qregime.estimate_ftqc(16, 3930, 0.0032, noise_model="si1000")
-    assert r["feasible"] is False
+    assert r["codeDistance"] > 100 and r["physicalQubits"] > 10 ** 6
 
 
 def test_best_within_budget_for_the_paper_flagship():

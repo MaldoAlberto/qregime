@@ -98,25 +98,24 @@ within 1M qubits" is the reliability of the best partial-QEC point:
 
 | Model | Full fault tolerance, T = 66,313 | Best within 1M qubits | Same, T = 3,930 |
 |---|---|---|---|
-| qregime SI1000 (default superconducting model) | infeasible up to d=51; needs d=55 | 0.94 (d=51) | d=49, 182,476 qubits; 1.00 |
+| qregime SI1000 (default superconducting model) | d=61, 1,510,726 qubits | 0.98 | d=49, 182,476 qubits; 1.00 |
 | Deltakit, median calibration | d=27, 295,974 qubits | 1.00 | d=21, 33,516 qubits; 1.00 |
-| **Measured Λ (ML decoding)** | **infeasible up to d=51; needs d=85** | **5×10⁻¹⁵ (d=51)** | infeasible, needs d=73; 0.14 |
-| Measured Λ, low end of both intervals | infeasible up to d=51; needs d=97 | 2×10⁻⁷⁵ (d=51) | infeasible, needs d=85; 4×10⁻⁵ |
-| Measured Λ, high end of both intervals | infeasible up to d=51; needs d=75 | 0.004 (d=51) | infeasible, needs d=65; 0.72 |
+| **Measured Λ (ML decoding)** | **d=93, 3,511,494 qubits** | 0.98 | d=73, 405,004 qubits; 1.00 |
+| Measured Λ, low end of both intervals | d=107, 4,648,294 qubits | 0.98 | d=85, 549,100 qubits; 1.00 |
+| Measured Λ, high end of both intervals | d=81, 2,663,766 qubits | 0.98 | d=65, 321,100 qubits; 1.00 |
 
-"Needs d" is the distance at which logical errors alone fit the 1% budget. At
-d=85 the data block takes 390,150 qubits, before any factory. All rows count
+The logical errors alone fit the 1% budget from d=85 with the measured Λ (d=75
+to 97 over the interval), where the data block takes 390,150 qubits before any
+factory; d=93 with one factory also covers the T states. A 50% success takes d=67 and
+341,164 qubits, against d=43 and 140,524 with the SI1000 fit. All rows count
 routing space and the errors during the wait for T states, and read the
-published 0.16% as average gate infidelity (0.2% depolarizing). Version 0.2.0
-did neither, and gave 0.29 for the measured Λ within 1M qubits.
+published 0.16% as average gate infidelity (0.2% depolarizing). Versions up to
+0.3.1 stopped at d=51 and called the measured rows infeasible.
 
-- With T = 66,313 the measured Λ misses the 50% target at every point of its
-  published interval. With T = 3,930 the interval runs from 4×10⁻⁵ to 0.72,
-  across the target. No single number should be quoted without that range.
 - The measured rows use the measured Z and X memories directly. The earlier
   version fitted the Z memory to a threshold formula, which was off by up to
   2.3 times, and ignored X.
-- These rows extrapolate from d = 3-6 to d = 51 with the other distance fixed
+- These rows extrapolate from d = 3-6 to d = 65-113 with the other distance fixed
   at 3. At other distance 5 the paper reports only Λ = 1.37 (Z) and 1.03 (X),
   and the distance advantage weakens over memories of up to 150 rounds. Even
   the low row is therefore optimistic. With Λ = 1.03, more distance barely
@@ -149,7 +148,7 @@ A |T⟩ state grown in a distance-3 color code on Willow, using 12-14 qubits:
 | p for cultivation alone to reach the needed error (p³ scaling) | 2.6×10⁻⁴, 8.7 times below today's 2.3×10⁻³ | 6.8×10⁻⁴, 3.4 times below |
 | One 15-to-1 round on cultivated inputs (35 ε³) | 3.5×10⁻¹¹, far below the need | same |
 | Expected attempts per accepted state | 12.5 | same |
-| qregime FTQC at p = 2.3×10⁻³ (SI1000 fit) | **infeasible up to d=51**; needs d=69 | **infeasible up to d=51**; needs d=59 |
+| qregime at p = 2.3×10⁻³ (SI1000 fit), distance for the logical errors | d=69 | d=59 |
 
 - With T = 3,930, T errors alone would let today's cultivated states pass the
   50% target without distillation. With T = 66,313 they do not.
