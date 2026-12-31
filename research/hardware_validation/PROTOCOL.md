@@ -63,7 +63,7 @@ python research/hardware_validation/study.py analyze RUN
 ```
 
 The account comes from `IBM_QUANTUM_TOKEN` and `IBM_QUANTUM_CRN`, or from a saved
-Qiskit account with `--saved-account`. One job may use 180 s of QPU time at most.
+Qiskit account with `--saved-account`. One job may use 150 s of QPU time at most.
 The processor must have `cz` gates and at least 100 qubits (Heron or Nighthawk).
 
 The rehearsal draws its counts from the predictions, so its agreement tests the

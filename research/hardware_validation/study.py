@@ -41,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://quantum.cloud.ibm.com/api/v1"
 API_VERSION = "2026-04-15"
 SHOTS, REPEATS, SEED = 2048, 2, 20261230
-MAX_SECONDS = 180               # hard limit on the QPU time of one job
+MAX_SECONDS = 150               # hard limit on the QPU time of one job
 MAX_CALIBRATION_AGE_H = 12
 TARGET = 0.5
 HEADER = 'OPENQASM 2.0;\ninclude "qelib1.inc";\n'
@@ -233,15 +233,17 @@ def to_openqasm3(compiled) -> str:
 # --------------------------------------------------------------- IBM account
 
 def credentials(saved: bool):
+    """(API key, instance CRN or None)."""
     token, crn = os.environ.get("IBM_QUANTUM_TOKEN"), os.environ.get("IBM_QUANTUM_CRN")
     if saved:
         with open(os.path.expanduser("~/.qiskit/qiskit-ibm.json"), encoding="utf-8") as f:
-            accounts = json.load(f)
-        usable = [a for a in accounts.values() if a.get("instance", "").startswith("crn:")]
-        if len(usable) != 1:
-            sys.exit(f"{len(usable)} saved accounts have an instance CRN; set the variables instead")
-        token, crn = usable[0]["token"], usable[0]["instance"]
-    if not token or not crn:
+            accounts = [a for a in json.load(f).values() if a.get("channel") != "ibm_quantum"]
+        if len(accounts) != 1:
+            sys.exit(f"{len(accounts)} saved accounts: set IBM_QUANTUM_TOKEN instead")
+        token = accounts[0]["token"]
+        saved_instance = accounts[0].get("instance") or ""
+        crn = crn or (saved_instance if saved_instance.startswith("crn:") else None)
+    if not token:
         sys.exit("set IBM_QUANTUM_TOKEN and IBM_QUANTUM_CRN, or pass --saved-account")
     return token, crn
 
@@ -253,6 +255,19 @@ class Account:
                                        "apikey": key}).encode()
         request = urllib.request.Request("https://iam.cloud.ibm.com/identity/token", data=body)
         self.bearer = json.loads(self._open(request))["access_token"]
+        if self.crn is None:
+            self.crn = self._only_instance()
+
+    def _only_instance(self) -> str:
+        request = urllib.request.Request(
+            "https://resource-controller.cloud.ibm.com/v2/resource_instances?limit=100",
+            headers={"Authorization": f"Bearer {self.bearer}", "Accept": "application/json"})
+        found = [i for i in json.loads(self._open(request))["resources"]
+                 if ":quantum-computing:" in i["crn"] and i.get("state") == "active"]
+        if len(found) != 1:
+            sys.exit(f"{len(found)} Qiskit Runtime instances {[i['name'] for i in found]}: "
+                     "choose one with IBM_QUANTUM_CRN")
+        return found[0]["crn"]
 
     @staticmethod
     def _open(request) -> str:
@@ -268,7 +283,7 @@ class Account:
             API + path, data=None if body is None else json.dumps(body).encode(),
             headers={"Authorization": f"Bearer {self.bearer}", "Service-CRN": self.crn,
                      "IBM-API-Version": API_VERSION, "Content-Type": "application/json",
-                     "Accept": "application/json"})
+                     "Accept": "application/json", "User-Agent": "rest-client/1.0"})
         text = self._open(request)
         return json.loads(text) if text else None
 
