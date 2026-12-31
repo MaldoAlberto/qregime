@@ -69,3 +69,10 @@ The processor must have `cz` gates and at least 100 qubits (Heron or Nighthawk).
 The rehearsal draws its counts from the predictions, so its agreement tests the
 code and says nothing about hardware. The format of the results that IBM returns
 is not documented where we looked: `fetch` saves the raw answer first.
+
+## Log
+
+- 2026-12-31: the runs `ibm_kingston-20261231T0132` and `ibm_fez-20261231T0132`
+  passed the 12 hour limit before any job was sent. They have no data and are kept
+  as registered. `ibm_kingston-20261231T1537` replaces the first, with the same
+  circuits and criteria and a newer calibration.
