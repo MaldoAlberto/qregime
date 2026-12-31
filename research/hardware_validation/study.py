@@ -396,7 +396,7 @@ def job_body(run) -> dict:
     if digest(programs) != p["programs_sha256"]:
         sys.exit("programs.json is not the one that was registered")
     return {"program_id": "sampler", "backend": read(run, "calibration.json")["name"],
-            "cost": MAX_SECONDS,
+            "cost": p.get("max_seconds", MAX_SECONDS),
             "params": {"version": 2,
                        "pubs": [[programs[name]] for name in p["order"]],
                        "options": {"default_shots": p["shots"],
@@ -541,7 +541,7 @@ def main():
     if args.step == "submit" and not args.yes:
         body = job_body(run)
         print(f"{len(body['params']['pubs'])} programs on {body['backend']}, {SHOTS} shots each, at most "
-              f"{MAX_SECONDS} s of QPU time. Nothing was sent: add --yes to run it.")
+              f"{body['cost']} s of QPU time. Nothing was sent: add --yes to run it.")
     elif args.step in ("submit", "fetch"):
         {"submit": submit, "fetch": fetch}[args.step](run, Account(args.saved_account))
     else:

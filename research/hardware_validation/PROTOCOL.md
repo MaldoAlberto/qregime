@@ -79,3 +79,5 @@ interprets it.
   circuits and criteria and a newer calibration.
 - 2026-12-31: `ibm_fez-20261231T1548` replaces the expired `ibm_fez` run, with the same
   circuits, criteria, model and script as the `ibm_kingston` run.
+- 2026-12-31: `ibm_fez-20261231T2007` is a diagnostic ([DIAGNOSTIC.md](DIAGNOSTIC.md)), not a
+  validation run. These criteria do not apply to it.
