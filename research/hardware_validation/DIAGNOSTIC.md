@@ -1,7 +1,33 @@
 # Diagnostic: where does the missing noise come from?
 
-**Status: prepared, not run.** Run `ibm_fez-20261231T2007`. It looks for the cause of the
+**Status: run on 2026-12-31**, job `dcrbf07qvvas73arbccg`. Run `ibm_fez-20261231T2007`. It looks for the cause of the
 second bias in [BIASES.md](BIASES.md). It does not validate the prediction.
+
+## Result
+
+The registered rule finds one main cause: **the excess is already there when the
+group runs alone.** Flips per qubit: 0.0187 in the model, 0.0309 measured.
+
+| Part of the excess | Share | 95% interval |
+|---|---|---|
+| already there when alone | 94% | 85% to 101% |
+| one-qubit gates of the others | -2% | -10% to 4% |
+| `cz` gates of the others | 5% | -1% to 14% |
+| readout of the others | 3% | -3% to 10% |
+
+So neighbours that work at the same time are not the main problem on this circuit.
+
+Looked at afterwards, not registered:
+
+- **Not the readout:** measured in this job 0.0128 per qubit, calibration 0.0144.
+- **Gates and decay:** 0.0173 measured, 0.0043 in the model, four times more.
+- **The two qubits of a pair fail together** in 0.72% of the shots; independent
+  failures would give 0.11%. This points to the `cz` of the pair itself.
+- **The calibrated error does not say which pairs are worse:** rank correlation of 0.15
+  between the `cz` error and the excess of the pair.
+
+Not known: whether the `cz` was worse than its calibration, or has a coherent error
+that adds up over the two `cz` of each pair.
 
 ## Design
 

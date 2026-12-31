@@ -34,9 +34,8 @@ These circuits hardly wait, so neither correction lowers the prediction.
   0.94 (kingston) and 0.98 (fez). It belongs to the qubits, or to their gates and
   readout, and is not shot noise.
 
-The cause is not identified. Gates or readouts that run at the same time and disturb
-each other would fit, and so would a calibration that is better than the
-processor was during the job. These data cannot separate them.
+These data cannot tell why. The [diagnostic](DIAGNOSTIC.md) on fez can: it is not the
+neighbours, but errors that each pair has when it runs almost alone.
 
 ## Late gates alone are not a fix
 
@@ -48,8 +47,6 @@ processor was during the job. These data cannot separate them.
 On fez it gives one more wrong decision, because it removes pessimism and leaves the
 missing noise. On small circuits it changes the error by less than 0.01.
 
-## What would separate the causes
+## Before the model changes
 
-Same qubits, one job: readout of all qubits at once against a few at a time, and `cz`
-layers in parallel against one after another. Any change of the model needs new
-registered runs: these two can no longer test it.
+Any change of the model needs new registered runs: these two can no longer test it.
