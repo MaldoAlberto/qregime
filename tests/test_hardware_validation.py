@@ -130,3 +130,17 @@ def test_analysis(tmp_path):
 def test_unknown_result_format_stops():
     with pytest.raises(SystemExit, match="raw_results.json is saved"):
         study.counts_from(json.dumps({"schema_version": "v9"}))
+
+
+def test_bias_analysis_uses_the_schedule_of_the_package(monkeypatch):
+    path = os.path.join(os.path.dirname(PATH), "bias_analysis.py")
+    spec = importlib.util.spec_from_file_location("bias_analysis", path)
+    bias = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bias)
+    cal, n = calibration.load("ibm_boston"), 12
+    circ = circuit.parse(study.source(n, study.ghz(n)[0]))
+    package = calibration.error_budget(circ, cal)["success_fraction"]
+    for late in (False, True):
+        monkeypatch.setattr(calibration, "_run", lambda *a, late=late: bias.run_late(*a, late=late))
+        value = calibration.error_budget(circ, cal)["success_fraction"]
+        assert value > package if late else value == pytest.approx(package, rel=1e-12)

@@ -27,7 +27,7 @@ What the summary hides:
 - **The three wrong decisions** are close to 0.5: `qpe_6` (0.53 predicted, 0.46
   measured), `random_echo_10x24` (0.50, 0.46) and `ghz_24` (0.47, 0.60).
 - **Too pessimistic with long idle times:** `ghz_40` (0.15, 0.41), `ghz_60` (0.02,
-  0.24) and `bv_24` (0.06, 0.26). The cause has not been investigated.
+  0.24) and `bv_24` (0.06, 0.26). See [BIASES.md](BIASES.md).
 - **Too optimistic on wide hidden-shift circuits:** `shift_100` (0.23, 0.06) and
   `shift_80` (0.36, 0.23). The mean error of the large group is close to zero only
   because these two effects cancel.
