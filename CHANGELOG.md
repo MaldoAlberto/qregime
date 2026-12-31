@@ -49,6 +49,8 @@ Changes for each qregime version are listed here.
 
 ### Added
 
+- A registered protocol to compare the predicted reliability with a real
+  processor (`research/hardware_validation`). It has not been run yet.
 - `robustness` in the `decide_regime` report: the regime under every fitted
   noise model, the 1% threshold of Azure and Qualtran, and the memory published
   for the processor, and whether they all agree. The CLI prints it.
