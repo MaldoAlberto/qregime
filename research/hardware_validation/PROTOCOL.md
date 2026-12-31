@@ -1,8 +1,8 @@
 # Protocol: predicted against measured reliability on a real processor
 
-**Status: not run yet.** No result in this repository validates qregime's final
-recommendation on hardware. This protocol fixes the question and the pass
-criteria before any data exist.
+**Status: one of the two processors needed has run.** `ibm_kingston` meets the
+criteria ([RESULTS.md](RESULTS.md)). This protocol fixed the question and the pass
+criteria before any data existed.
 
 ## Question
 
@@ -67,8 +67,8 @@ Qiskit account with `--saved-account`. One job may use 150 s of QPU time at most
 The processor must have `cz` gates and at least 100 qubits (Heron or Nighthawk).
 
 The rehearsal draws its counts from the predictions, so its agreement tests the
-code and says nothing about hardware. The format of the results that IBM returns
-is not documented where we looked: `fetch` saves the raw answer first.
+code and says nothing about hardware. `fetch` saves the raw answer of IBM before it
+interprets it.
 
 ## Log
 

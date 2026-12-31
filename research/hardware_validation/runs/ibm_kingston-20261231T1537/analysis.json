@@ -1,0 +1,474 @@
+{
+ "summary": {
+  "small": {
+   "prediction": {
+    "mean_abs_error": 0.04665525722759173,
+    "mean_error": 0.04007171945196882,
+    "right_side_of_target": 15,
+    "circuits": 17
+   },
+   "proxy": {
+    "mean_abs_error": 0.14435545560908128,
+    "mean_error": 0.14435545560908128,
+    "right_side_of_target": 15,
+    "circuits": 17
+   },
+   "constant_answer_right": 9,
+   "pass": true
+  },
+  "large": {
+   "prediction": {
+    "mean_abs_error": 0.10281019338752312,
+    "mean_error": -0.004180118529941607,
+    "right_side_of_target": 15,
+    "circuits": 16
+   },
+   "proxy": {
+    "mean_abs_error": 0.437797793878959,
+    "mean_error": 0.437797793878959,
+    "right_side_of_target": 5,
+    "circuits": 16
+   },
+   "constant_answer_right": 12,
+   "pass": true
+  },
+  "without_echo": {
+   "mean_abs_error": 0.10508478913969362,
+   "mean_error": 0.01018217866499893,
+   "right_side_of_target": 15,
+   "circuits": 17
+  },
+  "largest_difference_between_repeats": 0.02843137254901973
+ },
+ "circuits": {
+  "ghz_8": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 8,
+   "prediction": 0.912358973164754,
+   "proxy": 0.9822558306339452,
+   "error_budget": 0.9005082294324109,
+   "measured": 0.8484251968503937,
+   "repeats": [
+    0.8548228346456693,
+    0.8420275590551181
+   ]
+  },
+  "ghz_12": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 12,
+   "prediction": 0.8538546339943667,
+   "proxy": 0.9722580296275548,
+   "error_budget": 0.8299320693406144,
+   "measured": 0.8045920859794822,
+   "repeats": [
+    0.8055691255495847,
+    0.8036150464093796
+   ]
+  },
+  "bv_10": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 10,
+   "prediction": 0.6870998402691046,
+   "proxy": 0.9872932183635035,
+   "error_budget": 0.47262994928939117,
+   "measured": 0.6913489736070382,
+   "repeats": [
+    0.6959921798631477,
+    0.6867057673509287
+   ]
+  },
+  "shift_12": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 12,
+   "prediction": 0.9192570347169728,
+   "proxy": 0.9697745202829041,
+   "error_budget": 0.9036470107348006,
+   "measured": 0.842979242979243,
+   "repeats": [
+    0.8368742368742369,
+    0.8490842490842491
+   ]
+  },
+  "qpe_4": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 5,
+   "prediction": 0.7723350326108988,
+   "proxy": 0.9501334666567017,
+   "error_budget": 0.730930805323977,
+   "measured": 0.7036290322580648,
+   "repeats": [
+    0.7031250000000003,
+    0.7041330645161293
+   ]
+  },
+  "qpe_6": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 7,
+   "prediction": 0.5247838481212175,
+   "proxy": 0.8981475564853196,
+   "error_budget": 0.4523487186434099,
+   "measured": 0.46136811023622054,
+   "repeats": [
+    0.45816929133858275,
+    0.46456692913385833
+   ]
+  },
+  "grover_3": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 3,
+   "prediction": 0.9050087191604244,
+   "proxy": 0.9797467831795862,
+   "error_budget": 0.9174638420452571,
+   "measured": 0.8636067708333335,
+   "repeats": [
+    0.8756510416666667,
+    0.8515625000000001
+   ]
+  },
+  "adder_2": {
+   "stratum": "small",
+   "echo": false,
+   "qubits": 6,
+   "prediction": 0.6165780750566916,
+   "proxy": 0.9190615889533046,
+   "error_budget": 0.5246299855490663,
+   "measured": 0.6138392857142857,
+   "repeats": [
+    0.6160714285714286,
+    0.6116071428571428
+   ]
+  },
+  "random_echo_8x12": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 8,
+   "prediction": 0.7571561086489977,
+   "proxy": 0.8066690332205505,
+   "error_budget": 0.7187494135502197,
+   "measured": 0.6752450980392157,
+   "repeats": [
+    0.6857843137254902,
+    0.6647058823529413
+   ]
+  },
+  "random_echo_10x24": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 10,
+   "prediction": 0.5048081390264758,
+   "proxy": 0.5755377943319969,
+   "error_budget": 0.4609402956841329,
+   "measured": 0.46505376344086025,
+   "repeats": [
+    0.46334310850439886,
+    0.46676441837732163
+   ]
+  },
+  "random_echo_10x40": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 10,
+   "prediction": 0.31472127974928976,
+   "proxy": 0.39822001111566974,
+   "error_budget": 0.2919823812843618,
+   "measured": 0.3269794721407625,
+   "repeats": [
+    0.32306940371456505,
+    0.33088954056695996
+   ]
+  },
+  "random_echo_8x70": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 8,
+   "prediction": 0.2253076248352438,
+   "proxy": 0.28557690420122306,
+   "error_budget": 0.21029208269051944,
+   "measured": 0.23357843137254902,
+   "repeats": [
+    0.2431372549019608,
+    0.22401960784313724
+   ]
+  },
+  "random_echo_10x80": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 10,
+   "prediction": 0.1020047669412677,
+   "proxy": 0.15857917725296414,
+   "error_budget": 0.09314652282196235,
+   "measured": 0.13318670576735092,
+   "repeats": [
+    0.12903225806451613,
+    0.13734115347018572
+   ]
+  },
+  "ising_echo_8x4": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 8,
+   "prediction": 0.7473237935616215,
+   "proxy": 0.7509203037573616,
+   "error_budget": 0.687148356104778,
+   "measured": 0.6568627450980392,
+   "repeats": [
+    0.6710784313725491,
+    0.6426470588235293
+   ]
+  },
+  "ising_echo_10x9": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 10,
+   "prediction": 0.4364183222570318,
+   "proxy": 0.43662718515665555,
+   "error_budget": 0.3763405257532686,
+   "measured": 0.36779081133919844,
+   "repeats": [
+    0.3699902248289345,
+    0.3655913978494624
+   ]
+  },
+  "ising_echo_8x18": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 8,
+   "prediction": 0.2894848209612362,
+   "proxy": 0.2755321697631004,
+   "error_budget": 0.24312718097235866,
+   "measured": 0.2397058823529412,
+   "repeats": [
+    0.24362745098039218,
+    0.23578431372549025
+   ]
+  },
+  "ising_echo_10x20": {
+   "stratum": "small",
+   "echo": true,
+   "qubits": 10,
+   "prediction": 0.16358822248879956,
+   "proxy": 0.15857917725296414,
+   "error_budget": 0.12766445839408844,
+   "measured": 0.12267839687194526,
+   "repeats": [
+    0.11974584555229717,
+    0.12561094819159335
+   ]
+  },
+  "ghz_24": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 24,
+   "prediction": 0.472578546409633,
+   "proxy": 0.9428710642732636,
+   "error_budget": 0.472578546409633,
+   "measured": 0.5959472174581548,
+   "repeats": [
+    0.6010741711943354,
+    0.5908202637219744
+   ]
+  },
+  "ghz_40": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 40,
+   "prediction": 0.1478590100355756,
+   "proxy": 0.9050654789903715,
+   "error_budget": 0.1478590100355756,
+   "measured": 0.41210937499893063,
+   "repeats": [
+    0.4145507812489351,
+    0.4096679687489262
+   ]
+  },
+  "bv_24": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 24,
+   "prediction": 0.06210555272036548,
+   "proxy": 0.9697745202829041,
+   "error_budget": 0.06210555272036548,
+   "measured": 0.2612304247159019,
+   "repeats": [
+    0.26708980006514793,
+    0.2553710493666559
+   ]
+  },
+  "shift_24": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 24,
+   "prediction": 0.7971649988346405,
+   "proxy": 0.9404626201899369,
+   "error_budget": 0.7971649988346405,
+   "measured": 0.6958007631183125,
+   "repeats": [
+    0.6889648252108589,
+    0.7026367010257661
+   ]
+  },
+  "shift_40": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 40,
+   "prediction": 0.6518363080916553,
+   "proxy": 0.9027536044610817,
+   "error_budget": 0.6518363080916553,
+   "measured": 0.5424804687495839,
+   "repeats": [
+    0.5537109374995941,
+    0.5312499999995737
+   ]
+  },
+  "random_echo_24x4": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 24,
+   "prediction": 0.5334163277251879,
+   "proxy": 0.7903313903884212,
+   "error_budget": 0.5334163277251879,
+   "measured": 0.5466308323520919,
+   "repeats": [
+    0.543457004037917,
+    0.5498046606662668
+   ]
+  },
+  "random_echo_32x8": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 32,
+   "prediction": 0.22273317982437055,
+   "proxy": 0.5303092873146538,
+   "error_budget": 0.22273317982437055,
+   "measured": 0.24755859357480858,
+   "repeats": [
+    0.2504882810754907,
+    0.24462890607412646
+   ]
+  },
+  "ising_echo_24x2": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 24,
+   "prediction": 0.41127439117615494,
+   "proxy": 0.6246237066332949,
+   "error_budget": 0.41127439117615494,
+   "measured": 0.2944335516949625,
+   "repeats": [
+    0.2890624576248203,
+    0.2998046457651047
+   ]
+  },
+  "ising_echo_24x5": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 24,
+   "prediction": 0.1501511038801246,
+   "proxy": 0.30835156570416467,
+   "error_budget": 0.1501511038801246,
+   "measured": 0.11132807203102546,
+   "repeats": [
+    0.1103515094728178,
+    0.11230463458923312
+   ]
+  },
+  "ghz_60": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 60,
+   "prediction": 0.02357866481044197,
+   "proxy": 0.8599330011044298,
+   "error_budget": 0.02357866481044197,
+   "measured": 0.2392578125,
+   "repeats": [
+    0.2412109375,
+    0.2373046875
+   ]
+  },
+  "shift_60": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 60,
+   "prediction": 0.49667563258390035,
+   "proxy": 0.8577364117434405,
+   "error_budget": 0.49667563258390035,
+   "measured": 0.391845703125,
+   "repeats": [
+    0.37939453125,
+    0.404296875
+   ]
+  },
+  "shift_80": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 80,
+   "prediction": 0.3594646192596535,
+   "proxy": 0.8149640703674752,
+   "error_budget": 0.3594646192596535,
+   "measured": 0.234375,
+   "repeats": [
+    0.232421875,
+    0.236328125
+   ]
+  },
+  "shift_100": {
+   "stratum": "large",
+   "echo": false,
+   "qubits": 100,
+   "prediction": 0.23418402621363116,
+   "proxy": 0.7743246373789053,
+   "error_budget": 0.23418402621363116,
+   "measured": 0.060791015625,
+   "repeats": [
+    0.05712890625,
+    0.064453125
+   ]
+  },
+  "random_echo_60x2": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 60,
+   "prediction": 0.25002414514383947,
+   "proxy": 0.7394847663884714,
+   "error_budget": 0.25002414514383947,
+   "measured": 0.260498046875,
+   "repeats": [
+    0.24658203125,
+    0.2744140625
+   ]
+  },
+  "random_echo_100x2": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 100,
+   "prediction": 0.07436008359075609,
+   "proxy": 0.6026535151906901,
+   "error_budget": 0.07436008359075609,
+   "measured": 0.079345703125,
+   "repeats": [
+    0.0849609375,
+    0.07373046875
+   ]
+  },
+  "ising_echo_60x1": {
+   "stratum": "large",
+   "echo": true,
+   "qubits": 60,
+   "prediction": 0.1514241712897761,
+   "proxy": 0.546837719720612,
+   "error_budget": 0.1514241712897761,
+   "measured": 0.132080078125,
+   "repeats": [
+    0.138671875,
+    0.12548828125
+   ]
+  }
+ }
+}
