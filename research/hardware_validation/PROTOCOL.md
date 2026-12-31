@@ -76,3 +76,5 @@ interprets it.
   passed the 12 hour limit before any job was sent. They have no data and are kept
   as registered. `ibm_kingston-20261231T1537` replaces the first, with the same
   circuits and criteria and a newer calibration.
+- 2026-12-31: `ibm_fez-20261231T1548` replaces the expired `ibm_fez` run, with the same
+  circuits, criteria, model and script as the `ibm_kingston` run.
