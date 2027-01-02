@@ -55,6 +55,9 @@ Changes for each qregime version are listed here.
   `error_budget` too low on wide GHZ circuits. `decide_regime` does not use it
   yet: the noise model is too optimistic on hardware, and correcting only the
   pessimistic part does not improve the decisions on large circuits.
+- A short job that measures the error of every cz of a processor and writes a
+  calibration (`research/hardware_validation/SELFCAL.md`). Rehearsed offline,
+  not run on hardware.
 - A registered protocol to compare the predicted reliability with a real
   processor (`research/hardware_validation`), with runs on `ibm_kingston` and `ibm_fez`. The
   circuits of 3 to 12 qubits meet the criteria on both processors; those of 24 to
