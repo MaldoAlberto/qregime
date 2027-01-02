@@ -49,6 +49,12 @@ Changes for each qregime version are listed here.
 
 ### Added
 
+- `calibration.clifford_success`: reliability of Clifford circuits of any width,
+  counting only the errors that change the output, with gates as early or as
+  late as possible (`late=True`). It corrects two approximations that make
+  `error_budget` too low on wide GHZ circuits. `decide_regime` does not use it
+  yet: the noise model is too optimistic on hardware, and correcting only the
+  pessimistic part does not improve the decisions on large circuits.
 - A registered protocol to compare the predicted reliability with a real
   processor (`research/hardware_validation`), with runs on `ibm_kingston` and `ibm_fez`. The
   circuits of 3 to 12 qubits meet the criteria on both processors; those of 24 to
