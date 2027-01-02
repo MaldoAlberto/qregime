@@ -6,6 +6,10 @@ Changes for each qregime version are listed here.
 
 ### Fixed
 
+- The same circuit gives the same layout in every run. When a circuit needs
+  routing and several qubits have the same cost, the choice followed the order
+  of `rustworkx`, which changes. On the IQM Emerald calibration, the reliability
+  of `qaoa_farm` went from 0.1% to 6% between runs.
 - Circuits with a `reset` that does nothing (before the first gate or after the
   last one) and no measurement no longer fail with
   `unsupported gate type: Reset`.

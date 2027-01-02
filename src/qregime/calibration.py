@@ -524,7 +524,8 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
     while len(region) < n and frontier:
         nxt = []
         for q in frontier:
-            for nb in sorted(coupling.neighbors(q), key=lambda x: cost_q[x]):
+            # rustworkx gives the neighbors in a changing order: ties go to the lower index
+            for nb in sorted(coupling.neighbors(q), key=lambda x: (cost_q[x], x)):
                 if nb not in region and len(region) < n:
                     region.append(nb)
                     nxt.append(nb)
