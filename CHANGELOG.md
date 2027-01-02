@@ -2,7 +2,10 @@
 
 Changes for each qregime version are listed here.
 
-## Unreleased
+## 0.4.0 (2027-01-02)
+
+Some circuits get a different decision than in 0.3.1, mainly those above 20
+qubits and those on the `superconductor_google_willow` profile. See *Changed*.
 
 ### Fixed
 
@@ -53,6 +56,9 @@ Changes for each qregime version are listed here.
 
 ### Added
 
+- A demo page (`examples/demos`) and three notebooks (`examples/notebooks`): the
+  same circuit on six machines, predictions against hardware results, and a
+  notebook to try your own circuit.
 - `calibration.clifford_success`: reliability of Clifford circuits of any width,
   counting only the errors that change the output, with gates as early or as
   late as possible (`late=True`). It corrects two approximations that make
