@@ -325,7 +325,7 @@
    "hardware": "superconductor_iqm_emerald",
    "qubits": 10,
    "two_qubit": 105,
-   "reliability": 0.05974144813717758,
+   "reliability": 0.05861108592991225,
    "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; exact density matrix)",
    "ftqc": null,
    "decisions": [
@@ -793,8 +793,8 @@
    "hardware": "superconductor_iqm_emerald",
    "qubits": 17,
    "two_qubit": 78,
-   "reliability": 0.034288917152929414,
-   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; 16 trajectories, +/-0.029)",
+   "reliability": 0.028904708463578673,
+   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; 16 trajectories, +/-0.024)",
    "ftqc": null,
    "decisions": [
     {
@@ -1027,7 +1027,7 @@
    "hardware": "superconductor_iqm_emerald",
    "qubits": 18,
    "two_qubit": 129,
-   "reliability": 1.4875005320491574e-05,
+   "reliability": 0.0011492667628715258,
    "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; output distribution; 16 trajectories, +/-0.000)",
    "ftqc": null,
    "decisions": [
