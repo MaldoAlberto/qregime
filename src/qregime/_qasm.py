@@ -125,8 +125,7 @@ def load_pyzx(qasm_path: str) -> zx.Circuit:
     Those are rewritten and read again. If qregime cannot read the file
     either, pyzx's own error is raised.
     """
-    with open(qasm_path) as f:
-        text = f.read()
+    text = _circuit.read_text(qasm_path)
     try:
         circuit = _FastQASMParser().parse(text)
     except Exception as error:

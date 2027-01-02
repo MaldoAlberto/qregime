@@ -5,7 +5,7 @@
 Reads the stored results of research/case_studies (published_lambda_2026,
 decision_flips_2026, decoder_effect_2026) and research/comparison
 (external_estimators). Writes numbers_decisions.tex, table_tools.tex,
-table_lambda.tex, table_flips.tex, table_decoder.tex, fig_lambda.pdf and
+table_lambda.tex, table_flips.tex, table_targets.tex, table_decoder.tex, fig_lambda.pdf and
 fig_decisions.pdf.
 """
 from __future__ import annotations
@@ -83,6 +83,10 @@ def write(res):
         f"{changes(chips[k], 'fit', 1_000_000)} & {changes(chips[k], 'one_pct', 1_000_000)} & "
         f"{encoded(chips[k], 'measured')} [{encoded(chips[k], 'low')}, {encoded(chips[k], 'high')}] \\\\"
         for k, (_, name, _c) in CHIPS.items()])
+    save("table_targets.tex", [
+        f"{name} & " + " & ".join(f"{s['need']} & {s['changed']['fit']} & {s['changed']['one_pct']}"
+                                  for s in chips[k]["sensitivity"].values()) + " \\\\"
+        for k, (_, name, _c) in CHIPS.items()])
     save("table_decoder.tex", [
         f"{label} & {row['lambda']:.2f} & {100 * row['error_per_round']:.2f} & "
         f"{row['decisions'][TOP].get('PARTIAL_QEC', 0) + row['decisions'][TOP].get('FTQC', 0)} of "
@@ -113,6 +117,18 @@ def write(res):
         "FlipFitTop": sum(changes(c, "fit", 1_000_000) for c in chips.values()),
         "TopTotal": res["flips"]["circuits"] * len(chips),
         "NightFitSolved": encoded(chips["ibm_nighthawk"], "fit"),
+        "NightSolved": encoded(chips["ibm_nighthawk"], "measured"),
+        "WillowMatching": res["decoder"]["google_willow"]["matching (published)"][
+            "decisions"][TOP].get("PARTIAL_QEC", 0),
+        "WillowNeural": res["decoder"]["google_willow"]["neural network (published)"][
+            "decisions"][TOP].get("PARTIAL_QEC", 0),
+        "AtomLoss": res["decoder"]["harvard_atoms"]["most_likely_error_with_loss"][
+            "decisions"][TOP].get("PARTIAL_QEC", 0),
+        "NightCostRatio": f"{statistics.median(r['costs']['measured']['partial']['qubits'] / r['costs']['fit']['partial']['qubits'] for r in chips['ibm_nighthawk']['rows'].values() if r['decisions']['measured'][2] == 'PARTIAL_QEC'):.1f}",
+        "TargetLow": sum(c["sensitivity"]["0.1"]["changed"]["fit"] for c in chips.values()),
+        "TargetHigh": sum(c["sensitivity"]["0.9"]["changed"]["fit"] for c in chips.values()),
+        "MaxD": max(r["costs"]["measured"]["partial"]["d"] for c in chips.values()
+                    for r in c["rows"].values() if r["decisions"]["measured"][2] == "PARTIAL_QEC"),
         "FlipFitMid": sum(changes(c, "fit", 100_000) for c in chips.values()),
         "FlipFitLow": sum(changes(c, "fit", 10_000) for c in chips.values()),
         "SuperLow": sum(changes(c, "low") for k, c in chips.items() if k != "harvard_atoms"),
@@ -121,7 +137,8 @@ def write(res):
         "AtomLow": changes(chips["harvard_atoms"], "low"),
         "AtomHigh": changes(chips["harvard_atoms"], "high"),
         "AtomTotal": 3 * res["flips"]["circuits"]}
-    for name, key in (("Willow", "google_willow"), ("Night", "ibm_nighthawk"), ("Atom", "harvard_atoms")):
+    for name, key in (("Willow", "google_willow"), ("Night", "ibm_nighthawk"), ("Atom", "harvard_atoms"),
+                      ("Zuch", "ustc_zuchongzhi")):
         macros[f"{name}Flips"] = changes(chips[key], "fit", 1_000_000)
         macros[f"{name}Needy"] = needy(chips[key])
         macros[f"{name}Fam"] = chips[key]["summary"][TOP]["families_changed_from_fit"]

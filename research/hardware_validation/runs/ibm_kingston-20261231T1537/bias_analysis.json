@@ -1,0 +1,101 @@
+{
+ "circuits": {
+  "ghz_8": {
+   "budget": 0.9005082294324109,
+   "sampled": 0.9206299212598054,
+   "sampled_late": 0.9230236220472068,
+   "measured": 0.8484251968503937
+  },
+  "ghz_12": {
+   "budget": 0.8299320693406144,
+   "sampled": 0.8589311187102743,
+   "sampled_late": 0.8751890571567804,
+   "measured": 0.8045920859794822
+  },
+  "bv_10": {
+   "budget": 0.47262994928939117,
+   "sampled": 0.6635464320625677,
+   "sampled_late": 0.628261974584556,
+   "measured": 0.6913489736070382
+  },
+  "shift_12": {
+   "budget": 0.9036470107348006,
+   "sampled": 0.9199804639805135,
+   "sampled_late": 0.9199804639805135,
+   "measured": 0.842979242979243,
+   "flip_rate_model": 0.007322916666666666,
+   "flip_rate_measured": 0.016682942708333332,
+   "qubits_worse_than_model": 0.8333333333333334
+  },
+  "ghz_24": {
+   "budget": 0.472578546409633,
+   "sampled": 0.6264999554753043,
+   "sampled_late": 0.715124966040224,
+   "measured": 0.5959472174581548
+  },
+  "ghz_40": {
+   "budget": 0.1478590100355756,
+   "sampled": 0.30124999999872615,
+   "sampled_late": 0.5003749999990774,
+   "measured": 0.41210937499893063
+  },
+  "bv_24": {
+   "budget": 0.06210555272036548,
+   "sampled": 0.17224995066224968,
+   "sampled_late": 0.17787495099752537,
+   "measured": 0.2612304247159019
+  },
+  "shift_24": {
+   "budget": 0.7971649988346405,
+   "sampled": 0.8342499901205647,
+   "sampled_late": 0.8342499901205647,
+   "measured": 0.6958007631183125,
+   "flip_rate_model": 0.008125,
+   "flip_rate_measured": 0.017222086588541668,
+   "qubits_worse_than_model": 1.0
+  },
+  "shift_40": {
+   "budget": 0.6518363080916553,
+   "sampled": 0.6918749999997311,
+   "sampled_late": 0.6918749999997311,
+   "measured": 0.5424804687495839,
+   "flip_rate_model": 0.0096125,
+   "flip_rate_measured": 0.017205810546875,
+   "qubits_worse_than_model": 0.95
+  },
+  "ghz_60": {
+   "budget": 0.02357866481044197,
+   "sampled": 0.10725000000000007,
+   "sampled_late": 0.2722499999999981,
+   "measured": 0.2392578125
+  },
+  "shift_60": {
+   "budget": 0.49667563258390035,
+   "sampled": 0.5514999999999879,
+   "sampled_late": 0.5514999999999879,
+   "measured": 0.391845703125,
+   "flip_rate_model": 0.010597916666666669,
+   "flip_rate_measured": 0.017606608072916665,
+   "qubits_worse_than_model": 0.85
+  },
+  "shift_80": {
+   "budget": 0.3594646192596535,
+   "sampled": 0.40149999999998465,
+   "sampled_late": 0.40149999999998465,
+   "measured": 0.234375,
+   "flip_rate_model": 0.011909375,
+   "flip_rate_measured": 0.0209381103515625,
+   "qubits_worse_than_model": 0.9
+  },
+  "shift_100": {
+   "budget": 0.23418402621363116,
+   "sampled": 0.26162499999999245,
+   "sampled_late": 0.26162499999999245,
+   "measured": 0.060791015625,
+   "flip_rate_model": 0.013879999999999998,
+   "flip_rate_measured": 0.0285302734375,
+   "qubits_worse_than_model": 0.88
+  }
+ },
+ "excess_correlation_shift_80_100": 0.9382269784499753
+}

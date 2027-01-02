@@ -2,6 +2,81 @@
 
 Changes for each qregime version are listed here.
 
+## Unreleased
+
+### Fixed
+
+- The same circuit gives the same layout in every run. When a circuit needs
+  routing and several qubits have the same cost, the choice followed the order
+  of `rustworkx`, which changes. On the IQM Emerald calibration, the reliability
+  of `qaoa_farm` went from 0.1% to 6% between runs.
+- Circuits with a `reset` that does nothing (before the first gate or after the
+  last one) and no measurement no longer fail with
+  `unsupported gate type: Reset`.
+- Very long or deeply nested gate parameters give a clear error instead of
+  `RecursionError`. The limits are 500 tokens and 32 levels.
+- OpenQASM files are read as UTF-8 whatever the system locale, with or without
+  a byte order mark. A file in another encoding gives an error that names it.
+- Calibration JSON files are read the same way.
+- A calibration passed to `decide_regime` now also sets the two-qubit error of
+  the QEC and FTQC estimates and of the proxy. Before, they kept the hardware
+  profile's error. `p_2q_source` in the report says which one was used.
+- `analyze` no longer fails on a circuit without gates.
+- The `superconductor_ibm` profile now says where its 0.32% comes from: one
+  transpiled circuit, not the device median (0.42%). The value is unchanged.
+- The search for a layout on a calibrated device is bounded. A circuit whose
+  couplings do not fit, such as a ring of 15 qubits on a square lattice, could
+  run without end.
+
+### Changed
+
+- **Code distances up to 501 are searched, not 51.** The old limit, instead of
+  the qubit budget, could decide the answer: some circuits got GAP although a
+  larger code fitted the budget. It also changed results of the paper in
+  `paper/v2`, which are recomputed: on Nighthawk the measured suppression changes
+  5 decisions instead of 13, and on Zuchongzhi 9 instead of none. The paper
+  now shows the effect of the target reliability too.
+- **`superconductor_google_willow` uses the memory measured on Willow** (Lambda
+  2.14 at distance 7, neural-network decoder) instead of the `si1000` fit. Many
+  decisions change from GAP to partial QEC, because the fit puts the chip above
+  threshold and the experiment does not. Use `noise_model="si1000"` for the
+  results of 0.3.1. The Nighthawk profile keeps the fit: its memory reaches
+  distance 5 only and varies between patches of the chip.
+- **QEM reliability above 20 qubits.** With a device calibration it is now the
+  probability that no gate, idle or readout error happens in the compiled
+  circuit (`calibration.error_budget`), instead of `(1-p_2q)^two_qubit_count`.
+  It is lower, so some decisions change from QEM to another regime. Against the
+  simulation on 40 smaller cases its mean error is 0.05 and it never exceeds the
+  simulated value; the old proxy has 0.16 and always exceeds it
+  (`research/calibrations/validate_error_budget.py`). The proxy stays for
+  profiles without calibration and circuits that do not fit on the device.
+
+### Added
+
+- `calibration.clifford_success`: reliability of Clifford circuits of any width,
+  counting only the errors that change the output, with gates as early or as
+  late as possible (`late=True`). It corrects two approximations that make
+  `error_budget` too low on wide GHZ circuits. `decide_regime` does not use it
+  yet: the noise model is too optimistic on hardware, and correcting only the
+  pessimistic part does not improve the decisions on large circuits.
+- A short job that measures the error of every cz of a processor and writes a
+  calibration (`research/hardware_validation/SELFCAL.md`). Rehearsed offline,
+  not run on hardware.
+- A registered protocol to compare the predicted reliability with a real
+  processor (`research/hardware_validation`), with runs on `ibm_kingston` and `ibm_fez`. The
+  circuits of 3 to 12 qubits meet the criteria on both processors; those of 24 to
+  100 qubits do not on `ibm_fez`.
+- `robustness` in the `decide_regime` report: the regime under every fitted
+  noise model, the 1% threshold of Azure and Qualtran, and the memory published
+  for the processor, and whether they all agree. The CLI prints it.
+- `PUBLISHED_MEMORIES`: error suppression measured on five processors, with
+  sources. `measured_memory` accepts their names, also as `--measured-memory`.
+  `MeasuredMemory` has an optional `suppression_interval`.
+- `noise_model` in `decide_regime` and `--noise-model` in the CLI.
+- `warnings` in the `decide_regime` report: a circuit wider than the calibrated
+  device, two-qubit gates that the QEC cost leaves out, and a noise model or
+  two-qubit error that does not come from the given calibration.
+
 ## 0.3.1 (2026-12-28)
 
 ### Added

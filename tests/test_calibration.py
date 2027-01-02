@@ -515,6 +515,21 @@ def test_layout_seed_skips_regions_that_are_too_small():
     assert set(K.compile_to_device(triangle, cal)["physical"]) <= set(range(6))
 
 
+def test_layout_is_the_same_every_time_when_qubits_tie():
+    """rustworkx returns neighbors in an order that changes between calls. With
+    uniform errors every neighbor costs the same, so the order decided the
+    layout, and the reliability with it."""
+    side, n = 5, 8
+    edges = [[r * side + c, r * side + c + 1] for r in range(side) for c in range(side - 1)]
+    edges += [[r * side + c, (r + 1) * side + c] for r in range(side - 1) for c in range(side)]
+    cal = _noiseless(num_qubits=side * side, connectivity=edges,
+                     two_qubit={"native": "cz", "error": 0.01,
+                                "pairs": {f"{a},{b}": {"error": 0.01} for a, b in edges}})
+    every_pair = {(a, b): 1 for a in range(n) for b in range(a + 1, n)}    # needs routing
+    layouts = {tuple(K._choose_layout(cal, n, every_pair)[0]) for _ in range(30)}
+    assert len(layouts) == 1
+
+
 def test_explicit_layout_over_a_broken_coupler_is_respected():
     pair = C.parse(HEADER + "qreg q[2];\ncx q[0],q[1];\n")
     assert _couplers_used(pair, _broken_line(), [3, 4]) == {(3, 4)}

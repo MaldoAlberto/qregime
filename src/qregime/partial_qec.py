@@ -51,7 +51,7 @@ with this explicit warning, instead of appearing more certain than it is.
 from numbers import Integral
 
 from .resources import (
-    code_points, error_over_threshold, _load_fit, DEFAULT_NOISE_MODEL, NO_SUPPRESSION,
+    code_points, error_over_threshold, _load_fit, DEFAULT_NOISE_MODEL, MAX_DISTANCE, NO_SUPPRESSION,
     validate_t_supply, validate_mid_circuit_measurements,
     _finite_real, _validate_resource_counts,
 )
@@ -77,7 +77,7 @@ def _validate_partial_qec_inputs(num_logical_qubits, tcount, p_phys, d_max,
 
 def sweep_partial_qec(num_logical_qubits: int, tcount: int, p_phys: float,
                        reliability_target: float, physical_qubit_budget: int,
-                       d_max: int = 51, verbose: bool = True,
+                       d_max: int = MAX_DISTANCE, verbose: bool = True,
                        noise_model: str = DEFAULT_NOISE_MODEL,
                        t_supply: str = "distillation",
                        mid_circuit_measurements: int = 0) -> dict:
@@ -138,7 +138,7 @@ _CONFIDENCE_QUARTILE_LABELS = [
 
 
 def best_feasible_within_hard_budget(num_logical_qubits: int, tcount: int, p_phys: float,
-                                      physical_qubit_budget: int, d_max: int = 51,
+                                      physical_qubit_budget: int, d_max: int = MAX_DISTANCE,
                                       verbose: bool = True,
                                       noise_model: str = DEFAULT_NOISE_MODEL,
                        t_supply: str = "distillation",

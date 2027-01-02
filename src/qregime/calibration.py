@@ -38,6 +38,7 @@ Not modelled: leakage, crosstalk, drift, non-Markovian noise.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import os
@@ -91,7 +92,7 @@ def available() -> list:
 
 
 def _load_file(path: str) -> "Calibration":
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         try:
             data = json.load(f)
         except ValueError as error:     # not JSON, or not text
@@ -322,6 +323,17 @@ class Calibration:
         durations = [duration for _, duration in self.tq_pairs.values()] or [self.tq_default[1]]
         return float(np.median(durations)) or None
 
+    @property
+    def two_qubit_error(self) -> Optional[float]:
+        """Median two-qubit error (average gate infidelity) over the device's
+        couplers, or ``None`` when the calibration does not state all of them."""
+        if "two-qubit error" in self.not_specified:
+            return None
+        errors = [error for error, _ in self.tq_pairs.values()]
+        couplers = self.num_qubits * (self.num_qubits - 1) // 2 if self.all_to_all else len(self.edges)
+        errors += [self.tq_default[0]] * (couplers - len(errors))
+        return float(np.median(errors)) if errors else self.tq_default[0]
+
     def two_qubit(self, a: int, b: int):
         pair = (min(a, b), max(a, b))
         if not self.all_to_all and pair not in self.edges:
@@ -421,6 +433,11 @@ def _fuse(ops) -> list:
     return out
 
 
+# States the embedding search may visit before the router takes over: a few
+# seconds. Without a limit, a circuit that does not fit can take forever.
+MAX_EMBEDDING_STATES = 1_000_000
+
+
 def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20000,
                    ops_per_qubit=None):
     """Physical qubit for each logical qubit. Embeds the interaction graph
@@ -480,8 +497,11 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
             sub.add_edges_from_no_data([(index[a], index[b]) for (a, b) in pairs
                                         if a in index and b in index])
             candidates = []
-            for k, mapping in enumerate(rx.vf2_mapping(coupling, sub, subgraph=True,
-                                                       induced=False, id_order=False)):
+            # an odd cycle never fits on a bipartite lattice; VF2 would search it all
+            fits = rx.is_bipartite(sub) or not rx.is_bipartite(coupling)
+            for k, mapping in enumerate(rx.vf2_mapping(
+                    coupling, sub, subgraph=True, induced=False, id_order=False,
+                    call_limit=MAX_EMBEDDING_STATES) if fits else ()):
                 if k >= max_mappings:
                     break
                 assignment = {nodes[log]: phys for phys, log in mapping.items()}
@@ -504,7 +524,8 @@ def _choose_layout(cal: Calibration, n: int, pairs: dict, max_mappings: int = 20
     while len(region) < n and frontier:
         nxt = []
         for q in frontier:
-            for nb in sorted(coupling.neighbors(q), key=lambda x: cost_q[x]):
+            # rustworkx gives the neighbors in a changing order: ties go to the lower index
+            for nb in sorted(coupling.neighbors(q), key=lambda x: (cost_q[x], x)):
                 if nb not in region and len(region) < n:
                     region.append(nb)
                     nxt.append(nb)
@@ -673,11 +694,36 @@ def _to_logical(probs: np.ndarray, compiled: dict, n: int) -> np.ndarray:
     return tensor.reshape(-1)
 
 
-def _run(compiled: dict, cal: Calibration, n: int, dm) -> None:
+def _late_starts(compiled: dict, cal: Calibration, n: int) -> list:
+    """Start time of each gate when all run as late as possible, in a circuit
+    as long as the one that ``_run`` schedules as early as possible."""
+    phys, durations = compiled["physical"], []
+    for op in compiled["ops"]:
+        if op[0] not in ("1q", "2q"):
+            raise ValueError("late scheduling needs a circuit of gates only")
+        slots = [phys[s] for s in op[1]]
+        durations.append(_pulses(cal, op[2]) * cal.sq_duration[slots[0]] if len(slots) == 1
+                         else cal.two_qubit(*slots)[1])
+    early = [0.0] * n
+    for op, duration in zip(compiled["ops"], durations):
+        finish = max(early[s] for s in op[1]) + duration
+        for s in op[1]:
+            early[s] = finish
+    late, starts = [max(early, default=0.0)] * n, []
+    for op, duration in zip(reversed(compiled["ops"]), reversed(durations)):
+        starts.append(min(late[s] for s in op[1]) - duration)
+        for s in op[1]:
+            late[s] = starts[-1]
+    return starts[::-1]
+
+
+def _run(compiled: dict, cal: Calibration, n: int, dm, late: bool = False) -> None:
     """Drive ``dm`` (anything with apply_1q, apply_2q, depolarize, relax)
-    through the scheduled, noisy compiled circuit."""
+    through the scheduled, noisy compiled circuit. Gates start as early as
+    possible, or as late as possible with ``late`` (gates only)."""
     phys = compiled["physical"]
     t = [0.0] * n
+    late_starts = _late_starts(compiled, cal, n) if late else None
 
     # relaxation is applied lazily: T1/T2 channels compose, so the time a
     # qubit spends after its last gate is accumulated and applied once,
@@ -694,7 +740,7 @@ def _run(compiled: dict, cal: Calibration, n: int, dm) -> None:
         pending[slot] += duration
 
     written: dict = {}                    # classical bit -> time it is known
-    for op in compiled["ops"]:
+    for index, op in enumerate(compiled["ops"]):
         slots = op[1]
         dynamic = op[0] not in ("1q", "2q")
         condition = op[-1] if dynamic else None
@@ -711,6 +757,8 @@ def _run(compiled: dict, cal: Calibration, n: int, dm) -> None:
             error, duration = cal.two_qubit(pa, pb)
             dims = 4
         start = max(t[s] for s in slots)
+        if late_starts is not None:
+            start = max(start, late_starts[index])      # max: rounding only
         if condition is not None:
             first, size, _ = condition
             start = max([start] + [written.get(c, 0.0) for c in range(first, first + size)])
@@ -948,6 +996,236 @@ def success_fraction(qasm_path_or_circuit, calibration, layout: Optional[list] =
                       success_fraction=fidelity * readout,
                       success_fraction_readout_mitigated=fidelity)
     return result
+
+
+class _ErrorBudget:
+    """Adds up what ``_run`` would apply: log-probabilities that no two-qubit,
+    single-qubit or relaxation error happens. Same channels as ``_Program``."""
+
+    def __init__(self):
+        self.log = {"two_qubit_gates": 0.0, "single_qubit_gates": 0.0, "relaxation": 0.0}
+        self.used = set()
+
+    def apply_1q(self, m, q):
+        self.used.add(q)
+
+    def apply_2q(self, m, q0, q1):
+        self.used.update((q0, q1))
+
+    def _event(self, source, p):
+        self.log[source] += math.log1p(-min(p, 1 - 1e-15))
+
+    def depolarize(self, qubits, lam):
+        d2 = 4 ** len(qubits)
+        self._event("two_qubit_gates" if len(qubits) == 2 else "single_qubit_gates",
+                    lam * (d2 - 1) / d2)
+
+    def relax(self, q, duration, t1, t2):
+        if q not in self.used:            # still |0>: relaxation does nothing
+            return
+        prog = _Program()
+        prog.relax(q, duration, t1, t2)
+        for step in prog.steps:
+            self._event("relaxation", step[2])
+
+
+def error_budget(qasm_path_or_circuit, calibration, layout: Optional[list] = None) -> dict:
+    """Estimated reliability of a circuit too large to simulate: the probability
+    that no gate, relaxation or readout error happens on the calibrated device.
+
+    The circuit is compiled and scheduled as in :func:`success_fraction`, so
+    routing and idle times count. An error does not always change the output,
+    so the estimate is usually below the simulated reliability
+    (research/calibrations/validate_error_budget.py). Coherent errors of the
+    calibration are left out. ``no_error`` splits the result by source.
+    """
+    circ = (qasm_path_or_circuit if isinstance(qasm_path_or_circuit, _circuit.Circuit)
+            else _circuit.load(qasm_path_or_circuit))
+    cal = load(calibration)
+    if "two-qubit error" in cal.not_specified:
+        return {"available": False, "reason": f"{cal.name} does not state every two-qubit error"}
+    if circ.num_qubits > cal.num_qubits:
+        return {"available": False, "reason": f"{circ.num_qubits} qubits do not fit on {cal.name} "
+                                              f"({cal.num_qubits} qubits)"}
+    try:
+        compiled = compile_to_device(circ, cal, layout)
+    except ValueError as error:           # e.g. no connected region of that size
+        return {"available": False, "reason": str(error)}
+    budget = _ErrorBudget()
+    _run(compiled, cal, circ.num_qubits, budget)
+    p01, p10 = _readout(compiled, cal)
+    budget.log["readout"] = sum(math.log1p(-min((a + b) / 2, 1 - 1e-15)) for a, b in zip(p01, p10))
+    return {"available": True,
+            "device_model": f"{cal.name} calibration",
+            "not_specified": list(cal.not_specified),
+            "coherent_errors_left_out": bool(cal.zz_overrotation or cal.coherent_2q),
+            "two_qubit_gates": sum(1 for op in compiled["ops"] if op[0] == "2q"),
+            "no_error": {source: math.exp(v) for source, v in budget.log.items()},
+            "success_fraction": math.exp(sum(budget.log.values()))}
+
+
+class _CliffordProgram(_Program):
+    """``_Program`` where a qubit still in |0> does not relax."""
+
+    def __init__(self):
+        super().__init__()
+        self.used = set()
+
+    def apply_1q(self, m, q):
+        self.used.add(q)
+        super().apply_1q(m, q)
+
+    def apply_2q(self, m, q0, q1):
+        self.used.update((q0, q1))
+        super().apply_2q(m, q0, q1)
+
+    def relax(self, q, duration, t1, t2):
+        if q in self.used:
+            super().relax(q, duration, t1, t2)
+
+
+_PAULIS = [np.eye(2), np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]]), np.diag([1, -1])]
+_X_PART, _Z_PART = np.array([0, 1, 1, 0]), np.array([0, 0, 1, 1])      # of I, X, Y, Z
+
+
+def _pauli_table(u: np.ndarray) -> Optional[tuple]:
+    """Index of U P U^dagger for every Pauli P (the first qubit is the lowest
+    base-4 digit), and whether its sign is -1. None if ``u`` is not Clifford."""
+    paulis = np.array(_PAULIS if len(u) == 2 else [np.kron(b, a) for b in _PAULIS for a in _PAULIS])
+    overlap = np.einsum("rji,pji->pr", paulis.conj(), u @ paulis @ u.conj().T).real / len(u)
+    size = np.abs(overlap)
+    return (size.argmax(1), overlap.min(1) < -0.5) if size.max(1).min() > 1 - 1e-6 else None
+
+
+def _conjugate(frame: np.ndarray, qubits: tuple, table: np.ndarray) -> np.ndarray:
+    """Apply ``table`` to the Paulis on ``qubits``; returns their old indices."""
+    old = sum(frame[q].astype(int) << (2 * i) for i, q in enumerate(qubits))
+    for i, q in enumerate(qubits):
+        frame[q] = (table[old] >> (2 * i)) & 3
+    return old
+
+
+def _ideal_outputs(steps, checks, generators, final_pos, shots, rng) -> np.ndarray:
+    """Outcomes of the circuit without noise, one column per shot. Each check,
+    taken back to the initial |0>s, becomes a product of Zs whose sign is the
+    parity of the output."""
+    n = len(final_pos)
+    frame = np.zeros((n, len(checks)), dtype=np.int8)
+    frame[final_pos] = 3 * checks.T
+    parity = np.zeros(len(checks), dtype=bool)
+    for kind, q, *rest in reversed(steps):
+        if kind == "u":
+            table, negative = _pauli_table(rest[0].conj().T)
+            parity ^= negative[_conjugate(frame, q, table)]
+    # each check has a column where no other check acts (its free column)
+    own = [int(np.flatnonzero((checks.sum(0) == 1) & (row == 1))[0]) for row in checks]
+    output = np.zeros(n, dtype=np.uint8)
+    output[own] = parity
+    mix = rng.integers(0, 2, (n, shots))
+    return output[:, None] ^ ((generators.T.astype(np.int64) @ mix) % 2).astype(np.uint8)
+
+
+def _output_checks(generators: np.ndarray) -> np.ndarray:
+    """Parity checks (rows, modulo 2) of the space spanned by ``generators``."""
+    m, pivots = generators.astype(np.uint8).copy(), []
+    n = m.shape[1]
+    for column in range(n):
+        row = len(pivots)
+        found = np.flatnonzero(m[row:, column]) + row
+        if not len(found):
+            continue
+        m[[row, found[0]]] = m[[found[0], row]]
+        others = np.flatnonzero(m[:, column])
+        m[others[others != row]] ^= m[row]
+        pivots.append(column)
+    free = [c for c in range(n) if c not in pivots]
+    checks = np.zeros((len(free), n), dtype=np.uint8)
+    for i, column in enumerate(free):
+        checks[i, column] = 1
+        checks[i, pivots] = m[:len(pivots), column]
+    return checks
+
+
+def clifford_success(qasm_path_or_circuit, calibration, layout: Optional[list] = None,
+                     late: bool = False, shots: int = 20000, seed: int = 7) -> dict:
+    """Reliability of a Clifford circuit of any width, by sampling errors.
+
+    Unlike :func:`error_budget`, an error counts only if it changes the output
+    distribution. The noise is the same: depolarizing gates, Pauli-twirled
+    relaxation and readout, without the coherent errors of the calibration.
+    ``late`` starts every gate as late as possible, so that qubits wait in |0>.
+
+    The ideal output of a Clifford circuit is uniform over an affine space.
+    Flips inside that space leave it unchanged; all others leave the support.
+    ``success_fraction`` is then ``simulate.distribution_quality``.
+
+    ``decide_regime`` does not use it. On hardware the noise model is too
+    optimistic, and the pessimism of ``error_budget`` partly hides that
+    (research/hardware_validation/BIASES.md).
+    """
+    if isinstance(shots, bool) or not isinstance(shots, Integral) or shots < 1:
+        raise ValueError("shots must be a positive integer")
+    circ = (qasm_path_or_circuit if isinstance(qasm_path_or_circuit, _circuit.Circuit)
+            else _circuit.load(qasm_path_or_circuit))
+    cal, n = load(calibration), circ.num_qubits
+    if "two-qubit error" in cal.not_specified:
+        return {"available": False, "reason": f"{cal.name} does not state every two-qubit error"}
+    if n > cal.num_qubits:
+        return {"available": False, "reason": f"{n} qubits do not fit on {cal.name} "
+                                              f"({cal.num_qubits} qubits)"}
+    try:
+        compiled = compile_to_device(circ, cal, layout)
+    except ValueError as error:
+        return {"available": False, "reason": str(error)}
+    left_out = bool(cal.zz_overrotation or cal.coherent_2q)
+    incoherent = copy.copy(cal)
+    incoherent.zz_overrotation, incoherent.coherent_2q = 0.0, {}
+    program = _CliffordProgram()
+    _run(compiled, incoherent, n, program, late)
+
+    # Columns 0..n-1 follow the Z of each initial |0>; their X parts span the
+    # space of harmless flips. The other columns follow the errors of a shot.
+    rng = np.random.default_rng(seed)
+    frame = np.zeros((n, n + shots), dtype=np.int8)
+    frame[np.arange(n), np.arange(n)] = 3
+    for kind, q, *rest in program.steps:
+        if kind == "u":
+            table = _pauli_table(rest[0])
+            if table is None:
+                return {"available": False, "reason": "the circuit is not Clifford"}
+            _conjugate(frame, q, table[0])
+            continue
+        probability, weights = rest
+        hit = np.flatnonzero(rng.random(shots) < probability)
+        if weights is None:
+            k = rng.integers(1, 4 ** len(q), len(hit))
+            errors = [(k >> (2 * i)) & 3 for i in range(len(q))]
+        else:
+            errors = [rng.choice(3, p=weights, size=len(hit)) + 1]
+        for slot, e in zip(q, errors):
+            a = frame[slot, n + hit]
+            x, z = _X_PART[a] ^ _X_PART[e], _Z_PART[a] ^ _Z_PART[e]
+            frame[slot, n + hit] = np.where(x, np.where(z, 2, 1), np.where(z, 3, 0))
+    flips = _X_PART[frame][compiled["final_pos"]].astype(np.uint8)
+    checks = _output_checks(flips[:, :n].T)
+    if not len(checks):
+        return {"available": False, "reason": "the ideal output is uniform: it cannot show noise"}
+    ideal = _ideal_outputs(program.steps, checks, flips[:, :n].T, compiled["final_pos"], shots, rng)
+    p01, p10 = (np.asarray(p)[:, None] for p in _readout(compiled, cal))
+    changed = flips[:, n:]
+    changed = changed ^ (rng.random((n, shots)) < np.where(ideal ^ changed, p10, p01))
+    kept = float(1 - ((checks.astype(np.int64) @ changed) % 2).any(0).mean())
+    uniform = 2.0 ** -len(checks)               # a random bitstring in the support
+    return {"available": True,
+            "device_model": f"{cal.name} calibration",
+            "not_specified": list(cal.not_specified),
+            "coherent_errors_left_out": left_out,
+            "schedule": "late" if late else "early",
+            "two_qubit_gates": sum(1 for op in compiled["ops"] if op[0] == "2q"),
+            "output_support_fraction": uniform,
+            "output_support_probability": kept,
+            "standard_error": math.sqrt(kept * (1 - kept) / shots) / (1 - uniform),
+            "success_fraction": max(0.0, (kept - uniform) / (1 - uniform))}
 
 
 def zne_values(qasm_path_or_circuit, calibration, scale_factors=(1, 2, 3),

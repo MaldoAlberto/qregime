@@ -1,0 +1,98 @@
+{
+ "effects": {
+  "total excess": {
+   "flips_per_qubit": 0.012196757812499999,
+   "interval_95": [
+    0.008283121093750002,
+    0.016031683593750002
+   ],
+   "share": 1.0,
+   "share_interval_95": [
+    1.0,
+    1.0
+   ],
+   "main_cause": false
+  },
+  "already there when alone": {
+   "flips_per_qubit": 0.01146921875,
+   "interval_95": [
+    0.00737348974609375,
+    0.0153435625
+   ],
+   "share": 0.9403497983903254,
+   "share_interval_95": [
+    0.85380723205372,
+    1.0101920043217834
+   ],
+   "main_cause": true
+  },
+  "one-qubit gates of the others": {
+   "flips_per_qubit": -0.0002978515625,
+   "interval_95": [
+    -0.00111083984375,
+    0.0005322265625
+   ],
+   "share": -0.02442055233684669,
+   "share_interval_95": [
+    -0.10446326532365682,
+    0.04187371554733711
+   ],
+   "main_cause": false
+  },
+  "cz gates of the others": {
+   "flips_per_qubit": 0.0006689453125,
+   "interval_95": [
+    -0.00015142822265624997,
+    0.0014234008789062503
+   ],
+   "share": 0.054846158527016346,
+   "share_interval_95": [
+    -0.011624871762482466,
+    0.14094105933505277
+   ],
+   "main_cause": false
+  },
+  "readout of the others": {
+   "flips_per_qubit": 0.0003564453125,
+   "interval_95": [
+    -0.00039794921875,
+    0.0011109008789062502
+   ],
+   "share": 0.029224595419505058,
+   "share_interval_95": [
+    -0.033638815802853876,
+    0.09663715964468605
+   ],
+   "main_cause": false
+  },
+  "readout of the others, they stay in |0>": {
+   "flips_per_qubit": 0.000283203125,
+   "interval_95": [
+    -0.0006007080078124999,
+    0.0011962890625
+   ],
+   "share": 0.0232195415661821,
+   "share_interval_95": [
+    -0.050186063992788146,
+    0.10465531485859011
+   ],
+   "main_cause": false
+  }
+ },
+ "readout_0_and_1": {
+  "measured": [
+   0.00970458984375,
+   0.01858154296875003
+  ],
+  "calibration": [
+   0.0116259765625,
+   0.0180908203125
+  ]
+ },
+ "flip_rate_model": 0.0186675,
+ "flip_rate_all_active": 0.0308642578125,
+ "repeats": [
+  0.030634765625,
+  0.03109375
+ ]
+}

@@ -12,7 +12,7 @@
 \makeatletter\newcommand{\rows}[1]{\@@input #1.tex }\makeatother
 
 \title{\textbf{Gate Error Is Not Enough to Choose\\
-Between Mitigating, Partially Correcting and Waiting}}
+Between Running Unencoded, Partially Correcting and Waiting}}
 \author{Alberto Maldonado\\\small Quantum Open Source Foundation (QOSF)}
 \date{December 2026}
 
@@ -32,13 +32,15 @@ published surface-code experiments, on five processors, \NCirc{} benchmark
 circuits and three qubit budgets. With $10^6$ physical qubits, the measurement
 changes the answer from ``no option works'' to partial error correction for
 \WillowFlips{} of the \WillowNeedy{} circuits that Google Willow cannot run
-unencoded, and for \AtomFlips{} of \AtomNeedy{} on neutral atoms. On IBM
-Nighthawk it changes \NightFlips{} of \NightNeedy{} in the opposite direction.
-On two other processors it changes nothing, and with $10^4$ qubits it changes
-nothing anywhere: over all \NDecisions{} decisions, \FlipFitPct{} change. No
-single threshold corrects every processor. The decoder alone can decide the
-answer: on the same data, better decoding raises the number of circuits
-within reach from none to 24 on Willow and from none to 29 on the atoms.
+unencoded, for \AtomFlips{} of \AtomNeedy{} on neutral atoms and for \ZuchFlips{} of
+\ZuchNeedy{} on Zuchongzhi. On IBM Nighthawk it changes \NightFlips{} of
+\NightNeedy{} in the opposite direction. On Sycamore it changes nothing, and with
+$10^4$ qubits it changes nothing anywhere: over all \NDecisions{} decisions,
+\FlipFitPct{} change. No single threshold corrects every processor. The decoder
+matters too: on the same data, better decoding raises the number of circuits
+within reach from \WillowMatching{} to \WillowNeural{} on Willow and from none to
+\AtomFlips{} on the atoms. These answers extrapolate experiments of distance 7 at
+most to distances of 33 to \MaxD.
 We provide the decision rule as an open tool, \texttt{qregime}, that accepts a
 measured suppression factor.
 \end{abstract}
@@ -77,8 +79,8 @@ from open experimental data (Section~\ref{sec:decoder});
 can answer that none works, and accepts a measured $\Lambda$
 (Section~\ref{sec:model}).
 \end{itemize}
-``Partial QEC'' here means a small-distance surface code with distilled T
-states. It differs from partially fault-tolerant architectures that inject
+``Partial QEC'' here means a surface code with distilled T states at a distance
+too small for full fault tolerance. It differs from partially fault-tolerant architectures that inject
 analog rotations without distillation~\cite{akahoshi2023}, which we do not
 model.
 
@@ -134,7 +136,9 @@ where $V=(D+F)\,T\tau$ is the number of tiles times cycles in which a logical
 error can happen, and $s=2\times10^{-3}$ bounds the effect of synthesis error on
 the output. Full fault tolerance uses the same costs but requires
 $Vp_L+Tp_T+s\le 1\%$, which is Litinski's criterion for the distance plus the
-other two errors. We search all blocks, both factories and odd $d$ up to 51.
+other two errors. We search all blocks, both factories and odd $d$ up to 501. The
+smallest layout with T gates at that distance takes 8 million qubits, so in what
+follows the qubit budget limits the answers, not the search.
 
 \textbf{Measured suppression.} If a surface-code memory was measured on the
 device, its result replaces Eq.~\eqref{eq:fit}. With a logical error per round
@@ -336,13 +340,14 @@ Processor & Need & Fit & 1\% & Solved \\
 \end{table}
 
 \textbf{Result.} Figure~\ref{fig:decisions} and Table~\ref{tab:flips} show the
-largest budget. On Willow and the atoms the fit finds no option for any circuit
+largest budget. On Willow, Zuchongzhi and the atoms the fit finds no option for any circuit
 that needs encoding, while the measurement makes partial QEC work for
-\WillowFlips{} and \AtomFlips{} of them. On Nighthawk the fit recommends partial
-QEC for \NightFitSolved{} circuits, and the measurement supports one. The 1\% threshold fails in
-other places: it is too optimistic on Nighthawk and Sycamore, and too pessimistic
-on the atoms. A different threshold would repair one processor and damage
-another.
+\WillowFlips{}, \ZuchFlips{} and \AtomFlips{} of them. On Nighthawk the fit
+recommends partial QEC for \NightFitSolved{} circuits, and the measurement supports
+\NightSolved, at a median of \NightCostRatio{} times the qubits that the fit predicts. The 1\% threshold
+fails in other places: it is too optimistic on Nighthawk, Sycamore and Zuchongzhi,
+and close on Willow and the atoms. A different threshold would repair one processor
+and damage another.
 
 \textbf{How large is the effect?} It depends on the budget. Over the five
 processors the measurement changes \FlipFitTop{} of \TopTotal{} decisions made with our fit at
@@ -350,29 +355,55 @@ $10^6$ qubits, \FlipFitMid{} at $10^5$ and \FlipFitLow{} at $10^4$. In total,
 \FlipFit{} of \NDecisions{} decisions change from the fit (\FlipFitPct) and
 \FlipOne{} from the 1\% threshold (\FlipOnePct). Circuits of one family are not
 independent: the changes from the fit come from \WillowFam{} families on Willow,
-\AtomFam{} on the atoms and \NightFam{} on Nighthawk.
+\AtomFam{} on the atoms, \ZuchFam{} on Zuchongzhi and \NightFam{} on Nighthawk.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{2.6pt}
+\caption{Effect of the target reliability at $10^6$ qubits. For each target:
+circuits that need encoding, and decisions changed from the fit and from the 1\%
+threshold by the measured $\Lambda$.}
+\label{tab:targets}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{10\%} & \multicolumn{3}{c}{50\%} & \multicolumn{3}{c}{90\%} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Processor & Need & Fit & 1\% & Need & Fit & 1\% & Need & Fit & 1\% \\
+\midrule
+\rows{table_targets}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Target reliability.} The 50\% target is a convention, and the counts
+depend on it (Table~\ref{tab:targets}). At $10^6$ qubits the measurement changes
+\TargetLow{} of \TopTotal{} decisions made with our fit for a target of 10\%, and
+\TargetHigh{} for 90\%, because fewer circuits then run unencoded. The direction of
+the change on each processor is the same at the three targets.
 
 \textbf{Uncertainty of the measurement.} On the four superconducting chips the
 ends of the interval of $\Lambda$ change \SuperLow{} and \SuperHigh{} of
-\SuperTotal{} decisions. On the atoms, with $\Lambda=2.14\pm0.13$, they change
-\AtomLow{} and \AtomHigh{} of \AtomTotal. There the recommendation is not settled
-by the published data.
+\SuperTotal{} decisions. Most are on Zuchongzhi, where between 3 and 15 circuits
+are solved: there the published data do not settle the recommendation. On the
+atoms, with $\Lambda=2.14\pm0.13$, the ends change \AtomLow{} and \AtomHigh{} of
+\AtomTotal.
 
 \textbf{One circuit in detail.} Figure~\ref{fig:nighthawk} shows the 16-qubit
 Shor-like circuit, with \FlagTwoQ{} two-qubit gates and 66,313 T gates, on
-Nighthawk. At $d=51$ our fit predicts a success probability of \NightModelBest.
-With the measured $\Lambda$ it is about $\NightBest$, and \NightHigh{} at the
-favorable end of the interval. Meeting a 1\% error budget would take
-$d=\NightNeedD$. With the numbers of Willow the same circuit goes the other way: the fit
-finds no code, and the measured $\Lambda$ gives a 50\% success at $d=49$ with
-182,476 qubits.
+Nighthawk. Our fit reaches 50\% success at $d=\NightFitD$ with \NightFitQubits{}
+qubits. With the measured $\Lambda$ the success at that distance is
+$\NightAtFit$, and 50\% takes $d=\NightHalfD$ and \NightHalfQubits{} qubits
+($d=\NightHalfDLow$ to \NightHalfDHigh{} over the interval). Meeting a 1\% error budget
+would take $d=\NightNeedD$ for the logical errors alone. With the numbers of Willow
+the same circuit goes the other way: the fit finds no code, and the measured
+$\Lambda$ gives a 50\% success at $d=49$ with 182,476 qubits.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_nighthawk.pdf}
 \caption{Probability that the Shor-like circuit has no logical error, against
 distance, for three models of the same processor. The dashed line is the
-largest distance that the tool searches. The band takes both measured
+50\% target.
+The band takes both measured
 $\Lambda$ at the low or high end of their published intervals.}
 \label{fig:nighthawk}
 \end{figure}
@@ -403,13 +434,13 @@ Decoder & $\Lambda$ & $\varepsilon$ & Solved \\
 \end{tabular}
 \end{table}
 
-On Willow, uncorrelated matching~\cite{lange2026} leaves every circuit without an
-option, and the neural network~\cite{google2024} brings 24 within reach. On the
+On Willow, uncorrelated matching~\cite{lange2026} brings \WillowMatching{} circuits
+within reach, and the neural network~\cite{google2024} \WillowNeural. On the
 atoms, using the record of lost atoms and then a neural decoder moves the count
-from none to 2 and to 29. On Sycamore, which is close to threshold, no decoder
-helps. For two of the three experiments, then, the choice between waiting
-and partial QEC is set by software. A resource estimate that does not name its
-decoder is incomplete.
+from none to \AtomLoss{} and to \AtomFlips. On Sycamore, which is close to
+threshold, no decoder helps. In two of the three experiments, then, software
+decides between waiting and partial QEC for many circuits. A resource estimate
+that does not name its decoder is incomplete.
 
 These decoders are offline. A real computation needs one that keeps up with the
 hardware, so the best rows are optimistic.
@@ -479,8 +510,9 @@ another decoder. Our search was not exhaustive.
 \section{Limitations}
 
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Extrapolation.} The experiments reach distance 7 at most, and the
-answers need up to 51. If $\Lambda$ falls with distance or over long
+\item \textbf{Extrapolation.} The experiments reach distance 7 at most. The
+answers need 33 to 59 on Willow and the atoms, 49 to 77 on Nighthawk and 77 to
+\MaxD{} on Zuchongzhi, so the last are the least certain. If $\Lambda$ falls with distance or over long
 computations, the true costs are higher. On Nighthawk the
 distances are 3 and 6 in one direction with the other fixed at 3. With the other
 at 5 the same work reports 1.37 and 1.03~\cite{kan2026}. The atoms ran four rounds.
@@ -491,8 +523,8 @@ about 15\% error~\cite{luci2026}.
 \item \textbf{Uneven inputs.} The two-qubit error is a mean for Google and USTC,
 a median for Nighthawk and a best-case fidelity for the atoms. The USTC letter
 does not say which convention its error uses; we take it as an average infidelity.
-We have no noise model fitted to atoms. Our other two fits also find no option for
-them.
+We have no noise model fitted to atoms. Of our other two
+fits, SD6 finds no option for them and the trapped-ion one solves 14 of 46.
 \item \textbf{Hypothetical scale.} No processor has $10^5$ qubits today. The
 question is what would happen if devices grew at their present quality.
 \item \textbf{The reliabilities are not the same quantity.} For QEC we use
@@ -510,9 +542,9 @@ would lower the costs.
 
 That gate error predicts logical error poorly was known. We measured what it
 costs when choosing how to run a circuit. At a budget of $10^6$ qubits, replacing
-a fitted threshold by the measured suppression changes the recommendation for
-about half or more of the circuits that need encoding on three of five
-processors, and not always in the same direction. At small budgets it changes nothing,
+a fitted threshold by the measured suppression changes the recommendation for about
+two thirds of the circuits that need encoding on two of five processors, a fifth on
+two others and none on the last, and not always in the same direction. At small budgets it changes nothing,
 because no code fits. Where a surface-code memory has been run, its $\Lambda$, its interval and
 its decoder should be the input of the decision. Where it has not, a recommendation based
 on gate error should be read as a guess.

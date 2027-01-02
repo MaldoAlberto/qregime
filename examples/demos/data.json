@@ -1,0 +1,1584 @@
+{
+ "hardware": {
+  "superconductor_ibm_heron": "Superconducting (IBM Heron, ibm_boston 2026)",
+  "superconductor_ibm_nighthawk": "Superconducting (IBM Nighthawk, ibm_miami 2026)",
+  "superconductor_iqm_emerald": "Superconducting (IQM Emerald, square lattice)",
+  "trapped_ion_ionq_forte": "Trapped-ion IonQ Forte",
+  "trapped_ion_quantinuum_h2": "Trapped-ion Quantinuum H2",
+  "trapped_ion_quantinuum_helios": "Trapped-ion Quantinuum Helios"
+ },
+ "decisions": [
+  {
+   "circuit": "vqe_ansatz",
+   "hardware": "superconductor_ibm_heron",
+   "qubits": 8,
+   "two_qubit": 14,
+   "reliability": 0.9389450873544415,
+   "source": "calibrated_simulation (ibm_boston: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 63700,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "vqe_ansatz",
+   "hardware": "superconductor_ibm_nighthawk",
+   "qubits": 8,
+   "two_qubit": 14,
+   "reliability": 0.8548602572658103,
+   "source": "calibrated_simulation (ibm_miami: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 4965012,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 7,
+     "total": 7
+    }
+   ]
+  },
+  {
+   "circuit": "vqe_ansatz",
+   "hardware": "superconductor_iqm_emerald",
+   "qubits": 8,
+   "two_qubit": 14,
+   "reliability": 0.6520983099847761,
+   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": null,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "vqe_ansatz",
+   "hardware": "trapped_ion_ionq_forte",
+   "qubits": 8,
+   "two_qubit": 14,
+   "reliability": 0.8628354097723819,
+   "source": "calibrated_simulation (ionq_forte: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 1329742,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "vqe_ansatz",
+   "hardware": "trapped_ion_quantinuum_h2",
+   "qubits": 8,
+   "two_qubit": 14,
+   "reliability": 0.9479359082494052,
+   "source": "calibrated_simulation (quantinuum_h2_2: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 15028,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "vqe_ansatz",
+   "hardware": "trapped_ion_quantinuum_helios",
+   "qubits": 8,
+   "two_qubit": 14,
+   "reliability": 0.9666049670031653,
+   "source": "calibrated_simulation (quantinuum_helios: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 11700,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 8,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qft10",
+   "hardware": "superconductor_ibm_heron",
+   "qubits": 10,
+   "two_qubit": 105,
+   "reliability": 0.3551531323659947,
+   "source": "calibrated_simulation (ibm_boston: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 79402,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 3,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "PARTIAL_QEC (d=27)",
+     "cost": 42282,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "PARTIAL_QEC (d=27)",
+     "cost": 42282,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qft10",
+   "hardware": "superconductor_ibm_nighthawk",
+   "qubits": 10,
+   "two_qubit": 105,
+   "reliability": 0.15625293407817628,
+   "source": "calibrated_simulation (ibm_miami: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 48897700,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 5,
+     "total": 7
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 1,
+     "total": 7
+    }
+   ]
+  },
+  {
+   "circuit": "qft10",
+   "hardware": "superconductor_iqm_emerald",
+   "qubits": 10,
+   "two_qubit": 105,
+   "reliability": 0.05861108592991225,
+   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": null,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 2,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qft10",
+   "hardware": "trapped_ion_ionq_forte",
+   "qubits": 10,
+   "two_qubit": 105,
+   "reliability": 0.5258916796439673,
+   "source": "calibrated_simulation (ionq_forte: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 1539972,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qft10",
+   "hardware": "trapped_ion_quantinuum_h2",
+   "qubits": 10,
+   "two_qubit": 105,
+   "reliability": 0.7891474631971754,
+   "source": "calibrated_simulation (quantinuum_h2_2: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 16762,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qft10",
+   "hardware": "trapped_ion_quantinuum_helios",
+   "qubits": 10,
+   "two_qubit": 105,
+   "reliability": 0.8569319374878898,
+   "source": "calibrated_simulation (quantinuum_helios: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 13050,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 10,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "grover",
+   "hardware": "superconductor_ibm_heron",
+   "qubits": 5,
+   "two_qubit": 144,
+   "reliability": 0.3780504876957147,
+   "source": "calibrated_simulation (ibm_boston: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 60236,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 2,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "PARTIAL_QEC (d=27)",
+     "cost": 32076,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "PARTIAL_QEC (d=27)",
+     "cost": 32076,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "grover",
+   "hardware": "superconductor_ibm_nighthawk",
+   "qubits": 5,
+   "two_qubit": 144,
+   "reliability": 0.3009753769028888,
+   "source": "calibrated_simulation (ibm_miami: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 5482796,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 3,
+     "total": 7
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 1,
+     "total": 7
+    }
+   ]
+  },
+  {
+   "circuit": "grover",
+   "hardware": "superconductor_iqm_emerald",
+   "qubits": 5,
+   "two_qubit": 144,
+   "reliability": 0.15975000732985528,
+   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": null,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 2,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "grover",
+   "hardware": "trapped_ion_ionq_forte",
+   "qubits": 5,
+   "two_qubit": 144,
+   "reliability": 0.40763400659048604,
+   "source": "calibrated_simulation (ionq_forte: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 1391654,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "PARTIAL_QEC (d=39)",
+     "cost": 66924,
+     "agree": 2,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "PARTIAL_QEC (d=39)",
+     "cost": 66924,
+     "agree": 3,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "grover",
+   "hardware": "trapped_ion_quantinuum_h2",
+   "qubits": 5,
+   "two_qubit": 144,
+   "reliability": 0.694236470335127,
+   "source": "calibrated_simulation (quantinuum_h2_2: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 12716,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "grover",
+   "hardware": "trapped_ion_quantinuum_helios",
+   "qubits": 5,
+   "two_qubit": 144,
+   "reliability": 0.778763541768286,
+   "source": "calibrated_simulation (quantinuum_helios: native gates, idle and readout errors; mirror estimate; exact density matrix)",
+   "ftqc": 9900,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 5,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qaoa_farm",
+   "hardware": "superconductor_ibm_heron",
+   "qubits": 17,
+   "two_qubit": 78,
+   "reliability": 0.17465789656473146,
+   "source": "calibrated_simulation (ibm_boston: native gates, idle and readout errors; mirror estimate; 18 trajectories, +/-0.086)",
+   "ftqc": 109520,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "PARTIAL_QEC (d=27)",
+     "cost": 58320,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "PARTIAL_QEC (d=27)",
+     "cost": 58320,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qaoa_farm",
+   "hardware": "superconductor_ibm_nighthawk",
+   "qubits": 17,
+   "two_qubit": 78,
+   "reliability": 0.07565773691801644,
+   "source": "calibrated_simulation (ibm_miami: native gates, idle and readout errors; mirror estimate; 16 trajectories, +/-0.044)",
+   "ftqc": 8450000,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 5,
+     "total": 7
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 1,
+     "total": 7
+    }
+   ]
+  },
+  {
+   "circuit": "qaoa_farm",
+   "hardware": "superconductor_iqm_emerald",
+   "qubits": 17,
+   "two_qubit": 78,
+   "reliability": 0.028904708463578673,
+   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; mirror estimate; 16 trajectories, +/-0.024)",
+   "ftqc": null,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 3,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qaoa_farm",
+   "hardware": "trapped_ion_ionq_forte",
+   "qubits": 17,
+   "two_qubit": 78,
+   "reliability": 0.5207406553269351,
+   "source": "calibrated_simulation (ionq_forte: native gates, idle and readout errors; mirror estimate; 91 trajectories, +/-0.020)",
+   "ftqc": 1525610,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qaoa_farm",
+   "hardware": "trapped_ion_quantinuum_h2",
+   "qubits": 17,
+   "two_qubit": 78,
+   "reliability": 0.8016141695135849,
+   "source": "calibrated_simulation (quantinuum_h2_2: native gates, idle and readout errors; mirror estimate; 91 trajectories, +/-0.013)",
+   "ftqc": 23120,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "qaoa_farm",
+   "hardware": "trapped_ion_quantinuum_helios",
+   "qubits": 17,
+   "two_qubit": 78,
+   "reliability": 0.8629382002279893,
+   "source": "calibrated_simulation (quantinuum_helios: native gates, idle and readout errors; mirror estimate; 91 trajectories, +/-0.011)",
+   "ftqc": 18000,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 17,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "adder8",
+   "hardware": "superconductor_ibm_heron",
+   "qubits": 18,
+   "two_qubit": 129,
+   "reliability": 0.096610684486932,
+   "source": "calibrated_simulation (ibm_boston: native gates, idle and readout errors; output distribution; 16 trajectories, +/-0.060)",
+   "ftqc": 68962,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 2,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "PARTIAL_QEC (d=19)",
+     "cost": 29602,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "PARTIAL_QEC (d=19)",
+     "cost": 29602,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "adder8",
+   "hardware": "superconductor_ibm_nighthawk",
+   "qubits": 18,
+   "two_qubit": 129,
+   "reliability": 0.04356855103314006,
+   "source": "calibrated_simulation (ibm_miami: native gates, idle and readout errors; output distribution; 16 trajectories, +/-0.062)",
+   "ftqc": 4922050,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 7,
+     "total": 7
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 7
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 1,
+     "total": 7
+    }
+   ]
+  },
+  {
+   "circuit": "adder8",
+   "hardware": "superconductor_iqm_emerald",
+   "qubits": 18,
+   "two_qubit": 129,
+   "reliability": 0.0011492667628715258,
+   "source": "calibrated_simulation (iqm_emerald: native gates, idle and readout errors; output distribution; 16 trajectories, +/-0.000)",
+   "ftqc": null,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 2,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "adder8",
+   "hardware": "trapped_ion_ionq_forte",
+   "qubits": 18,
+   "two_qubit": 129,
+   "reliability": 0.42899422571906864,
+   "source": "calibrated_simulation (ionq_forte: native gates, idle and readout errors; output distribution; 57 trajectories, +/-0.053)",
+   "ftqc": 151618,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "GAP",
+     "cost": null,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "PARTIAL_QEC (d=29)",
+     "cost": 68962,
+     "agree": 2,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "PARTIAL_QEC (d=29)",
+     "cost": 68962,
+     "agree": 3,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "adder8",
+   "hardware": "trapped_ion_quantinuum_h2",
+   "qubits": 18,
+   "two_qubit": 129,
+   "reliability": 0.8502604962671854,
+   "source": "calibrated_simulation (quantinuum_h2_2: native gates, idle and readout errors; output distribution; 57 trajectories, +/-0.036)",
+   "ftqc": 13858,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  },
+  {
+   "circuit": "adder8",
+   "hardware": "trapped_ion_quantinuum_helios",
+   "qubits": 18,
+   "two_qubit": 129,
+   "reliability": 0.9216669811114624,
+   "source": "calibrated_simulation (quantinuum_helios: native gates, idle and readout errors; output distribution; 57 trajectories, +/-0.024)",
+   "ftqc": 13858,
+   "decisions": [
+    {
+     "budget": 1000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 10000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 100000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    },
+    {
+     "budget": 1000000,
+     "regime": "QEM",
+     "cost": 18,
+     "agree": 4,
+     "total": 4
+    }
+   ]
+  }
+ ],
+ "measured": {
+  "ibm_kingston": [
+   {
+    "name": "ghz_8",
+    "qubits": 8,
+    "predicted": 0.912358973164754,
+    "measured": 0.8484251968503937
+   },
+   {
+    "name": "ghz_12",
+    "qubits": 12,
+    "predicted": 0.8538546339943667,
+    "measured": 0.8045920859794822
+   },
+   {
+    "name": "bv_10",
+    "qubits": 10,
+    "predicted": 0.6870998402691046,
+    "measured": 0.6913489736070382
+   },
+   {
+    "name": "shift_12",
+    "qubits": 12,
+    "predicted": 0.9192570347169728,
+    "measured": 0.842979242979243
+   },
+   {
+    "name": "qpe_4",
+    "qubits": 5,
+    "predicted": 0.7723350326108988,
+    "measured": 0.7036290322580648
+   },
+   {
+    "name": "qpe_6",
+    "qubits": 7,
+    "predicted": 0.5247838481212175,
+    "measured": 0.46136811023622054
+   },
+   {
+    "name": "grover_3",
+    "qubits": 3,
+    "predicted": 0.9050087191604244,
+    "measured": 0.8636067708333335
+   },
+   {
+    "name": "adder_2",
+    "qubits": 6,
+    "predicted": 0.6165780750566916,
+    "measured": 0.6138392857142857
+   },
+   {
+    "name": "random_echo_8x12",
+    "qubits": 8,
+    "predicted": 0.7571561086489977,
+    "measured": 0.6752450980392157
+   },
+   {
+    "name": "random_echo_10x24",
+    "qubits": 10,
+    "predicted": 0.5048081390264758,
+    "measured": 0.46505376344086025
+   },
+   {
+    "name": "random_echo_10x40",
+    "qubits": 10,
+    "predicted": 0.31472127974928976,
+    "measured": 0.3269794721407625
+   },
+   {
+    "name": "random_echo_8x70",
+    "qubits": 8,
+    "predicted": 0.2253076248352438,
+    "measured": 0.23357843137254902
+   },
+   {
+    "name": "random_echo_10x80",
+    "qubits": 10,
+    "predicted": 0.1020047669412677,
+    "measured": 0.13318670576735092
+   },
+   {
+    "name": "ising_echo_8x4",
+    "qubits": 8,
+    "predicted": 0.7473237935616215,
+    "measured": 0.6568627450980392
+   },
+   {
+    "name": "ising_echo_10x9",
+    "qubits": 10,
+    "predicted": 0.4364183222570318,
+    "measured": 0.36779081133919844
+   },
+   {
+    "name": "ising_echo_8x18",
+    "qubits": 8,
+    "predicted": 0.2894848209612362,
+    "measured": 0.2397058823529412
+   },
+   {
+    "name": "ising_echo_10x20",
+    "qubits": 10,
+    "predicted": 0.16358822248879956,
+    "measured": 0.12267839687194526
+   },
+   {
+    "name": "ghz_24",
+    "qubits": 24,
+    "predicted": 0.472578546409633,
+    "measured": 0.5959472174581548
+   },
+   {
+    "name": "ghz_40",
+    "qubits": 40,
+    "predicted": 0.1478590100355756,
+    "measured": 0.41210937499893063
+   },
+   {
+    "name": "bv_24",
+    "qubits": 24,
+    "predicted": 0.06210555272036548,
+    "measured": 0.2612304247159019
+   },
+   {
+    "name": "shift_24",
+    "qubits": 24,
+    "predicted": 0.7971649988346405,
+    "measured": 0.6958007631183125
+   },
+   {
+    "name": "shift_40",
+    "qubits": 40,
+    "predicted": 0.6518363080916553,
+    "measured": 0.5424804687495839
+   },
+   {
+    "name": "random_echo_24x4",
+    "qubits": 24,
+    "predicted": 0.5334163277251879,
+    "measured": 0.5466308323520919
+   },
+   {
+    "name": "random_echo_32x8",
+    "qubits": 32,
+    "predicted": 0.22273317982437055,
+    "measured": 0.24755859357480858
+   },
+   {
+    "name": "ising_echo_24x2",
+    "qubits": 24,
+    "predicted": 0.41127439117615494,
+    "measured": 0.2944335516949625
+   },
+   {
+    "name": "ising_echo_24x5",
+    "qubits": 24,
+    "predicted": 0.1501511038801246,
+    "measured": 0.11132807203102546
+   },
+   {
+    "name": "ghz_60",
+    "qubits": 60,
+    "predicted": 0.02357866481044197,
+    "measured": 0.2392578125
+   },
+   {
+    "name": "shift_60",
+    "qubits": 60,
+    "predicted": 0.49667563258390035,
+    "measured": 0.391845703125
+   },
+   {
+    "name": "shift_80",
+    "qubits": 80,
+    "predicted": 0.3594646192596535,
+    "measured": 0.234375
+   },
+   {
+    "name": "shift_100",
+    "qubits": 100,
+    "predicted": 0.23418402621363116,
+    "measured": 0.060791015625
+   },
+   {
+    "name": "random_echo_60x2",
+    "qubits": 60,
+    "predicted": 0.25002414514383947,
+    "measured": 0.260498046875
+   },
+   {
+    "name": "random_echo_100x2",
+    "qubits": 100,
+    "predicted": 0.07436008359075609,
+    "measured": 0.079345703125
+   },
+   {
+    "name": "ising_echo_60x1",
+    "qubits": 60,
+    "predicted": 0.1514241712897761,
+    "measured": 0.132080078125
+   }
+  ],
+  "ibm_fez": [
+   {
+    "name": "ghz_8",
+    "qubits": 8,
+    "predicted": 0.9032058583761764,
+    "measured": 0.7027559055118111
+   },
+   {
+    "name": "ghz_12",
+    "qubits": 12,
+    "predicted": 0.8193788790860509,
+    "measured": 0.7002931118710308
+   },
+   {
+    "name": "bv_10",
+    "qubits": 10,
+    "predicted": 0.6615915743212702,
+    "measured": 0.5911534701857282
+   },
+   {
+    "name": "shift_12",
+    "qubits": 12,
+    "predicted": 0.9195106335514063,
+    "measured": 0.7892551892551893
+   },
+   {
+    "name": "qpe_4",
+    "qubits": 5,
+    "predicted": 0.795223698159186,
+    "measured": 0.6270161290322583
+   },
+   {
+    "name": "qpe_6",
+    "qubits": 7,
+    "predicted": 0.5427463365711547,
+    "measured": 0.38976377952755914
+   },
+   {
+    "name": "grover_3",
+    "qubits": 3,
+    "predicted": 0.9088626148996364,
+    "measured": 0.8242187500000001
+   },
+   {
+    "name": "adder_2",
+    "qubits": 6,
+    "predicted": 0.653267524953627,
+    "measured": 0.4087301587301587
+   },
+   {
+    "name": "random_echo_8x12",
+    "qubits": 8,
+    "predicted": 0.6811341363873262,
+    "measured": 0.661764705882353
+   },
+   {
+    "name": "random_echo_10x24",
+    "qubits": 10,
+    "predicted": 0.4046491834829281,
+    "measured": 0.3866080156402737
+   },
+   {
+    "name": "random_echo_10x40",
+    "qubits": 10,
+    "predicted": 0.21958294456826322,
+    "measured": 0.22287390029325516
+   },
+   {
+    "name": "random_echo_8x70",
+    "qubits": 8,
+    "predicted": 0.12315090477969615,
+    "measured": 0.15514705882352942
+   },
+   {
+    "name": "random_echo_10x80",
+    "qubits": 10,
+    "predicted": 0.05044320329135177,
+    "measured": 0.06133919843597263
+   },
+   {
+    "name": "ising_echo_8x4",
+    "qubits": 8,
+    "predicted": 0.6712457387960753,
+    "measured": 0.5941176470588235
+   },
+   {
+    "name": "ising_echo_10x9",
+    "qubits": 10,
+    "predicted": 0.34377263282986237,
+    "measured": 0.2668621700879765
+   },
+   {
+    "name": "ising_echo_8x18",
+    "qubits": 8,
+    "predicted": 0.18366095546066818,
+    "measured": 0.15318627450980393
+   },
+   {
+    "name": "ising_echo_10x20",
+    "qubits": 10,
+    "predicted": 0.09868060839325332,
+    "measured": 0.082355816226784
+   },
+   {
+    "name": "ghz_24",
+    "qubits": 24,
+    "predicted": 0.42705194020025944,
+    "measured": 0.45825188854359256
+   },
+   {
+    "name": "ghz_40",
+    "qubits": 40,
+    "predicted": 0.11174994613193337,
+    "measured": 0.2563476562486473
+   },
+   {
+    "name": "bv_24",
+    "qubits": 24,
+    "predicted": 0.02592813241268064,
+    "measured": 0.045410099352008015
+   },
+   {
+    "name": "shift_24",
+    "qubits": 24,
+    "predicted": 0.7932853792695969,
+    "measured": 0.5996093511348577
+   },
+   {
+    "name": "shift_40",
+    "qubits": 40,
+    "predicted": 0.6360999944311493,
+    "measured": 0.43334960937448463
+   },
+   {
+    "name": "random_echo_24x4",
+    "qubits": 24,
+    "predicted": 0.46309003875733695,
+    "measured": 0.196777295874196
+   },
+   {
+    "name": "random_echo_32x8",
+    "qubits": 32,
+    "predicted": 0.139383933261488,
+    "measured": 0.1396484372996838
+   },
+   {
+    "name": "ising_echo_24x2",
+    "qubits": 24,
+    "predicted": 0.3221145228093988,
+    "measured": 0.36230464949039515
+   },
+   {
+    "name": "ising_echo_24x5",
+    "qubits": 24,
+    "predicted": 0.09502713527132695,
+    "measured": 0.010009706616980196
+   },
+   {
+    "name": "ghz_60",
+    "qubits": 60,
+    "predicted": 0.012862534343723277,
+    "measured": 0.179443359375
+   },
+   {
+    "name": "shift_60",
+    "qubits": 60,
+    "predicted": 0.45638132910839607,
+    "measured": 0.19140625
+   },
+   {
+    "name": "shift_80",
+    "qubits": 80,
+    "predicted": 0.296314088518407,
+    "measured": 0.104248046875
+   },
+   {
+    "name": "shift_100",
+    "qubits": 100,
+    "predicted": 0.15261835508469299,
+    "measured": 0.051513671875
+   },
+   {
+    "name": "random_echo_60x2",
+    "qubits": 60,
+    "predicted": 0.18594482205685525,
+    "measured": 0.17431640625
+   },
+   {
+    "name": "random_echo_100x2",
+    "qubits": 100,
+    "predicted": 0.03783174710151316,
+    "measured": 0.041748046875
+   },
+   {
+    "name": "ising_echo_60x1",
+    "qubits": 60,
+    "predicted": 0.10770234259273213,
+    "measured": 0.112060546875
+   }
+  ]
+ }
+}

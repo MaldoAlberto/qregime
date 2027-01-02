@@ -7,7 +7,7 @@ for the paper's flagship circuit (16 logical qubits, T-count 66,313 after
 synthesizing its rotations; 3,930 in pyzx's count) and plots
 the physical qubits needed for full fault tolerance and for partial QEC at a
 50% reliability target. At today's p_2q = 0.32% neither exists for any code
-distance up to 51.
+distance up to 501.
 
     python examples/error_rate_sweep.py            # writes docs/error_rate_sweep.png
 """

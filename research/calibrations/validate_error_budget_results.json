@@ -1,0 +1,337 @@
+{
+ "cases": 40,
+ "error_budget": {
+  "mean_abs_error": 0.047686144542067814,
+  "min_difference": -0.20052365121224294,
+  "max_difference": -0.00052298178452026,
+  "wrong_side_of_0.5": 2
+ },
+ "proxy": {
+  "mean_abs_error": 0.1637413526274706,
+  "min_difference": 0.005792196707597674,
+  "max_difference": 0.608143558194524,
+  "wrong_side_of_0.5": 6
+ },
+ "rows": [
+  {
+   "device": "ibm_boston",
+   "circuit": "ghz_8",
+   "metric": "output_distribution",
+   "simulated": 0.9578450543400701,
+   "error_budget": 0.9522420218999903,
+   "proxy": 0.9888993661123928
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "ghz_12",
+   "metric": "output_distribution",
+   "simulated": 0.9237297623911408,
+   "error_budget": 0.9159605582283469,
+   "proxy": 0.982611559926429
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "bv_8",
+   "metric": "output_distribution",
+   "simulated": 0.8625391113317474,
+   "error_budget": 0.8206778027281667,
+   "proxy": 0.993641611673104
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "bv_12",
+   "metric": "output_distribution",
+   "simulated": 0.5588373663284176,
+   "error_budget": 0.5583143845438974,
+   "proxy": 0.9904775945278762
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "ising_8x2",
+   "metric": "mirror",
+   "simulated": 0.936547807845178,
+   "error_budget": 0.9215945896614899,
+   "proxy": 0.9779219562974925
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "ising_8x6",
+   "metric": "mirror",
+   "simulated": 0.8548666505396127,
+   "error_budget": 0.8336083210554116,
+   "proxy": 0.9352174272117413
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "ising_12x3",
+   "metric": "mirror",
+   "simulated": 0.8637629647083823,
+   "error_budget": 0.8504114377443004,
+   "proxy": 0.9487364957925394
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "mirror_6x2",
+   "metric": "output_distribution",
+   "simulated": 0.9493848817391518,
+   "error_budget": 0.9368908811844276,
+   "proxy": 0.9686097869095351
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "mirror_8x4",
+   "metric": "output_distribution",
+   "simulated": 0.8815391763569512,
+   "error_budget": 0.8566177139440548,
+   "proxy": 0.9145696559824138
+  },
+  {
+   "device": "ibm_boston",
+   "circuit": "mirror_10x2",
+   "metric": "output_distribution",
+   "simulated": 0.8971656996937366,
+   "error_budget": 0.8699250048873235,
+   "proxy": 0.9442085640084819
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "ghz_8",
+   "metric": "output_distribution",
+   "simulated": 0.8272396679031381,
+   "error_budget": 0.8026558751890642,
+   "proxy": 0.9639071980639543
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "ghz_12",
+   "metric": "output_distribution",
+   "simulated": 0.7147764330340877,
+   "error_budget": 0.6812444698660598,
+   "proxy": 0.9438706764818483
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "bv_8",
+   "metric": "output_distribution",
+   "simulated": 0.6150758965511611,
+   "error_budget": 0.508681756927682,
+   "proxy": 0.9792132254823388
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "bv_12",
+   "metric": "output_distribution",
+   "simulated": 0.3608388795587443,
+   "error_budget": 0.22923790774451316,
+   "proxy": 0.9689824377532683
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "ising_8x2",
+   "metric": "mirror",
+   "simulated": 0.7502385089351872,
+   "error_budget": 0.7154605950626215,
+   "proxy": 0.9291170864795033
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "ising_8x6",
+   "metric": "mirror",
+   "simulated": 0.5489254358906756,
+   "error_budget": 0.5052269770830194,
+   "proxy": 0.8020682785063383
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "ising_12x3",
+   "metric": "mirror",
+   "simulated": 0.5362707113873142,
+   "error_budget": 0.4961860340619855,
+   "proxy": 0.8408866968338112
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "mirror_6x2",
+   "metric": "output_distribution",
+   "simulated": 0.8084498700864975,
+   "error_budget": 0.7707587595634999,
+   "proxy": 0.9002981394151233
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "mirror_8x4",
+   "metric": "output_distribution",
+   "simulated": 0.6146672358559557,
+   "error_budget": 0.5597051698217559,
+   "proxy": 0.7452153420834399
+  },
+  {
+   "device": "ibm_torino",
+   "circuit": "mirror_10x2",
+   "metric": "output_distribution",
+   "simulated": 0.6471883265117901,
+   "error_budget": 0.5895055592958274,
+   "proxy": 0.8277428436846125
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "ghz_8",
+   "metric": "output_distribution",
+   "simulated": 0.9698025792838066,
+   "error_budget": 0.9539783010723623,
+   "proxy": 0.9878141252497921
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "ghz_12",
+   "metric": "output_distribution",
+   "simulated": 0.9364928436928828,
+   "error_budget": 0.9080456431741115,
+   "proxy": 0.9809175562905942
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "bv_8",
+   "metric": "output_distribution",
+   "simulated": 0.9798737033908956,
+   "error_budget": 0.9684198240668638,
+   "proxy": 0.9930183535718788
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "bv_12",
+   "metric": "output_distribution",
+   "simulated": 0.964294667785848,
+   "error_budget": 0.941033657577188,
+   "proxy": 0.989545830453085
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "ising_8x2",
+   "metric": "mirror",
+   "simulated": 0.9699845493354141,
+   "error_budget": 0.9613960098131843,
+   "proxy": 0.9757767460430118
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "ising_8x6",
+   "metric": "mirror",
+   "simulated": 0.9181284770670733,
+   "error_budget": 0.9080161143788889,
+   "proxy": 0.9290763228432168
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "ising_12x3",
+   "metric": "mirror",
+   "simulated": 0.9283668385746494,
+   "error_budget": 0.9217215800402819,
+   "proxy": 0.9438381391710258
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "mirror_6x2",
+   "metric": "output_distribution",
+   "simulated": 0.956503066718839,
+   "error_budget": 0.9311239011773793,
+   "proxy": 0.9655758104999411
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "mirror_8x4",
+   "metric": "output_distribution",
+   "simulated": 0.8790756991950491,
+   "error_budget": 0.8409000338464154,
+   "proxy": 0.9065710711295609
+  },
+  {
+   "device": "quantinuum_h2_2",
+   "circuit": "mirror_10x2",
+   "metric": "output_distribution",
+   "simulated": 0.9018453133841234,
+   "error_budget": 0.8490529018861308,
+   "proxy": 0.9388916553948988
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "ghz_8",
+   "metric": "output_distribution",
+   "simulated": 0.7117971163825706,
+   "error_budget": 0.6412754209120648,
+   "proxy": 0.9318586647744965
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "ghz_12",
+   "metric": "output_distribution",
+   "simulated": 0.5445700366991761,
+   "error_budget": 0.42985691077358235,
+   "proxy": 0.8950262841806905
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "bv_8",
+   "metric": "output_distribution",
+   "simulated": 0.7681898897710986,
+   "error_budget": 0.7074937921929291,
+   "proxy": 0.9604742843672337
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "bv_12",
+   "metric": "output_distribution",
+   "simulated": 0.33348260583679434,
+   "error_budget": 0.1329589546245514,
+   "proxy": 0.9413012001313499
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "ising_8x2",
+   "metric": "mirror",
+   "simulated": 0.6205616188850097,
+   "error_budget": 0.5572379901405878,
+   "proxy": 0.8683605711153075
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "ising_8x6",
+   "metric": "mirror",
+   "simulated": 0.3302613683468426,
+   "error_budget": 0.26653665224269774,
+   "proxy": 0.6547873593928388
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "ising_12x3",
+   "metric": "mirror",
+   "simulated": 0.3500359111607836,
+   "error_budget": 0.3048667703694136,
+   "proxy": 0.7169805397124851
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "mirror_6x2",
+   "metric": "output_distribution",
+   "simulated": 0.6707774387888501,
+   "error_budget": 0.5708625922158166,
+   "proxy": 0.8173888477375834
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "mirror_8x4",
+   "metric": "output_distribution",
+   "simulated": 0.38991177806444655,
+   "error_budget": 0.2897469527084832,
+   "proxy": 0.5685915253614496
+  },
+  {
+   "device": "iqm_garnet",
+   "circuit": "mirror_10x2",
+   "metric": "output_distribution",
+   "simulated": 0.4241111644939386,
+   "error_budget": 0.29108050245794903,
+   "proxy": 0.6956193822991719
+  }
+ ]
+}

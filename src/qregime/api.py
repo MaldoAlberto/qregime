@@ -19,9 +19,9 @@ import contextlib
 import math
 import os
 import tempfile
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from numbers import Integral
-from typing import Optional
+from typing import Optional, Union
 
 from .advisor import profile_circuit, profile_circuit_and_parse, recommend_techniques
 from . import calibration as _calibration
@@ -31,13 +31,16 @@ from .regime import (
     DEFAULT_PHYSICAL_QUBIT_BUDGET,
     DEFAULT_RELIABILITY_TARGET,
     DEFAULT_FTQC_ERROR_BUDGET,
+    compare_regimes,
     decide_regime_formal,
 )
+from .published import PUBLISHED_MEMORIES, published_memory
 from .resources import (
     DEFAULT_NOISE_MODEL,
     DEFAULT_TWO_QUBIT_GATE_TIME_S,
     GATE_STEPS_PER_QEC_CYCLE,
     NOISE_MODELS,
+    REFERENCE_FITS,
     MeasuredMemory,
     _finite_real,
     estimate_open_ftqc_with_factories,
@@ -78,10 +81,14 @@ def _gate_only_qasm(qasm_path: str, allow_dynamic: bool = False):
         loaded = _circuit.load(qasm_path)
         if loaded.num_qubits == 0:
             raise ValueError(f"{qasm_path}: the circuit declares no qubits")
-        loaded = _dynamic.drop_idle_resets(loaded)
+        as_written = loaded
+        loaded = _dynamic.drop_idle_resets(as_written)
         dynamic = _dynamic.summary(loaded)
         if dynamic is None:
             stripped = _circuit.strip_final_measurements(loaded)
+            if stripped is None and loaded is not as_written:
+                # nothing left to strip, but the file still has the idle resets
+                stripped = _circuit.to_qasm(loaded, gates_only=True)
         elif allow_dynamic:
             stripped, found = _dynamic.static_counterpart(loaded), (loaded, dynamic)
         else:
@@ -95,7 +102,7 @@ def _gate_only_qasm(qasm_path: str, allow_dynamic: bool = False):
     fd, tmp_path = tempfile.mkstemp(suffix=".qasm", dir=os.path.dirname(os.path.abspath(qasm_path))
                                     if _has_relative_include(stripped) else None)
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(stripped)
         yield tmp_path, found
     finally:
@@ -126,6 +133,8 @@ def _qem_reliability_metric(source: str) -> str:
         return "calibrated_mirror_return_fraction"
     if "output distribution" in source or source.startswith("noisy_simulation"):
         return "output_distribution_quality"
+    if source.startswith("error_budget_estimate"):
+        return "no_error_probability"
     if source.startswith("analytic_proxy"):
         return "two_qubit_error_free_proxy"
     return "source_defined_fraction"
@@ -332,8 +341,9 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                   synthesis_error: Optional[float] = DEFAULT_SYNTHESIS_ERROR,
                   synthesis_method: str = "formula",
                   two_qubit_gate_time_s: Optional[float] = None,
-                  measured_memory: Optional[MeasuredMemory] = None,
-                  t_supply: str = "distillation") -> dict:
+                  measured_memory: Union[MeasuredMemory, str, None] = None,
+                  t_supply: str = "distillation",
+                  noise_model: Optional[str] = None) -> dict:
     """QEM, partial QEC, or FTQC for this circuit on this hardware?
 
     Solves ``argmin cost(regime)`` subject to ``reliability >= target`` and
@@ -382,12 +392,32 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     ``synthesis_error=None`` uses pyzx's count instead, one T gate per
     rotation, which undercounts any circuit with rotations.
 
-    ``measured_memory``, a :class:`MeasuredMemory`, replaces the profile's
+    A ``calibration`` other than the profile's own also sets the two-qubit
+    error of the QEC and FTQC estimates and of the proxy: the median over its
+    couplers. ``report["p_2q_source"]`` says which one was used. A calibration
+    does not determine the noise model of the threshold fit; ``noise_model``
+    (one of ``NOISE_MODELS``) replaces the profile's.
+
+    ``report["warnings"]`` lists what may make the answer misleading, such as
+    a circuit wider than the calibrated device.
+
+    ``report["robustness"]`` repeats the decision with other error models: every
+    fitted noise model, the 1% threshold that Azure and Qualtran use, and the
+    memory published for the profile's processor, if any. ``robust`` says
+    whether all choose the same regime. With your own ``measured_memory`` the check
+    uses the ends of its ``suppression_interval`` instead, and ``robust`` is None
+    without one. The QEM reliability is the same in every scenario.
+
+    ``measured_memory``, a :class:`MeasuredMemory` or a name in
+    ``PUBLISHED_MEMORIES``, replaces the profile's
     fitted noise model by the error suppression of a surface-code memory
     measured on the device. The two-qubit error alone does not predict that
     suppression well (research/case_studies/PUBLISHED_LAMBDA.md). It still
     sets the error of the injected magic states and the QEM simulation is
     unchanged. ``report["ftqc_noise_band"]`` keeps the fitted models.
+    ``superconductor_google_willow`` uses its published memory by default;
+    ``noise_model="si1000"`` gives the fitted model back, and another
+    ``calibration`` does too. ``report["measured_memory_source"]`` tells.
 
     Dynamic circuits (mid-circuit measurement, reset, ``if``) are accepted.
     Gates are counted as if every conditional one ran. On a calibrated device
@@ -417,10 +447,42 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
     if hardware not in HARDWARE_PROFILES:
         raise ValueError(f"unknown hardware profile {hardware!r}; "
                          f"choose one of {sorted(HARDWARE_PROFILES)}")
+    memory_name = measured_memory if isinstance(measured_memory, str) else None
+    if memory_name is not None:
+        measured_memory = published_memory(memory_name)
     if measured_memory is not None and not isinstance(measured_memory, MeasuredMemory):
         raise ValueError("measured_memory must be a qregime.MeasuredMemory")
     validate_t_supply(t_supply)
+    if noise_model is not None:
+        if noise_model not in NOISE_MODELS:
+            raise ValueError(f"noise_model must be one of {tuple(NOISE_MODELS)}, got {noise_model!r}")
+        if measured_memory is not None:
+            raise ValueError("give noise_model or measured_memory, not both")
     hw = HARDWARE_PROFILES[hardware]
+    warnings = []
+    p_2q_source = "hardware profile"
+    if use_calibration and calibration is not None and calibration != hw.calibration:
+        calibration = _calibration.load(calibration)
+        if calibration.two_qubit_error is None:
+            warnings.append(f"calibration {calibration.name} does not state every two-qubit error: "
+                            f"QEC, FTQC and the proxy use the profile's {hw.p_2q:g}")
+        else:
+            hw = replace(hw, p_2q=calibration.two_qubit_error, error_metric="average",
+                         measured_memory=None)
+            p_2q_source = f"calibration {calibration.name} (median)"
+            if noise_model is None and measured_memory is None:
+                warnings.append(f"noise model {hw.noise_model} comes from the hardware profile, "
+                                f"not from calibration {calibration.name}; set noise_model if the "
+                                "device is of another kind")
+    if memory_name is not None and memory_name != hw.measured_memory:
+        warnings.append(f"the {memory_name} memory was not measured on the processor of "
+                        f"profile {hardware}")
+    memory_source = None if measured_memory is None else "argument"
+    if noise_model is not None:
+        hw = replace(hw, noise_model=noise_model)
+    elif measured_memory is None and hw.use_measured_memory and hw.measured_memory:
+        measured_memory = published_memory(hw.measured_memory)
+        memory_source = f"hardware profile ({hw.measured_memory})"
     calibration = calibration if calibration is not None else hw.calibration
     if two_qubit_gate_time_s is not None:
         two_qubit_gate_time_s = _finite_real("two_qubit_gate_time_s", two_qubit_gate_time_s)
@@ -436,10 +498,12 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                           else _calibration.success_fraction(path, calibration) if calibration
                           else {"available": False,
                                 "reason": f"no calibration for profile {hardware!r}"})
+            if calibration and not found and not calibrated["available"]:
+                calibrated["estimate"] = _calibration.error_budget(path, calibration)
         report = _decide_regime(path, hw, physical_qubit_budget, reliability_target,
                                 qem_success_fraction, shots, calibrated,
                                 synthesis_error, synthesis_method, two_qubit_gate_time_s,
-                                measured_memory, t_supply,
+                                measured_memory, t_supply, memory_source=memory_source,
                                 dynamic=found and found[1],
                                 readout_error=_mean_readout_error(calibration)
                                 if use_calibration else None)
@@ -449,7 +513,60 @@ def decide_regime(qasm_path: str, hardware: str = "superconductor_ibm",
                 else simulate_zne(path, calibration) if calibration
                 else {"available": False, "reason": f"no calibration for profile {hardware!r}"})
     report["qasm_path"] = qasm_path
+    report["p_2q_source"] = p_2q_source
+    report["warnings"] = warnings + _decision_warnings(report, calibration)
     return report
+
+
+def _regime_name(chosen: str) -> str:
+    return "GAP" if chosen.startswith("GAP") else chosen
+
+
+def _robustness(hw, regime: str, measured_memory, decide) -> dict:
+    """The decision under other error models. ``decide`` maps a model to the
+    output of ``compare_regimes``; ``measured_memory`` is the caller's own."""
+    if measured_memory is None:
+        models = {name: name for name in (*NOISE_MODELS, *REFERENCE_FITS)}
+        if hw.measured_memory:
+            models.update(_memory_range(f"measured:{hw.measured_memory}",
+                                        published_memory(hw.measured_memory)))
+    else:
+        models = _memory_range("measured", measured_memory)
+    scenarios = {}
+    for name, model in models.items():
+        c = decide(model)
+        scenarios[name] = {"regime": _regime_name(c["chosen_regime"]),
+                           "cost_physical_qubits": c["chosen_cost_qubits"]}
+
+    # the code distance may change without changing the regime
+    kind = regime.split(" ")[0]
+    agree = sum(s["regime"].split(" ")[0] == kind for s in scenarios.values())
+    return {"robust": agree == len(scenarios) if len(scenarios) > 1 else None,
+            "agree": agree, "total": len(scenarios), "scenarios": scenarios}
+
+
+def _memory_range(name: str, memory: MeasuredMemory) -> dict:
+    """The memory and, if its uncertainty is known, both ends of the interval."""
+    ends = zip(("low", "high"), memory.suppression_interval or ())
+    return {name: memory,
+            **{f"{name}_{end}": replace(memory, suppression=value, suppression_interval=None)
+               for end, value in ends}}
+
+
+def _decision_warnings(report: dict, calibration) -> list:
+    warnings = []
+    prof = report["profile"]
+    if calibration is not None:
+        device = _calibration.load(calibration)
+        if prof["num_qubits"] > device.num_qubits:
+            warnings.append(f"the circuit has {prof['num_qubits']} qubits and the calibrated device "
+                            f"{device.name} has {device.num_qubits}: QEM cannot run on it as is")
+    qec_available = report["partial_qec"]["feasible"] or report["ftqc"]["cost_qubits"] is not None
+    if qec_available and prof["two_qubit_count"] > report["synthesis"]["tcount"]:
+        warnings.append(f"QEC and FTQC count time by T gates only: the {prof['two_qubit_count']} "
+                        "two-qubit gates are assumed absorbed into the logical measurements. "
+                        "If they run as gates, the cost and the logical error are higher")
+    return warnings
 
 
 def _mean_readout_error(calibration) -> Optional[float]:
@@ -463,7 +580,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
                    qem_success_fraction, shots, calibrated=None,
                    synthesis_error=DEFAULT_SYNTHESIS_ERROR, synthesis_method="formula",
                    two_qubit_gate_time_s=None, measured_memory=None,
-                   t_supply="distillation", dynamic=None, readout_error=None):
+                   t_supply="distillation", dynamic=None, readout_error=None, memory_source=None):
     prof, circuit = profile_circuit_and_parse(qasm_path)
     mid_circuit = 0
     if dynamic:
@@ -540,9 +657,19 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
             qem_source = (f"analytic_proxy (1-p_2q)^two_qubit_count; noisy simulation "
                           f"not used: ideal output support covers {support_fraction:.0%} "
                           f"of all bitstrings, so it cannot detect errors")
+    elif calibrated is not None and calibrated.get("estimate", {}).get("available"):
+        estimate = calibrated["estimate"]
+        qem_success_fraction = estimate["success_fraction"]
+        left_out = estimate["not_specified"] + (
+            ["coherent errors"] if estimate["coherent_errors_left_out"] else [])
+        qem_source = (f"error_budget_estimate ({estimate['device_model'].split(' ')[0]}: probability of no "
+                      "gate, idle or readout error; usually below the simulated value"
+                      + (f"; left out: {', '.join(left_out)}" if left_out else "") + ")")
     else:
         qem_success_fraction = proxy
         qem_source = "analytic_proxy (1-p_2q)^two_qubit_count"
+        if calibrated is not None and "estimate" in calibrated:
+            qem_source += f"; no estimate from the calibration: {calibrated['estimate']['reason']}"
 
     raw = decide_regime_formal(
         qasm_path, tcount=ftqc_tcount, num_qubits=prof["num_qubits"],
@@ -553,9 +680,14 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         t_supply=t_supply, mid_circuit_measurements=mid_circuit,
         synthesis_failure_bound=synthesis_failure_bound)
 
-    regime = raw["chosen_regime"]
-    if regime.startswith("GAP"):
-        regime = "GAP"
+    regime = _regime_name(raw["chosen_regime"])
+    robustness = _robustness(
+        hw, regime, measured_memory if memory_source == "argument" else None,
+        lambda model: compare_regimes(
+            prof["num_qubits"], ftqc_tcount, hw.p_depolarizing, qem_success_fraction,
+            reliability_target, physical_qubit_budget,
+            synthesis_failure_bound=synthesis_failure_bound, noise_model=model,
+            t_supply=t_supply, mid_circuit_measurements=mid_circuit))
 
     gap = raw["gap_report"]
 
@@ -585,6 +717,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
         "p_2q_depolarizing": hw.p_depolarizing,
         "noise_model": "measured" if measured_memory else hw.noise_model,
         "measured_memory": asdict(measured_memory) if measured_memory else None,
+        "measured_memory_source": memory_source,
         "dynamic": dynamic,
         "regime": regime,
         "cost_physical_qubits": raw["chosen_cost_qubits"],
@@ -615,6 +748,7 @@ def _decide_regime(qasm_path, hw, physical_qubit_budget, reliability_target,
             "reliability": partial["reliability"] if partial_ok else None,
             "factory_protocol": partial["factory_protocol"] if partial_ok else None},
         "ftqc_noise_band": band,
+        "robustness": robustness,
         "synthesis": synthesis,
         "profile": prof,
     }
@@ -643,5 +777,5 @@ def analyze(qasm_path: str, hardware: str = "superconductor_ibm",
 __all__ = [
     "profile", "recommend", "estimate_ftqc", "best_within_budget",
     "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile", "MeasuredMemory",
-    "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "estimate_ftqc_band", "estimate_zne_cost",
+    "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "PUBLISHED_MEMORIES", "published_memory", "estimate_ftqc_band", "estimate_zne_cost",
 ]

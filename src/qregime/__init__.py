@@ -14,6 +14,7 @@ from .api import (
     HARDWARE_PROFILES,
     MAX_QUBITS_FOR_SIMULATION,
     NOISE_MODELS,
+    PUBLISHED_MEMORIES,
     HardwareProfile,
     analyze,
     best_within_budget,
@@ -23,6 +24,7 @@ from .api import (
     estimate_ftqc_band,
     estimate_zne_cost,
     profile,
+    published_memory,
     recommend,
 )
 from .qasm_export import safe_qasm2_dumps, to_plain_decimal_qasm
@@ -33,6 +35,7 @@ __all__ = [
     "profile", "recommend", "estimate_ftqc", "estimate_ftqc_band", "estimate_zne_cost",
     "best_within_budget",
     "decide_regime", "analyze", "HARDWARE_PROFILES", "HardwareProfile", "MeasuredMemory",
-    "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "safe_qasm2_dumps", "to_plain_decimal_qasm",
+    "MAX_QUBITS_FOR_SIMULATION", "NOISE_MODELS", "PUBLISHED_MEMORIES", "published_memory",
+    "safe_qasm2_dumps", "to_plain_decimal_qasm",
     "__version__",
 ]

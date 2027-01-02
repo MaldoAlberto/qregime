@@ -1,0 +1,62 @@
+{
+ "google_willow": {
+  "suppression": 2.14,
+  "logical_error_per_round": 0.00143,
+  "distance": 7,
+  "suppression_interval": [
+   2.1,
+   2.18
+  ],
+  "decoder": "neural network",
+  "source": "arXiv:2408.13687 and the Willow spec sheet (Dec 9, 2024)",
+  "note": "uncorrelated matching gives 1.56 on the same data (arXiv:2610.03869)"
+ },
+ "ibm_nighthawk": {
+  "suppression": 1.7629520696831211,
+  "logical_error_per_round": 0.005245,
+  "distance": 3,
+  "suppression_interval": [
+   1.6385054165305648,
+   1.9026297590440449
+  ],
+  "decoder": "maximum likelihood",
+  "source": "arXiv:2610.23840 (ibm_phoenix)",
+  "note": "mean of the Z and X bases; other distance-5 patches gave 1.37 (Z) and 1.03 (X)"
+ },
+ "ustc_zuchongzhi": {
+  "suppression": 1.4,
+  "logical_error_per_round": 0.00783,
+  "distance": 7,
+  "suppression_interval": [
+   1.28,
+   1.52
+  ],
+  "decoder": "see source",
+  "source": "PRL 135, 260601",
+  "note": ""
+ },
+ "google_sycamore": {
+  "suppression": 1.0391214824982842,
+  "logical_error_per_round": 0.02914,
+  "distance": 5,
+  "suppression_interval": [
+   1.02,
+   1.06
+  ],
+  "decoder": "tensor network",
+  "source": "arXiv:2207.06431",
+  "note": ""
+ },
+ "harvard_atoms": {
+  "suppression": 2.14,
+  "logical_error_per_round": 0.0062,
+  "distance": 5,
+  "suppression_interval": [
+   1.88,
+   2.4
+  ],
+  "decoder": "machine learning with atom-loss data",
+  "source": "arXiv:2506.20661",
+  "note": "without the loss data, 1.24 to 1.51"
+ }
+}

@@ -67,5 +67,5 @@ def test_best_decoder_counts_in_the_abstract():
     decoders = _script("make_decisions").load()["decoder"]
     solved = {chip: [r["decisions"]["1000000"].get("PARTIAL_QEC", 0) for r in rows.values()]
               for chip, rows in decoders.items()}
-    assert (min(solved["google_willow"]), max(solved["google_willow"])) == (0, 24)
-    assert (min(solved["harvard_atoms"]), max(solved["harvard_atoms"])) == (0, 29)
+    assert (min(solved["google_willow"]), max(solved["google_willow"])) == (13, 25)
+    assert (min(solved["harvard_atoms"]), max(solved["harvard_atoms"])) == (0, 31)

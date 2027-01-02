@@ -97,12 +97,11 @@ MEASURED_AT_7 = {"google_willow_2024": 1.43e-3, "ustc_zuchongzhi_2025": 7.83e-3}
 
 def shor_like_cost(name):
     """qregime's cheapest code for the Shor-like circuit (T = 66,313), with its
-    SI1000 fit and with the measured suppression extrapolated from d = 7. The
-    measured search goes past the tool's limit of d = 51, up to 151."""
+    SI1000 fit and with the measured suppression extrapolated from d = 7."""
     x, targets = DEVICES[name], {"full": 0.008, "partial": -math.log(0.502)}
 
-    def cheapest(fit, d_max):
-        points = list(resources.code_points(16, 66_313, x["p"], fit, d_max))
+    def cheapest(fit):
+        points = list(resources.code_points(16, 66_313, x["p"], fit))
         out = {}
         for target, budget in targets.items():
             best = min((c for c in points if c["failure_bound"] <= budget),
@@ -112,8 +111,8 @@ def shor_like_cost(name):
 
     fit = resources._load_fit("si1000")
     memory = resources.MeasuredMemory(x["lambda"], MEASURED_AT_7[name], 7)
-    return {"si1000": cheapest(fit, 51) if x["p"] < fit["p_th"] else None,
-            "measured": cheapest(resources._load_fit(memory), 151)}
+    return {"si1000": cheapest(fit) if x["p"] < fit["p_th"] else None,
+            "measured": cheapest(resources._load_fit(memory))}
 
 
 def main():

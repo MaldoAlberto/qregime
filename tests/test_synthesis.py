@@ -178,6 +178,8 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
                 "ftqc_qubit_overrun": None},
         "ftqc_noise_band": {"per_model": {}, "near_threshold": False},
         "classical_shortcut_advisory": False,
+        "warnings": [],
+        "robustness": {"robust": True, "agree": 1, "total": 1, "scenarios": {}},
     }
     monkeypatch.setattr(cli.api, "decide_regime", lambda *_a, **_kw: report)
     monkeypatch.setattr(cli.api, "recommend", lambda *_a, **_kw: {})
@@ -192,7 +194,7 @@ def test_cli_passes_synthesis_bound_to_budget_reliability(capsys, monkeypatch):
     args = types.SimpleNamespace(
         t_supply="distillation",
         qasm="unused.qasm", hardware="test", budget=100, target=0.9,
-        zne=False, no_calibration=True, calibration=None,
+        zne=False, no_calibration=True, calibration=None, noise_model=None, measured_memory=None,
         synthesis_error=1e-3, synthesis_method="formula", json=False,
         suppression=None, logical_error=None, logical_error_distance=None)
 

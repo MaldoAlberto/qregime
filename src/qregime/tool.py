@@ -103,6 +103,11 @@ class HardwareProfile:
     # vendor-neutral device calibration (qregime.calibration) used for the
     # exact calibrated QEM simulation; None when no calibration is published
     calibration: Optional[str] = None
+    # error-corrected memory published for this kind of processor
+    # (qregime.published). It checks the decision; with use_measured_memory it
+    # also replaces noise_model in decide_regime
+    measured_memory: Optional[str] = None
+    use_measured_memory: bool = False
 
     @property
     def p_depolarizing(self) -> float:
@@ -122,8 +127,9 @@ HARDWARE_PROFILES = {
     "superconductor_ibm": HardwareProfile(
         name="Superconducting (IBM heavy-hex)",
         p_2q=0.0032, connectivity="limited", max_hw_degree=3,
-        source="real FakeTorino calibration (heavy-hex, max degree 3), "
-               "used throughout the accompanying paper",
+        source="mean CZ error over the gates of one circuit (Shor-like, 16 qubits) in the "
+               "best of 20 transpilations to FakeTorino (heavy-hex, max degree 3); the "
+               "device median is 4.2e-3. Kept to reproduce the papers",
         noise_model="si1000", calibration="ibm_torino"),
     "trapped_ion_quantinuum_h2": HardwareProfile(
         name="Trapped-ion Quantinuum H2",
@@ -142,13 +148,15 @@ HARDWARE_PROFILES = {
         p_2q=0.0029, connectivity="limited", max_hw_degree=4,
         source="qiskit-ibm-runtime 0.52.1 FakeMiami snapshot of ibm_miami (2026-04-17): "
                "120 qubits, square lattice, median CZ error 2.9e-3",
-        noise_model="si1000", calibration="ibm_miami"),
+        noise_model="si1000", calibration="ibm_miami",
+        measured_memory="ibm_nighthawk"),
     "superconductor_google_willow": HardwareProfile(
         name="Superconducting (Google Willow, square grid)",
         p_2q=0.0033, connectivity="limited", max_hw_degree=4,
         source="Google Willow spec sheet (Dec 9, 2024), chip 1: mean simultaneous CZ "
                "error 0.33%, 105 qubits, 4-way typical connectivity",
-        noise_model="si1000", calibration="google_willow"),
+        noise_model="si1000", calibration="google_willow",
+        measured_memory="google_willow", use_measured_memory=True),
     "superconductor_iqm_garnet": HardwareProfile(
         name="Superconducting (IQM Garnet, square lattice)",
         p_2q=0.005, connectivity="limited", max_hw_degree=4,
@@ -399,7 +407,7 @@ def analyze_circuit(qasm_path: str, hardware_profile_key: str, verbose: bool = T
     est_no_reuse = estimate_open_ftqc_with_factories(
         profile["num_qubits"], synthesis["tcount"], hw.p_depolarizing, noise_model=hw.noise_model, **timing)
     est_with_reuse = estimate_open_ftqc_with_factories(
-        profile["max_concurrent_qubits"], synthesis["tcount"], hw.p_depolarizing,
+        max(profile["max_concurrent_qubits"], 1), synthesis["tcount"], hw.p_depolarizing,
         noise_model=hw.noise_model, **timing)
     if gate_time is None:       # unknown for this device: do not report the generic one
         for estimate in (est_no_reuse, est_with_reuse):

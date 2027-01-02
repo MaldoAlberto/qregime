@@ -27,6 +27,7 @@ import json
 import math
 from numbers import Integral, Real
 import os
+from typing import Optional
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
@@ -37,6 +38,14 @@ _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 #   "toy"    Deltakit ToyNoise (2q p, 1q/idle p/10, measurement p): trapped ions
 NOISE_MODELS = ("sd6", "si1000", "toy")
 DEFAULT_NOISE_MODEL = "sd6"
+# Largest code distance searched. It only keeps the search finite: the qubit
+# budget must be what limits an answer. With T gates, the smallest layout at
+# this distance takes 8 million physical qubits.
+MAX_DISTANCE = 501
+# The 1% threshold that Azure's resource estimator and Qualtran use by default,
+# to see whether a decision depends on it. Not a fit of ours, so it is not in
+# NOISE_MODELS. A is halved because logical_failure_rate adds the two bases.
+REFERENCE_FITS = {"threshold_1pct": {"noise_model": "threshold_1pct", "A": 0.03 / 2, "p_th": 0.01}}
 DEFAULT_TWO_QUBIT_GATE_TIME_S = 50e-9
 GATE_STEPS_PER_QEC_CYCLE = 6  # steps per stabilizer round (standard)
 
@@ -98,10 +107,12 @@ class MeasuredMemory:
     falls when the distance grows by two. ``logical_error_per_round`` is the
     error of one basis measured at ``distance``. Other distances are
     extrapolated with Lambda, and both bases are assumed to fail equally.
+    ``suppression_interval`` is the optional (low, high) uncertainty of Lambda.
     """
     suppression: float
     logical_error_per_round: float
     distance: int
+    suppression_interval: Optional[tuple] = None
 
     def __post_init__(self):
         for name in ("suppression", "logical_error_per_round"):
@@ -113,6 +124,15 @@ class MeasuredMemory:
         if isinstance(self.distance, bool) or not isinstance(self.distance, Integral) \
                 or self.distance < 2:
             raise ValueError("distance must be an integer >= 2")
+        if self.suppression_interval is not None:
+            try:
+                low, high = (_finite_real("suppression_interval", v)
+                             for v in self.suppression_interval)
+            except (TypeError, ValueError):
+                raise ValueError("suppression_interval must be two finite numbers") from None
+            if not 0.0 < low <= self.suppression <= high:
+                raise ValueError("suppression_interval must contain suppression")
+            object.__setattr__(self, "suppression_interval", (low, high))
 
     def failure_rate(self, d: int) -> float:
         """Failure rate of a logical qubit over d rounds, in either basis."""
@@ -133,6 +153,8 @@ def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
     """Error model for a name in ``NOISE_MODELS`` or a :class:`MeasuredMemory`."""
     if isinstance(noise_model, MeasuredMemory):
         return {"noise_model": "measured", "measured": noise_model}
+    if noise_model in REFERENCE_FITS:
+        return REFERENCE_FITS[noise_model]
     if noise_model not in NOISE_MODELS:
         raise ValueError(f"unknown noise model {noise_model!r}; options: {NOISE_MODELS}")
     path = os.path.join(_DATA_DIR, f"threshold_fit_{noise_model}.json")
@@ -140,7 +162,7 @@ def _load_fit(noise_model=DEFAULT_NOISE_MODEL) -> dict:
         raise RuntimeError(
             f"{os.path.basename(path)} does not exist -- first run "
             "research/qec/fit_threshold_deltakit.py to generate A and p_th.")
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -192,7 +214,7 @@ def logical_failure_rate(d: int, p_phys: float, fit: dict) -> float:
 
 
 def solve_min_distance(p_phys: float, p_logical_target: float, fit: dict,
-                        d_max: int = 51) -> int:
+                        d_max: int = MAX_DISTANCE) -> int:
     """Smallest ODD distance d>=3 whose logical error rate, as predicted by
     OUR fitted model, is <= the target. If p_phys >= p_th no d helps (above
     threshold, more distance makes it worse, not better) -- this is reported
@@ -375,7 +397,7 @@ def _all_supplies(d, p_phys, fit, consume):
 
 
 def code_points(num_logical_qubits: int, tcount: int, p_phys: float, fit: dict,
-                d_max: int = 51, num_factories: int = 1, rounds_per_tgate: int = None,
+                d_max: int = MAX_DISTANCE, num_factories: int = 1, rounds_per_tgate: int = None,
                 with_factories: bool = True, t_supply: str = "distillation",
                 mid_circuit_measurements: int = 0):
     """Every layout qregime considers: distance x data block x source of T states.
@@ -473,9 +495,9 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
                key=lambda r: (r["cost_qubits"], r["code_cycles"]), default=None)
     if best is None:
         return {"feasible": False, "fit_used": fit,
-                "reason": ("no code distance up to 51 meets the logical error budget "
+                "reason": (f"no code distance up to {MAX_DISTANCE} meets the logical error budget "
                            "with the measured error suppression") if measured else
-                          ("no code distance up to d=51 meets the logical error budget "
+                          (f"no code distance up to d={MAX_DISTANCE} meets the logical error budget "
                            "(p_2q is too close to the fitted threshold)")}
     d = best["d"]
     cycle_time_s = GATE_STEPS_PER_QEC_CYCLE * two_qubit_gate_time_s
@@ -483,7 +505,8 @@ def _estimate(num_logical_qubits, tcount, p_phys, error_budget, two_qubit_gate_t
     assumptions = [
         f"every tile can fail during the whole schedule (Litinski 2019, Eq. 11); logical error extrapolated from "
         + (f"a memory measured at d={fit['measured'].distance}" if measured else
-           f"this project's own fit (chi2/dof={fit['chi2_per_dof']:.1f})"),
+           f"this project's own fit (chi2/dof={fit['chi2_per_dof']:.1f})" if "chi2_per_dof" in fit else
+           f"a reference threshold of {fit['p_th']:.0%}"),
         f"QEC cycle time = {GATE_STEPS_PER_QEC_CYCLE} steps x two_qubit_gate_time_s ({two_qubit_gate_time_s*1e9:.0f} ns by default if not supplied)",
         "decoder latency, defects and the connections between data block and factories are not modeled",
     ]
